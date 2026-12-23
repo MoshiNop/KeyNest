@@ -517,7 +517,7 @@ class _AuthenticatorTabState extends State<AuthenticatorTab>
             ),
 
           Expanded(
-            child: allEntries.isEmpty && effectiveQuery.isEmpty
+            child: allEntries.isEmpty && effectiveQuery.isEmpty && !scope.favoritesOnly
                 ? KeyNestEmptyState(
                     type: EmptyStateType.twoFactor,
                     actionLabel: 'Add Account',
@@ -634,11 +634,9 @@ class _KeyNestTotpCardItemState extends State<KeyNestTotpCardItem> {
   @override
   void didUpdateWidget(KeyNestTotpCardItem oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.entry != widget.entry ||
-        oldWidget.clockNotifier != widget.clockNotifier) {
-      _currentStep = null;
-      _recomputeCode(widget.clockNotifier.value);
-    }
+    // Always: editing the secret changes the code but not the entry object.
+    _currentStep = null;
+    _recomputeCode(widget.clockNotifier.value);
   }
 
   void _recomputeCode(int nowMs) {

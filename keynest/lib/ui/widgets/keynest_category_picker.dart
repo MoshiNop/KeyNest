@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:kdbx/kdbx.dart';
 import 'package:keynest/bloc/kdbx_bloc.dart';
+import 'package:keynest/services/keynest_preferences_service.dart';
 import 'package:keynest/theme.dart';
 import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/ui/screens/add_record_catalog.dart';
@@ -211,6 +212,7 @@ class KeyNestCategories {
     required BuildContext context,
     String? selectedCategory,
     bool showAllOption = true,
+    KdbxFile? file,
   }) {
     if (KeyNestPlatform.isDesktopOrWeb) {
       return showAnchoredPopover<String>(
@@ -220,6 +222,7 @@ class KeyNestCategories {
         builder: (ctx) => _CategoryBottomSheet(
           selectedCategory: selectedCategory,
           showAllOption: showAllOption,
+          file: file,
           isDialog: true,
         ),
       );
@@ -231,6 +234,7 @@ class KeyNestCategories {
       builder: (context) => _CategoryBottomSheet(
         selectedCategory: selectedCategory,
         showAllOption: showAllOption,
+        file: file,
       ),
     );
   }
@@ -238,10 +242,18 @@ class KeyNestCategories {
   static Future<KeyNestCategoryItem?> showCategoryEditorDialog(
     BuildContext context, {
     KeyNestCategoryItem? existing,
+    Set<String> takenNames = const {},
   }) {
     return showDialog<KeyNestCategoryItem>(
       context: context,
-      builder: (ctx) => _CategoryEditorDialog(existing: existing),
+      builder: (ctx) => _CategoryEditorDialog(
+        existing: existing,
+        takenNames: {
+          for (final name in takenNames)
+            if (name.toLowerCase() != existing?.name.toLowerCase())
+              name.toLowerCase(),
+        },
+      ),
     );
   }
 }
@@ -249,6 +261,31 @@ class KeyNestCategories {
 /// Service that persists and manages custom categories within the active KDBX vault.
 class KeyNestCategoryService {
   static const String customDataKey = 'keynest.custom_categories';
+
+  /// Categories of several vaults, each name once.
+  static List<KeyNestCategoryItem> categoriesOf(Iterable<KdbxFile> files) {
+    if (files.isEmpty) {
+      return getAllCategories(null);
+    }
+    final byName = <String, KeyNestCategoryItem>{};
+    for (final file in files) {
+      for (final category in getAllCategories(file)) {
+        byName.putIfAbsent(category.name.toLowerCase(), () => category);
+      }
+    }
+    return byName.values.toList();
+  }
+
+  /// Whether [name] follows from what kind of item an entry is, such as
+  /// "Passport" or "Secure Note". There is nothing to rename or delete then.
+  static bool isTypeCategory(String name) =>
+      RecordTypeHelper.findType(name) != null ||
+      const {
+        'payment card',
+        'secure note',
+        '2fa authenticator',
+        'record',
+      }.contains(name.toLowerCase());
 
   /// Returns all available categories for the given KdbxFile,
   /// including default categories, custom categories stored in file metadata,
@@ -427,8 +464,13 @@ class _CategoryBottomSheet extends StatefulWidget {
   const _CategoryBottomSheet({
     required this.selectedCategory,
     required this.showAllOption,
+    this.file,
     this.isDialog = false,
   });
+
+  /// Vault whose categories are offered. Without one, those of the vault being
+  /// shown, or of all open vaults.
+  final KdbxFile? file;
 
   final String? selectedCategory;
   final bool showAllOption;
@@ -444,10 +486,11 @@ class _CategoryBottomSheetState extends State<_CategoryBottomSheet> {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final kdbxBloc = context.watch<KdbxBloc>();
-    final openedFiles = kdbxBloc.openedFilesKdbx;
-    final currentFile = openedFiles.firstOrNull;
-
-    final categories = KeyNestCategoryService.getAllCategories(currentFile);
+    final shownFile =
+        widget.file ?? KeyNestVaultScope.instance.getSelectedVault(kdbxBloc);
+    final files = shownFile != null ? [shownFile] : kdbxBloc.openedFilesKdbx;
+    final currentFile = files.firstOrNull;
+    final categories = KeyNestCategoryService.categoriesOf(files);
     final bg = isDark
         ? KeyNestPalette.surfaceDark
         : KeyNestPalette.surfaceLight;
@@ -490,7 +533,9 @@ class _CategoryBottomSheetState extends State<_CategoryBottomSheet> {
                 children: [
                   Expanded(
                     child: Text(
-                      'Filter by Category',
+                      widget.showAllOption
+                          ? 'Filter by Category'
+                          : 'Choose a Category',
                       style: theme.textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.bold,
                         color: isDark
@@ -534,6 +579,7 @@ class _CategoryBottomSheetState extends State<_CategoryBottomSheet> {
                 final navigator = Navigator.of(context);
                 final newCat = await KeyNestCategories.showCategoryEditorDialog(
                   context,
+                  takenNames: {for (final c in categories) c.name},
                 );
                 if (newCat != null && newCat.name.isNotEmpty) {
                   if (currentFile != null) {
@@ -663,9 +709,12 @@ class _CategoryRadioTile extends StatelessWidget {
 
 /// Dialog for creating or editing a category.
 class _CategoryEditorDialog extends StatefulWidget {
-  const _CategoryEditorDialog({this.existing});
+  const _CategoryEditorDialog({this.existing, required this.takenNames});
 
   final KeyNestCategoryItem? existing;
+
+  /// Lower-case names of the other categories. Reusing one would merge them.
+  final Set<String> takenNames;
 
   @override
   State<_CategoryEditorDialog> createState() => _CategoryEditorDialogState();
@@ -673,6 +722,11 @@ class _CategoryEditorDialog extends StatefulWidget {
 
 class _CategoryEditorDialogState extends State<_CategoryEditorDialog> {
   late final TextEditingController _nameController;
+  String? _nameError;
+
+  bool get _isBuiltIn => KeyNestCategories.defaultCategories.any(
+    (c) => c.name.toLowerCase() == widget.existing?.name.toLowerCase(),
+  );
   late Color _selectedColor;
   late IconData _selectedIcon;
 
@@ -807,10 +861,21 @@ class _CategoryEditorDialogState extends State<_CategoryEditorDialog> {
               // Name input
               TextField(
                 controller: _nameController,
+                // A built-in name would come back next to the new one.
+                readOnly: _isBuiltIn,
                 autofocus: !isEditing,
+                onChanged: (_) {
+                  if (_nameError != null) {
+                    setState(() => _nameError = null);
+                  }
+                },
                 textCapitalization: TextCapitalization.words,
                 decoration: InputDecoration(
                   labelText: 'Category Name',
+                  errorText: _nameError,
+                  helperText: _isBuiltIn
+                      ? 'Built-in categories keep their name'
+                      : null,
                   hintText: 'e.g., Gaming, Crypto, Taxes',
                   prefixIcon: const Icon(Icons.label_rounded),
                   border: OutlineInputBorder(
@@ -953,7 +1018,13 @@ class _CategoryEditorDialogState extends State<_CategoryEditorDialog> {
                     ),
                     onPressed: () {
                       final name = _nameController.text.trim();
-                      if (name.isEmpty) {
+                      if (name.isEmpty ||
+                          widget.takenNames.contains(name.toLowerCase())) {
+                        setState(
+                          () => _nameError = name.isEmpty
+                              ? 'Enter a name'
+                              : 'This category already exists',
+                        );
                         return;
                       }
                       Navigator.of(context).pop(
@@ -983,11 +1054,13 @@ class KeyNestCategoryPicker {
     BuildContext context, {
     String? selectedCategory,
     bool showAllOption = true,
+    KdbxFile? file,
   }) {
     return KeyNestCategories.showCategoryBottomSheet(
       context: context,
       selectedCategory: selectedCategory,
       showAllOption: showAllOption,
+      file: file,
     );
   }
 }

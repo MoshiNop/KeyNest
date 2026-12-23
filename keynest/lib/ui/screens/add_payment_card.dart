@@ -29,12 +29,14 @@ class AddPaymentCardScreen extends StatefulWidget {
   final KdbxGroup? initialGroup;
   final ValueChanged<KdbxEntry>? onSaved;
 
-  static Route<void> route({
+  /// Completes with the saved card. That is a new entry when the card was moved
+  /// to another vault.
+  static Route<KdbxEntry> route({
     KdbxEntry? existingEntry,
     KdbxFile? initialFile,
     KdbxGroup? initialGroup,
     ValueChanged<KdbxEntry>? onSaved,
-  }) => KeyNestPushPageRoute(
+  }) => KeyNestPushPageRoute<KdbxEntry>(
     settings: const RouteSettings(name: '/addCard'),
     builder: (context) => AddPaymentCardScreen(
       key: existingEntry != null ? ValueKey(existingEntry.uuid) : null,
@@ -45,8 +47,10 @@ class AddPaymentCardScreen extends StatefulWidget {
     ),
   );
 
-  static bool isCardSystemKey(String key) {
-    const systemKeys = {
+  static bool isCardSystemKey(String key) => systemKeys.contains(key);
+
+  /// Fields with a meaning of their own on a card.
+  static const systemKeys = {
       'Title',
       'Cardholder',
       'Password',
@@ -55,6 +59,7 @@ class AddPaymentCardScreen extends StatefulWidget {
       'CVV',
       'PIN',
       'Network',
+      'CardType',
       'CardColorHex',
       'CardSecondaryColorHex',
       'CardFinish',
@@ -75,8 +80,6 @@ class AddPaymentCardScreen extends StatefulWidget {
       'URL',
       'Notes',
     };
-    return systemKeys.contains(key);
-  }
 
   @override
   State<AddPaymentCardScreen> createState() => _AddPaymentCardScreenState();
@@ -103,6 +106,10 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
   bool _isNumberMasked = false;
 
   String _selectedNetwork = 'Auto';
+
+  /// Credit, Debit, whatever an import brought along, or empty.
+  String _cardType = '';
+  static const _cardTypes = ['Credit', 'Debit'];
   Color _selectedColor = const Color(0xFF1E293B);
   Color _secondaryColor = const Color(0xFF0F172A);
   GradientDirection _gradientDirection = GradientDirection.diagonal;
@@ -161,6 +168,11 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
       _notesWasProtected = notesVal is ProtectedValue;
       _notesController.text = notesVal?.getText() ?? '';
       _selectedNetwork = e.getString(KdbxKey('Network'))?.getText() ?? 'Auto';
+      final type = e.getString(KdbxKey('CardType'))?.getText()?.trim() ?? '';
+      _cardType = _cardTypes.firstWhere(
+        (t) => t.toLowerCase() == type.toLowerCase(),
+        orElse: () => type,
+      );
 
       final colorHex = e.getString(KdbxKey('CardColorHex'))?.getText();
       if (colorHex != null && colorHex.isNotEmpty) {
@@ -253,6 +265,12 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
       setState(() => _isDirty = true);
     }
   }
+
+  /// Applies a change made by anything other than a text field.
+  void _change(VoidCallback mutation) => setState(() {
+    mutation();
+    _isDirty = true;
+  });
 
   @override
   bool get hasUnsavedChanges => _isDirty && !_didCompleteSave;
@@ -471,8 +489,12 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
         entry.history.add(clonedHistory);
       }
 
-      if (_selectedGroup != null && entry.parent != _selectedGroup) {
-        entry.file.move(entry, _selectedGroup!);
+      final target = _selectedGroup;
+      // A KDBX move only works within one file. Changing the vault copies the
+      // finished card over once all fields are set.
+      final changesVault = target != null && target.file != entry.file;
+      if (target != null && !changesVault && entry.parent != target) {
+        entry.file.move(entry, target);
       }
 
       final typedTitle = _titleController.text.trim();
@@ -534,6 +556,11 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
         KdbxKey('Network'),
         PlainValue(_selectedNetwork),
       );
+      if (_cardType.isEmpty) {
+        entry.removeString(KdbxKey('CardType'));
+      } else {
+        entry.setString(KdbxKey('CardType'), PlainValue(_cardType));
+      }
 
       // Save visual properties
       entry.setString(
@@ -596,7 +623,17 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
       KeyNestItemTypeHelper.upgradeEntrySensitiveFields(entry);
       entry.times.lastModificationTime.set(DateTime.now().toUtc());
 
-      await kdbxBloc.saveFile(entry.file);
+      final KdbxEntry savedEntry;
+      if (changesVault) {
+        savedEntry = await KeyNestItemTypeHelper.moveEntryToGroup(
+          sourceEntry: entry,
+          targetGroup: target,
+          kdbxBloc: kdbxBloc,
+        );
+      } else {
+        await kdbxBloc.saveFile(entry.file);
+        savedEntry = entry;
+      }
       _createdEntry = null;
       _didCompleteSave = true;
       _isDirty = false;
@@ -611,9 +648,9 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
             ),
           );
         if (widget.existingEntry == null && widget.onSaved != null) {
-          widget.onSaved!(entry);
+          widget.onSaved!(savedEntry);
         } else {
-          Navigator.of(context).pop();
+          Navigator.of(context).pop(savedEntry);
         }
       }
     } catch (e) {
@@ -980,7 +1017,7 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
                     initialGroup: _selectedGroup,
                   );
                   if (dest != null && mounted) {
-                    setState(() {
+                    _change(() {
                       _selectedFile = dest.file;
                       _selectedGroup = dest.group;
                     });
@@ -1282,15 +1319,37 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
                 return KeyNestFilterChip(
                   label: net,
                   selected: isSelected,
-                  onClick: () => setState(() => _selectedNetwork = net),
+                  onClick: () => _change(() => _selectedNetwork = net),
                 );
               }).toList(),
             ),
             const SizedBox(height: 20),
 
+            _SectionLabel(title: 'Card type'),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final type in {
+                  ..._cardTypes,
+                  if (_cardType.isNotEmpty) _cardType,
+                })
+                  KeyNestFilterChip(
+                    label: type,
+                    selected: _cardType == type,
+                    onClick: () => _change(
+                      () => _cardType = _cardType == type ? '' : type,
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 20),
+
             KeyNestCustomFieldsEditor(
               fields: _customFields,
-              onChange: setState,
+              reservedKeys: AddPaymentCardScreen.systemKeys,
+              onChange: _change,
             ),
             const SizedBox(height: 16),
 
@@ -1308,7 +1367,7 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
                   final isSelected = _selectedColor == col;
                   return GestureDetector(
                     onTap: () {
-                      setState(() {
+                      _change(() {
                         _selectedColor = col;
                         _secondaryColor =
                             Color.lerp(col, Colors.black, 0.3) ?? col;
@@ -1362,7 +1421,7 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
                       _secondaryColor.toARGB32() == col.toARGB32();
                   return GestureDetector(
                     onTap: () {
-                      setState(() {
+                      _change(() {
                         _secondaryColor = col;
                       });
                     },
@@ -1415,7 +1474,7 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
                     return 'Vertical';
                 }
               },
-              onSelected: (val) => setState(() => _gradientDirection = val),
+              onSelected: (val) => _change(() => _gradientDirection = val),
             ),
             const SizedBox(height: 20),
 
@@ -1435,7 +1494,7 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
                     return 'Plastic';
                 }
               },
-              onSelected: (val) => setState(() => _finish = val),
+              onSelected: (val) => _change(() => _finish = val),
             ),
             const SizedBox(height: 20),
 
@@ -1447,7 +1506,7 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
               selectedValue: _orientation,
               labelBuilder: (o) =>
                   o == CardOrientation.landscape ? 'Landscape' : 'Portrait',
-              onSelected: (val) => setState(() => _orientation = val),
+              onSelected: (val) => _change(() => _orientation = val),
             ),
             const SizedBox(height: 20),
 
@@ -1467,7 +1526,7 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
                     return 'Right';
                 }
               },
-              onSelected: (val) => setState(() => _namePosition = val),
+              onSelected: (val) => _change(() => _namePosition = val),
             ),
             const SizedBox(height: 24),
 

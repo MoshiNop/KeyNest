@@ -217,10 +217,19 @@ class _CardDetailsScreenState extends State<CardDetailsScreen> {
             icon: const Icon(Icons.edit_outlined, size: 16),
             label: 'Edit',
             onClick: () async {
-              await Navigator.of(context).push(
+              final navigator = Navigator.of(context);
+              final saved = await navigator.push(
                 AddPaymentCardScreen.route(existingEntry: widget.entry),
               );
-              if (mounted) {
+              if (!mounted) {
+                return;
+              }
+              if (saved != null && saved != widget.entry) {
+                // Moved to another vault: this entry no longer exists.
+                await navigator.pushReplacement(
+                  CardDetailsScreen.route(entry: saved),
+                );
+              } else {
                 setState(() {});
               }
             },
@@ -412,6 +421,9 @@ class _CardDetailsScreenState extends State<CardDetailsScreen> {
                   onToggleMask: () => setState(() => _showPin = !_showPin),
                   onCopy: () => _copyToClipboard('PIN', pin),
                 ),
+              if (entry.getString(KdbxKey('CardType'))?.getText()?.trim()
+                  case final type? when type.isNotEmpty)
+                KeyNestDetailField(label: 'Card type', value: type),
               if (network != 'Auto')
                 KeyNestDetailField(
                   label: 'Network',

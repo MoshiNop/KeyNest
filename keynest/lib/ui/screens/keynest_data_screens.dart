@@ -486,15 +486,11 @@ class _KeyNestManageCategoriesScreenState
   }
 
   Future<void> _onCreateCategory(KdbxFile file, KdbxBloc kdbxBloc) async {
-    final newCat = await KeyNestCategories.showCategoryEditorDialog(context);
+    final newCat = await KeyNestCategories.showCategoryEditorDialog(
+      context,
+      takenNames: _namesIn(file),
+    );
     if (newCat != null && newCat.name.isNotEmpty) {
-      final allCats = KeyNestCategoryService.getAllCategories(file);
-      if (allCats.any(
-        (c) => c.name.toLowerCase() == newCat.name.toLowerCase(),
-      )) {
-        _showMessage('Category "${newCat.name}" already exists.');
-        return;
-      }
       await KeyNestCategoryService.addCategory(
         file: file,
         kdbxBloc: kdbxBloc,
@@ -516,6 +512,7 @@ class _KeyNestManageCategoriesScreenState
     final updated = await KeyNestCategories.showCategoryEditorDialog(
       context,
       existing: category,
+      takenNames: _namesIn(file),
     );
     if (updated != null && updated.name.isNotEmpty) {
       await KeyNestCategoryService.updateCategory(
@@ -784,13 +781,15 @@ class _KeyNestManageCategoriesScreenState
                         )
                         .then((_) => setState(() {})),
                     actions: [
+                      if (!KeyNestCategoryService.isTypeCategory(cat.name))
                       IconButton(
                         icon: const Icon(Icons.edit_outlined, size: 18),
                         tooltip: 'Edit Category',
                         onPressed: () =>
                             _onEditCategory(currentFile, kdbxBloc, cat),
                       ),
-                      if (cat.isCustom)
+                      if (cat.isCustom &&
+                          !KeyNestCategoryService.isTypeCategory(cat.name))
                         IconButton(
                           icon: const Icon(
                             Icons.delete_outline_rounded,
@@ -814,6 +813,10 @@ class _KeyNestManageCategoriesScreenState
     );
   }
 }
+
+Set<String> _namesIn(KdbxFile file) => {
+  for (final c in KeyNestCategoryService.getAllCategories(file)) c.name,
+};
 
 /// Detailed inspection and organization screen for items in a specific category.
 class KeyNestCategoryDetailScreen extends StatefulWidget {
@@ -880,6 +883,7 @@ class _KeyNestCategoryDetailScreenState
     final updated = await KeyNestCategories.showCategoryEditorDialog(
       context,
       existing: _category,
+      takenNames: _namesIn(widget.file),
     );
     if (updated != null && updated.name.isNotEmpty) {
       await KeyNestCategoryService.updateCategory(
@@ -902,6 +906,7 @@ class _KeyNestCategoryDetailScreenState
       context,
       selectedCategory: _category.name,
       showAllOption: false,
+      file: widget.file,
     );
     if (targetCategory != null &&
         targetCategory.isNotEmpty &&
@@ -947,6 +952,7 @@ class _KeyNestCategoryDetailScreenState
         elevation: 0,
         backgroundColor: Colors.transparent,
         actions: [
+          if (!KeyNestCategoryService.isTypeCategory(_category.name))
           IconButton(
             icon: const Icon(Icons.edit_outlined),
             tooltip: 'Edit Category',

@@ -22,17 +22,20 @@ class KeyNestDestination {
 class KeyNestDestinationPickerSheet extends StatefulWidget {
   const KeyNestDestinationPickerSheet({
     super.key,
+    this.title = 'Select Save Destination',
     required this.initialFile,
     required this.initialGroup,
   });
 
   final KdbxFile initialFile;
   final KdbxGroup initialGroup;
+  final String title;
 
   static Future<KeyNestDestination?> show(
     BuildContext context, {
     KdbxFile? initialFile,
     KdbxGroup? initialGroup,
+    String title = 'Select Save Destination',
   }) {
     final bloc = context.read<KdbxBloc>();
     final files = bloc.openedFilesKdbx;
@@ -55,6 +58,7 @@ class KeyNestDestinationPickerSheet extends StatefulWidget {
               child: KeyNestDestinationPickerSheet(
                 initialFile: targetFile,
                 initialGroup: targetGroup,
+                title: title,
               ),
             ),
           ),
@@ -69,6 +73,7 @@ class KeyNestDestinationPickerSheet extends StatefulWidget {
       builder: (ctx) => KeyNestDestinationPickerSheet(
         initialFile: targetFile,
         initialGroup: targetGroup,
+        title: title,
       ),
     );
   }
@@ -206,7 +211,7 @@ class _KeyNestDestinationPickerSheetState
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Select Save Destination',
+                          widget.title,
                           style: theme.textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.bold,
                           ),

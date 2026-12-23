@@ -235,7 +235,7 @@ class _NotesTabState extends State<NotesTab> with WidgetsBindingObserver {
 
           // List of Notes or Empty State
           Expanded(
-            child: allNoteEntries.isEmpty && effectiveQuery.isEmpty
+            child: allNoteEntries.isEmpty && effectiveQuery.isEmpty && !scope.favoritesOnly
                 ? KeyNestEmptyState(
                     type: EmptyStateType.notes,
                     actionLabel: 'Add Note',

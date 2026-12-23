@@ -197,7 +197,9 @@ class _KeyNestHomeShellState extends State<KeyNestHomeShell>
         scope.getSelectedVault(kdbxBloc, t) ??
         kdbxBloc.openedFilesKdbx.firstOrNull;
     final activeFolder = (activeVault != null)
-        ? (scope.getCurrentFolder(kdbxBloc, t) ?? activeVault.body.rootGroup)
+        ? KeyNestItemTypeHelper.folderForNewItem(
+            scope.getCurrentFolder(kdbxBloc, t) ?? activeVault.body.rootGroup,
+          )
         : null;
 
     switch (_currentTabIndex) {
@@ -539,6 +541,7 @@ class _KeyNestHomeShellState extends State<KeyNestHomeShell>
                             _activatedTabs.contains(1)
                                 ? RecordsTab(
                                     selectedEntry: widget.selectedEntry,
+                                    onAddNewItem: widget.onAddNewItem,
                                     onEntrySelected:
                                         widget.onEntrySelected != null
                                         ? (entry) => _handleEntrySelected(

@@ -451,10 +451,8 @@ class KeyNestTopChipsBar extends StatelessWidget {
                       chipCtx,
                       selectedCategory: scope.selectedCategory,
                     );
-                    if (cat == null || cat == 'All') {
-                      scope.setSelectedCategory(null);
-                    } else {
-                      scope.setSelectedCategory(cat);
+                    if (cat != null) {
+                      scope.setSelectedCategory(cat == 'All' ? null : cat);
                     }
                   },
                 ),

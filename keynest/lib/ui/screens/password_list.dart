@@ -767,11 +767,28 @@ class _PasswordListContentState extends State<PasswordListContent>
     return visibleEntries.every((e) => _selectedEntries.contains(e.entry));
   }
 
+  /// Asks where the selected items should go, starting from where they are.
+  Future<KeyNestDestination?> _pickBulkDestination(String title) {
+    final files = {for (final e in _selectedEntries) e.file};
+    final folders = {for (final e in _selectedEntries) e.parent};
+    final file = files.length == 1 ? files.single : null;
+    final folder = folders.length == 1 ? folders.single : null;
+    return KeyNestDestinationPickerSheet.show(
+      context,
+      title: title,
+      initialFile: file,
+      initialGroup:
+          folder == null || KeyNestItemTypeHelper.isTrashOrRecycleBin(folder)
+          ? file?.body.rootGroup
+          : folder,
+    );
+  }
+
   Future<void> _handleBulkCopy() async {
     if (_selectedEntries.isEmpty) {
       return;
     }
-    final dest = await KeyNestDestinationPickerSheet.show(context);
+    final dest = await _pickBulkDestination('Copy to');
     if (dest == null || !mounted) {
       return;
     }
@@ -834,7 +851,7 @@ class _PasswordListContentState extends State<PasswordListContent>
     if (_selectedEntries.isEmpty) {
       return;
     }
-    final dest = await KeyNestDestinationPickerSheet.show(context);
+    final dest = await _pickBulkDestination('Move to');
     if (dest == null || !mounted) {
       return;
     }
@@ -2485,16 +2502,31 @@ class _PasswordListContentState extends State<PasswordListContent>
   void _cancelFilter() {
     setState(() {
       _filterQuery = null;
-      _filteredEntries = null;
-      _recomputeDisplayEntries();
       _isSearchExpanded = false;
       _filterTextEditingController.clear();
+      _updateAllEntries();
     });
+    if (KeyNestPlatform.isDesktopOrWeb) {
+      // The search field at the top of the window shows the same query.
+      KeyNestVaultScope.instance.setSearchQuery('');
+    }
   }
 
   int _updateFilterQuery(String newQuery) {
     // a text search replaces whatever the url matcher put on screen.
     _autofillMatchedByUrl = false;
+    if (newQuery.trim().isEmpty) {
+      setState(() {
+        _filterQuery = null;
+        _updateAllEntries();
+      });
+      return _displayEntries?.length ?? 0;
+    }
+    if (_filterQuery?.isEmpty ?? true) {
+      // A search covers subfolders, the plain list only the current folder.
+      _filterQuery = newQuery;
+      _updateAllEntries();
+    }
     final entries = PasswordListFilterIsolateRunner.filterEntries(
       widget.appData,
       _allEntries!,
@@ -3077,10 +3109,8 @@ class _PasswordListContentState extends State<PasswordListContent>
                         context,
                         selectedCategory: scope.selectedCategory,
                       );
-                      if (cat == null || cat == 'All') {
-                        scope.setSelectedCategory(null);
-                      } else {
-                        scope.setSelectedCategory(cat);
+                      if (cat != null) {
+                        scope.setSelectedCategory(cat == 'All' ? null : cat);
                       }
                     },
                   ),
@@ -3160,7 +3190,9 @@ class _PasswordListContentState extends State<PasswordListContent>
                   task: task,
                   child: ((_allEntries?.isEmpty ?? true) && subfolders.isEmpty)
                       ? withTrash(
-                          KeyNestEmptyState.secrets(
+                          isCurrentFolderTrash
+                          ? const KeyNestListMessage('Trash is empty.')
+                          : KeyNestEmptyState.secrets(
                           onAdd: () {
                             final entry = kdbxBloc.createEntry(
                               file: selectedVault,

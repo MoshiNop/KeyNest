@@ -12,15 +12,20 @@ class KeyNestCustomFieldsEditor extends StatelessWidget {
     super.key,
     required this.fields,
     required this.onChange,
+    this.reservedKeys = const {},
   });
 
   final List<CustomFieldModel> fields;
   final void Function(VoidCallback mutation) onChange;
 
+  /// Names the item itself uses. A custom field must not overwrite them.
+  final Set<String> reservedKeys;
+
   Future<void> _add(BuildContext context) async {
     final field = await KeyNestCustomFieldSheet.promptAddField(
       context,
-      existingKeys: fields.map((f) => f.key).toSet(),
+      existingKeys: {for (final f in fields) f.key},
+      reservedKeys: reservedKeys,
     );
     if (field != null && context.mounted) {
       onChange(() => fields.add(field));
@@ -31,6 +36,11 @@ class KeyNestCustomFieldsEditor extends StatelessWidget {
     final updated = await KeyNestCustomFieldSheet.promptAddField(
       context,
       existing: field,
+      existingKeys: {
+        for (final f in fields)
+          if (f != field) f.key,
+      },
+      reservedKeys: reservedKeys,
     );
     final index = fields.indexOf(field);
     if (updated != null && index >= 0 && context.mounted) {

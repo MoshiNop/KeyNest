@@ -79,8 +79,10 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
   KdbxGroup? _selectedGroup;
   KdbxEntry? _currentEntry;
 
-  static bool _isInternalMetadataKey(String key) {
-    const hidden = {
+  static bool _isInternalMetadataKey(String key) =>
+      _internalMetadataKeys.contains(key);
+
+  static const _internalMetadataKeys = {
       'Title',
       'Notes',
       'UserName',
@@ -101,8 +103,9 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
       'is_favorite',
       'IsFavorite',
     };
-    return hidden.contains(key);
-  }
+
+  /// Attachments to remove when the note is saved. Discarding keeps them.
+  final Set<KdbxKey> _removedAttachments = {};
 
   @override
   void initState() {
@@ -130,6 +133,7 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
 
   void _populateFromEntry() {
     final entry = _currentEntry;
+    _removedAttachments.clear();
     _selectedFile = entry?.file ?? widget.initialFile;
     _selectedGroup = entry?.parent ?? widget.initialGroup;
 
@@ -301,9 +305,12 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
       entry.history.add(historyClone);
     }
 
-    // Move folder if updated
-    if (!isNew && _selectedGroup != null && entry.parent != _selectedGroup) {
-      entry.file.move(entry, _selectedGroup!);
+    // Move folder if updated. A KDBX move only works within one file: changing
+    // the vault copies the finished note over once all fields are set.
+    final target = _selectedGroup;
+    final changesVault = target != null && target.file != entry.file;
+    if (!isNew && target != null && !changesVault && entry.parent != target) {
+      entry.file.move(entry, target);
     }
 
     entry.setString(KdbxKeyCommon.TITLE, PlainValue(title));
@@ -348,14 +355,28 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
       entry.customData['FieldType_${custom.key}'] = custom.kind.name;
     }
 
+    _removedAttachments
+      ..forEach(entry.removeBinary)
+      ..clear();
+
     KeyNestItemTypeHelper.upgradeEntrySensitiveFields(entry);
     entry.times.lastModificationTime.set(DateTime.now().toUtc());
 
     try {
-      await kdbxBloc.saveFile(entry.file);
+      final KdbxEntry savedEntry;
+      if (changesVault) {
+        savedEntry = await KeyNestItemTypeHelper.moveEntryToGroup(
+          sourceEntry: entry,
+          targetGroup: target,
+          kdbxBloc: kdbxBloc,
+        );
+      } else {
+        await kdbxBloc.saveFile(entry.file);
+        savedEntry = entry;
+      }
 
       if (mounted) {
-        _currentEntry = entry;
+        _currentEntry = savedEntry;
         _isDirty = false;
         ScaffoldMessenger.of(context)
           ..clearSnackBars()
@@ -368,7 +389,7 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
 
         if (widget.entry == null) {
           if (widget.onSaved != null) {
-            widget.onSaved!(entry);
+            widget.onSaved!(savedEntry);
           } else {
             // If this was a newly created note from FAB, pop back or show details
             Navigator.of(context).pop();
@@ -862,7 +883,11 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
     ThemeData theme,
   ) {
     final entry = _currentEntry;
-    final binaryEntries = entry?.binaryEntries.toList() ?? [];
+    final binaryEntries = [
+      if (entry != null)
+        for (final attachment in entry.binaryEntries)
+          if (!_removedAttachments.contains(attachment.key)) attachment,
+    ];
 
     return Center(
       child: ConstrainedBox(
@@ -918,6 +943,7 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
             ),
             KeyNestCustomFieldsEditor(
               fields: _customFields,
+              reservedKeys: _internalMetadataKeys,
               onChange: (mutation) => setState(() {
                 mutation();
                 _isDirty = true;
@@ -957,8 +983,10 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
                             ),
                           );
                           if (confirm == true && mounted) {
-                            entry!.removeBinary(attachment.key);
-                            setState(() => _isDirty = true);
+                            setState(() {
+                              _removedAttachments.add(attachment.key);
+                              _isDirty = true;
+                            });
                           }
                         },
                       ),

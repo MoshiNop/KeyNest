@@ -54,6 +54,21 @@ class _KeyNestPasswordHistorySheetState
   final Set<int> _revealedIndices = {};
   bool _isRestoring = false;
 
+  late final KeyNestItemType _type = KeyNestItemTypeHelper.getItemType(
+    widget.entry,
+  );
+
+  /// What the revisions of this item are about.
+  late final KdbxKey _field = _type == KeyNestItemType.note
+      ? KdbxKey('Notes')
+      : KdbxKeyCommon.PASSWORD;
+
+  String get _noun => switch (_type) {
+    KeyNestItemType.note => 'Note',
+    KeyNestItemType.card => 'Card Number',
+    _ => 'Password',
+  };
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -111,7 +126,7 @@ class _KeyNestPasswordHistorySheetState
                         ),
                         const SizedBox(width: 12),
                         Text(
-                          'Password History',
+                          '$_noun History',
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
@@ -146,14 +161,14 @@ class _KeyNestPasswordHistorySheetState
                               ),
                               const SizedBox(height: 16),
                               Text(
-                                'No Previous Passwords',
+                                'No Previous ${_noun}s',
                                 style: theme.textTheme.titleMedium?.copyWith(
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
                               const SizedBox(height: 8),
                               Text(
-                                'Previous versions are automatically archived whenever this entry\'s password is changed.',
+                                'Previous versions are kept whenever this item is changed.',
                                 textAlign: TextAlign.center,
                                 style: theme.textTheme.bodySmall?.copyWith(
                                   color: Colors.grey,
@@ -175,7 +190,7 @@ class _KeyNestPasswordHistorySheetState
                           final hEntry = historyList[index];
                           final pass =
                               hEntry
-                                  .getString(KdbxKeyCommon.PASSWORD)
+                                  .getString(_field)
                                   ?.getText() ??
                               '';
                           final modTime = hEntry.times.lastModificationTime
@@ -297,7 +312,7 @@ class _KeyNestPasswordHistorySheetState
                                           SecurityService.copySensitive(
                                             context,
                                             pass,
-                                            label: 'Historical Password',
+                                            label: 'Historical $_noun',
                                           );
                                         },
                                       ),
@@ -326,14 +341,16 @@ class _KeyNestPasswordHistorySheetState
                                         Icons.restore_rounded,
                                         size: 16,
                                       ),
-                                      label: const Text(
-                                        'Restore This Password',
-                                        style: TextStyle(
+                                      label: Text(
+                                        'Restore This $_noun',
+                                        style: const TextStyle(
                                           fontSize: 12,
                                           fontWeight: FontWeight.bold,
                                         ),
                                       ),
-                                      onPressed: _isRestoring
+                                      // Restoring nothing would only erase
+                                      // the current value.
+                                      onPressed: _isRestoring || pass.isEmpty
                                           ? null
                                           : () => _confirmRestore(pass),
                                     ),
@@ -356,9 +373,9 @@ class _KeyNestPasswordHistorySheetState
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Restore Password?'),
-        content: const Text(
-          'Your current password will be archived to history, and this version will be restored as the active password.',
+        title: Text('Restore $_noun?'),
+        content: Text(
+          'Your current ${_noun.toLowerCase()} will be archived to history, and this version will be restored in its place.',
         ),
         actions: [
           TextButton(
@@ -391,13 +408,24 @@ class _KeyNestPasswordHistorySheetState
         historyClone = entry.cloneInto(entry.parent!, toHistoryEntry: true);
         entry.history.add(historyClone);
       }
-      final previousPassword = entry.getString(KdbxKeyCommon.PASSWORD);
+      // A card stores its number twice.
+      final fields = [
+        _field,
+        if (_type == KeyNestItemType.card) KdbxKey('CardNumber'),
+      ];
+      final previous = {for (final f in fields) f: entry.getString(f)};
       final previousModTime = entry.times.lastModificationTime.get();
 
-      entry.setString(
-        KdbxKeyCommon.PASSWORD,
-        ProtectedValue.fromString(historicalPassword),
-      );
+      final isProtected =
+          _type != KeyNestItemType.note || previous[_field] is ProtectedValue;
+      for (final field in fields) {
+        entry.setString(
+          field,
+          isProtected
+              ? ProtectedValue.fromString(historicalPassword)
+              : PlainValue(historicalPassword),
+        );
+      }
       entry.times.lastModificationTime.set(DateTime.now().toUtc());
 
       try {
@@ -412,8 +440,8 @@ class _KeyNestPasswordHistorySheetState
           ScaffoldMessenger.of(context)
             ..clearSnackBars()
             ..showSnackBar(
-              const SnackBar(
-                content: Text('Password restored successfully!'),
+              SnackBar(
+                content: Text('$_noun restored successfully!'),
                 backgroundColor: KeyNestPalette.success,
               ),
             );
@@ -423,11 +451,13 @@ class _KeyNestPasswordHistorySheetState
         if (historyClone != null) {
           entry.history.remove(historyClone);
         }
-        if (previousPassword != null) {
-          entry.setString(KdbxKeyCommon.PASSWORD, previousPassword);
-        } else {
-          entry.removeString(KdbxKeyCommon.PASSWORD);
-        }
+        previous.forEach((field, value) {
+          if (value != null) {
+            entry.setString(field, value);
+          } else {
+            entry.removeString(field);
+          }
+        });
         if (previousModTime != null) {
           entry.times.lastModificationTime.set(previousModTime);
         }
@@ -436,7 +466,7 @@ class _KeyNestPasswordHistorySheetState
             ..clearSnackBars()
             ..showSnackBar(
               SnackBar(
-                content: Text('Failed to restore password: $e'),
+                content: Text('Failed to restore ${_noun.toLowerCase()}: $e'),
                 backgroundColor: Colors.redAccent,
               ),
             );

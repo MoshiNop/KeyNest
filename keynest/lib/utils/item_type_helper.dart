@@ -439,6 +439,11 @@ class KeyNestItemTypeHelper {
     return list;
   }
 
+  /// The folder to create an item in while [current] is shown. Nothing new
+  /// belongs in Trash, where "Empty Trash" would erase it.
+  static KdbxGroup? folderForNewItem(KdbxGroup? current) =>
+      isTrashOrRecycleBin(current) ? current!.file.body.rootGroup : current;
+
   /// Returns whether [entry] has been deleted or moved to trash.
   ///
   /// Computed directly (a short parent walk): a cache keyed on the direct

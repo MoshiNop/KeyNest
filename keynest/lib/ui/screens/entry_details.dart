@@ -54,6 +54,7 @@ import 'package:keynest/utils/otpauth.dart';
 import 'package:keynest/utils/password_generator.dart';
 import 'package:keynest/utils/path_utils.dart';
 import 'package:keynest/utils/platform.dart';
+import 'package:keynest/utils/totp_parser.dart';
 import 'package:logging/logging.dart';
 import 'package:mime/mime.dart';
 import 'package:open_file/open_file.dart';
@@ -105,6 +106,7 @@ class _EntrySnapshot {
     required this.tags,
     required this.customData,
     required this.lastModificationTime,
+    this.parent,
   });
 
   factory _EntrySnapshot.capture(KdbxEntry entry) {
@@ -130,6 +132,7 @@ class _EntrySnapshot {
       tags: entry.tags.get(),
       customData: customData,
       lastModificationTime: entry.times.lastModificationTime.get(),
+      parent: entry.parent,
     );
   }
 
@@ -140,6 +143,7 @@ class _EntrySnapshot {
   final String? tags;
   final Map<String, String> customData;
   final DateTime? lastModificationTime;
+  final KdbxGroup? parent;
 
   bool hasChangesFrom(KdbxEntry entry) {
     final currentStrings = <KdbxKey, StringValue>{};
@@ -206,6 +210,17 @@ class _EntrySnapshot {
     return hist;
   }
 
+  /// Moves [entry] back to the folder it was in. A new vault is a new entry.
+  void restoreFolder(KdbxEntry entry) {
+    final original = parent;
+    if (original != null &&
+        entry.parent != null &&
+        entry.parent != original &&
+        original.file == entry.file) {
+      entry.file.move(entry, original);
+    }
+  }
+
   void restore(KdbxEntry entry) {
     final currentKeys = entry.stringEntries.map((e) => e.key).toList();
     for (final k in currentKeys) {
@@ -265,7 +280,6 @@ class _EntryDetailsScreenState extends State<EntryDetailsScreen>
   @override
   bool get hasUnsavedChanges =>
       _isEditing &&
-      !_isSaved &&
       (isFormDirty || (_entrySnapshot?.hasChangesFrom(widget.entry) ?? false));
 
   @override
@@ -295,11 +309,22 @@ class _EntryDetailsScreenState extends State<EntryDetailsScreen>
     }
   }
 
+  /// Undoes everything done to the entry since editing started.
+  void _revertEdits() {
+    final snapshot = _entrySnapshot;
+    if (snapshot == null) {
+      return;
+    }
+    snapshot
+      ..restore(widget.entry)
+      ..restoreFolder(widget.entry);
+    _entrySnapshot = null;
+  }
+
   void _cancelEditing() {
     final kdbxBloc = context.read<KdbxBloc>();
     setState(() {
-      _entrySnapshot?.restore(widget.entry);
-      _entrySnapshot = null;
+      _revertEdits();
       _isEditing = false;
       isFormDirty = false;
       entryViewModel = EntryViewModel(widget.entry, kdbxBloc);
@@ -363,9 +388,8 @@ class _EntryDetailsScreenState extends State<EntryDetailsScreen>
 
   @override
   void dispose() {
-    if (_isEditing && !_isSaved && !_isNew) {
-      _entrySnapshot?.restore(widget.entry);
-      _entrySnapshot = null;
+    if (_isEditing && !_isNew) {
+      _revertEdits();
     }
     _cleanupUnsavedEntry();
     super.dispose();
@@ -529,7 +553,11 @@ class _EntryDetailsScreenState extends State<EntryDetailsScreen>
                   child: KeyNestActionPillButton(
                     icon: const Icon(Icons.close_rounded, size: 16),
                     label: 'Cancel',
-                    onClick: _cancelEditing,
+                    onClick: () async {
+                      if (await confirmDiscardChanges() && mounted) {
+                        _cancelEditing();
+                      }
+                    },
                   ),
                 ),
               )
@@ -540,9 +568,12 @@ class _EntryDetailsScreenState extends State<EntryDetailsScreen>
                   child: KeyNestActionPillButton(
                     icon: const Icon(Icons.close_rounded, size: 16),
                     label: 'Cancel',
-                    onClick: () {
-                      _cleanupUnsavedEntry();
-                      Navigator.of(context).pop(false);
+                    onClick: () async {
+                      final navigator = Navigator.of(context);
+                      if (await confirmDiscardChanges() && mounted) {
+                        _cleanupUnsavedEntry();
+                        navigator.pop(false);
+                      }
                     },
                   ),
                 ),
@@ -679,18 +710,8 @@ class _EntryDetailsScreenState extends State<EntryDetailsScreen>
             return;
           }
           final navigator = Navigator.of(context);
-          if (isFormDirty) {
-            final discard = await DialogUtils.showConfirmDialog(
-              context: context,
-              params: ConfirmDialogParams(
-                title: loc.unsavedChangesWarningTitle,
-                content: loc.unsavedChangesWarningBody,
-                positiveButtonText: loc.unsavedChangesDiscardActionLabel,
-              ),
-            );
-            if (!discard) {
-              return;
-            }
+          if (!await confirmDiscardChanges() || !mounted) {
+            return;
           }
           if (_isNew && !_isSaved) {
             _cleanupUnsavedEntry();
@@ -1335,16 +1356,34 @@ class _EntryDetailsState extends State<EntryDetails>
                       if (dest != null && mounted) {
                         final kdbxBloc = context.read<KdbxBloc>();
                         if (dest.file != entry.file) {
-                          final moved =
-                              await KeyNestItemTypeHelper.moveEntryToGroup(
-                                sourceEntry: entry,
-                                targetGroup: dest.group,
-                                kdbxBloc: kdbxBloc,
-                              );
+                          // Fields are only written to the entry when the form
+                          // is saved: take along what has been typed so far.
+                          Form.of(this.context).save();
+                          final isNew = widget.isNew;
+                          final KdbxEntry moved;
+                          if (isNew) {
+                            // Nothing has been stored yet, and cancelling must
+                            // not leave an empty item behind.
+                            moved =
+                                await KeyNestItemTypeHelper.copyEntryToGroup(
+                                  sourceEntry: entry,
+                                  targetGroup: dest.group,
+                                  saveImmediately: false,
+                                );
+                            entry.file.deletePermanently(entry);
+                          } else {
+                            moved =
+                                await KeyNestItemTypeHelper.moveEntryToGroup(
+                                  sourceEntry: entry,
+                                  targetGroup: dest.group,
+                                  kdbxBloc: kdbxBloc,
+                                );
+                          }
                           if (mounted) {
                             Navigator.of(context).pushReplacement(
                               EntryDetailsScreen.route(
                                 entry: moved,
+                                isNew: isNew,
                                 isEditing: true,
                               ),
                             );
@@ -1397,6 +1436,7 @@ class _EntryDetailsState extends State<EntryDetails>
                             context,
                             selectedCategory: currentCat,
                             showAllOption: false,
+                            file: entry.file,
                           );
                           if (selected != null &&
                               selected != currentCat &&
@@ -2855,6 +2895,17 @@ class _OtpEntryFieldState extends _EntryFieldState with WidgetsBindingObserver {
     bool isProtected = _isProtected;
     final formKey = GlobalKey<FormState>();
 
+    // Codes often come with their own settings; those win over the defaults.
+    void adoptSettingsOf(String text) {
+      final parsed = TotpQrData.parse(text);
+      if (parsed == null || !text.contains('=')) {
+        return;
+      }
+      digitsController.text = parsed.digits.toString();
+      periodController.text = parsed.period.toString();
+      selectedAlgorithm = parsed.algorithm.toUpperCase();
+    }
+
     try {
       final updated = await showDialog<bool>(
       context: context,
@@ -2882,6 +2933,13 @@ class _OtpEntryFieldState extends _EntryFieldState with WidgetsBindingObserver {
                   children: [
                     TextFormField(
                       controller: secretController,
+                      onChanged: (text) {
+                        if (text.trim().toLowerCase().startsWith(
+                          'otpauth://',
+                        )) {
+                          setDialogState(() => adoptSettingsOf(text));
+                        }
+                      },
                       decoration: InputDecoration(
                         labelText: 'Secret Key or otpauth:// URI',
                         filled: true,
@@ -2901,8 +2959,15 @@ class _OtpEntryFieldState extends _EntryFieldState with WidgetsBindingObserver {
                             if (barcodeResult case ScanResultValid(
                               barcode: final barcode,
                             )) {
+                              final text = barcode.text.trim();
+                              final isUri = text.toLowerCase().startsWith(
+                                'otpauth://',
+                              );
                               setDialogState(() {
-                                secretController.text = barcode.text;
+                                secretController.text = isUri
+                                    ? text
+                                    : (TotpQrData.parse(text)?.secret ?? text);
+                                adoptSettingsOf(text);
                               });
                             }
                           },
@@ -2970,6 +3035,7 @@ class _OtpEntryFieldState extends _EntryFieldState with WidgetsBindingObserver {
                     ),
                     const SizedBox(height: 12),
                     DropdownButtonFormField<String>(
+                      key: ValueKey(selectedAlgorithm),
                       initialValue:
                           [
                             'SHA1',
@@ -3074,7 +3140,8 @@ class _OtpEntryFieldState extends _EntryFieldState with WidgetsBindingObserver {
             ? ProtectedValue.fromString(finalUri)
             : PlainValue(finalUri);
         widget.entry.setString(widget.fieldKey, _fieldValue);
-        _updateOtp();
+        // The code of the old secret must not stay until the period ends.
+        _updateOtp(force: true);
       });
       widget.onChangedMetadata();
     }

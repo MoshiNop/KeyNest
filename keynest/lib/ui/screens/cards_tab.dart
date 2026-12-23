@@ -341,7 +341,7 @@ class _CardsTabState extends State<CardsTab> with WidgetsBindingObserver {
           Expanded(
             child:
                 allCardEntries.isEmpty &&
-                    effectiveQuery.isEmpty &&
+                    effectiveQuery.isEmpty && !scope.favoritesOnly &&
                     _cardTypeFilter == null
                 ? KeyNestEmptyState(
                     type: EmptyStateType.cards,

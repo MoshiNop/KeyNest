@@ -353,11 +353,50 @@ class KeyNestCustomFieldSheet extends StatelessWidget {
   }
 
   /// Prompts user to select a field type (if not provided) and enters field name and value.
+  /// A plain secret where the defaults apply, otherwise the full URI: digits,
+  /// period and algorithm are part of the code.
+  static String _storedTotp(TotpQrData? parsed, String raw) {
+    if (parsed == null) {
+      return raw;
+    }
+    final hasDefaults =
+        parsed.digits == 6 &&
+        parsed.period == 30 &&
+        parsed.algorithm.toUpperCase() == 'SHA1';
+    return hasDefaults ? parsed.secret : parsed.toOtpAuthUri();
+  }
+
+  /// Why [name] cannot be used for a field, or null when it can.
+  ///
+  /// KDBX field names ignore case, so "password" would replace "Password".
+  static String? fieldNameProblem(
+    String name, {
+    String? currentName,
+    Iterable<String> existingKeys = const [],
+    Iterable<String> reservedKeys = const [],
+  }) {
+    final key = KdbxKey(name);
+    if (name.isEmpty) {
+      return 'Field name cannot be empty';
+    }
+    if (currentName != null && KdbxKey(currentName) == key) {
+      return null;
+    }
+    if (reservedKeys.any((k) => KdbxKey(k) == key)) {
+      return '"$name" is used by the item itself. Choose another name.';
+    }
+    if (existingKeys.any((k) => KdbxKey(k) == key)) {
+      return 'Field "$name" already exists';
+    }
+    return null;
+  }
+
   static Future<CustomFieldModel?> promptAddField(
     BuildContext context, {
     CustomFieldKind? initialKind,
     CustomFieldModel? existing,
     Set<String>? existingKeys,
+    Set<String> reservedKeys = const {},
   }) async {
     CustomFieldKind? kind = initialKind ?? existing?.kind;
     if (kind == null) {
@@ -642,7 +681,7 @@ class KeyNestCustomFieldSheet extends StatelessWidget {
                                             final parsed = TotpQrData.parse(raw);
                                             setDialogState(() {
                                               valueController.text =
-                                                  parsed?.secret ?? raw;
+                                                  _storedTotp(parsed, raw);
                                             });
                                           }
                                         },
@@ -677,22 +716,17 @@ class KeyNestCustomFieldSheet extends StatelessWidget {
                                   ? existing!.key
                                   : 'Authenticator'))
                           : rawKeyName;
-                      if (keyName.isEmpty) {
-                        ScaffoldMessenger.of(ctx).showSnackBar(
-                          const SnackBar(
-                            content: Text('Field name cannot be empty'),
-                            duration: Duration(milliseconds: 1500),
-                          ),
-                        );
-                        return;
-                      }
-                      if (existing == null &&
-                          existingKeys != null &&
-                          existingKeys.contains(keyName)) {
+                      final problem = fieldNameProblem(
+                        keyName,
+                        currentName: existing?.key,
+                        existingKeys: existingKeys ?? const {},
+                        reservedKeys: reservedKeys,
+                      );
+                      if (problem != null) {
                         ScaffoldMessenger.of(ctx).showSnackBar(
                           SnackBar(
-                            content: Text('Field "$keyName" already exists'),
-                            duration: const Duration(milliseconds: 1500),
+                            content: Text(problem),
+                            duration: const Duration(milliseconds: 2500),
                           ),
                         );
                         return;

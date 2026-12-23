@@ -49,8 +49,10 @@ class MainAppScaffold extends StatelessWidget {
     final systemWideShortcuts = context.select<AppData, bool>(
       (appData) => appData.systemWideShortcuts,
     );
+    // By the shortest side: rotating a phone must not swap the navigator and
+    // with it throw away the open form.
     if (KeyNestPlatform.isDesktopOrWeb ||
-        MediaQuery.sizeOf(context).width >= Breakpoints.TABLET_WIDTH) {
+        MediaQuery.sizeOf(context).shortestSide >= Breakpoints.TABLET_WIDTH) {
       return KeyboardHandler(
         systemWideShortcuts: systemWideShortcuts,
         child: MainAppTabletScaffold(),
@@ -118,9 +120,27 @@ class _DetailPaneRouteObserver extends NavigatorObserver {
   _DetailPaneRouteObserver({required this.onPoppedToRoot});
   final VoidCallback onPoppedToRoot;
 
+  /// Pages on top of the empty state.
+  int depth = 0;
+
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    super.didPush(route, previousRoute);
+    if (!route.isFirst) {
+      depth++;
+    }
+  }
+
+  @override
+  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    super.didRemove(route, previousRoute);
+    depth--;
+  }
+
   @override
   void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
     super.didPop(route, previousRoute);
+    depth--;
     if (previousRoute?.isFirst == true) {
       onPoppedToRoot();
     }
@@ -129,6 +149,7 @@ class _DetailPaneRouteObserver extends NavigatorObserver {
 
 class _MainAppTabletScaffoldState extends State<MainAppTabletScaffold> {
   final GlobalKey<NavigatorState> _navigatorKey = GlobalKey();
+  final GlobalKey<NavigatorState> _masterNavigatorKey = GlobalKey();
   final GlobalKey _masterPaneKey = GlobalKey();
   final GlobalKey _detailPaneKey = GlobalKey();
   final TextEditingController _searchController = TextEditingController();
@@ -136,6 +157,10 @@ class _MainAppTabletScaffoldState extends State<MainAppTabletScaffold> {
   final List<KdbxEntry> _history = [];
   int _historyIndex = -1;
   KdbxEntry? _selectedEntry;
+
+  /// The selected entry was opened from Trash, so being in there does not mean
+  /// that it has just been deleted.
+  bool _isTrashedSelection = false;
   final ValueNotifier<double> _listPaneWidth = ValueNotifier(340);
   Map<int, int>? _sidebarCounts;
   String _lastSearchQuery = '';
@@ -155,13 +180,8 @@ class _MainAppTabletScaffoldState extends State<MainAppTabletScaffold> {
     super.initState();
     _detailPaneObserver = _DetailPaneRouteObserver(
       onPoppedToRoot: () {
-        if (mounted && _selectedEntry != null) {
-          setState(() {
-            _selectedEntry = null;
-            if (_historyIndex >= 0) {
-              _historyIndex = -1;
-            }
-          });
+        if (mounted) {
+          setState(() => _selectedEntry = null);
         }
       },
     );
@@ -195,22 +215,12 @@ class _MainAppTabletScaffoldState extends State<MainAppTabletScaffold> {
     _lastSearchQuery = q;
 
     if (_selectedEntry != null &&
-        (KeyNestItemTypeHelper.isEntryInTrash(_selectedEntry!) ||
+        ((!_isTrashedSelection &&
+                KeyNestItemTypeHelper.isEntryInTrash(_selectedEntry!)) ||
             _selectedEntry!.parent == null)) {
       _selectedEntry = null;
-      _history.removeWhere((e) =>
-          KeyNestItemTypeHelper.isEntryInTrash(e) || e.parent == null);
-      if (_historyIndex >= _history.length) {
-        _historyIndex = _history.length - 1;
-      }
-      _navigatorKey.currentState?.pushAndRemoveUntil(
-        MaterialPageRoute<void>(
-          builder: (context) => EmptyStateInitialRoute(
-            onAddNewItem: _handleAddNewItem,
-          ),
-        ),
-        (route) => route.isFirst,
-      );
+      _dropDeletedHistory();
+      _closeDetailPane();
     }
 
     if (mounted) {
@@ -218,12 +228,34 @@ class _MainAppTabletScaffoldState extends State<MainAppTabletScaffold> {
     }
   }
 
+  void _dropDeletedHistory() {
+    for (var i = _history.length - 1; i >= 0; i--) {
+      final entry = _history[i];
+      if (entry.parent == null || KeyNestItemTypeHelper.isEntryInTrash(entry)) {
+        _history.removeAt(i);
+        if (i <= _historyIndex) {
+          _historyIndex--;
+        }
+      }
+    }
+  }
+
+  void _closeDetailPane() {
+    _navigatorKey.currentState?.popUntil((route) => route.isFirst);
+  }
+
+  void _select(KdbxEntry? entry) {
+    _selectedEntry = entry;
+    _isTrashedSelection =
+        entry != null && KeyNestItemTypeHelper.isEntryInTrash(entry);
+  }
+
   Future<void> _navigateToEntry(
     KdbxEntry? entry, {
     bool isNew = false,
     bool checkUnsaved = true,
   }) async {
-    if (checkUnsaved && entry != _selectedEntry) {
+    if (checkUnsaved) {
       final canDiscard = await _confirmDiscardActiveDetailIfNeeded();
       if (!canDiscard || !mounted) {
         return;
@@ -239,9 +271,7 @@ class _MainAppTabletScaffoldState extends State<MainAppTabletScaffold> {
       _history.add(entry);
       _historyIndex = _history.length - 1;
     }
-    setState(() {
-      _selectedEntry = entry;
-    });
+    setState(() => _select(entry));
 
     if (entry != null) {
       _navigatorKey.currentState?.pushAndRemoveUntil(
@@ -249,101 +279,62 @@ class _MainAppTabletScaffoldState extends State<MainAppTabletScaffold> {
         (route) => route.isFirst,
       );
     } else {
-      _navigatorKey.currentState?.pushAndRemoveUntil(
-        MaterialPageRoute<void>(
-          builder: (context) => EmptyStateInitialRoute(
-            onAddNewItem: _handleAddNewItem,
-          ),
-        ),
-        (route) => route.isFirst,
-      );
+      _closeDetailPane();
     }
   }
 
   bool get _canGoBack {
     if (_isNarrowLayout) {
-      return Navigator.of(context).canPop() || _historyIndex > 0;
+      return Navigator.of(context).canPop();
     }
-    return (_navigatorKey.currentState?.canPop() ?? false) ||
-        _historyIndex > 0 ||
-        (_historyIndex == 0 && _selectedEntry != null);
+    return _detailPaneObserver.depth > 0 || _historyIndex >= 0;
   }
 
-  bool get _canGoForward {
-    return _historyIndex >= 0 && _historyIndex < _history.length - 1;
-  }
+  bool get _canGoForward =>
+      !_isNarrowLayout && _historyIndex < _history.length - 1;
 
   Future<void> _navigateBack() async {
     if (_isNarrowLayout) {
-      if (Navigator.of(context).canPop()) {
-        Navigator.of(context).pop();
-        if (mounted) {
-          setState(() => _selectedEntry = null);
-        }
-        return;
-      }
-    } else {
-      if (_navigatorKey.currentState?.canPop() ?? false) {
-        _navigatorKey.currentState!.pop();
-        if (mounted) {
-          setState(() {
-            _selectedEntry = null;
-            if (_historyIndex >= 0) {
-              _historyIndex = -1;
-            }
-          });
-        }
-        return;
-      }
+      // maybePop, so that a form can ask about unsaved changes.
+      await Navigator.of(context).maybePop();
+      return;
     }
-    if (_historyIndex > 0) {
-      final canDiscard = await _confirmDiscardActiveDetailIfNeeded();
-      if (!canDiscard || !mounted) {
-        return;
-      }
-      setState(() {
-        _historyIndex--;
-        _selectedEntry = _history[_historyIndex];
-      });
-      _navigatorKey.currentState?.pushAndRemoveUntil(
-        _routeForEntry(_selectedEntry!, false),
-        (route) => route.isFirst,
-      );
-    } else if (_historyIndex == 0 && _selectedEntry != null) {
-      final canDiscard = await _confirmDiscardActiveDetailIfNeeded();
-      if (!canDiscard || !mounted) {
-        return;
-      }
-      setState(() {
-        _historyIndex = -1;
-        _selectedEntry = null;
-      });
-      _navigatorKey.currentState?.pushAndRemoveUntil(
-        MaterialPageRoute<void>(
-          builder: (context) => EmptyStateInitialRoute(
-            onAddNewItem: _handleAddNewItem,
-          ),
-        ),
-        (route) => route.isFirst,
-      );
+    if (_detailPaneObserver.depth > 1) {
+      await _navigatorKey.currentState?.maybePop();
+      return;
     }
+    // With nothing selected, the entry at the index was closed or a form for
+    // a new item covers it: go back to it rather than past it.
+    await _goToHistory(
+      _selectedEntry == null ? _historyIndex : _historyIndex - 1,
+    );
   }
 
-  Future<void> _navigateForward() async {
-    if (_historyIndex < _history.length - 1) {
-      final canDiscard = await _confirmDiscardActiveDetailIfNeeded();
-      if (!canDiscard || !mounted) {
-        return;
-      }
-      setState(() {
-        _historyIndex++;
-        _selectedEntry = _history[_historyIndex];
-      });
-      _navigatorKey.currentState?.pushAndRemoveUntil(
-        _routeForEntry(_selectedEntry!, false),
-        (route) => route.isFirst,
-      );
+  Future<void> _navigateForward() => _goToHistory(_historyIndex + 1);
+
+  /// Shows the entry at [index] of the history, or the empty pane for -1.
+  Future<void> _goToHistory(int index) async {
+    if (index >= _history.length ||
+        !await _confirmDiscardActiveDetailIfNeeded() ||
+        !mounted) {
+      return;
     }
+    if (index < 0) {
+      setState(() {
+        _historyIndex = -1;
+        _select(null);
+      });
+      _closeDetailPane();
+      return;
+    }
+    setState(() {
+      _historyIndex = index;
+      _select(_history[index]);
+    });
+    await _navigatorKey.currentState?.pushAndRemoveUntil(
+      _routeForEntry(_history[index], false),
+      (route) => route.isFirst,
+    );
   }
 
   Future<void> _handleAddNewItem() async {
@@ -352,7 +343,9 @@ class _MainAppTabletScaffoldState extends State<MainAppTabletScaffold> {
     final activeVault = scope.getSelectedVault(kdbxBloc) ??
         kdbxBloc.openedFilesKdbx.firstOrNull;
     final activeFolder = (activeVault != null)
-        ? (scope.getCurrentFolder(kdbxBloc) ?? activeVault.body.rootGroup)
+        ? KeyNestItemTypeHelper.folderForNewItem(
+            scope.getCurrentFolder(kdbxBloc) ?? activeVault.body.rootGroup,
+          )
         : null;
 
     final currentTab = scope.activeTabIndex ?? _activeRailIndex;
@@ -632,7 +625,7 @@ class _MainAppTabletScaffoldState extends State<MainAppTabletScaffold> {
   void _onEntrySelected(KdbxEntry entry, EntrySelectionType type) {
     if (KeyNestPlatform.isDesktopOrWeb && _isNarrowLayout) {
       if (type == EntrySelectionType.passiveHighlight) {
-        setState(() => _selectedEntry = entry);
+        setState(() => _select(entry));
         return;
       }
       if (_historyIndex >= 0 && _historyIndex < _history.length - 1) {
@@ -640,7 +633,7 @@ class _MainAppTabletScaffoldState extends State<MainAppTabletScaffold> {
       }
       _history.add(entry);
       _historyIndex = _history.length - 1;
-      setState(() => _selectedEntry = entry);
+      setState(() => _select(entry));
       Navigator.of(context).push(
         _routeForEntry(entry, type == EntrySelectionType.newEntry),
       ).then((_) {
@@ -652,7 +645,12 @@ class _MainAppTabletScaffoldState extends State<MainAppTabletScaffold> {
     }
 
     if (type == EntrySelectionType.passiveHighlight) {
-      if (_selectedEntry != entry) {
+      // Highlighting a search result must not get in the way of an open form.
+      if (_selectedEntry != entry &&
+          KeyNestDetailPaneGuard.findActiveInSubtree(
+                _navigatorKey.currentContext,
+              ) ==
+              null) {
         _navigateToEntry(entry, isNew: false);
       }
       return;
@@ -865,7 +863,10 @@ class _MainAppTabletScaffoldState extends State<MainAppTabletScaffold> {
                       chipCtx,
                       selectedCategory: scope.selectedCategory,
                     );
-                    scope.setSelectedCategory(cat == 'All' ? null : cat);
+                    // Closing the menu without a choice keeps the filter.
+                    if (cat != null) {
+                      scope.setSelectedCategory(cat == 'All' ? null : cat);
+                    }
                   },
                 ),
               ),
@@ -1218,7 +1219,14 @@ class _MainAppTabletScaffoldState extends State<MainAppTabletScaffold> {
         children: <Widget>[
           SizedBox(
             width: 384,
-            child: Navigator(
+            child: NavigatorPopHandler(
+              onPopWithResult: (result) {
+                if (_detailPaneObserver.depth == 0) {
+                  _masterNavigatorKey.currentState?.maybePop(result);
+                }
+              },
+              child: Navigator(
+              key: _masterNavigatorKey,
               onGenerateRoute: (settings) {
                 assert(settings.name == Navigator.defaultRouteName);
                 return MaterialPageRoute<void>(
@@ -1232,10 +1240,20 @@ class _MainAppTabletScaffoldState extends State<MainAppTabletScaffold> {
                 );
               },
             ),
+            ),
           ),
           Expanded(
-            child: Navigator(
+            child: NavigatorPopHandler(
+              // The back button closes the open item before it goes up a
+              // folder or leaves the app.
+              onPopWithResult: (result) {
+                if (_detailPaneObserver.depth > 0) {
+                  _navigatorKey.currentState?.maybePop(result);
+                }
+              },
+              child: Navigator(
               key: _navigatorKey,
+              observers: [_detailPaneObserver],
               requestFocus: false,
               onGenerateRoute: (settings) {
                 assert(settings.name == Navigator.defaultRouteName);
@@ -1246,6 +1264,7 @@ class _MainAppTabletScaffoldState extends State<MainAppTabletScaffold> {
                   ),
                 );
               },
+            ),
             ),
           ),
         ],

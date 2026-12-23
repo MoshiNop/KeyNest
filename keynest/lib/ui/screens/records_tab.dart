@@ -22,7 +22,11 @@ class RecordsTab extends StatefulWidget {
     this.onCountChanged,
     this.onRegisterNavigationHandler,
     this.selectedEntry,
+    this.onAddNewItem,
   });
+
+  /// Desktop: opens the add form in the detail pane.
+  final VoidCallback? onAddNewItem;
 
   final void Function(KdbxEntry entry)? onEntrySelected;
   final void Function(int count)? onCountChanged;
@@ -242,11 +246,15 @@ class _RecordsTabState extends State<RecordsTab> with WidgetsBindingObserver {
           ),
 
           Expanded(
-            child: allRecordEntries.isEmpty && effectiveQuery.isEmpty
+            child: allRecordEntries.isEmpty && effectiveQuery.isEmpty && !scope.favoritesOnly
                 ? KeyNestEmptyState(
                     type: EmptyStateType.records,
                     actionLabel: 'Add Record',
                     onAction: () async {
+                      if (widget.onAddNewItem != null) {
+                        widget.onAddNewItem!();
+                        return;
+                      }
                       final result = await Navigator.of(context).push<dynamic>(
                         AddRecordCatalogScreen.route(
                           initialFile: scope.getSelectedVault(kdbxBloc) ??
