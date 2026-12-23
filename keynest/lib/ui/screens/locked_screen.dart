@@ -11,6 +11,7 @@ import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/ui/screens/main_app_scaffold.dart';
 import 'package:keynest/ui/screens/onboarding/onboarding.dart';
 import 'package:keynest/ui/screens/select_file_screen.dart';
+import 'package:keynest/ui/widgets/keynest_form_rows.dart';
 import 'package:keynest/ui/widgets/primary_button.dart';
 import 'package:keynest/utils/biometric_lifecycle_tracker.dart';
 import 'package:keynest/utils/platform.dart';
@@ -205,138 +206,105 @@ class _LockedScreenState extends State<LockedScreen> {
                 children: [
                   Expanded(
                     child: Center(
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 28,
-                        vertical: 16,
-                      ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          const SizedBox(height: 32),
-                          KeyNestEntrance(
-                            child: KeyNestShapeIcon(
-                            size: 112,
-                            shape: KeyNestShape.cookie,
-                            child: _isUnlocking
-                                ? const KeyNestLoader(size: 48)
-                                : Icon(
-                                    KeyNestSymbols.lock,
-                                    size: 48,
-                                    color: KeyNestHue.indigo.content(isDark),
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 24,
+                          vertical: 16,
+                        ),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            KeyNestEntrance(
+                              child: KeyNestShapeIcon(
+                                size: 124,
+                                shape: KeyNestShape.cookie,
+                                // Loader and padlock take up the same room, so
+                                // nothing jumps when one replaces the other.
+                                child: AnimatedSwitcher(
+                                  duration: KeyNestMotion.duration(
+                                    context,
+                                    KeyNestMotion.effects,
                                   ),
-                          ),
-                          ),
-                          const SizedBox(height: 28),
-                          Text(
-                            'KeyNest is locked',
-                            style: theme.textTheme.headlineSmall,
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            'Unlock to see your passwords and items.',
-                            textAlign: TextAlign.center,
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              color: KeyNestTokens.textSecondaryFor(isDark),
-                            ),
-                          ),
-                          if (_errorMessage != null) ...[
-                            const SizedBox(height: 20),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 16,
-                                vertical: 10,
-                              ),
-                              decoration: BoxDecoration(
-                                color:
-                                    (isDark
-                                            ? KeyNestTokens.darkErrorContainer
-                                            : KeyNestTokens.lightErrorContainer)
-                                        .withValues(alpha: 0.4),
-                                borderRadius: BorderRadius.circular(
-                                  KeyNestTokens.radiusCompact,
-                                ),
-                                border: Border.all(
-                                  color:
-                                      (isDark
-                                              ? KeyNestTokens.darkError
-                                              : KeyNestTokens.lightError)
-                                          .withValues(alpha: 0.4),
-                                  width: 1,
+                                  child: _isUnlocking
+                                      ? const KeyNestLoader(size: 44)
+                                      : Icon(
+                                          KeyNestSymbols.lock,
+                                          size: 48,
+                                          color: KeyNestHue.indigo.content(
+                                            isDark,
+                                          ),
+                                        ),
                                 ),
                               ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    KeyNestSymbols.error,
-                                    size: 18,
-                                    color: isDark
-                                        ? KeyNestTokens.darkError
-                                        : KeyNestTokens.lightError,
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Flexible(
-                                    child: Text(
-                                      _errorMessage!,
-                                      textAlign: TextAlign.center,
-                                      style: TextStyle(
-                                        color: isDark
-                                            ? KeyNestTokens.darkError
-                                            : KeyNestTokens.lightError,
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w500,
-                                      ),
-                                    ),
-                                  ),
-                                ],
+                            ),
+                            const SizedBox(height: 32),
+                            Text(
+                              'KeyNest is locked',
+                              textAlign: TextAlign.center,
+                              style: theme.textTheme.headlineMedium,
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              'Unlock to see your passwords and items.',
+                              textAlign: TextAlign.center,
+                              style: theme.textTheme.bodyLarge?.copyWith(
+                                color: KeyNestTokens.textSecondaryFor(isDark),
                               ),
                             ),
+                            if (_errorMessage != null) ...[
+                              const SizedBox(height: 24),
+                              KeyNestNotice(
+                                message: _errorMessage!,
+                                tone: KeyNestSemanticTone.error,
+                                isOnPane: true,
+                              ),
+                            ],
+                            SizedBox(height: _errorMessage == null ? 40 : 24),
+                            // Action buttons
+                            if (hasQuick) ...[
+                              SizedBox(
+                                width: double.infinity,
+                                child: PrimaryButton(
+                                  onPressed: _isUnlocking
+                                      ? null
+                                      : _attemptQuickUnlock,
+                                  icon: const Icon(
+                                    KeyNestSymbols.fingerprint,
+                                    size: 22,
+                                  ),
+                                  child: const Text('Unlock with Biometrics'),
+                                ),
+                              ),
+                              const SizedBox(height: 12),
+                              SizedBox(
+                                width: double.infinity,
+                                child: OutlinedButton.icon(
+                                  onPressed: _openMasterPassword,
+                                  icon: const Icon(
+                                    KeyNestSymbols.key,
+                                    size: 20,
+                                  ),
+                                  label: const Text('Enter Master Password'),
+                                ),
+                              ),
+                            ] else ...[
+                              SizedBox(
+                                width: double.infinity,
+                                child: PrimaryButton(
+                                  onPressed: _openMasterPassword,
+                                  icon: const Icon(KeyNestSymbols.lockOpen),
+                                  child: Text(loc.unlock),
+                                ),
+                              ),
+                            ],
                           ],
-                          const SizedBox(height: 36),
-                          // Action buttons
-                          if (hasQuick) ...[
-                            SizedBox(
-                              width: double.infinity,
-                              child: PrimaryButton(
-                                onPressed: _isUnlocking
-                                    ? null
-                                    : _attemptQuickUnlock,
-                                icon: const Icon(
-                                  KeyNestSymbols.fingerprint,
-                                  size: 24,
-                                ),
-                                child: const Text('Unlock with Biometrics'),
-                              ),
-                            ),
-                            const SizedBox(height: 12),
-                            SizedBox(
-                              width: double.infinity,
-                              height: KeyNestPlatform.isDesktopOrWeb ? 38 : 48,
-                              child: OutlinedButton.icon(
-                                onPressed: _openMasterPassword,
-                                icon: const Icon(KeyNestSymbols.key, size: 18),
-                                label: const Text('Enter Master Password'),
-                              ),
-                            ),
-                          ] else ...[
-                            SizedBox(
-                              width: double.infinity,
-                              child: PrimaryButton(
-                                onPressed: _openMasterPassword,
-                                icon: const Icon(KeyNestSymbols.lockOpen),
-                                child: Text(loc.unlock),
-                              ),
-                            ),
-                          ],
-                        ],
+                        ),
                       ),
-                    ),
                     ),
                   ),
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
+                    padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
                     child: Center(
                       child: TextButton(
                         onPressed: () async {

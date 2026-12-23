@@ -100,6 +100,11 @@ class GeneratePassword extends StatefulWidget {
 class _GeneratePasswordState extends State<GeneratePassword> {
   static final _zxcvbn = Zxcvbn();
 
+  /// Digits, ASCII symbols, everything else.
+  static final _characterRuns = RegExp(
+    '([0-9]+)|([!-/:-@\\[-`{-~]+)|[^0-9!-/:-@\\[-`{-~]+',
+  );
+
   static Map<String, CharacterSet> characterSets(AppLocalizations loc) => {
     loc.characterSetLowerCase: CharacterSet.alphabetAsciiLowerCase,
     loc.characterSetUpperCase: CharacterSet.alphabetAsciiUpperCase,
@@ -186,6 +191,24 @@ class _GeneratePasswordState extends State<GeneratePassword> {
     }
   }
 
+  /// Digits and symbols in colors of their own, as wherever a password is
+  /// revealed, so that O/0 and l/1 can be told apart.
+  TextSpan _passwordSpans(bool isDark) {
+    final digit = TextStyle(color: KeyNestTokens.primaryColorFor(isDark));
+    final symbol = TextStyle(color: KeyNestHue.coral.content(isDark));
+    return TextSpan(
+      children: [
+        for (final run in _characterRuns.allMatches(
+          _password ?? CharConstants.empty,
+        ))
+          TextSpan(
+            text: run[0],
+            style: run[1] != null ? digit : (run[2] != null ? symbol : null),
+          ),
+      ],
+    );
+  }
+
   Widget _doneButton({
     required bool isPrimary,
     required VoidCallback onPressed,
@@ -205,194 +228,230 @@ class _GeneratePasswordState extends State<GeneratePassword> {
     final loc = AppLocalizations.of(context);
     final theme = Theme.of(context);
 
+    final isDark = theme.brightness == Brightness.dark;
+
     return SingleChildScrollView(
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 16),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              child: KeyNestSurfaceCard(
-                padding: const EdgeInsets.all(18),
-                child: Column(
+            KeyNestSurfaceCard(
+              padding: const EdgeInsets.fromLTRB(20, 16, 12, 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // Room for two lines, so that the options stay where they are
+                  // while the length changes.
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 72),
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      heightFactor: 1,
+                      child: SelectableText.rich(
+                        _passwordSpans(isDark),
+                        style: theme.textTheme.headlineSmall?.copyWith(
+                          fontFamily: KeyNestTheme.monoFontFamily,
+                          fontWeight: FontWeight.w500,
+                          letterSpacing: 0,
+                          height: 1.5,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: PasswordStrengthDisplay(strength: _strength),
+                      ),
+                      const SizedBox(width: 12),
+                      IconButton(
+                        icon: const Icon(KeyNestSymbols.refresh, size: 22),
+                        tooltip: loc.generatePassword,
+                        onPressed: _generatePassword,
+                      ),
+                      if (!widget.showsCopyButton)
+                        IconButton(
+                          icon: const Icon(
+                            KeyNestSymbols.contentCopy,
+                            size: 22,
+                          ),
+                          tooltip: loc.shortcutCopyPassword,
+                          onPressed: _copy,
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 24),
+            KeyNestFieldGroup(
+              margin: EdgeInsets.zero,
+              children: [
+                Column(
+                  mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Expanded(
-                          child: SelectableText(
-                            _password ?? CharConstants.empty,
-                            style: theme.textTheme.headlineSmall?.copyWith(
-                              fontFamily: KeyNestTheme.monoFontFamily,
-                              fontWeight: FontWeight.w500,
-                              letterSpacing: 0.5,
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+                      child: Row(
+                        children: <Widget>[
+                          Text(loc.length, style: theme.textTheme.titleSmall),
+                          Expanded(
+                            child: SliderTheme(
+                              data: SliderTheme.of(context).copyWith(
+                                trackHeight: 4,
+                                thumbSize: const WidgetStatePropertyAll(
+                                  Size(4, 22),
+                                ),
+                              ),
+                              child: Slider(
+                                value: min(
+                                  _passwordLength!.toDouble(),
+                                  passwordLengthMax.toDouble(),
+                                ),
+                                min: passwordLengthMin.toDouble(),
+                                max: passwordLengthMax.toDouble(),
+                                divisions:
+                                    (passwordLengthMax - passwordLengthMin),
+                                label: _passwordLength.toString(),
+                                onChanged: (val) {
+                                  setState(() {
+                                    _passwordLength = val.round();
+                                    _generatePassword();
+                                    if (_passwordLength == passwordLengthMax &&
+                                        _passwordLengthCustom.text.isEmpty) {
+                                      _passwordLengthCustom.text =
+                                          passwordLengthMax.toString();
+                                    }
+                                  });
+                                },
+                              ),
                             ),
                           ),
-                        ),
-                        IconButton(
-                          icon: const Icon(KeyNestSymbols.refresh),
-                          tooltip: loc.generatePassword,
-                          onPressed: _generatePassword,
-                        ),
-                        if (!widget.showsCopyButton)
-                          IconButton(
-                            icon: const Icon(KeyNestSymbols.contentCopy),
-                            tooltip: loc.shortcutCopyPassword,
-                            onPressed: _copy,
+                          ConstrainedBox(
+                            constraints: const BoxConstraints(minWidth: 28),
+                            child: Text(
+                              _passwordLength.toString(),
+                              textAlign: TextAlign.end,
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
+                            ),
                           ),
-                      ],
+                        ],
+                      ),
                     ),
-                    const SizedBox(height: 12),
-                    PasswordStrengthDisplay(strength: _strength),
+                    SlideHideWidget(
+                      hide: _passwordLength! < passwordLengthMax.toDouble(),
+                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                      child: TextField(
+                        decoration: InputDecoration(
+                          labelText: loc.customLength,
+                          helperText: loc.customLengthHelperText(
+                            passwordLengthMax,
+                          ),
+                        ),
+                        controller: _passwordLengthCustom,
+                        keyboardType: const TextInputType.numberWithOptions(),
+                        inputFormatters: [
+                          FilteringTextInputFormatter.digitsOnly,
+                        ],
+                        onChanged: (value) {
+                          int.tryParse(value)?.let((number) {
+                            if (number > passwordLengthMax &&
+                                number <= passwordLengthCustomMax) {
+                              setState(() {
+                                _passwordLength = number;
+                                _generatePassword();
+                              });
+                            }
+                          });
+                        },
+                      ),
+                    ),
                   ],
                 ),
-              ),
-            ),
-            const SizedBox(height: 8),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: SimpleGridWidget(
-              children: _characterSets.entries.map<Widget>(
-                (entry) {
-                  final isSelected = _selectedCharacterSet.contains(
-                    entry.value,
-                  );
-                  final canDisable =
-                      !isSelected || _selectedCharacterSet.length > 1;
-                  return OptionToggleTile(
-                    label: entry.key,
-                    value: isSelected,
-                    onChanged: canDisable
-                        ? (val) {
-                            setState(() {
-                              if (val) {
-                                _selectedCharacterSet.add(entry.value);
-                              } else {
-                                if (_selectedCharacterSet.length > 1) {
-                                  _selectedCharacterSet.remove(entry.value);
-                                }
-                              }
-                              _generatePassword();
-                            });
-                          }
-                        : null,
-                  );
-                },
-              ).toList(),
-            ),
-            ),
-            const SizedBox(height: 8),
-            Row(
-              children: <Widget>[
-                const SizedBox(width: 16),
-                Text(loc.length),
-                Expanded(
-                  child: Slider(
-                    value: min(
-                      _passwordLength!.toDouble(),
-                      passwordLengthMax.toDouble(),
-                    ),
-                    min: passwordLengthMin.toDouble(),
-                    max: passwordLengthMax.toDouble(),
-                    divisions: (passwordLengthMax - passwordLengthMin),
-                    label: _passwordLength.toString(),
-                    onChanged: (val) {
-                      setState(() {
-                        _passwordLength = val.round();
-                        _generatePassword();
-                        if (_passwordLength == passwordLengthMax &&
-                            _passwordLengthCustom.text.isEmpty) {
-                          _passwordLengthCustom.text = passwordLengthMax
-                              .toString();
-                        }
-                      });
-                    },
-                  ),
-                ),
-                ConstrainedBox(
-                  constraints: const BoxConstraints(minWidth: 32),
-                  child: Text(
-                    _passwordLength.toString(),
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: LayoutBuilder(
+                    builder: (context, constraints) => SimpleGridWidget(
+                      columns:
+                          constraints.maxWidth <
+                              MediaQuery.textScalerOf(context).scale(330)
+                          ? 1
+                          : 2,
+                      children: _characterSets.entries.map<Widget>(
+                        (entry) {
+                          final isSelected = _selectedCharacterSet.contains(
+                            entry.value,
+                          );
+                          final canDisable =
+                              !isSelected || _selectedCharacterSet.length > 1;
+                          return OptionToggleTile(
+                            label: entry.key,
+                            value: isSelected,
+                            onChanged: canDisable
+                                ? (val) {
+                                    setState(() {
+                                      if (val) {
+                                        _selectedCharacterSet.add(entry.value);
+                                      } else {
+                                        if (_selectedCharacterSet.length > 1) {
+                                          _selectedCharacterSet.remove(
+                                            entry.value,
+                                          );
+                                        }
+                                      }
+                                      _generatePassword();
+                                    });
+                                  }
+                                : null,
+                          );
+                        },
+                      ).toList(),
                     ),
                   ),
                 ),
-                const SizedBox(width: 16),
               ],
-            ),
-            SlideHideWidget(
-              hide: _passwordLength! < passwordLengthMax.toDouble(),
-              child: Container(
-                alignment: Alignment.center,
-                padding: const EdgeInsets.only(bottom: 16),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 200),
-                  child: TextField(
-                    decoration: InputDecoration(
-                      border: const OutlineInputBorder(),
-                      isDense: true,
-                      labelText: loc.customLength,
-                      helperText: loc.customLengthHelperText(passwordLengthMax),
-                    ),
-                    controller: _passwordLengthCustom,
-                    keyboardType: const TextInputType.numberWithOptions(),
-                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    textAlign: TextAlign.right,
-                    onChanged: (value) {
-                      int.tryParse(value)?.let((number) {
-                        if (number > passwordLengthMax &&
-                            number <= passwordLengthCustomMax) {
-                          setState(() {
-                            _passwordLength = number;
-                            _generatePassword();
-                          });
-                        }
-                      });
-                    },
-                  ),
-                ),
-              ),
             ),
             ...?(widget.doneButtonOnPressed == null
                 ? null
                 : [
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 24),
                     if (widget.showsCopyButton)
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+                        padding: const EdgeInsets.only(bottom: 12),
                         child: PrimaryButton(
                           icon: const Icon(KeyNestSymbols.contentCopy),
                           onPressed: _copy,
                           child: Text(loc.shortcutCopyPassword),
                         ),
                       ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: _doneButton(
-                        isPrimary: !widget.showsCopyButton,
-                        onPressed: () {
-                          final appDataBloc = Provider.of<AppDataBloc>(
-                            context,
-                            listen: false,
-                          );
-                          appDataBloc.update(
-                            (b, appData) => b
-                              ..passwordGeneratorLength = _passwordLength
-                              ..passwordGeneratorCharacterSets.replace(
-                                _selectedCharacterSet
-                                    .where((s) => s != null)
-                                    .map<String>(
-                                      (set) =>
-                                          CharacterSet.characterSetIdFor(set),
-                                    ),
-                              ),
-                          );
-                          widget.doneButtonOnPressed!(_password);
-                        },
-                      ),
+                    _doneButton(
+                      isPrimary: !widget.showsCopyButton,
+                      onPressed: () {
+                        final appDataBloc = Provider.of<AppDataBloc>(
+                          context,
+                          listen: false,
+                        );
+                        appDataBloc.update(
+                          (b, appData) => b
+                            ..passwordGeneratorLength = _passwordLength
+                            ..passwordGeneratorCharacterSets.replace(
+                              _selectedCharacterSet
+                                  .where((s) => s != null)
+                                  .map<String>(
+                                    (set) =>
+                                        CharacterSet.characterSetIdFor(set),
+                                  ),
+                            ),
+                        );
+                        widget.doneButtonOnPressed!(_password);
+                      },
                     ),
                   ]),
           ],
@@ -454,62 +513,44 @@ class OptionToggleTile extends StatelessWidget {
     final enabled = onChanged != null;
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final content = value
-        ? KeyNestTokens.onSelection(isDark)
-        : KeyNestTokens.textSecondaryFor(isDark);
-    final radius = BorderRadius.circular(
-      value ? KeyNestTokens.radiusCard : KeyNestTokens.radiusCompact,
-    );
-    return Padding(
-      padding: const EdgeInsets.all(4),
-      child: Semantics(
-        checked: value,
-        enabled: enabled,
-        child: Opacity(
-          opacity: enabled ? 1 : 0.5,
-          child: AnimatedContainer(
-            duration: KeyNestMotion.duration(
-              context,
-              KeyNestMotion.spatialFast,
-            ),
-            curve: Curves.easeOutCubic,
-            constraints: const BoxConstraints(minHeight: 48),
-            decoration: BoxDecoration(
-              color: value
-                  ? KeyNestTokens.selection(isDark)
-                  : KeyNestTokens.segment(isDark),
-              borderRadius: radius,
-            ),
-            child: Material(
-              type: MaterialType.transparency,
-              child: InkWell(
-                onTap: enabled ? () => onChanged!(!value) : null,
-                borderRadius: radius,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 10,
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(
-                        value ? KeyNestSymbols.checkCircleFilled : KeyNestSymbols.circle,
-                        size: 20,
-                        color: content,
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          label,
-                          style: theme.textTheme.titleSmall?.copyWith(
-                            color: content,
-                          ),
-                        ),
-                      ),
-                    ],
+    return Semantics(
+      checked: value,
+      enabled: enabled,
+      child: InkWell(
+        onTap: enabled ? () => onChanged!(!value) : null,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: KeyNestPlatform.isDesktopOrWeb
+                ? 40
+                : KeyNestTokens.minTouchTarget,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: Row(
+              children: [
+                Icon(
+                  value
+                      ? KeyNestSymbols.checkCircleFilled
+                      : KeyNestSymbols.circle,
+                  size: 20,
+                  color: value
+                      ? theme.colorScheme.primary.withValues(
+                          alpha: enabled ? 1 : KeyNestTokens.disabledAlpha,
+                        )
+                      : KeyNestTokens.textTertiaryFor(isDark),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    label,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      color: value
+                          ? KeyNestTokens.textPrimaryFor(isDark)
+                          : KeyNestTokens.textSecondaryFor(isDark),
+                    ),
                   ),
                 ),
-              ),
+              ],
             ),
           ),
         ),

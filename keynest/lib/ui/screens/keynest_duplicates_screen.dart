@@ -7,6 +7,7 @@ import 'package:keynest/services/keynest_preferences_service.dart';
 import 'package:keynest/theme.dart';
 import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/ui/screens/entry_details.dart';
+import 'package:keynest/ui/widgets/keynest_form_rows.dart';
 import 'package:keynest/utils/dialog_utils.dart';
 import 'package:keynest/utils/duplicate_detector.dart';
 import 'package:keynest/utils/platform.dart';
@@ -104,25 +105,13 @@ class _KeyNestDuplicatesScreenState extends State<KeyNestDuplicatesScreen> {
   }
 
   void _showSnack(String message, {bool isError = false}) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     ScaffoldMessenger.of(context)
       ..clearSnackBars()
       ..showSnackBar(
-        SnackBar(
-          content: Text(
-            message,
-            style: const TextStyle(color: Colors.white),
-          ),
+        keyNestStatusSnackBar(
+          message,
+          isError: isError,
           duration: const Duration(milliseconds: 2000),
-          backgroundColor: isError
-              ? (isDark ? KeyNestPalette.errorContainerDark : KeyNestPalette.error)
-              : (isDark
-                    ? KeyNestPalette.successContainerDark
-                    : KeyNestPalette.success),
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-          ),
         ),
       );
   }
@@ -333,6 +322,9 @@ class _KeyNestDuplicatesScreenState extends State<KeyNestDuplicatesScreen> {
     }
 
     final clusters = _clusters;
+    final dangerText = OutlinedButton.styleFrom(
+      foregroundColor: theme.colorScheme.error,
+    );
 
     // Collect all duplicates across all clusters
     final allDuplicates = <KdbxEntry>[];
@@ -356,38 +348,40 @@ class _KeyNestDuplicatesScreenState extends State<KeyNestDuplicatesScreen> {
         title: openedFiles.length <= 1
             ? const Text('Find Duplicates')
             : DropdownButtonHideUnderline(
-                child: DropdownButton<KdbxFile>(
-                  value: activeFile,
-                  dropdownColor: isDark
-                      ? KeyNestPalette.cardDark
-                      : Colors.white,
-                  icon: const Icon(KeyNestSymbols.arrowDropDown),
-                  items: openedFiles.map((file) {
-                    final name = file.body.meta.databaseName.get()?.trim();
-                    final displayName = (name != null && name.isNotEmpty)
-                        ? name
-                        : 'Vault ${openedFiles.indexOf(file) + 1}';
-                    return DropdownMenuItem<KdbxFile>(
-                      value: file,
-                      child: Text(
-                        displayName,
-                        style: TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.bold,
-                          color: isDark ? Colors.white : Colors.black87,
+                // As wide as its text, but no wider than the bar leaves it.
+                child: IntrinsicWidth(
+                  child: DropdownButton<KdbxFile>(
+                    isExpanded: true,
+                    value: activeFile,
+                    dropdownColor: theme.popupMenuTheme.color,
+                    borderRadius: BorderRadius.circular(
+                      KeyNestTokens.radiusCompact,
+                    ),
+                    icon: const Icon(KeyNestSymbols.expandMore, size: 20),
+                    items: openedFiles.map((file) {
+                      final name = file.body.meta.databaseName.get()?.trim();
+                      final displayName = (name != null && name.isNotEmpty)
+                          ? name
+                          : 'Vault ${openedFiles.indexOf(file) + 1}';
+                      return DropdownMenuItem<KdbxFile>(
+                        value: file,
+                        child: Text(
+                          displayName,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.appBarTheme.titleTextStyle,
                         ),
-                      ),
-                    );
-                  }).toList(),
-                  onChanged: (file) {
-                    if (file != null && file != _selectedVaultFile) {
-                      setState(() {
-                        _selectedVaultFile = file;
-                        _selectedDuplicateUuids.clear();
-                      });
-                      _startScan(file);
-                    }
-                  },
+                      );
+                    }).toList(),
+                    onChanged: (file) {
+                      if (file != null && file != _selectedVaultFile) {
+                        setState(() {
+                          _selectedVaultFile = file;
+                          _selectedDuplicateUuids.clear();
+                        });
+                        _startScan(file);
+                      }
+                    },
+                  ),
                 ),
               ),
         elevation: 0,
@@ -413,10 +407,7 @@ class _KeyNestDuplicatesScreenState extends State<KeyNestDuplicatesScreen> {
               },
             ),
             IconButton(
-              icon: Icon(
-                KeyNestSymbols.deleteSweep,
-                color: Theme.of(context).colorScheme.error,
-              ),
+              icon: const Icon(KeyNestSymbols.deleteSweep),
               tooltip: 'Delete All Duplicates',
               onPressed: () => _deleteDuplicatesBatch(
                 allDuplicates,
@@ -442,57 +433,44 @@ class _KeyNestDuplicatesScreenState extends State<KeyNestDuplicatesScreen> {
                 MediaQuery.of(context).padding.bottom + 12,
               ),
               decoration: BoxDecoration(
-                color: isDark ? KeyNestPalette.cardDark : Colors.white,
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.1),
-                    blurRadius: 10,
-                    offset: const Offset(0, -2),
-                  ),
-                ],
+                color: KeyNestTokens.segment(isDark),
+                border: Border(
+                  top: BorderSide(color: KeyNestTokens.hairline(isDark)),
+                ),
               ),
-              child: Row(
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color:
-                          (isDark
-                                  ? KeyNestPalette.primaryDark
-                                  : KeyNestPalette.primary)
-                              .withValues(alpha: isDark ? 0.20 : 0.12),
-                      borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                    ),
-                    child: Text(
-                      '${selectedEntries.length} selected',
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 13,
-                        color: isDark
-                            ? KeyNestPalette.primaryDark
-                            : KeyNestPalette.primary,
+                  Text(
+                    '${selectedEntries.length} selected',
+                    style: theme.textTheme.titleSmall,
+                  ),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      TextButton(
+                        onPressed: () =>
+                            setState(_selectedDuplicateUuids.clear),
+                        child: const Text('Clear'),
                       ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  TextButton(
-                    onPressed: () => setState(_selectedDuplicateUuids.clear),
-                    child: const Text('Clear'),
-                  ),
-                  const Spacer(),
-                  FilledButton.icon(
-                    style: keyNestDangerButton,
-                    icon: const Icon(KeyNestSymbols.delete, size: 18),
-                    label: Text('Delete Selected (${selectedEntries.length})'),
-                    onPressed: () => _deleteDuplicatesBatch(
-                      selectedEntries,
-                      activeFile,
-                      title:
-                          'Delete ${selectedEntries.length} Selected Duplicates?',
-                    ),
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: FilledButton.icon(
+                          style: keyNestDangerButton,
+                          icon: const Icon(KeyNestSymbols.delete, size: 18),
+                          label: Text(
+                            'Delete Selected (${selectedEntries.length})',
+                          ),
+                          onPressed: () => _deleteDuplicatesBatch(
+                            selectedEntries,
+                            activeFile,
+                            title:
+                                'Delete ${selectedEntries.length} Selected Duplicates?',
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -507,16 +485,15 @@ class _KeyNestDuplicatesScreenState extends State<KeyNestDuplicatesScreen> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  KeyNestLoader(),
-                  const SizedBox(height: 16),
+                  const KeyNestLoader(),
+                  const SizedBox(height: 20),
                   Text(
                     _scanProgress > 0
                         ? 'Scanning vault for duplicates (${(_scanProgress * 100).toInt()}%)...'
                         : 'Scanning vault for duplicates...',
-                    style: TextStyle(
-                      color: isDark
-                          ? KeyNestPalette.textSecondaryDark
-                          : KeyNestPalette.textSecondaryLight,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: KeyNestTokens.textSecondaryFor(isDark),
                     ),
                   ),
                 ],
@@ -527,81 +504,41 @@ class _KeyNestDuplicatesScreenState extends State<KeyNestDuplicatesScreen> {
           : Column(
               children: [
                 if (_isScanning)
-                  LinearProgressIndicator(
-                    value: _scanProgress > 0 ? _scanProgress : null,
-                    minHeight: 2,
-                    backgroundColor: Colors.transparent,
-                    valueColor: AlwaysStoppedAnimation(
-                      isDark
-                          ? KeyNestPalette.primaryDark
-                          : KeyNestPalette.primary,
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+                    child: LinearProgressIndicator(
+                      value: _scanProgress > 0 ? _scanProgress : null,
+                      minHeight: 4,
+                      borderRadius: BorderRadius.circular(2),
                     ),
                   ),
                 Expanded(
                   child: ListView(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 20,
-                      vertical: 12,
-                    ),
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
                     children: [
-                      // Summary Banner with quick actions
-                      Container(
-                        padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          color: KeyNestPalette.warningColorFor(Theme.of(context).brightness == Brightness.dark).withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
-                          border: Border.all(
-                            color: KeyNestPalette.warningColorFor(Theme.of(context).brightness == Brightness.dark).withValues(
-                              alpha: 0.3,
-                            ),
-                          ),
-                        ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(6, 0, 6, 0),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Row(
-                              children: [
-                                Icon(
-                                  KeyNestSymbols.copyAll,
-                                  color: KeyNestPalette.warningColorFor(Theme.of(context).brightness == Brightness.dark),
-                                  size: 28,
-                                ),
-                                const SizedBox(width: 14),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        '${clusters.length} Duplicate Group${clusters.length > 1 ? 's' : ''} (${allDuplicates.length} Total Duplicates)',
-                                        style: const TextStyle(
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 15,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 2),
-                                      Text(
-                                        'Select duplicates to remove them in batch or delete all duplicates at once while preserving primary entries.',
-                                        style: TextStyle(
-                                          fontSize: 13,
-                                          color: isDark
-                                              ? KeyNestPalette.textSecondaryDark
-                                              : KeyNestPalette
-                                                    .textSecondaryLight,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
+                            Text(
+                              '${clusters.length} Duplicate Group${clusters.length > 1 ? 's' : ''} (${allDuplicates.length} Total Duplicates)',
+                              style: theme.textTheme.titleLarge,
                             ),
-                            const SizedBox(height: 14),
+                            const SizedBox(height: 4),
+                            Text(
+                              'Select duplicates to remove them in batch or delete all duplicates at once while preserving primary entries.',
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                color: KeyNestTokens.textSecondaryFor(isDark),
+                              ),
+                            ),
+                            const SizedBox(height: 16),
                             Wrap(
                               spacing: 8,
                               runSpacing: 8,
                               children: [
-                                FilledButton.icon(
-                                  style: keyNestDangerButton,
+                                OutlinedButton.icon(
+                                  style: dangerText,
                                   icon: const Icon(
                                     KeyNestSymbols.deleteSweep,
                                     size: 18,
@@ -618,16 +555,7 @@ class _KeyNestDuplicatesScreenState extends State<KeyNestDuplicatesScreen> {
                                 ),
                                 if (selectedEntries.isNotEmpty)
                                   OutlinedButton.icon(
-                                    style: OutlinedButton.styleFrom(
-                                      foregroundColor: Theme.of(context).colorScheme.error,
-                                      side: BorderSide(
-                                        color: Theme.of(context).colorScheme.error,
-                                      ),
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 14,
-                                        vertical: 10,
-                                      ),
-                                    ),
+                                    style: dangerText,
                                     icon: const Icon(
                                       KeyNestSymbols.delete,
                                       size: 18,
@@ -647,7 +575,7 @@ class _KeyNestDuplicatesScreenState extends State<KeyNestDuplicatesScreen> {
                           ],
                         ),
                       ),
-                      const SizedBox(height: 20),
+                      const SizedBox(height: 24),
 
                       // Clusters list
                       ...clusters.map((cluster) {
@@ -658,7 +586,6 @@ class _KeyNestDuplicatesScreenState extends State<KeyNestDuplicatesScreen> {
                           isDark: isDark,
                         );
                       }),
-                      const SizedBox(height: 48),
                     ],
                   ),
                 ),
@@ -683,364 +610,216 @@ class _KeyNestDuplicatesScreenState extends State<KeyNestDuplicatesScreen> {
     required KdbxFile file,
     required bool isDark,
   }) {
-    final textPrimary = isDark
-        ? KeyNestTokens.textPrimaryDark
-        : KeyNestTokens.textPrimaryLight;
-    final textSecondary = isDark
-        ? KeyNestTokens.textSecondaryDark
-        : KeyNestTokens.textSecondaryLight;
-
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
-      child: KeyNestSurfaceCard(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Reason Tag and Group Actions
-            LayoutBuilder(
-              builder: (context, constraints) {
-                final isNarrow = constraints.maxWidth < 330;
-                if (isNarrow) {
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: KeyNestPalette.warningColorFor(Theme.of(context).brightness == Brightness.dark).withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(KeyNestTokens.radiusPill),
-                        ),
-                        child: Text(
-                          cluster.reason,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
-                            color: KeyNestPalette.warningColorFor(Theme.of(context).brightness == Brightness.dark),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            '${cluster.duplicates.length + 1} items',
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: textSecondary,
-                            ),
-                          ),
-                          TextButton.icon(
-                            style: TextButton.styleFrom(
-                              foregroundColor: Theme.of(context).colorScheme.error,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 4,
-                              ),
-                              minimumSize: Size.zero,
-                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                            ),
-                            icon: const Icon(
-                              KeyNestSymbols.deleteSweep,
-                              size: 16,
-                            ),
-                            label: const Text(
-                              'Delete Group',
-                              style: TextStyle(fontSize: 11),
-                            ),
-                            onPressed: () => _deleteDuplicatesBatch(
-                              cluster.duplicates,
-                              file,
-                              title:
-                                  'Delete ${cluster.duplicates.length} Duplicates in Group?',
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  );
-                }
-                return Row(
+    final theme = Theme.of(context);
+    final secondary = KeyNestTokens.textSecondaryFor(isDark);
+    return KeyNestFieldGroup(
+      margin: const EdgeInsets.only(bottom: 16),
+      children: [
+        // What the entries have in common
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+          child: Row(
+            children: [
+              SizedBox(
+                width: 24,
+                child: Icon(
+                  KeyNestSymbols.copyAll,
+                  size: 20,
+                  color: KeyNestTokens.warningColorFor(isDark),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Flexible(
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: KeyNestPalette.warningColorFor(Theme.of(context).brightness == Brightness.dark).withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(KeyNestTokens.radiusPill),
-                        ),
-                        child: Text(
-                          cluster.reason,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
-                            color: KeyNestPalette.warningColorFor(Theme.of(context).brightness == Brightness.dark),
-                          ),
-                        ),
+                    Text(
+                      cluster.reason,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        color: KeyNestTokens.warningColorFor(isDark),
                       ),
                     ),
-                    const SizedBox(width: 8),
                     Text(
                       '${cluster.duplicates.length + 1} items',
-                      style: TextStyle(fontSize: 12, color: textSecondary),
-                    ),
-                    const SizedBox(width: 8),
-                    TextButton.icon(
-                      style: TextButton.styleFrom(
-                        foregroundColor: Theme.of(context).colorScheme.error,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 4,
-                        ),
-                        minimumSize: Size.zero,
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      ),
-                      icon: const Icon(KeyNestSymbols.deleteSweep, size: 16),
-                      label: const Text(
-                        'Delete Group',
-                        style: TextStyle(fontSize: 11),
-                      ),
-                      onPressed: () => _deleteDuplicatesBatch(
-                        cluster.duplicates,
-                        file,
-                        title:
-                            'Delete ${cluster.duplicates.length} Duplicates in Group?',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: secondary,
                       ),
                     ),
                   ],
-                );
-              },
-            ),
-            const SizedBox(height: 14),
-
-            // Primary Entry (Protected from deletion)
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: isDark
-                    ? KeyNestPalette.surfaceContainerDark
-                    : KeyNestPalette.bgLight,
-                borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                border: Border.all(
-                  color: isDark
-                      ? KeyNestPalette.entryBorderDark
-                      : KeyNestPalette.entryBorderLight,
                 ),
               ),
-              child: Row(
-                children: [
-                  Icon(
-                    KeyNestSymbols.starFilled,
-                    color: isDark
-                        ? KeyNestPalette.primaryDark
-                        : KeyNestPalette.lightIcon,
-                    size: 20,
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+              TextButton(
+                style: TextButton.styleFrom(
+                  foregroundColor: theme.colorScheme.error,
+                ),
+                child: const Text('Delete Group'),
+                onPressed: () => _deleteDuplicatesBatch(
+                  cluster.duplicates,
+                  file,
+                  title:
+                      'Delete ${cluster.duplicates.length} Duplicates in Group?',
+                ),
+              ),
+            ],
+          ),
+        ),
+
+        // Primary Entry (Protected from deletion)
+        _DuplicateRow(
+          leading: Icon(
+            KeyNestSymbols.starFilled,
+            color: theme.colorScheme.primary,
+            size: 20,
+          ),
+          entry: cluster.primaryEntry,
+          remark: 'Primary (Kept)',
+          actions: [
+            KeyNestRowAction(
+              icon: KeyNestSymbols.openInNew,
+              size: _actionSize,
+              tooltip: 'View Primary Item',
+              onPressed: () async {
+                await Navigator.of(context).push(
+                  EntryDetailsScreen.route(entry: cluster.primaryEntry),
+                );
+                // It may have been edited or deleted meanwhile.
+                final file = _scannedFile;
+                if (mounted && file != null) {
+                  await _startScan(file);
+                }
+              },
+            ),
+          ],
+        ),
+        for (final dup in cluster.duplicates)
+          _DuplicateRow(
+            isSelected: _selectedDuplicateUuids.contains(dup.uuid),
+            onTap: () => setState(() {
+              if (!_selectedDuplicateUuids.remove(dup.uuid)) {
+                _selectedDuplicateUuids.add(dup.uuid);
+              }
+            }),
+            leading: Checkbox(
+              value: _selectedDuplicateUuids.contains(dup.uuid),
+              visualDensity: VisualDensity.compact,
+              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              onChanged: (checked) {
+                setState(() {
+                  if (checked == true) {
+                    _selectedDuplicateUuids.add(dup.uuid);
+                  } else {
+                    _selectedDuplicateUuids.remove(dup.uuid);
+                  }
+                });
+              },
+            ),
+            entry: dup,
+            actions: [
+              KeyNestRowAction(
+                icon: KeyNestSymbols.mergeType,
+                size: _actionSize,
+                tooltip: 'Merge into Primary',
+                onPressed: () =>
+                    _mergeDuplicate(cluster.primaryEntry, dup, file),
+              ),
+              KeyNestRowAction(
+                icon: KeyNestSymbols.delete,
+                size: _actionSize,
+                tooltip: 'Delete Duplicate',
+                onPressed: () => _deleteDuplicate(dup, file),
+              ),
+            ],
+          ),
+      ],
+    );
+  }
+
+  static double get _actionSize =>
+      KeyNestPlatform.isDesktopOrWeb ? 32 : KeyNestTokens.minTouchTarget;
+}
+
+/// One entry of a duplicate group.
+class _DuplicateRow extends StatelessWidget {
+  const _DuplicateRow({
+    required this.leading,
+    required this.entry,
+    required this.actions,
+    this.remark,
+    this.isSelected = false,
+    this.onTap,
+  });
+
+  final Widget leading;
+  final KdbxEntry entry;
+  final List<Widget> actions;
+  final String? remark;
+  final bool isSelected;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final user = entry.getString(KdbxKeyCommon.USER_NAME)?.getText() ?? '';
+    return Material(
+      color: isSelected ? KeyNestTokens.selection(isDark) : Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+          child: Row(
+            children: [
+              SizedBox(
+                width: 24,
+                height: 40,
+                child: OverflowBox(
+                  maxWidth: 40,
+                  child: Center(child: leading),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Wrap(
+                      spacing: 8,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        Row(
-                          children: [
-                            Flexible(
-                              child: Text(
-                                cluster.primaryEntry.label ?? 'Untitled',
-                                style: TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  color: textPrimary,
-                                  fontSize: 14,
-                                ),
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                            const SizedBox(width: 6),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 6,
-                                vertical: 2,
-                              ),
-                              decoration: BoxDecoration(
-                                color:
-                                    (isDark
-                                            ? KeyNestPalette.primaryDark
-                                            : KeyNestPalette.primary)
-                                        .withValues(
-                                          alpha: isDark ? 0.20 : 0.12,
-                                        ),
-                                borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                              ),
-                              child: Text(
-                                'Primary (Kept)',
-                                style: TextStyle(
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.bold,
-                                  color: isDark
-                                      ? KeyNestPalette.primaryDark
-                                      : KeyNestPalette.primary,
-                                ),
-                              ),
-                            ),
-                          ],
+                        Text(
+                          entry.label ?? 'Untitled',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.titleSmall,
                         ),
-                        if (cluster.primaryEntry
-                                .getString(KdbxKeyCommon.USER_NAME)
-                                ?.getText()
-                                ?.isNotEmpty ==
-                            true)
+                        if (remark != null)
                           Text(
-                            cluster.primaryEntry
-                                    .getString(KdbxKeyCommon.USER_NAME)
-                                    ?.getText() ??
-                                '',
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: textSecondary,
+                            remark!,
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: theme.colorScheme.primary,
                             ),
                           ),
                       ],
                     ),
-                  ),
-                  IconButton(
-                    icon: const Icon(KeyNestSymbols.openInNew, size: 18),
-                    color: isDark
-                        ? KeyNestPalette.primaryDark
-                        : KeyNestPalette.primary,
-                    tooltip: 'View Primary Item',
-                    onPressed: () async {
-                      await Navigator.of(context).push(
-                        EntryDetailsScreen.route(entry: cluster.primaryEntry),
-                      );
-                      // It may have been edited or deleted meanwhile.
-                      final file = _scannedFile;
-                      if (mounted && file != null) {
-                        await _startScan(file);
-                      }
-                    },
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 12),
-
-            // Duplicates with individual checkboxes and action buttons
-            ...cluster.duplicates.map((dup) {
-              final isSelected = _selectedDuplicateUuids.contains(dup.uuid);
-              return Container(
-                margin: const EdgeInsets.only(bottom: 8),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 8,
-                ),
-                decoration: BoxDecoration(
-                  color: isSelected
-                      ? (isDark
-                                ? KeyNestPalette.primaryDark
-                                : KeyNestPalette.primary)
-                            .withValues(alpha: isDark ? 0.20 : 0.08)
-                      : (isDark ? KeyNestPalette.surfaceDark : Colors.white),
-                  borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                  border: Border.all(
-                    color: isSelected
-                        ? (isDark
-                              ? KeyNestPalette.primaryDark
-                              : KeyNestPalette.primary)
-                        : (isDark
-                              ? KeyNestPalette.entryBorderDark
-                              : KeyNestPalette.entryBorderLight),
-                  ),
-                ),
-                child: Row(
-                  children: [
-                    Checkbox(
-                      value: isSelected,
-                      activeColor: isDark
-                          ? KeyNestPalette.primaryDark
-                          : KeyNestPalette.primary,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                      ),
-                      onChanged: (checked) {
-                        setState(() {
-                          if (checked == true) {
-                            _selectedDuplicateUuids.add(dup.uuid);
-                          } else {
-                            _selectedDuplicateUuids.remove(dup.uuid);
-                          }
-                        });
-                      },
-                    ),
-                    const SizedBox(width: 4),
-                    Expanded(
-                      child: InkWell(
-                        onTap: () {
-                          setState(() {
-                            if (isSelected) {
-                              _selectedDuplicateUuids.remove(dup.uuid);
-                            } else {
-                              _selectedDuplicateUuids.add(dup.uuid);
-                            }
-                          });
-                        },
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              dup.label ?? 'Untitled',
-                              style: TextStyle(
-                                fontWeight: FontWeight.w600,
-                                color: textPrimary,
-                                fontSize: 14,
-                              ),
-                            ),
-                            if (dup
-                                    .getString(KdbxKeyCommon.USER_NAME)
-                                    ?.getText()
-                                    ?.isNotEmpty ==
-                                true)
-                              Text(
-                                dup
-                                        .getString(KdbxKeyCommon.USER_NAME)
-                                        ?.getText() ??
-                                    '',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: textSecondary,
-                                ),
-                              ),
-                          ],
+                    if (user.isNotEmpty)
+                      Text(
+                        user,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: isSelected
+                              ? KeyNestTokens.onSelection(isDark)
+                              : KeyNestTokens.textSecondaryFor(isDark),
                         ),
                       ),
-                    ),
-                    IconButton(
-                      icon: const Icon(KeyNestSymbols.mergeType, size: 18),
-                      color: KeyNestPalette.info,
-                      tooltip: 'Merge into Primary',
-                      onPressed: () =>
-                          _mergeDuplicate(cluster.primaryEntry, dup, file),
-                    ),
-                    IconButton(
-                      icon: const Icon(KeyNestSymbols.delete, size: 18),
-                      color: Theme.of(context).colorScheme.error,
-                      tooltip: 'Delete Duplicate',
-                      onPressed: () => _deleteDuplicate(dup, file),
-                    ),
                   ],
                 ),
-              );
-            }),
-          ],
+              ),
+              ...actions,
+            ],
+          ),
         ),
       ),
     );

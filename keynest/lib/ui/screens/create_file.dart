@@ -22,6 +22,7 @@ import 'package:keynest/theme.dart';
 import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/ui/screens/main_app_scaffold.dart';
 import 'package:keynest/ui/widgets/keynest_cloud_connect_modal.dart';
+import 'package:keynest/ui/widgets/keynest_form_rows.dart';
 import 'package:keynest/ui/widgets/keynest_key_file_creation_section.dart';
 import 'package:keynest/ui/widgets/password_input_field.dart';
 import 'package:keynest/ui/widgets/password_strength_display.dart';
@@ -67,6 +68,8 @@ class CreateFile extends StatefulWidget {
 
 class _CreateFileState extends State<CreateFile> with FutureTaskStateMixin {
   static final _zxcvbn = Zxcvbn();
+
+  static const _radioPadding = EdgeInsets.symmetric(horizontal: 8);
 
   final GlobalKey<FormState> _formKey = GlobalKey();
   final TextEditingController _databaseName = TextEditingController();
@@ -295,17 +298,11 @@ class _CreateFileState extends State<CreateFile> with FutureTaskStateMixin {
           ),
           child: SingleChildScrollView(
             padding: EdgeInsets.symmetric(
-              horizontal: KeyNestPlatform.isDesktopOrWeb ? 32 : 24,
-              vertical: KeyNestPlatform.isDesktopOrWeb ? 24 : 12,
+              horizontal: KeyNestPlatform.isDesktopOrWeb ? 24 : 16,
+              vertical: 24,
             ),
             child: Form(
               key: _formKey,
-              child: Theme(
-              data: theme.copyWith(
-                inputDecorationTheme: theme.inputDecorationTheme.copyWith(
-                  filled: true,
-                ),
-              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
@@ -314,7 +311,6 @@ class _CreateFileState extends State<CreateFile> with FutureTaskStateMixin {
                     decoration: InputDecoration(
                       labelText: loc.nameNewPasswordDatabase,
                       suffixText: '.kdbx', // NON-NLS
-                      filled: true,
                     ),
                     textInputAction: TextInputAction.next,
                     onFieldSubmitted: (val) => _passwordFocus.requestFocus(),
@@ -361,6 +357,8 @@ class _CreateFileState extends State<CreateFile> with FutureTaskStateMixin {
                     },
                   ),
                   const SizedBox(height: 12),
+                  PasswordStrengthDisplay(strength: _strength),
+                  const SizedBox(height: 16),
                   PasswordInputField(
                     labelText: 'Confirm Master Password',
                     controller: _confirmPassword,
@@ -378,68 +376,40 @@ class _CreateFileState extends State<CreateFile> with FutureTaskStateMixin {
                       return null;
                     },
                   ),
-                  const SizedBox(height: 8),
-                  PasswordStrengthDisplay(strength: _strength),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 12),
                   Text(
                     loc.masterPasswordDescription,
                     style: theme.textTheme.bodySmall?.copyWith(
-                      color: isDark
-                          ? KeyNestTokens.textSecondaryDark
-                          : KeyNestTokens.textSecondaryLight,
+                      color: KeyNestTokens.textSecondaryFor(isDark),
                     ),
                   ),
-                  const SizedBox(height: 14),
-
-                  // Key File Card
-                  KeyNestSurfaceCard(
-                    padding: const EdgeInsets.all(16),
-                    child: KeyNestKeyFileCreationSection(
-                      controller: _keyFileController,
-                      getVaultName: () => _databaseName.text,
-                    ),
-                  ),
-                  if (_biometricQuickUnlockSupported) ...[
-                    const SizedBox(height: 14),
-                    KeyNestCompactCard(
-                      child: Row(
-                        children: [
-                          KeyNestCompactIconTile(
-                            size: 36,
-                            child: const Icon(
-                              KeyNestSymbols.fingerprint,
-                              size: 20,
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Text(
-                              loc.saveMasterPasswordBiometric,
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ),
-                          Switch.adaptive(
-                            value: _biometricQuickUnlockActivated ?? false,
-                            onChanged: (value) => setState(() {
-                              _biometricQuickUnlockActivated = value;
-                            }),
-                          ),
-                        ],
+                  const SizedBox(height: 24),
+                  KeyNestFieldGroup(
+                    margin: EdgeInsets.zero,
+                    children: [
+                      KeyNestKeyFileCreationSection(
+                        controller: _keyFileController,
+                        getVaultName: () => _databaseName.text,
                       ),
-                    ),
-                  ],
-                  const SizedBox(height: 20),
-
+                      if (_biometricQuickUnlockSupported)
+                        KeyNestSwitchRow(
+                          icon: KeyNestSymbols.fingerprint,
+                          title: loc.saveMasterPasswordBiometric,
+                          value: _biometricQuickUnlockActivated ?? false,
+                          onChanged: (value) => setState(() {
+                            _biometricQuickUnlockActivated = value;
+                          }),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 24),
                   KeyNestFieldGroup(
                     title: 'Where to save it',
                     margin: EdgeInsets.zero,
                     children: [
                       Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 6),
-                        child:
-                        RadioGroup<_StorageLocationType>(
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        child: RadioGroup<_StorageLocationType>(
                           groupValue: _storageType,
                           onChanged: (val) {
                             if (val != null) {
@@ -471,31 +441,22 @@ class _CreateFileState extends State<CreateFile> with FutureTaskStateMixin {
                                       : (KeyNestPlatform.isDesktopOrWeb
                                             ? 'Documents, Desktop or any folder you choose'
                                             : 'Phone storage, Documents or SD card'),
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    color: _customPathLabel != null
-                                        ? (isDark
-                                              ? KeyNestPalette.primaryDark
-                                              : KeyNestPalette.primary)
-                                        : null,
-                                    fontWeight: _customPathLabel != null
-                                        ? FontWeight.w600
-                                        : FontWeight.normal,
-                                  ),
+                                  style: _customPathLabel != null
+                                      ? TextStyle(
+                                          color: theme.colorScheme.primary,
+                                        )
+                                      : null,
                                 ),
-                                contentPadding: const EdgeInsets.symmetric(horizontal: 8),
-                                activeColor: isDark
-                                    ? KeyNestPalette.primaryDark
-                                    : KeyNestPalette.primary,
+                                contentPadding: _radioPadding,
                               ),
                               if (_storageType ==
                                   _StorageLocationType.customPath) ...[
                                 Padding(
                                   padding: const EdgeInsets.only(
-                                    left: 48,
+                                    left: 52,
                                     right: 16,
-                                    top: 4,
-                                    bottom: 8,
+                                    top: 8,
+                                    bottom: 12,
                                   ),
                                   child: Column(
                                     crossAxisAlignment:
@@ -508,7 +469,6 @@ class _CreateFileState extends State<CreateFile> with FutureTaskStateMixin {
                                           hintText: KeyNestPlatform.isAndroid
                                               ? '/storage/emulated/0/Documents'
                                               : 'Enter folder path...',
-                                          isDense: true,
                                           prefixIcon: const Icon(
                                             KeyNestSymbols.folder,
                                             size: 20,
@@ -523,23 +483,19 @@ class _CreateFileState extends State<CreateFile> with FutureTaskStateMixin {
                                             onPressed: _pickCustomFileLocation,
                                           ),
                                         ),
-                                        style: const TextStyle(fontSize: 13),
                                       ),
-                                      const SizedBox(height: 8),
+                                      const SizedBox(height: 12),
                                       Wrap(
-                                        spacing: 6,
-                                        runSpacing: 4,
+                                        spacing: 8,
+                                        runSpacing: 8,
                                         children: [
                                           if (KeyNestPlatform.isAndroid) ...[
                                             ActionChip(
                                               avatar: const Icon(
                                                 KeyNestSymbols.description,
-                                                size: 14,
+                                                size: 18,
                                               ),
-                                              label: const Text(
-                                                'Documents',
-                                                style: TextStyle(fontSize: 11),
-                                              ),
+                                              label: const Text('Documents'),
                                               onPressed: () {
                                                 setState(() {
                                                   _customPathController.text =
@@ -550,11 +506,10 @@ class _CreateFileState extends State<CreateFile> with FutureTaskStateMixin {
                                             ActionChip(
                                               avatar: const Icon(
                                                 KeyNestSymbols.phoneAndroid,
-                                                size: 14,
+                                                size: 18,
                                               ),
                                               label: const Text(
                                                 'Phone Storage',
-                                                style: TextStyle(fontSize: 11),
                                               ),
                                               onPressed: () {
                                                 setState(() {
@@ -567,11 +522,10 @@ class _CreateFileState extends State<CreateFile> with FutureTaskStateMixin {
                                           ActionChip(
                                             avatar: const Icon(
                                               KeyNestSymbols.folderOpen,
-                                              size: 14,
+                                              size: 18,
                                             ),
                                             label: const Text(
                                               'Browse Filesystem',
-                                              style: TextStyle(fontSize: 11),
                                             ),
                                             onPressed: _pickCustomFileLocation,
                                           ),
@@ -588,12 +542,8 @@ class _CreateFileState extends State<CreateFile> with FutureTaskStateMixin {
                                 title: const Text('App storage'),
                                 subtitle: const Text(
                                   'Kept inside KeyNest, hidden from file managers',
-                                  style: TextStyle(fontSize: 12),
                                 ),
-                                contentPadding: const EdgeInsets.symmetric(horizontal: 8),
-                                activeColor: isDark
-                                    ? KeyNestPalette.primaryDark
-                                    : KeyNestPalette.primary,
+                                contentPadding: _radioPadding,
                               ),
 
                               // Option 4: Cloud Storage
@@ -607,31 +557,22 @@ class _CreateFileState extends State<CreateFile> with FutureTaskStateMixin {
                                     _cloudTarget != null
                                         ? 'Target: ${_cloudTarget!.provider.displayName}${_cloudTarget!.parent != null ? ' > ${_cloudTarget!.parent!.pathOrBaseName}' : ''}'
                                         : 'Dropbox, Google Drive, Nextcloud or WebDAV',
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color: _cloudTarget != null
-                                          ? (isDark
-                                                ? KeyNestPalette.primaryDark
-                                                : KeyNestPalette.primary)
-                                          : null,
-                                      fontWeight: _cloudTarget != null
-                                          ? FontWeight.w600
-                                          : FontWeight.normal,
-                                    ),
+                                    style: _cloudTarget != null
+                                        ? TextStyle(
+                                            color: theme.colorScheme.primary,
+                                          )
+                                        : null,
                                   ),
-                                  contentPadding: const EdgeInsets.symmetric(horizontal: 8),
-                                  activeColor: isDark
-                                      ? KeyNestPalette.primaryDark
-                                      : KeyNestPalette.primary,
+                                  contentPadding: _radioPadding,
                                 ),
                                 if (_storageType ==
                                     _StorageLocationType.cloudStorage) ...[
                                   Padding(
                                     padding: const EdgeInsets.only(
-                                      left: 48,
+                                      left: 52,
                                       right: 16,
-                                      top: 4,
-                                      bottom: 8,
+                                      top: 8,
+                                      bottom: 12,
                                     ),
                                     child: Wrap(
                                       spacing: 8,
@@ -650,7 +591,7 @@ class _CreateFileState extends State<CreateFile> with FutureTaskStateMixin {
                                               avatar: provider
                                                   .displayIcon
                                                   .iconData
-                                                  .widget(),
+                                                  .widget(size: 16),
                                               selected: isSelected,
                                               onSelected: (_) =>
                                                   _pickCloudLocation(provider),
@@ -669,25 +610,21 @@ class _CreateFileState extends State<CreateFile> with FutureTaskStateMixin {
                   ),
 
                   const SizedBox(height: 24),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: task != null
-                        ? KeyNestLoader()
-                        : PrimaryButton(
-                            onPressed: _submitCallback(),
-                            child: Text(loc.createDatabaseAction),
-                          ),
-                  ),
-                  const SizedBox(height: 32),
+                  if (task != null)
+                    const Center(child: KeyNestLoader())
+                  else
+                    PrimaryButton(
+                      onPressed: _submitCallback(),
+                      child: Text(loc.createDatabaseAction),
+                    ),
                 ],
               ),
             ),
           ),
         ),
       ),
-    ),
-  );
-}
+    );
+  }
 
   Future<void> _showFileExists(String path) async {
     final loc = AppLocalizations.of(context);

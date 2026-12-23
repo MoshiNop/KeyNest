@@ -12,7 +12,6 @@ import 'package:filesystem_picker/filesystem_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_async_utils/flutter_async_utils.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:kdbx/kdbx.dart';
 import 'package:keynest/bloc/analytics.dart';
 import 'package:keynest/bloc/app_data.dart';
@@ -45,6 +44,7 @@ import 'package:keynest/ui/screens/keynest_cloud_vault_browser_screen.dart';
 import 'package:keynest/ui/screens/main_app_scaffold.dart';
 import 'package:keynest/ui/widgets/keynest_cloud_connect_modal.dart';
 import 'package:keynest/ui/widgets/keynest_desktop_key_file_dialog.dart';
+import 'package:keynest/ui/widgets/keynest_form_rows.dart';
 import 'package:keynest/ui/widgets/keynest_progress_indicator.dart';
 import 'package:keynest/ui/widgets/keynest_settings_tile.dart';
 import 'package:keynest/ui/widgets/link_button.dart';
@@ -149,13 +149,14 @@ class ProgressOverlay extends StatelessWidget {
             firstChild: task == null
                 ? Container()
                 : Container(
-                    color: Colors.black12,
+                    color: Colors.black.withValues(
+                      alpha: theme.brightness == Brightness.dark ? 0.5 : 0.25,
+                    ),
                     child: Center(
                       child: Container(
+                        margin: const EdgeInsets.all(24),
                         decoration: BoxDecoration(
-                          color: theme.cardColor.withAlpha(
-                            250,
-                          ),
+                          color: theme.dialogTheme.backgroundColor,
                           borderRadius: BorderRadius.circular(
                             KeyNestTokens.radiusDialog,
                           ),
@@ -175,8 +176,12 @@ class ProgressOverlay extends StatelessWidget {
                                 ...?(value.progressLabel == null
                                     ? null
                                     : [
-                                        const SizedBox(height: 16),
-                                        Text(value.progressLabel!),
+                                        const SizedBox(height: 20),
+                                        Text(
+                                          value.progressLabel!,
+                                          textAlign: TextAlign.center,
+                                          style: theme.textTheme.titleSmall,
+                                        ),
                                       ]),
                               ],
                             );
@@ -352,13 +357,15 @@ class _SelectFileWidgetState extends State<SelectFileWidget>
             children: <Widget>[
               ...?(_showLinuxAppArmorMessage
                   ? [
-                      const SizedBox(height: 16),
-                      Text(
-                        loc.linuxAppArmorWarning,
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.bodySmall!.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: theme.colorScheme.error,
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 480),
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+                          child: KeyNestNotice(
+                            message: loc.linuxAppArmorWarning,
+                            tone: KeyNestSemanticTone.error,
+                            isOnPane: true,
+                          ),
                         ),
                       ),
                       LinkButton(
@@ -386,254 +393,269 @@ class _SelectFileWidgetState extends State<SelectFileWidget>
                       ),
                     ]
                   : null),
-              const SizedBox(height: 16),
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 480),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Center(
-                        child: KeyNestEntrance(
-                          child: Image.asset(
-                            'assets/images/logo_icon.png',
-                          width: 88,
-                          height: 88,
-                          filterQuality: FilterQuality.medium,
-                          ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                child: Column(
+                  children: [
+                    KeyNestEntrance(
+                      child: Image.asset(
+                        'assets/images/logo_icon.png',
+                        width: 80,
+                        height: 80,
+                        filterQuality: FilterQuality.medium,
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    Text(
+                      'KeyNest',
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.headlineMedium,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Open a KeePass (.kdbx) vault or create a new one.',
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: KeyNestTokens.textSecondaryFor(
+                          theme.brightness == Brightness.dark,
                         ),
                       ),
-                      const SizedBox(height: 14),
-                      Text(
-                        'KeyNest',
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.headlineSmall,
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'Open a KeePass (.kdbx) vault or create a new one.',
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: KeyNestTokens.textSecondaryFor(
-                            theme.brightness == Brightness.dark,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 24),
-                      KeyNestFieldGroup(
-                        margin: EdgeInsets.zero,
-                        children: [
-                          KeyNestSettingsTile(
-                            icon: KeyNestSymbols.folderOpen,
-                            title: loc.openLocalFile,
-                            subtitle: KeyNestPlatform.isDesktopOrWeb
-                                ? 'A .kdbx file on this computer'
-                                : 'A .kdbx file from phone storage or documents',
-                            onTap: () => _openLocalOrInternalFile(context),
-                          ),
-                          KeyNestSettingsTile(
-                            icon: KeyNestSymbols.add,
-                            title: loc.createNewFile,
-                            subtitle: KeyNestPlatform.isDesktopOrWeb
-                                ? 'A new encrypted database on your computer'
-                                : 'A new encrypted database on your device',
-                            onTap: () =>
-                                Navigator.of(context).push(CreateFile.route()),
-                          ),
-                          for (final cs
-                              in cloudStorageBloc.availableCloudStorage)
-                            KeyNestSettingsTile(
-                              icon: cs.displayIcon.iconData.widget(
-                                size: 18,
-                                color: KeyNestTokens.textSecondaryFor(
-                                  theme.brightness == Brightness.dark,
-                                ),
-                              ),
-                              title: cs.displayName,
-                              onTap: () => _loadFromCloudStorage(context, cs),
-                            ),
-                        ],
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
+              ),
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  const gap = SizedBox(width: 24, height: 24);
+                  final local = _buildLocalSources(context);
+                  final cloud = _buildCloudSources(context, cloudStorageBloc);
+                  final recent = _buildRecentVaults(
+                    context,
+                    appData,
+                    appDataBloc,
+                    cloudStorageBloc,
+                  );
+                  if (constraints.maxWidth < _twoColumnWidth) {
+                    return Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 480),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              local,
+                              gap,
+                              if (cloud != null) ...[cloud, gap],
+                              recent,
+                            ],
+                          ),
+                        ),
+                      ),
+                    );
+                  }
+                  return Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 880),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 24),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [local, gap, recent],
+                              ),
+                            ),
+                            if (cloud != null) ...[
+                              gap,
+                              Expanded(child: cloud),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ),
+                  );
+                },
               ),
               const SizedBox(height: 24),
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 480),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      const KeyNestSectionLabel('Recent vaults'),
-                      if (appData.previousFiles.isNotEmpty)
-                        Builder(
-                          builder: (context) {
-                            final validFiles = appData.previousFiles.reversed
-                                .where((f) {
-                                  if (f.sourceType ==
-                                      OpenedFilesSourceType.Local) {
-                                    if (f.filePickerIdentifier != null) {
-                                      return true;
-                                    }
-                                    return !_missingRecentFilePaths.contains(
-                                      f.sourcePath,
-                                    );
-                                  }
-                                  return true;
-                                })
-                                .take(5)
-                                .toList();
-                            if (validFiles.isEmpty) {
-                              return KeyNestSurfaceCard(
-                                padding: const EdgeInsets.all(20),
-                                child: Center(
-                                  child: Text(
-                                    loc.noFilesHaveBeenOpenYet,
-                                    style: theme.textTheme.bodyMedium?.copyWith(
-                                      color: theme.brightness == Brightness.dark
-                                          ? KeyNestPalette.textSecondaryDark
-                                          : KeyNestPalette.textSecondaryLight,
-                                    ),
-                                  ),
-                                ),
-                              );
-                            }
-                            return KeyNestFieldGroup(
-                              margin: EdgeInsets.zero,
-                              children: validFiles.map((f) {
-                                final source = f.toFileSource(cloudStorageBloc);
-                                return OpenedFileTile(
-                                  openedFile: source,
-                                  color: f.color,
-                                  onPressed: () =>
-                                      _loadAndGoToCredentials(source),
-                                  onLongPressed: () {
-                                    KeyNestBottomSheet.show<void>(
-                                      context: context,
-                                      builder: (ctx) => KeyNestBottomSheet(
-                                        child: Column(
-                                          mainAxisSize: MainAxisSize.min,
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Padding(
-                                              padding: const EdgeInsets.only(
-                                                left: 4,
-                                                bottom: 12,
-                                              ),
-                                              child: Text(
-                                                source.displayName,
-                                                style: theme
-                                                    .textTheme
-                                                    .titleMedium
-                                                    ?.copyWith(
-                                                      fontWeight:
-                                                          FontWeight.bold,
-                                                    ),
-                                              ),
-                                            ),
-                                            KeyNestCompactCard(
-                                              onClick: () async {
-                                                await appDataBloc.update((
-                                                  builder,
-                                                  data,
-                                                ) {
-                                                  builder.previousFiles.remove(
-                                                    f,
-                                                  );
-                                                });
-                                                KeyNestVaultScope.instance
-                                                    .clearVaultFromAllTabs(
-                                                      f.uuid,
-                                                    );
-                                                KeyNestVaultScope.instance
-                                                    .clearVaultFromAllTabs(
-                                                      f.name,
-                                                    );
-                                                KeyNestVaultScope.instance
-                                                    .clearVaultFromAllTabs(
-                                                      f.sourcePath,
-                                                    );
-                                                unawaited(
-                                                  DropboxSyncStateStore()
-                                                      .clearVaultSyncState(
-                                                        f.uuid,
-                                                      ),
-                                                );
-                                                unawaited(
-                                                  GoogleDriveSyncStateStore()
-                                                      .clearVaultSyncState(
-                                                        f.uuid,
-                                                      ),
-                                                );
-                                                Navigator.of(ctx).pop();
-                                              },
-                                              child: Row(
-                                                children: [
-                                                  KeyNestCompactIconTile(
-                                                    containerColor:
-                                                        KeyNestTokens
-                                                            .darkErrorContainer
-                                                            .withValues(
-                                                              alpha: 0.3,
-                                                            ),
-                                                    contentColor: KeyNestTokens
-                                                        .lightError,
-                                                    child: const Icon(
-                                                      Icons
-                                                          .remove_circle_outline_rounded,
-                                                      size: 20,
-                                                    ),
-                                                  ),
-                                                  const SizedBox(width: 14),
-                                                  Expanded(
-                                                    child: Text(
-                                                      loc.removerecentfile,
-                                                      style: const TextStyle(
-                                                        fontWeight:
-                                                            FontWeight.w600,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    );
-                                  },
-                                );
-                              }).toList(),
-                            );
-                          },
-                        )
-                      else
-                        KeyNestSurfaceCard(
-                          padding: const EdgeInsets.all(20),
-                          child: Center(
-                            child: Text(
-                              loc.noFilesHaveBeenOpenYet,
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                color: theme.brightness == Brightness.dark
-                                    ? KeyNestTokens.darkOnSurfaceVariant
-                                    : KeyNestTokens.lightOnSurfaceVariant,
-                              ),
-                            ),
-                          ),
-                        ),
-                      const SizedBox(height: 24),
-                    ],
-                  ),
-                ),
-              ),
             ],
           ),
         ),
       ),
+    );
+  }
+
+  static const _twoColumnWidth = 840.0;
+
+  Widget _buildLocalSources(BuildContext context) {
+    final loc = AppLocalizations.of(context);
+    return KeyNestFieldGroup(
+      title: KeyNestPlatform.isDesktopOrWeb
+          ? 'On this computer'
+          : 'On this device',
+      margin: EdgeInsets.zero,
+      children: [
+        KeyNestSettingsTile(
+          icon: KeyNestSymbols.folderOpen,
+          title: loc.openLocalFile,
+          subtitle: KeyNestPlatform.isDesktopOrWeb
+              ? 'A .kdbx file on this computer'
+              : 'A .kdbx file from phone storage or documents',
+          onTap: () => _openLocalOrInternalFile(context),
+        ),
+        KeyNestSettingsTile(
+          icon: KeyNestSymbols.add,
+          title: loc.createNewFile,
+          subtitle: KeyNestPlatform.isDesktopOrWeb
+              ? 'A new encrypted database on your computer'
+              : 'A new encrypted database on your device',
+          onTap: () => Navigator.of(context).push(CreateFile.route()),
+        ),
+      ],
+    );
+  }
+
+  /// Null if this build has no cloud storage.
+  Widget? _buildCloudSources(
+    BuildContext context,
+    CloudStorageBloc cloudStorageBloc,
+  ) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final providers = cloudStorageBloc.availableCloudStorage;
+    if (providers.isEmpty) {
+      return null;
+    }
+    return KeyNestFieldGroup(
+      title: 'Cloud storage',
+      margin: EdgeInsets.zero,
+      children: [
+        for (final cs in providers)
+          KeyNestSettingsTile(
+            icon: cs.displayIcon.iconData.widget(
+              size: 18,
+              color: switch (cs.displayIcon) {
+                FileSourceIcon.dropbox => KeyNestTokens.dropbox,
+                FileSourceIcon.googleDrive => KeyNestTokens.googleDrive,
+                FileSourceIcon.webDav => KeyNestTokens.webDav,
+                _ => KeyNestTokens.textSecondaryFor(isDark),
+              },
+            ),
+            iconBgColor: KeyNestTokens.hover(isDark),
+            title: cs.displayName,
+            onTap: () => _loadFromCloudStorage(context, cs),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildRecentVaults(
+    BuildContext context,
+    AppData appData,
+    AppDataBloc appDataBloc,
+    CloudStorageBloc cloudStorageBloc,
+  ) {
+    final loc = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final validFiles = appData.previousFiles.reversed
+        .where((f) {
+          if (f.sourceType == OpenedFilesSourceType.Local) {
+            if (f.filePickerIdentifier != null) {
+              return true;
+            }
+            return !_missingRecentFilePaths.contains(f.sourcePath);
+          }
+          return true;
+        })
+        .take(5)
+        .toList();
+    return KeyNestFieldGroup(
+      title: 'Recent vaults',
+      margin: EdgeInsets.zero,
+      children: [
+        if (validFiles.isEmpty)
+          Padding(
+            padding: const EdgeInsets.all(20),
+            child: Text(
+              loc.noFilesHaveBeenOpenYet,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: KeyNestTokens.textSecondaryFor(
+                  theme.brightness == Brightness.dark,
+                ),
+              ),
+            ),
+          ),
+        for (final f in validFiles)
+          _buildRecentVault(context, f, appDataBloc, cloudStorageBloc),
+      ],
+    );
+  }
+
+  Widget _buildRecentVault(
+    BuildContext context,
+    OpenedFile f,
+    AppDataBloc appDataBloc,
+    CloudStorageBloc cloudStorageBloc,
+  ) {
+    final loc = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final source = f.toFileSource(cloudStorageBloc);
+    return OpenedFileTile(
+      openedFile: source,
+      color: f.color,
+      onPressed: () => _loadAndGoToCredentials(source),
+      onLongPressed: () {
+        KeyNestBottomSheet.show<void>(
+          context: context,
+          builder: (ctx) => KeyNestBottomSheet(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(4, 0, 4, 16),
+                  child: Text(
+                    source.displayName,
+                    style: theme.textTheme.titleLarge,
+                  ),
+                ),
+                KeyNestFieldGroup(
+                  margin: EdgeInsets.zero,
+                  children: [
+                    KeyNestSettingsTile(
+                      icon: KeyNestSymbols.doNotDisturbOn,
+                      iconColor: theme.colorScheme.error,
+                      title: loc.removerecentfile,
+                      trailing: const SizedBox.shrink(),
+                      onTap: () async {
+                        await appDataBloc.update((builder, data) {
+                          builder.previousFiles.remove(f);
+                        });
+                        KeyNestVaultScope.instance
+                          ..clearVaultFromAllTabs(f.uuid)
+                          ..clearVaultFromAllTabs(f.name)
+                          ..clearVaultFromAllTabs(f.sourcePath);
+                        unawaited(
+                          DropboxSyncStateStore().clearVaultSyncState(f.uuid),
+                        );
+                        unawaited(
+                          GoogleDriveSyncStateStore().clearVaultSyncState(
+                            f.uuid,
+                          ),
+                        );
+                        Navigator.of(ctx).pop();
+                      },
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -848,36 +870,35 @@ class OpenFileBottomSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context);
-    return Padding(
-      padding: EdgeInsets.only(
-        top: 16,
-        bottom: MediaQuery.of(context).padding.bottom + 8,
+    return SingleChildScrollView(
+      padding: EdgeInsets.fromLTRB(
+        16,
+        24,
+        16,
+        MediaQuery.of(context).padding.bottom + 16,
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
+      child: KeyNestFieldGroup(
+        margin: EdgeInsets.zero,
         children: [
-          ListTile(
-            leading: const FaIcon(FontAwesomeIcons.hardDrive, size: 24),
-            title: Text(
-              loc.filePicker,
-              style: const TextStyle(fontWeight: FontWeight.w600),
-            ),
-            subtitle: Text(loc.filePickerSubtitle),
+          KeyNestSettingsTile(
+            icon: KeyNestSymbols.storage,
+            title: loc.filePicker,
+            subtitle: loc.filePickerSubtitle,
             onTap: () async {
               Navigator.of(context).pop();
               await openFilePickerWritable();
             },
           ),
-          ListTile(
-            leading: const ImageIcon(
-              AssetImage('assets/images/logo_mark.png'),
-              size: 24,
+          KeyNestSettingsTile(
+            icon: ImageIcon(
+              const AssetImage('assets/images/logo_mark.png'),
+              size: 22,
+              color: KeyNestHue.indigo.content(
+                Theme.of(context).brightness == Brightness.dark,
+              ),
             ),
-            title: Text(
-              loc.internalFile,
-              style: const TextStyle(fontWeight: FontWeight.w600),
-            ),
-            subtitle: Text(loc.internalFileSubtitle),
+            title: loc.internalFile,
+            subtitle: loc.internalFileSubtitle,
             onTap: () async {
               final navigator = Navigator.of(context);
               final parentContext = navigator.context;
@@ -948,12 +969,14 @@ class OpenedFileTile extends StatelessWidget {
       onLongPress: onLongPressed,
       onSecondaryTap: onLongPressed,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 9, 8, 9),
+        padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
         child: Row(
           children: <Widget>[
-            openedFile.displayIcon.iconData.widget(
-              size: 18,
-              color: color ?? KeyNestTokens.textSecondaryFor(isDark),
+            KeyNestCompactIconTile(
+              child: openedFile.displayIcon.iconData.widget(
+                size: 18,
+                color: color ?? KeyNestTokens.textSecondaryFor(isDark),
+              ),
             ),
             const SizedBox(width: 14),
             Expanded(
@@ -985,77 +1008,6 @@ class OpenedFileTile extends StatelessWidget {
               icon: KeyNestSymbols.moreVert,
               tooltip: 'Vault options',
               onPressed: onLongPressed,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class SelectFileActionChrome extends StatelessWidget {
-  const SelectFileActionChrome({
-    super.key,
-    this.backgroundColor,
-    required this.child,
-  });
-
-  final Widget child;
-  final Color? backgroundColor;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return ConstrainedBox(
-      constraints: const BoxConstraints(
-        minWidth: 120,
-        maxWidth: 120,
-        minHeight: 96,
-      ),
-      child: Material(
-        borderRadius: const BorderRadius.all(Radius.circular(8)),
-        color: backgroundColor ?? theme.primaryColor,
-        elevation: 4,
-        child: child,
-      ),
-    );
-  }
-}
-
-class SelectFileActionContent extends StatelessWidget {
-  const SelectFileActionContent({
-    super.key,
-    required this.icon,
-    required this.label,
-  });
-
-  final IconDataWrapperBase icon;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.all(8.0),
-      child: DefaultTextStyle(
-        style: theme.primaryTextTheme.bodyMedium!,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: <Widget>[
-            icon.widget(
-              color: theme.primaryTextTheme.bodyMedium!.color!.withValues(
-                alpha: 0.8,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              label,
-              textAlign: TextAlign.center,
-              style: theme.primaryTextTheme.bodyMedium!.copyWith(
-                letterSpacing: 0.9,
-              ),
-              strutStyle: const StrutStyle(leading: 0.2),
             ),
           ],
         ),
@@ -1112,7 +1064,7 @@ class _SelectUrlDialogState extends State<SelectUrlDialog> {
           validator: _parseUrl(loc),
           onSaved: _parseUrl(loc),
           decoration: InputDecoration(
-            icon: const Icon(KeyNestSymbols.cloudDownload),
+            prefixIcon: const Icon(KeyNestSymbols.cloudDownload, size: 20),
             labelText: loc.loadFromUrlEnterUrl,
             hintText: nonNls('https://'),
           ),
@@ -1127,7 +1079,7 @@ class _SelectUrlDialogState extends State<SelectUrlDialog> {
           },
           child: Text(loc.cancel),
         ),
-        TextButton(
+        FilledButton(
           onPressed: () {
             if (_formKey.currentState!.validate()) {
               _formKey.currentState!.save();
@@ -1340,7 +1292,7 @@ class _CredentialsScreenState extends State<CredentialsScreen> {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 420),
           child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
             child: Form(
               key: _formKey,
               child: Column(
@@ -1351,21 +1303,21 @@ class _CredentialsScreenState extends State<CredentialsScreen> {
                     child: KeyNestEntrance(
                       child: Image.asset(
                         'assets/images/logo_icon.png',
-                      width: 72,
-                      height: 72,
-                      filterQuality: FilterQuality.medium,
+                        width: 72,
+                        height: 72,
+                        filterQuality: FilterQuality.medium,
                       ),
                     ),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 20),
                   Text(
                     widget.kdbxFilePath.displayName,
                     textAlign: TextAlign.center,
-                    style: theme.textTheme.headlineSmall,
+                    style: theme.textTheme.headlineMedium,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: 4),
                   Text(
                     widget.kdbxFilePath.displayPath,
                     textAlign: TextAlign.center,
@@ -1375,7 +1327,7 @@ class _CredentialsScreenState extends State<CredentialsScreen> {
                     overflow: TextOverflow.ellipsis,
                     maxLines: 1,
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 32),
                   PasswordInputField(
                     controller: _controller,
                     focusNode: _passwordFocus,
@@ -1397,233 +1349,203 @@ class _CredentialsScreenState extends State<CredentialsScreen> {
                   ),
                   const SizedBox(height: 12),
                   if (_keyFileMissingNotice != null) ...[
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 8,
-                      ),
-                      margin: const EdgeInsets.only(bottom: 8),
-                      decoration: BoxDecoration(
-                        color: Colors.amber.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                        border: Border.all(
-                          color: Colors.amber.withValues(alpha: 0.3),
-                        ),
-                      ),
-                      child: Row(
-                        children: [
-                          const Icon(
-                            KeyNestSymbols.info,
-                            color: Colors.amber,
-                            size: 16,
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              _keyFileMissingNotice!,
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: isDark
-                                    ? Colors.amber.shade200
-                                    : Colors.amber.shade900,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
+                    KeyNestNotice(
+                      message: _keyFileMissingNotice!,
+                      tone: KeyNestSemanticTone.warning,
+                      icon: KeyNestSymbols.key,
+                      isOnPane: true,
                     ),
+                    const SizedBox(height: 12),
                   ],
-                  Builder(
-                    builder: (tileCtx) => KeyNestCompactCard(
-                      onClick: () async {
-                        _invalidPassword = null;
-                        _credentialErrorMessage = null;
-                        if (KeyNestPlatform.isDesktopOrWeb) {
-                          final result =
-                              await showDesktopKeyFileSelectionPopover(
-                            anchorContext: tileCtx,
-                            currentFileName: _keyFile?.displayName,
-                            currentFormatName: _keyFile?.formatName,
-                          );
-                          if (result != null && mounted) {
-                            setState(() {
-                              if (result.cleared) {
-                                _keyFile = null;
-                              } else if (result.bytes != null &&
-                                  result.name != null) {
-                                _keyFile = KeyFileFile(
-                                  XFile(
-                                    result.path ?? '',
-                                    name: result.name,
-                                    bytes: result.bytes,
-                                  ),
-                                  cachedBytes: result.bytes,
-                                  formatName: result.parsed?.displayName,
-                                );
-                                _keyFileMissingNotice = null;
-                              }
-                            });
-                          }
-                          return;
-                        }
-
-                        if (KeyNestPlatform.isIOS ||
-                            KeyNestPlatform.isAndroid) {
-                          final fileInfo =
-                              await FilePickerWritable().openFile((
-                            fileInfo,
-                            file,
-                          ) async {
-                            final bytes = await file.readAsBytes();
-                            if (!mounted) {
-                              return null;
-                            }
-                            try {
-                              final parsed = KeyNestKeyFile.parse(
-                                bytes,
-                                fileName: fileInfo.fileName,
-                              );
-                              final keyFile = KeyFileInfo(
-                                fileInfo: fileInfo,
-                                bytes: bytes,
-                                formatName: parsed.displayName,
-                              );
-                              setState(() {
-                                _keyFile = keyFile;
-                                _keyFileMissingNotice = null;
-                              });
-                            } on KeyFileValidationException catch (e) {
-                              if (mounted) {
-                                await DialogUtils.showSimpleAlertDialog(
-                                  context,
-                                  'Invalid Key File',
-                                  e.message,
-                                  routeAppend: 'invalidKeyFile',
-                                );
-                              }
-                              return null;
-                            }
-                            return fileInfo;
-                          });
-                          if (mounted && fileInfo == null && _keyFile == null) {
-                            setState(() => _keyFile = null);
-                          }
-                        }
-                      },
-                    child: Row(
-                      children: [
-                        KeyNestCompactIconTile(
-                          size: 36,
-                          child: FaIcon(
-                            _keyFile == null
-                                ? FontAwesomeIcons.folderOpen
-                                : FontAwesomeIcons.key,
-                            size: 16,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                _keyFile == null
-                                    ? loc.useKeyFile
-                                    : path.basename(_keyFile!.displayName!),
-                                style: theme.textTheme.bodyMedium?.copyWith(
-                                  fontWeight: _keyFile != null
-                                      ? FontWeight.bold
-                                      : FontWeight.normal,
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              if (_keyFile != null &&
-                                  _keyFile!.formatName != null) ...[
-                                const SizedBox(height: 2),
-                                Text(
-                                  _keyFile!.formatName!,
-                                  style: theme.textTheme.bodySmall?.copyWith(
-                                    fontSize: 11,
-                                    color: isDark
-                                        ? KeyNestTokens.textSecondaryDark
-                                        : KeyNestTokens.textSecondaryLight,
-                                  ),
-                                ),
-                              ],
-                            ],
-                          ),
-                        ),
-                        if (_keyFile != null)
-                          IconButton(
-                            icon: const Icon(KeyNestSymbols.close, size: 18),
-                            onPressed: () async {
-                              final ref = await KeyNestKeyFileStore.instance
-                                  .getReference(widget.kdbxFilePath.uuid);
-                              if (mounted) {
+                  KeyNestFieldGroup(
+                    margin: EdgeInsets.zero,
+                    children: [
+                      Builder(
+                        builder: (tileCtx) => InkWell(
+                          onTap: () async {
+                            _invalidPassword = null;
+                            _credentialErrorMessage = null;
+                            if (KeyNestPlatform.isDesktopOrWeb) {
+                              final result =
+                                  await showDesktopKeyFileSelectionPopover(
+                                    anchorContext: tileCtx,
+                                    currentFileName: _keyFile?.displayName,
+                                    currentFormatName: _keyFile?.formatName,
+                                  );
+                              if (result != null && mounted) {
                                 setState(() {
-                                  _keyFile = null;
-                                  if (ref != null) {
-                                    _keyFileMissingNotice =
-                                        'Vault is configured with key file "${ref.displayName}". Please locate and select it.';
-                                  } else {
+                                  if (result.cleared) {
+                                    _keyFile = null;
+                                  } else if (result.bytes != null &&
+                                      result.name != null) {
+                                    _keyFile = KeyFileFile(
+                                      XFile(
+                                        result.path ?? '',
+                                        name: result.name,
+                                        bytes: result.bytes,
+                                      ),
+                                      cachedBytes: result.bytes,
+                                      formatName: result.parsed?.displayName,
+                                    );
                                     _keyFileMissingNotice = null;
                                   }
                                 });
                               }
-                            },
-                            tooltip: 'Deselect key file',
-                          )
-                        else
-                          Icon(
-                            KeyNestSymbols.chevronRight,
-                            size: 20,
-                            color: isDark
-                                ? KeyNestTokens.darkOutline
-                                : KeyNestTokens.lightOutline,
-                          ),
-                      ],
-                    ),
-                  ),
-                ),
-                if (_biometricQuickUnlockSupported) ...[
-                    const SizedBox(height: 12),
-                    KeyNestCompactCard(
-                      child: Row(
-                        children: [
-                          KeyNestCompactIconTile(
-                            size: 36,
-                            child: const Icon(
-                              KeyNestSymbols.fingerprint,
-                              size: 20,
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Text(
-                              loc.saveMasterPasswordBiometric,
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                fontWeight: FontWeight.w500,
+                              return;
+                            }
+
+                            if (KeyNestPlatform.isIOS ||
+                                KeyNestPlatform.isAndroid) {
+                              final fileInfo = await FilePickerWritable()
+                                  .openFile((
+                                    fileInfo,
+                                    file,
+                                  ) async {
+                                    final bytes = await file.readAsBytes();
+                                    if (!mounted) {
+                                      return null;
+                                    }
+                                    try {
+                                      final parsed = KeyNestKeyFile.parse(
+                                        bytes,
+                                        fileName: fileInfo.fileName,
+                                      );
+                                      final keyFile = KeyFileInfo(
+                                        fileInfo: fileInfo,
+                                        bytes: bytes,
+                                        formatName: parsed.displayName,
+                                      );
+                                      setState(() {
+                                        _keyFile = keyFile;
+                                        _keyFileMissingNotice = null;
+                                      });
+                                    } on KeyFileValidationException catch (e) {
+                                      if (mounted) {
+                                        await DialogUtils.showSimpleAlertDialog(
+                                          context,
+                                          'Invalid Key File',
+                                          e.message,
+                                          routeAppend: 'invalidKeyFile',
+                                        );
+                                      }
+                                      return null;
+                                    }
+                                    return fileInfo;
+                                  });
+                              if (mounted &&
+                                  fileInfo == null &&
+                                  _keyFile == null) {
+                                setState(() => _keyFile = null);
+                              }
+                            }
+                          },
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 6, 8, 6),
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(
+                                minHeight: KeyNestTokens.minTouchTarget,
+                              ),
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    KeyNestSymbols.key,
+                                    size: 20,
+                                    color: _keyFile == null
+                                        ? KeyNestTokens.textSecondaryFor(isDark)
+                                        : theme.colorScheme.primary,
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Text(
+                                          _keyFile == null
+                                              ? loc.useKeyFile
+                                              : path.basename(
+                                                  _keyFile!.displayName!,
+                                                ),
+                                          style: theme.textTheme.titleSmall,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                        if (_keyFile != null &&
+                                            _keyFile!.formatName != null) ...[
+                                          Text(
+                                            _keyFile!.formatName!,
+                                            style: theme.textTheme.bodySmall
+                                                ?.copyWith(
+                                                  color:
+                                                      KeyNestTokens.textSecondaryFor(
+                                                        isDark,
+                                                      ),
+                                                ),
+                                          ),
+                                        ],
+                                      ],
+                                    ),
+                                  ),
+                                  if (_keyFile != null)
+                                    IconButton(
+                                      icon: const Icon(
+                                        KeyNestSymbols.close,
+                                        size: 18,
+                                      ),
+                                      onPressed: () async {
+                                        final ref = await KeyNestKeyFileStore
+                                            .instance
+                                            .getReference(
+                                              widget.kdbxFilePath.uuid,
+                                            );
+                                        if (mounted) {
+                                          setState(() {
+                                            _keyFile = null;
+                                            if (ref != null) {
+                                              _keyFileMissingNotice =
+                                                  'Vault is configured with key file "${ref.displayName}". Please locate and select it.';
+                                            } else {
+                                              _keyFileMissingNotice = null;
+                                            }
+                                          });
+                                        }
+                                      },
+                                      tooltip: 'Deselect key file',
+                                    )
+                                  else
+                                    Padding(
+                                      padding: const EdgeInsets.only(right: 8),
+                                      child: Icon(
+                                        KeyNestSymbols.chevronRight,
+                                        size: 18,
+                                        color: KeyNestTokens.textTertiaryFor(
+                                          isDark,
+                                        ),
+                                      ),
+                                    ),
+                                ],
                               ),
                             ),
                           ),
-                          Switch.adaptive(
-                            value: _biometricQuickUnlockActivated ?? false,
-                            onChanged: (value) => setState(() {
-                              _biometricQuickUnlockActivated = value;
-                            }),
-                          ),
-                        ],
+                        ),
                       ),
-                    ),
-                  ],
-                  const SizedBox(height: 28),
+                      if (_biometricQuickUnlockSupported)
+                        KeyNestSwitchRow(
+                          icon: KeyNestSymbols.fingerprint,
+                          title: loc.saveMasterPasswordBiometric,
+                          value: _biometricQuickUnlockActivated ?? false,
+                          onChanged: (value) => setState(() {
+                            _biometricQuickUnlockActivated = value;
+                          }),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 24),
                   if (_loadingFile != null)
                     const Center(
                       child: Padding(
-                        padding: EdgeInsets.all(16),
+                        padding: EdgeInsets.all(4),
                         child: KeyNestProgressIndicator(),
                       ),
                     )

@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:keynest/bloc/kdbx_bloc.dart';
 import 'package:keynest/cloud_storage/cloud_storage_bloc.dart';
 import 'package:keynest/l10n-generated/app_localizations.dart';
-import 'package:keynest/ui/design_system/symbols.dart';
+import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/ui/widgets/savefile/save_file.dart';
 import 'package:provider/provider.dart';
 
@@ -21,24 +20,26 @@ class SaveFileAsDialogButton extends StatelessWidget {
   final bool includeLocal;
 
   void _showBottomModal(BuildContext context) {
-    showModalBottomSheet<void>(
+    KeyNestBottomSheet.show<void>(
       context: context,
-      isScrollControlled: true,
-      builder: (context) => DraggableScrollableSheet(
-        initialChildSize: 0.3,
-        maxChildSize: 0.6,
-        expand: false,
-        builder: (context, scrollController) {
-          return Scrollbar(
-            child: SingleChildScrollView(
-              controller: scrollController,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: _getItems(context),
+      builder: (context) => KeyNestBottomSheet(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(4, 0, 4, 16),
+              child: Text(
+                AppLocalizations.of(context).saveAs,
+                style: Theme.of(context).textTheme.titleLarge,
               ),
             ),
-          );
-        },
+            KeyNestFieldGroup(
+              margin: EdgeInsets.zero,
+              children: _getItems(context),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -55,7 +56,7 @@ class SaveFileAsDialogButton extends StatelessWidget {
             Navigator.of(context).pop();
             onSave?.call(fileFuture);
           },
-          icon: const FaIcon(FontAwesomeIcons.hardDrive),
+          icon: const Icon(KeyNestSymbols.storage, size: 22),
           subtitle: loc.saveAsEntryLocalFile,
         ),
       ...cloudStorageBloc.availableCloudStorage.map(

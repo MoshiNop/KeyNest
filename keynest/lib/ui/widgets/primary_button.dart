@@ -29,16 +29,17 @@ class PrimaryButton extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: <Widget>[
               IconTheme.merge(
-                data: const IconThemeData(size: 18),
+                data: const IconThemeData(size: 20),
                 child: icon!,
               ),
               const SizedBox(width: 8.0),
-              ?child,
+              if (child != null) Flexible(child: child!),
             ],
           );
 
+    // Compact density on the desktop takes 8 px off again.
     final height = KeyNestPlatform.isDesktopOrWeb
-        ? (large ? 38.0 : 34.0)
+        ? (large ? 48.0 : 42.0)
         : (large
               ? KeyNestTokens.buttonHeightLarge
               : KeyNestTokens.buttonHeightNormal);

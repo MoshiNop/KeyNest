@@ -4,9 +4,10 @@ import 'package:kdbx/kdbx.dart';
 import 'package:keynest/bloc/kdbx_bloc.dart';
 import 'package:keynest/services/keynest_preferences_service.dart';
 import 'package:keynest/services/keynest_vault_merge_engine.dart';
-import 'package:keynest/theme.dart';
 import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/ui/screens/keynest_vault_manager_screen.dart';
+import 'package:keynest/ui/widgets/keynest_form_rows.dart';
+import 'package:keynest/ui/widgets/primary_button.dart';
 import 'package:keynest/utils/dialog_utils.dart';
 import 'package:keynest/utils/item_type_helper.dart';
 import 'package:keynest/utils/platform.dart';
@@ -91,16 +92,16 @@ class _KeyNestMergeVaultsScreenState extends State<KeyNestMergeVaultsScreen> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  KeyNestLoader(),
-                  SizedBox(height: 16),
-                  Text(
-                    'Merging vaults...',
-                    style: TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  SizedBox(height: 6),
+                  const KeyNestLoader(),
+                  const SizedBox(height: 20),
+                  Text('Merging vaults...', style: theme.textTheme.titleMedium),
+                  const SizedBox(height: 4),
                   Text(
                     'Preserving folders, attachments, and entry fields',
-                    style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: KeyNestTokens.textSecondaryFor(isDark),
+                    ),
                   ),
                 ],
               ),
@@ -108,14 +109,11 @@ class _KeyNestMergeVaultsScreenState extends State<KeyNestMergeVaultsScreen> {
           : openedVaults.length < 2
           ? _buildInsufficientVaultsView(context, isDark, openedVaults.length)
           : ListView(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 16,
-                vertical: 14,
-              ),
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
               children: [
                 // Overview banner
                 _buildOverviewCard(isDark),
-                const SizedBox(height: 20),
+                const SizedBox(height: 24),
 
                 // SECTION 1: Destination Vault
                 _buildSectionHeader(
@@ -123,7 +121,6 @@ class _KeyNestMergeVaultsScreenState extends State<KeyNestMergeVaultsScreen> {
                   'The vault that will receive all merged folders and entries.',
                   isDark,
                 ),
-                const SizedBox(height: 8),
                 _buildDestinationSelector(
                   context,
                   isDark,
@@ -138,7 +135,6 @@ class _KeyNestMergeVaultsScreenState extends State<KeyNestMergeVaultsScreen> {
                   'Select the vaults whose folders and items will be merged into destination.',
                   isDark,
                 ),
-                const SizedBox(height: 8),
                 _buildSourceVaultsSelector(
                   context,
                   isDark,
@@ -153,7 +149,6 @@ class _KeyNestMergeVaultsScreenState extends State<KeyNestMergeVaultsScreen> {
                   'How to handle entries with identical titles, credentials, or folders.',
                   isDark,
                 ),
-                const SizedBox(height: 8),
                 _buildStrategySelector(isDark),
                 const SizedBox(height: 24),
 
@@ -163,25 +158,21 @@ class _KeyNestMergeVaultsScreenState extends State<KeyNestMergeVaultsScreen> {
                   'Source vaults are never modified or deleted.',
                   isDark,
                 ),
-                const SizedBox(height: 8),
                 _buildOptionsCard(isDark),
                 const SizedBox(height: 24),
 
                 // SECTION 5: Summary & Merge Button
                 _buildSummaryCard(isDark, kdbxBloc),
                 const SizedBox(height: 16),
-                KeyNestGlassButton(
-                  text: 'Start Vault Merge',
-                  icon: KeyNestSymbols.mergeType,
-                  tone: KeyNestSemanticTone.primary,
-                  fullWidth: true,
-                  onClick:
+                PrimaryButton(
+                  icon: const Icon(KeyNestSymbols.mergeType),
+                  onPressed:
                       _selectedSourceVaults.isEmpty ||
                           _selectedDestinationVault == null
                       ? null
                       : () => _executeMerge(context, kdbxBloc),
+                  child: const Text('Start Vault Merge'),
                 ),
-                const SizedBox(height: 36),
               ],
             ),
     );
@@ -221,11 +212,17 @@ class _KeyNestMergeVaultsScreenState extends State<KeyNestMergeVaultsScreen> {
   Widget _buildSectionHeader(String title, String subtitle, bool isDark) {
     final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 2),
+      padding: const EdgeInsets.fromLTRB(6, 0, 6, 10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: theme.textTheme.titleSmall),
+          Text(
+            title,
+            style: theme.textTheme.titleSmall?.copyWith(
+              color: theme.colorScheme.primary,
+            ),
+          ),
+          const SizedBox(height: 2),
           Text(
             subtitle,
             style: theme.textTheme.bodySmall?.copyWith(
@@ -237,67 +234,45 @@ class _KeyNestMergeVaultsScreenState extends State<KeyNestMergeVaultsScreen> {
     );
   }
 
+  static const _rowPadding = EdgeInsets.fromLTRB(8, 2, 16, 2);
+
+  String _describeSize(KdbxFile vault) {
+    final root = vault.body.rootGroup;
+    final entriesCount = root
+        .getAllEntries()
+        .where((e) => !KeyNestItemTypeHelper.isEntryInTrash(e))
+        .length;
+    final foldersCount = root
+        .getAllGroups()
+        .where(
+          (g) => g != root && !KeyNestItemTypeHelper.isTrashOrRecycleBin(g),
+        )
+        .length;
+    return '$entriesCount items • $foldersCount folders';
+  }
+
   Widget _buildDestinationSelector(
     BuildContext context,
     bool isDark,
     List<KdbxFile> vaults,
     KdbxBloc kdbxBloc,
   ) {
-    return KeyNestSurfaceCard(
-      padding: EdgeInsets.zero,
-      child: Column(
-        children: vaults.map((vault) {
-          final isSelected = _selectedDestinationVault == vault;
-          final name = _getVaultName(vault, kdbxBloc);
-          final entriesCount = vault.body.rootGroup
-              .getAllEntries()
-              .where((e) => !KeyNestItemTypeHelper.isEntryInTrash(e))
-              .length;
-          final foldersCount = vault.body.rootGroup
-              .getAllGroups()
-              .where(
-                (g) =>
-                    g != vault.body.rootGroup &&
-                    !KeyNestItemTypeHelper.isTrashOrRecycleBin(g),
-              )
-              .length;
-
-          return RadioListTile<KdbxFile>(
+    return KeyNestFieldGroup(
+      margin: EdgeInsets.zero,
+      children: [
+        for (final vault in vaults)
+          RadioListTile<KdbxFile>(
             value: vault,
             groupValue: _selectedDestinationVault,
-            activeColor: isDark
-                ? KeyNestPalette.primaryDark
-                : KeyNestPalette.primary,
-            title: Text(
-              name,
-              style: TextStyle(
-                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-              ),
-            ),
-            subtitle: Text(
-              '$entriesCount items • $foldersCount folders',
-              style: const TextStyle(fontSize: 12),
-            ),
-            secondary: Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: isSelected
-                    ? (isDark
-                              ? KeyNestPalette.primaryDark
-                              : KeyNestPalette.primary)
-                          .withValues(alpha: isDark ? 0.20 : 0.15)
-                    : Colors.transparent,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                KeyNestSymbols.archive,
-                color: isSelected
-                    ? (isDark
-                          ? KeyNestPalette.primaryDark
-                          : KeyNestPalette.primary)
-                    : Theme.of(context).colorScheme.onSurfaceVariant,
-                size: 20,
-              ),
+            contentPadding: _rowPadding,
+            title: Text(_getVaultName(vault, kdbxBloc)),
+            subtitle: Text(_describeSize(vault)),
+            secondary: Icon(
+              KeyNestSymbols.archive,
+              color: _selectedDestinationVault == vault
+                  ? KeyNestTokens.primaryColorFor(isDark)
+                  : KeyNestTokens.textSecondaryFor(isDark),
+              size: 20,
             ),
             onChanged: (newDest) {
               if (newDest != null) {
@@ -307,9 +282,8 @@ class _KeyNestMergeVaultsScreenState extends State<KeyNestMergeVaultsScreen> {
                 });
               }
             },
-          );
-        }).toList(),
-      ),
+          ),
+      ],
     );
   }
 
@@ -322,196 +296,147 @@ class _KeyNestMergeVaultsScreenState extends State<KeyNestMergeVaultsScreen> {
     final candidateSources = vaults
         .where((v) => v != _selectedDestinationVault)
         .toList();
+    final areAllSelected =
+        _selectedSourceVaults.length == candidateSources.length;
 
-    return KeyNestSurfaceCard(
-      padding: EdgeInsets.zero,
-      child: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-            child: Row(
-              children: [
-                Text(
+    return KeyNestFieldGroup(
+      margin: EdgeInsets.zero,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 4, 8, 4),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
                   '${_selectedSourceVaults.length} of ${candidateSources.length} selected',
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: KeyNestTokens.textSecondaryFor(isDark),
                   ),
                 ),
-                const Spacer(),
-                TextButton(
-                  style: TextButton.styleFrom(
-                    visualDensity: VisualDensity.compact,
-                  ),
-                  onPressed: () {
-                    setState(() {
-                      if (_selectedSourceVaults.length ==
-                          candidateSources.length) {
-                        _selectedSourceVaults.clear();
-                      } else {
-                        _selectedSourceVaults.clear();
-                        _selectedSourceVaults.addAll(candidateSources);
-                      }
-                    });
-                  },
-                  child: Text(
-                    _selectedSourceVaults.length == candidateSources.length
-                        ? 'Deselect All'
-                        : 'Select All',
-                    style: const TextStyle(fontSize: 12),
-                  ),
-                ),
-              ],
-            ),
+              ),
+              TextButton(
+                onPressed: () {
+                  setState(() {
+                    if (areAllSelected) {
+                      _selectedSourceVaults.clear();
+                    } else {
+                      _selectedSourceVaults.clear();
+                      _selectedSourceVaults.addAll(candidateSources);
+                    }
+                  });
+                },
+                child: Text(areAllSelected ? 'Deselect All' : 'Select All'),
+              ),
+            ],
           ),
-          const Divider(height: 1),
-          ...candidateSources.map((sourceVault) {
-            final isChecked = _selectedSourceVaults.contains(sourceVault);
-            final name = _getVaultName(sourceVault, kdbxBloc);
-            final entriesCount = sourceVault.body.rootGroup
-                .getAllEntries()
-                .where((e) => !KeyNestItemTypeHelper.isEntryInTrash(e))
-                .length;
-            final foldersCount = sourceVault.body.rootGroup
-                .getAllGroups()
-                .where(
-                  (g) =>
-                      g != sourceVault.body.rootGroup &&
-                      !KeyNestItemTypeHelper.isTrashOrRecycleBin(g),
-                )
-                .length;
-
-            return CheckboxListTile(
-              value: isChecked,
-              activeColor: isDark
-                  ? KeyNestPalette.primaryDark
-                  : KeyNestPalette.primary,
-              title: Text(
-                name,
-                style: TextStyle(
-                  fontWeight: isChecked ? FontWeight.w600 : FontWeight.normal,
-                ),
-              ),
-              subtitle: Text(
-                '$entriesCount items • $foldersCount folders',
-                style: const TextStyle(fontSize: 12),
-              ),
-              secondary: const Icon(
-                KeyNestSymbols.folderShared,
-                color: KeyNestPalette.accent,
-                size: 20,
-              ),
-              onChanged: (checked) {
-                setState(() {
-                  if (checked == true) {
-                    _selectedSourceVaults.add(sourceVault);
-                  } else {
-                    _selectedSourceVaults.remove(sourceVault);
-                  }
-                });
-              },
-            );
-          }),
-        ],
-      ),
+        ),
+        for (final sourceVault in candidateSources)
+          CheckboxListTile(
+            value: _selectedSourceVaults.contains(sourceVault),
+            controlAffinity: ListTileControlAffinity.leading,
+            contentPadding: _rowPadding,
+            title: Text(_getVaultName(sourceVault, kdbxBloc)),
+            subtitle: Text(_describeSize(sourceVault)),
+            secondary: Icon(
+              KeyNestSymbols.folderShared,
+              color: _selectedSourceVaults.contains(sourceVault)
+                  ? KeyNestTokens.primaryColorFor(isDark)
+                  : KeyNestTokens.textSecondaryFor(isDark),
+              size: 20,
+            ),
+            onChanged: (checked) {
+              setState(() {
+                if (checked == true) {
+                  _selectedSourceVaults.add(sourceVault);
+                } else {
+                  _selectedSourceVaults.remove(sourceVault);
+                }
+              });
+            },
+          ),
+      ],
     );
   }
 
   Widget _buildStrategySelector(bool isDark) {
-    return KeyNestSurfaceCard(
-      padding: EdgeInsets.zero,
-      child: Column(
-        children: [
-          RadioListTile<VaultMergeDuplicateStrategy>(
-            value: VaultMergeDuplicateStrategy.smartMerge,
-            groupValue: _strategy,
-            activeColor: isDark
-                ? KeyNestPalette.primaryDark
-                : KeyNestPalette.primary,
-            title: const Text(
-              'Smart Merge (Recommended)',
-              style: TextStyle(fontWeight: FontWeight.bold),
-            ),
-            subtitle: const Text(
-              'Skips exact duplicates. For modified entries, keeps newer revision and archives older to history.',
-              style: TextStyle(fontSize: 12),
-            ),
-            onChanged: (val) => setState(() => _strategy = val!),
-          ),
-          const Divider(height: 1),
-          RadioListTile<VaultMergeDuplicateStrategy>(
-            value: VaultMergeDuplicateStrategy.keepAllDuplicate,
-            groupValue: _strategy,
-            activeColor: isDark
-                ? KeyNestPalette.primaryDark
-                : KeyNestPalette.primary,
-            title: const Text(
-              'Keep Everything (Duplicate-Safe)',
-              style: TextStyle(fontWeight: FontWeight.bold),
-            ),
-            subtitle: const Text(
-              'Never overwrites. Conflicting entries are cloned with "(Merged)" suffix so all versions exist.',
-              style: TextStyle(fontSize: 12),
-            ),
-            onChanged: (val) => setState(() => _strategy = val!),
-          ),
-          const Divider(height: 1),
-          RadioListTile<VaultMergeDuplicateStrategy>(
-            value: VaultMergeDuplicateStrategy.skipDuplicates,
-            groupValue: _strategy,
-            activeColor: isDark
-                ? KeyNestPalette.primaryDark
-                : KeyNestPalette.primary,
-            title: const Text('Skip Conflicting Entries'),
-            subtitle: const Text(
-              'Only imports entries that do not already exist in destination vault.',
-              style: TextStyle(fontSize: 12),
-            ),
-            onChanged: (val) => setState(() => _strategy = val!),
-          ),
-        ],
+    const strategies = [
+      (
+        VaultMergeDuplicateStrategy.smartMerge,
+        'Smart Merge (Recommended)',
+        'Skips exact duplicates. For modified entries, keeps newer revision and archives older to history.',
       ),
+      (
+        VaultMergeDuplicateStrategy.keepAllDuplicate,
+        'Keep Everything (Duplicate-Safe)',
+        'Never overwrites. Conflicting entries are cloned with "(Merged)" suffix so all versions exist.',
+      ),
+      (
+        VaultMergeDuplicateStrategy.skipDuplicates,
+        'Skip Conflicting Entries',
+        'Only imports entries that do not already exist in destination vault.',
+      ),
+    ];
+    return KeyNestFieldGroup(
+      margin: EdgeInsets.zero,
+      children: [
+        for (final (strategy, title, subtitle) in strategies)
+          RadioListTile<VaultMergeDuplicateStrategy>(
+            value: strategy,
+            groupValue: _strategy,
+            contentPadding: _rowPadding,
+            title: Text(title),
+            subtitle: Text(subtitle),
+            onChanged: (val) => setState(() => _strategy = val!),
+          ),
+      ],
     );
   }
 
   Widget _buildOptionsCard(bool isDark) {
-    return KeyNestSurfaceCard(
-      padding: EdgeInsets.zero,
-      child: Column(
-        children: [
-          ListTile(
-            leading: Icon(
-              KeyNestSymbols.checkCircleFilled,
-              color: KeyNestPalette.successColorFor(isDark),
-            ),
-            title: const Text(
-              'Source vaults preserved intact',
-              style: TextStyle(fontWeight: FontWeight.w600),
-            ),
-            subtitle: const Text(
-              'Source KDBX files on disk remain completely unmodified.',
-              style: TextStyle(fontSize: 12),
-            ),
+    final theme = Theme.of(context);
+    return KeyNestFieldGroup(
+      margin: EdgeInsets.zero,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+          child: Row(
+            children: [
+              Icon(
+                KeyNestSymbols.checkCircle,
+                size: 20,
+                color: KeyNestTokens.successColorFor(isDark),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Source vaults preserved intact',
+                      style: theme.textTheme.titleSmall,
+                    ),
+                    Text(
+                      'Source KDBX files on disk remain completely unmodified.',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: KeyNestTokens.textSecondaryFor(isDark),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
-          const Divider(height: 1),
-          SwitchListTile(
-            value: _closeSourceVaultsAfterMerge,
-            activeColor: isDark
-                ? KeyNestPalette.primaryDark
-                : KeyNestPalette.primary,
-            title: const Text(
-              'Close source vaults after merge',
-              style: TextStyle(fontWeight: FontWeight.w500),
-            ),
-            subtitle: const Text(
+        ),
+        KeyNestSwitchRow(
+          icon: KeyNestSymbols.close,
+          title: 'Close source vaults after merge',
+          subtitle:
               'Removes source vaults from the active session after merging into target.',
-              style: TextStyle(fontSize: 12),
-            ),
-            onChanged: (val) =>
-                setState(() => _closeSourceVaultsAfterMerge = val),
-          ),
-        ],
-      ),
+          value: _closeSourceVaultsAfterMerge,
+          onChanged: (val) =>
+              setState(() => _closeSourceVaultsAfterMerge = val),
+        ),
+      ],
     );
   }
 
@@ -532,43 +457,31 @@ class _KeyNestMergeVaultsScreenState extends State<KeyNestMergeVaultsScreen> {
               .length,
     );
 
-    return KeyNestSurfaceCard(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
+    return KeyNestFieldGroup(
+      title: 'Merge Preview Summary',
+      margin: EdgeInsets.zero,
+      children: [
+        Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
             children: [
-              Icon(
-                KeyNestSymbols.preview,
-                size: 18,
-                color: isDark
-                    ? KeyNestPalette.primaryDark
-                    : KeyNestPalette.primary,
+              _summaryRow('Destination:', destName, isDark, isHighlight: true),
+              const SizedBox(height: 8),
+              _summaryRow(
+                'Source Vaults (${_selectedSourceVaults.length}):',
+                sourceNames.isNotEmpty ? sourceNames : 'None selected',
+                isDark,
               ),
-              const SizedBox(width: 8),
-              const Text(
-                'Merge Preview Summary',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+              const SizedBox(height: 8),
+              _summaryRow(
+                'Total Items to Merge:',
+                '$totalSourceItems items across ${_selectedSourceVaults.length} vaults',
+                isDark,
               ),
             ],
           ),
-          const SizedBox(height: 12),
-          _summaryRow('Destination:', destName, isDark, isHighlight: true),
-          const SizedBox(height: 6),
-          _summaryRow(
-            'Source Vaults (${_selectedSourceVaults.length}):',
-            sourceNames.isNotEmpty ? sourceNames : 'None selected',
-            isDark,
-          ),
-          const SizedBox(height: 6),
-          _summaryRow(
-            'Total Items to Merge:',
-            '$totalSourceItems items across ${_selectedSourceVaults.length} vaults',
-            isDark,
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
@@ -578,32 +491,26 @@ class _KeyNestMergeVaultsScreenState extends State<KeyNestMergeVaultsScreen> {
     bool isDark, {
     bool isHighlight = false,
   }) {
+    final theme = Theme.of(context);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SizedBox(
-          width: 140,
+        Expanded(
+          flex: 2,
           child: Text(
             label,
-            style: TextStyle(
-              fontSize: 13,
-              color: isDark
-                  ? KeyNestPalette.textSecondaryDark
-                  : KeyNestPalette.textSecondaryLight,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: KeyNestTokens.textSecondaryFor(isDark),
             ),
           ),
         ),
+        const SizedBox(width: 12),
         Expanded(
+          flex: 3,
           child: Text(
             value,
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: isHighlight ? FontWeight.bold : FontWeight.w500,
-              color: isHighlight
-                  ? (isDark
-                        ? KeyNestPalette.primaryDark
-                        : KeyNestPalette.primary)
-                  : null,
+            style: theme.textTheme.titleSmall?.copyWith(
+              color: isHighlight ? theme.colorScheme.primary : null,
             ),
           ),
         ),
@@ -615,7 +522,6 @@ class _KeyNestMergeVaultsScreenState extends State<KeyNestMergeVaultsScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) {
-        final isDarkDialog = Theme.of(ctx).brightness == Brightness.dark;
         return AlertDialog(
           title: const Text('Confirm Vault Merge'),
           content: Text(
@@ -630,13 +536,7 @@ class _KeyNestMergeVaultsScreenState extends State<KeyNestMergeVaultsScreen> {
             ),
             ElevatedButton(
               onPressed: () => Navigator.of(ctx).pop(true),
-              child: Text(
-                'Merge Now',
-                style: TextStyle(
-                  color: isDarkDialog ? KeyNestPalette.onPrimaryDark : Colors.white,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
+              child: const Text('Merge Now'),
             ),
           ],
         );
@@ -662,11 +562,14 @@ class _KeyNestMergeVaultsScreenState extends State<KeyNestMergeVaultsScreen> {
       await showDialog<void>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: const Row(
+          title: Row(
             children: [
-              Icon(KeyNestSymbols.checkCircleFilled, color: KeyNestPalette.success),
-              SizedBox(width: 8),
-              Text('Merge Successful'),
+              Icon(
+                KeyNestSymbols.checkCircleFilled,
+                color: KeyNestTokens.successColor(ctx),
+              ),
+              const SizedBox(width: 12),
+              const Expanded(child: Text('Merge Successful')),
             ],
           ),
           content: Column(
@@ -675,7 +578,6 @@ class _KeyNestMergeVaultsScreenState extends State<KeyNestMergeVaultsScreen> {
             children: [
               Text(
                 'Successfully merged into "${_getVaultName(_selectedDestinationVault!, kdbxBloc)}":',
-                style: const TextStyle(fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 12),
               _statRow('New Entries Added', '${result.newEntriesAdded}'),
@@ -709,14 +611,16 @@ class _KeyNestMergeVaultsScreenState extends State<KeyNestMergeVaultsScreen> {
 
   Widget _statRow(String label, String value) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 3),
+      padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: const TextStyle(fontSize: 13)),
+          Expanded(child: Text(label)),
+          const SizedBox(width: 12),
           Text(
             value,
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+            style: Theme.of(context).textTheme.titleSmall?.copyWith(
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
           ),
         ],
       ),
