@@ -115,7 +115,7 @@ class _AboutScreenState extends State<AboutScreen> {
                     height: 18,
                     child: KeyNestLoader(),
                   )
-                : const Icon(Icons.refresh_rounded),
+                : const Icon(KeyNestSymbols.refresh),
             tooltip: 'Refresh Repository Info',
             onPressed: _isRefreshing ? null : _handleRefresh,
           ),
@@ -153,7 +153,7 @@ class _AboutScreenState extends State<AboutScreen> {
                         children: [
                           if (data.isRateLimited) ...[
                             _buildNoticeBanner(
-                              icon: Icons.speed_rounded,
+                              icon: KeyNestSymbols.speed,
                               title: 'GitHub API Rate Limit',
                               message:
                                   'Showing cached repository details. Rate limit resets shortly.',
@@ -162,7 +162,7 @@ class _AboutScreenState extends State<AboutScreen> {
                             const SizedBox(height: 14),
                           ] else if (data.errorMessage != null) ...[
                             _buildNoticeBanner(
-                              icon: Icons.wifi_off_rounded,
+                              icon: KeyNestSymbols.wifiOff,
                               title: 'Offline / Cached View',
                               message: data.errorMessage!,
                               isDark: isDark,
@@ -320,19 +320,19 @@ class _AboutScreenState extends State<AboutScreen> {
           onTap: () => _safeLaunchUrl(repo.htmlUrl),
         ),
         _buildListRow(
-          icon: Icons.menu_book_rounded,
+          icon: KeyNestSymbols.menuBook,
           title: 'User Guide & Documentation',
           subtitle: 'Read the official handbook',
           onTap: () => _safeLaunchUrl(KeyNestSupportService.officialUserGuideUrl),
         ),
         _buildListRow(
-          icon: Icons.bug_report_outlined,
+          icon: KeyNestSymbols.bugReport,
           title: 'Issue Tracker',
           subtitle: 'Report bugs and feature requests',
           onTap: () => _safeLaunchUrl('${repo.htmlUrl}/issues'),
         ),
         _buildListRow(
-          icon: Icons.volunteer_activism_outlined,
+          icon: KeyNestSymbols.volunteerActivism,
           title: 'Contribution Guidelines',
           subtitle: 'Learn how to contribute to KeyNest',
           onTap: () => _safeLaunchUrl('${repo.htmlUrl}/blob/main/CONTRIBUTING.md'),
@@ -401,14 +401,14 @@ class _AboutScreenState extends State<AboutScreen> {
               Row(
                 children: [
                   OutlinedButton.icon(
-                    icon: const Icon(Icons.open_in_new_rounded, size: 16),
+                    icon: const Icon(KeyNestSymbols.openInNew, size: 16),
                     label: const Text('Release Notes'),
                     onPressed: () => _safeLaunchUrl(release.htmlUrl),
                   ),
                   if (release.apkDownloadUrl != null) ...[
                     const SizedBox(width: 10),
                     ElevatedButton.icon(
-                      icon: const Icon(Icons.download_rounded, size: 16),
+                      icon: const Icon(KeyNestSymbols.download, size: 16),
                       label: const Text('APK Asset'),
                       onPressed: () => _safeLaunchUrl(release.apkDownloadUrl!),
                     ),
@@ -430,13 +430,13 @@ class _AboutScreenState extends State<AboutScreen> {
       title: 'Open-Source Licenses',
       children: [
         _buildListRow(
-          icon: Icons.shield_outlined,
+          icon: KeyNestSymbols.shield,
           title: 'Project License',
           subtitle: '${repo.licenseName} (GNU GPL v3.0)',
           onTap: () => _safeLaunchUrl('${repo.htmlUrl}/blob/main/LICENSE'),
         ),
         _buildListRow(
-          icon: Icons.privacy_tip_outlined,
+          icon: KeyNestSymbols.privacyTip,
           title: 'Privacy Policy',
           subtitle: 'What KeyNest stores and what leaves your device',
           onTap: () => _safeLaunchUrl(
@@ -444,7 +444,7 @@ class _AboutScreenState extends State<AboutScreen> {
           ),
         ),
         _buildListRow(
-          icon: Icons.source_outlined,
+          icon: KeyNestSymbols.source,
           title: 'Third-Party Dependency Licenses',
           subtitle: 'View bundled open-source package licenses',
           onTap: () {
@@ -461,7 +461,7 @@ class _AboutScreenState extends State<AboutScreen> {
                   width: 48,
                   height: 48,
                   errorBuilder: (_, _, _) => const Icon(
-                    Icons.shield_rounded,
+                    KeyNestSymbols.shield,
                     size: 36,
                     color: KeyNestPalette.primary,
                   ),
@@ -480,13 +480,13 @@ class _AboutScreenState extends State<AboutScreen> {
       title: 'Help & Contact',
       children: [
         _buildListRow(
-          icon: Icons.mail_outline_rounded,
+          icon: KeyNestSymbols.mail,
           title: 'Email KeyNest Support',
           subtitle: KeyNestSupportService.supportEmail,
           onTap: () => KeyNestSupportService.contactSupport(context),
         ),
         _buildListRow(
-          icon: Icons.article_outlined,
+          icon: KeyNestSymbols.article,
           title: 'Send Diagnostic Logs',
           subtitle: 'Safely prepare and share diagnostic info',
           onTap: () => KeyNestSupportService.sendLogs(context),

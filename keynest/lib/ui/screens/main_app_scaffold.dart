@@ -678,12 +678,12 @@ class _MainAppTabletScaffoldState extends State<MainAppTabletScaffold> {
       child: Row(
         children: [
           KeyNestRowAction(
-            icon: Icons.arrow_back_rounded,
+            icon: KeyNestSymbols.arrowBack,
             tooltip: 'Back',
             onPressed: canGoBack ? _navigateBack : null,
           ),
           KeyNestRowAction(
-            icon: Icons.arrow_forward_rounded,
+            icon: KeyNestSymbols.arrowForward,
             tooltip: 'Forward',
             onPressed: canGoForward ? _navigateForward : null,
           ),
@@ -706,7 +706,7 @@ class _MainAppTabletScaffoldState extends State<MainAppTabletScaffold> {
           if (isNarrow)
             IconButton.filled(
               onPressed: _handleAddNewItem,
-              icon: const Icon(Icons.add_rounded, size: 22),
+              icon: const Icon(KeyNestSymbols.add, size: 22),
               tooltip: 'New Item',
               style: IconButton.styleFrom(
                 backgroundColor: KeyNestTokens.primaryColorFor(isDark),
@@ -721,7 +721,7 @@ class _MainAppTabletScaffoldState extends State<MainAppTabletScaffold> {
               message: 'New Item (Ctrl+N)',
               child: FilledButton.icon(
                 onPressed: _handleAddNewItem,
-                icon: const Icon(Icons.add_rounded, size: 20),
+                icon: const Icon(KeyNestSymbols.add, size: 20),
                 label: const Text('New item'),
                 style: FilledButton.styleFrom(
                   minimumSize: const Size(64, 52),
@@ -733,26 +733,26 @@ class _MainAppTabletScaffoldState extends State<MainAppTabletScaffold> {
             const SizedBox(width: 4),
             if (isVeryNarrow)
               PopupMenuButton<VoidCallback>(
-                icon: const Icon(Icons.more_vert_rounded, size: 19),
+                icon: const Icon(KeyNestSymbols.moreVert, size: 19),
                 tooltip: 'More actions',
                 padding: EdgeInsets.zero,
                 onSelected: (action) => action(),
                 itemBuilder: (ctx) => [
                   _overflowItem(
-                    Icons.inventory_2_outlined,
+                    KeyNestSymbols.inventory2,
                     'Manage Vaults',
                     () => Navigator.of(
                       context,
                     ).push(KeyNestVaultManagerScreen.route()),
                   ),
                   _overflowItem(
-                    Icons.settings_outlined,
+                    KeyNestSymbols.settings,
                     'Settings',
                     () =>
                         Navigator.of(context).push(PreferencesScreen.route()),
                   ),
                   _overflowItem(
-                    Icons.lock_outline_rounded,
+                    KeyNestSymbols.lock,
                     'Lock Vault',
                     () => keyNestLockVaults(context),
                   ),
@@ -760,20 +760,20 @@ class _MainAppTabletScaffoldState extends State<MainAppTabletScaffold> {
               )
             else ...[
               KeyNestRowAction(
-                icon: Icons.inventory_2_outlined,
+                icon: KeyNestSymbols.inventory2,
                 tooltip: 'Manage Vaults',
                 onPressed: () => Navigator.of(
                   context,
                 ).push(KeyNestVaultManagerScreen.route()),
               ),
               KeyNestRowAction(
-                icon: Icons.settings_outlined,
+                icon: KeyNestSymbols.settings,
                 tooltip: 'Settings',
                 onPressed: () =>
                     Navigator.of(context).push(PreferencesScreen.route()),
               ),
               KeyNestRowAction(
-                icon: Icons.lock_outline_rounded,
+                icon: KeyNestSymbols.lock,
                 tooltip: 'Lock Vault',
                 onPressed: () => keyNestLockVaults(context),
               ),
@@ -872,7 +872,7 @@ class _MainAppTabletScaffoldState extends State<MainAppTabletScaffold> {
               ),
             Builder(
               builder: (chipCtx) => KeyNestRowAction(
-                icon: Icons.swap_vert_rounded,
+                icon: KeyNestSymbols.swapVert,
                 tooltip: KeyNestTopChipsBar.sortLabel(scope.sortMode),
                 isActive: scope.sortMode != VaultSortMode.alphabeticalAsc,
                 onPressed: () => _showDesktopSortDialog(chipCtx, scope),
@@ -880,8 +880,8 @@ class _MainAppTabletScaffoldState extends State<MainAppTabletScaffold> {
             ),
             KeyNestRowAction(
               icon: scope.favoritesOnly
-                  ? Icons.star_rounded
-                  : Icons.star_outline_rounded,
+                  ? KeyNestSymbols.starFilled
+                  : KeyNestSymbols.star,
               tooltip: scope.favoritesOnly
                   ? 'Show all items'
                   : 'Show favorites only',
@@ -890,7 +890,7 @@ class _MainAppTabletScaffoldState extends State<MainAppTabletScaffold> {
             ),
             if (hasFilter)
               KeyNestRowAction(
-                icon: Icons.close_rounded,
+                icon: KeyNestSymbols.close,
                 tooltip: 'Clear filter',
                 onPressed: () {
                   scope.setSelectedCategory(null);
@@ -963,7 +963,7 @@ class _MainAppTabletScaffoldState extends State<MainAppTabletScaffold> {
                     child: Row(
                       children: [
                         Icon(
-                          isSelected ? Icons.check_rounded : null,
+                          isSelected ? KeyNestSymbols.check : null,
                           size: 16,
                           color: isDark
                               ? KeyNestPalette.primaryDark
@@ -1343,7 +1343,7 @@ class EmptyStateInitialRoute extends StatelessWidget {
                   const SizedBox(height: 20),
                   FilledButton.tonalIcon(
                     onPressed: onAddNewItem,
-                    icon: const Icon(Icons.add_rounded, size: 20),
+                    icon: const Icon(KeyNestSymbols.add, size: 20),
                     label: Text(buttonLabel),
                   ),
                 ],
@@ -1356,11 +1356,11 @@ class EmptyStateInitialRoute extends StatelessWidget {
   }
 
   static IconData _emptyIcon(int tab) => switch (tab) {
-    1 => Icons.badge_rounded,
-    2 => Icons.credit_card_rounded,
-    3 => Icons.sticky_note_2_rounded,
-    4 => Icons.shield_rounded,
-    _ => Icons.key_rounded,
+    1 => KeyNestSymbols.badge,
+    2 => KeyNestSymbols.creditCard,
+    3 => KeyNestSymbols.stickyNote2,
+    4 => KeyNestSymbols.shield,
+    _ => KeyNestSymbols.key,
   };
 }
 
@@ -1465,13 +1465,13 @@ class _DesktopSearchField extends StatelessWidget {
             ),
             prefixIcon: Padding(
               padding: const EdgeInsets.only(left: 16, right: 10),
-              child: Icon(Icons.search_rounded, size: 20, color: tertiary),
+              child: Icon(KeyNestSymbols.search, size: 20, color: tertiary),
             ),
             prefixIconConstraints: const BoxConstraints(minWidth: 46),
             suffixIcon: controller.text.isEmpty
                 ? null
                 : KeyNestRowAction(
-                    icon: Icons.close_rounded,
+                    icon: KeyNestSymbols.close,
                     tooltip: 'Clear search',
                     size: 32,
                     onPressed: () {
@@ -1535,7 +1535,7 @@ class _ToolbarTextButton extends StatelessWidget {
                     ),
                   ),
                 ),
-                Icon(Icons.expand_more_rounded, size: 18, color: color),
+                Icon(KeyNestSymbols.expandMore, size: 18, color: color),
               ],
             ),
           ),

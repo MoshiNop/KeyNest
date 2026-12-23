@@ -15,6 +15,7 @@ import 'package:keynest/cloud_storage/cloud_storage_provider.dart';
 import 'package:keynest/env/_base.dart';
 import 'package:keynest/l10n-generated/app_localizations.dart';
 import 'package:keynest/ui/design_system/filter_chips.dart';
+import 'package:keynest/ui/design_system/symbols.dart';
 import 'package:keynest/ui/screens/keynest_vault_manager_screen.dart';
 import 'package:mockito/mockito.dart';
 import 'package:provider/provider.dart';
@@ -198,7 +199,7 @@ void main() {
         expect(safBadgeFinder, findsOneWidget);
 
         // Find the overflow menus (more_vert icons in header and folder row)
-        final overflowMenuFinder = find.byIcon(Icons.more_vert_rounded);
+        final overflowMenuFinder = find.byIcon(KeyNestSymbols.moreVert);
         expect(overflowMenuFinder, findsNWidgets(2));
 
         // Get bounds of SAF badge, header menu, and folder menu
@@ -232,7 +233,7 @@ void main() {
         );
         expect(gdriveBadgeFinder, findsOneWidget);
 
-        final overflowMenuFinder = find.byIcon(Icons.more_vert_rounded);
+        final overflowMenuFinder = find.byIcon(KeyNestSymbols.moreVert);
         expect(overflowMenuFinder, findsNWidgets(2));
 
         final gdriveBadgeRect = tester.getRect(gdriveBadgeFinder);
@@ -307,7 +308,7 @@ void main() {
         expect(badgeFinder, findsOneWidget);
 
         // Overflow menu exists
-        final overflowFinder = find.byIcon(Icons.more_vert_rounded).first;
+        final overflowFinder = find.byIcon(KeyNestSymbols.moreVert).first;
         expect(overflowFinder, findsOneWidget);
 
         // Badge is above overflow menu
@@ -319,7 +320,7 @@ void main() {
         expect(find.text(safSource.friendlyLocation), findsOneWidget);
 
         // Expansion control is accessible
-        final expandButton = find.byIcon(Icons.expand_less_rounded);
+        final expandButton = find.byIcon(KeyNestSymbols.expandLess);
         expect(expandButton, findsOneWidget);
 
         // Zero errors occurred in the vault header
@@ -334,7 +335,7 @@ void main() {
         await tester.pumpAndSettle();
 
         // Get expand button
-        final expandBtn = find.byIcon(Icons.expand_less_rounded);
+        final expandBtn = find.byIcon(KeyNestSymbols.expandLess);
         expect(expandBtn, findsOneWidget);
         final expandRect = tester.getRect(expandBtn);
         final safBadgeRect = tester.getRect(
@@ -349,7 +350,7 @@ void main() {
         await tester.pumpAndSettle();
 
         // Icon changed to expand_more_rounded
-        expect(find.byIcon(Icons.expand_more_rounded), findsOneWidget);
+        expect(find.byIcon(KeyNestSymbols.expandMore), findsOneWidget);
       },
     );
   });

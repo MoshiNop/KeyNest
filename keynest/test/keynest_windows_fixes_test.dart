@@ -14,6 +14,7 @@ import 'package:keynest/l10n-generated/app_localizations.dart';
 import 'package:keynest/l10n-generated/app_localizations_en.dart';
 import 'package:keynest/services/keynest_preferences_service.dart';
 import 'package:keynest/ui/common_fields.dart';
+import 'package:keynest/ui/design_system/symbols.dart';
 import 'package:keynest/ui/screens/main_app_scaffold.dart';
 import 'package:keynest/ui/widgets/keynest_desktop_nav_rail.dart';
 import 'package:keynest/ui/widgets/keynest_nav_bar.dart';
@@ -145,7 +146,7 @@ void main() {
       expect(find.byType(KeyNestBottomNav), findsOneWidget);
 
       // Overflow menu button visible
-      expect(find.byIcon(Icons.more_vert_rounded), findsOneWidget);
+      expect(find.byIcon(KeyNestSymbols.moreVert), findsOneWidget);
     });
 
     testWidgets('Detail pane route pop resets selected entry so entry never becomes static on re-click', (tester) async {

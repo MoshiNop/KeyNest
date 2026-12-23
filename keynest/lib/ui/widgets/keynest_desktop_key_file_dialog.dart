@@ -266,7 +266,7 @@ class _DesktopKeyFileSelectionContentState
                         borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                       ),
                       child: Icon(
-                        Icons.vpn_key_rounded,
+                        KeyNestSymbols.key,
                         color: isDark ? KeyNestPalette.primaryDark : KeyNestPalette.primary,
                         size: 18,
                       ),
@@ -291,7 +291,7 @@ class _DesktopKeyFileSelectionContentState
               ),
               IconButton(
                 tooltip: 'Close',
-                icon: const Icon(Icons.close_rounded, size: 18),
+                icon: const Icon(KeyNestSymbols.close, size: 18),
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints(),
                 splashRadius: 16,
@@ -323,7 +323,7 @@ class _DesktopKeyFileSelectionContentState
               ),
               child: Row(
                 children: [
-                  Icon(Icons.error_outline_rounded, size: 16, color: Theme.of(context).colorScheme.error),
+                  Icon(KeyNestSymbols.error, size: 16, color: Theme.of(context).colorScheme.error),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
@@ -352,7 +352,7 @@ class _DesktopKeyFileSelectionContentState
               child: Row(
                 children: [
                   Icon(
-                    Icons.check_circle_rounded,
+                    KeyNestSymbols.checkCircleFilled,
                     size: 20,
                     color: isDark ? KeyNestPalette.primaryDark : KeyNestPalette.primary,
                   ),
@@ -387,7 +387,7 @@ class _DesktopKeyFileSelectionContentState
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.delete_outline_rounded, size: 18),
+                    icon: const Icon(KeyNestSymbols.delete, size: 18),
                     tooltip: 'Remove key file',
                     onPressed: _removeKeyFile,
                   ),
@@ -412,7 +412,7 @@ class _DesktopKeyFileSelectionContentState
               child: Column(
                 children: [
                   Icon(
-                    Icons.folder_open_rounded,
+                    KeyNestSymbols.folderOpen,
                     size: 28,
                     color: Theme.of(context).colorScheme.outline,
                   ),
@@ -442,7 +442,7 @@ class _DesktopKeyFileSelectionContentState
                     height: 14,
                     child: KeyNestLoader(),
                   )
-                : const Icon(Icons.file_upload_outlined, size: 16),
+                : const Icon(KeyNestSymbols.fileUpload, size: 16),
             label: Text(hasFile ? 'Change Key File...' : 'Browse Key File...'),
           ),
           const SizedBox(height: 14),
@@ -529,7 +529,7 @@ class _DesktopKeyFileCreationContent extends StatelessWidget {
                             borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                           ),
                           child: Icon(
-                            Icons.vpn_key_rounded,
+                            KeyNestSymbols.key,
                             color: isDark
                                 ? KeyNestPalette.primaryDark
                                 : KeyNestPalette.primary,
@@ -556,7 +556,7 @@ class _DesktopKeyFileCreationContent extends StatelessWidget {
                   ),
                   IconButton(
                     tooltip: 'Close',
-                    icon: const Icon(Icons.close_rounded, size: 18),
+                    icon: const Icon(KeyNestSymbols.close, size: 18),
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints(),
                     splashRadius: 16,
@@ -618,8 +618,8 @@ class _DesktopKeyFileCreationContent extends StatelessWidget {
                             Icon(
                               controller.option ==
                                       KeyNestKeyFileOption.generate
-                                  ? Icons.radio_button_checked_rounded
-                                  : Icons.radio_button_off_rounded,
+                                  ? KeyNestSymbols.radioButtonChecked
+                                  : KeyNestSymbols.radioButtonUnchecked,
                               size: 16,
                               color: controller.option ==
                                       KeyNestKeyFileOption.generate
@@ -684,8 +684,8 @@ class _DesktopKeyFileCreationContent extends StatelessWidget {
                             Icon(
                               controller.option ==
                                       KeyNestKeyFileOption.existing
-                                  ? Icons.radio_button_checked_rounded
-                                  : Icons.radio_button_off_rounded,
+                                  ? KeyNestSymbols.radioButtonChecked
+                                  : KeyNestSymbols.radioButtonUnchecked,
                               size: 16,
                               color: controller.option ==
                                       KeyNestKeyFileOption.existing
@@ -723,7 +723,7 @@ class _DesktopKeyFileCreationContent extends StatelessWidget {
                       context: context,
                       defaultBaseName: getVaultName(),
                     ),
-                    icon: const Icon(Icons.download_rounded, size: 16),
+                    icon: const Icon(KeyNestSymbols.download, size: 16),
                     label: const Text('Save & Generate Key File (*.keyx)'),
                   ),
                 ] else ...[
@@ -738,7 +738,7 @@ class _DesktopKeyFileCreationContent extends StatelessWidget {
                   OutlinedButton.icon(
                     onPressed: () =>
                         controller.pickExistingKeyFile(context: context),
-                    icon: const Icon(Icons.folder_open_rounded, size: 16),
+                    icon: const Icon(KeyNestSymbols.folderOpen, size: 16),
                     label: const Text('Browse Existing Key File...'),
                   ),
                 ] else ...[
@@ -765,7 +765,7 @@ class _DesktopKeyFileCreationContent extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Icon(
-                      Icons.warning_amber_rounded,
+                      KeyNestSymbols.warning,
                       color: Colors.amber,
                       size: 16,
                     ),
@@ -853,7 +853,7 @@ class _DesktopKeyFileCreationContent extends StatelessWidget {
       child: Row(
         children: [
           Icon(
-            Icons.check_circle_rounded,
+            KeyNestSymbols.checkCircleFilled,
             color: isDark ? KeyNestPalette.primaryDark : KeyNestPalette.primary,
             size: 18,
           ),
@@ -885,7 +885,7 @@ class _DesktopKeyFileCreationContent extends StatelessWidget {
           ),
           if (canRegenerate)
             IconButton(
-              icon: const Icon(Icons.refresh_rounded, size: 18),
+              icon: const Icon(KeyNestSymbols.refresh, size: 18),
               tooltip: 'Regenerate',
               onPressed: () => controller.generateAndSaveKeyFile(
                 context: context,
@@ -894,7 +894,7 @@ class _DesktopKeyFileCreationContent extends StatelessWidget {
               ),
             ),
           IconButton(
-            icon: const Icon(Icons.close_rounded, size: 18),
+            icon: const Icon(KeyNestSymbols.close, size: 18),
             tooltip: 'Remove key file',
             onPressed: () => controller.clear(),
           ),

@@ -239,7 +239,7 @@ void main() {
               body: Row(
                 children: [
                   KeyNestActionPillButton(
-                    icon: const Icon(Icons.copy),
+                    icon: const Icon(KeyNestSymbols.contentCopy),
                     label: 'Copy',
                     onClick: () {},
                   ),

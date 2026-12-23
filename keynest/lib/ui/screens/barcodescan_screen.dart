@@ -337,8 +337,8 @@ class _BarcodeScanScreenState extends State<BarcodeScanScreen>
                   ),
                   child: Icon(
                     isPermissionDenied
-                        ? Icons.no_photography_rounded
-                        : Icons.videocam_off_rounded,
+                        ? KeyNestSymbols.noPhotography
+                        : KeyNestSymbols.videocamOff,
                     size: 32,
                     color: isPermissionDenied
                         ? (isDark
@@ -402,14 +402,14 @@ class _BarcodeScanScreenState extends State<BarcodeScanScreen>
                               );
                           }
                         },
-                        icon: const Icon(Icons.settings_rounded, size: 18),
+                        icon: const Icon(KeyNestSymbols.settings, size: 18),
                         label: const Text('Open Settings'),
                       ),
                       OutlinedButton.icon(
                         onPressed: _isStartingCamera
                             ? null
                             : () => _startScanner(isRetry: true),
-                        icon: const Icon(Icons.refresh_rounded, size: 18),
+                        icon: const Icon(KeyNestSymbols.refresh, size: 18),
                         label: const Text('Try Again'),
                       ),
                     ] else ...[
@@ -417,7 +417,7 @@ class _BarcodeScanScreenState extends State<BarcodeScanScreen>
                         onPressed: _isStartingCamera
                             ? null
                             : () => _startScanner(isRetry: true),
-                        icon: const Icon(Icons.refresh_rounded, size: 18),
+                        icon: const Icon(KeyNestSymbols.refresh, size: 18),
                         label: const Text('Try Again'),
                       ),
                     ],
@@ -443,12 +443,12 @@ class _BarcodeScanScreenState extends State<BarcodeScanScreen>
         title: Text(widget.titleText),
         actions: [
           IconButton(
-            icon: const Icon(Icons.flash_on_rounded),
+            icon: const Icon(KeyNestSymbols.flashOn),
             tooltip: 'Toggle Flashlight',
             onPressed: isCameraRunning ? () => controller.toggleTorch() : null,
           ),
           IconButton(
-            icon: const Icon(Icons.cameraswitch_rounded),
+            icon: const Icon(KeyNestSymbols.cameraswitch),
             tooltip: 'Switch Camera',
             onPressed: isCameraRunning ? () => controller.switchCamera() : null,
           ),
@@ -475,7 +475,7 @@ class _BarcodeScanScreenState extends State<BarcodeScanScreen>
                       }
                     });
                     return const Center(
-                      child: CircularProgressIndicator(),
+                      child: KeyNestLoader(),
                     );
                   },
                   onDetect: _handleBarcodeDetected,
@@ -492,7 +492,7 @@ class _BarcodeScanScreenState extends State<BarcodeScanScreen>
                   Container(
                     color: Colors.black,
                     child: Center(
-                      child: CircularProgressIndicator(
+                      child: KeyNestLoader(
                         color: isDark
                             ? KeyNestPalette.primaryDark
                             : KeyNestPalette.primary,
@@ -570,7 +570,7 @@ class _BarcodeScanScreenState extends State<BarcodeScanScreen>
                       child: Row(
                         children: [
                           const Icon(
-                            Icons.warning_amber_rounded,
+                            KeyNestSymbols.warning,
                             color: Colors.white,
                             size: 22,
                           ),

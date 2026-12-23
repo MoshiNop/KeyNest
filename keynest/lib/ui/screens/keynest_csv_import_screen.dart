@@ -370,7 +370,7 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
           Padding(
             padding: const EdgeInsets.only(right: 12),
             child: Icon(
-              Icons.folder_shared_rounded,
+              KeyNestSymbols.folderShared,
               color: isDark
                   ? KeyNestPalette.primaryDark
                   : KeyNestPalette.primary,
@@ -421,12 +421,12 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
       (
         value: KeyNestCsvImportMode.quick,
         label: 'Quick Import',
-        icon: Icons.auto_awesome_rounded,
+        icon: KeyNestSymbols.autoAwesome,
       ),
       (
         value: KeyNestCsvImportMode.custom,
         label: 'Custom Mapping',
-        icon: Icons.tune_rounded,
+        icon: KeyNestSymbols.tune,
       ),
     ],
     selected: _mode,
@@ -452,7 +452,7 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
           child: Row(
             children: [
               Icon(
-                Icons.info_outline_rounded,
+                KeyNestSymbols.info,
                 color: isDark
                     ? KeyNestPalette.primaryDark
                     : KeyNestPalette.primary,
@@ -546,7 +546,7 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
                   ),
                   const SizedBox(width: 6),
                   Icon(
-                    Icons.arrow_forward_rounded,
+                    KeyNestSymbols.arrowForward,
                     size: 11,
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
@@ -581,7 +581,7 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
             onPressed: () =>
                 setState(() => _mode = KeyNestCsvImportMode.custom),
             icon: Icon(
-              Icons.edit_note_rounded,
+              KeyNestSymbols.editNote,
               size: 16,
               color: isDark
                   ? KeyNestPalette.primaryDark
@@ -616,7 +616,7 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
           child: Row(
             children: [
               Icon(
-                Icons.touch_app_rounded,
+                KeyNestSymbols.touchApp,
                 color: isDark
                     ? KeyNestPalette.primaryDark
                     : KeyNestPalette.primary,
@@ -663,7 +663,7 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Icon(
-                        Icons.info_outline_rounded,
+                        KeyNestSymbols.info,
                         color: isDark
                             ? KeyNestPalette.primaryDark
                             : KeyNestPalette.primary,
@@ -842,7 +842,7 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
                   borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                 ),
                 suffixIcon: Icon(
-                  Icons.edit,
+                  KeyNestSymbols.edit,
                   size: 14,
                   color: Theme.of(context).brightness == Brightness.dark
                       ? KeyNestPalette.primaryDark
@@ -908,7 +908,7 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
         child: Row(
           children: [
             Icon(
-              Icons.add_circle_outline_rounded,
+              KeyNestSymbols.addCircle,
               size: 15,
               color: isDark
                   ? KeyNestPalette.primaryDark
@@ -931,7 +931,7 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
         value: '__skip__',
         child: Row(
           children: [
-            Icon(Icons.block_rounded, size: 15, color: Theme.of(context).colorScheme.onSurfaceVariant),
+            Icon(KeyNestSymbols.block, size: 15, color: Theme.of(context).colorScheme.onSurfaceVariant),
             SizedBox(width: 6),
             Text('Skip (Do not import)', style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
           ],
@@ -951,7 +951,7 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
           Row(
             children: [
               Icon(
-                Icons.copy_rounded,
+                KeyNestSymbols.contentCopy,
                 size: 16,
                 color: isDark
                     ? KeyNestPalette.primaryDark
@@ -1039,8 +1039,8 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
                   tooltip: _showSensitive ? 'Hide Secrets' : 'Reveal Secrets',
                   icon: Icon(
                     _showSensitive
-                        ? Icons.visibility_off_rounded
-                        : Icons.visibility_rounded,
+                        ? KeyNestSymbols.visibilityOff
+                        : KeyNestSymbols.visibility,
                     size: 18,
                     color: isDark
                         ? KeyNestPalette.primaryDark
@@ -1276,7 +1276,7 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
           Row(
             children: [
               Icon(
-                Icons.warning_amber_rounded,
+                KeyNestSymbols.warning,
                 color: Theme.of(context).colorScheme.error,
                 size: 18,
               ),
@@ -1355,7 +1355,7 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
                         height: 16,
                         child: KeyNestLoader(),
                       )
-                    : const Icon(Icons.file_download_done_rounded, size: 18),
+                    : const Icon(KeyNestSymbols.fileDownloadDone, size: 18),
                 label: Text(
                   _isImporting
                       ? 'Importing...'

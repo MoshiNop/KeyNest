@@ -88,7 +88,7 @@ class _CloudStorageSelectorState extends State<CloudStorageSelector> {
                         ),
                       );
                     },
-                    icon: const Icon(Icons.add),
+                    icon: const Icon(KeyNestSymbols.add),
                   ),
                 ],
                 if (widget.provider.supportSearch) ...[
@@ -96,8 +96,8 @@ class _CloudStorageSelectorState extends State<CloudStorageSelector> {
                     tooltip: _isSearch ? 'Browse Folders' : 'Search Files',
                     icon: Icon(
                       _isSearch
-                          ? Icons.folder_open_rounded
-                          : Icons.search_rounded,
+                          ? KeyNestSymbols.folderOpen
+                          : KeyNestSymbols.search,
                     ),
                     onPressed: () {
                       setState(() {
@@ -137,7 +137,7 @@ class _CloudStorageSelectorState extends State<CloudStorageSelector> {
                 );
               },
               tooltip: loc.createNewFile,
-              child: const Icon(Icons.add),
+              child: const Icon(KeyNestSymbols.add),
             )
           : null,
       body: widget.provider.isAuthenticated != true
@@ -219,7 +219,7 @@ class _CloudStorageSearchState extends State<CloudStorageSearch>
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.search),
+                    icon: const Icon(KeyNestSymbols.search),
                     onPressed: () => _search(),
                   ),
                 ],

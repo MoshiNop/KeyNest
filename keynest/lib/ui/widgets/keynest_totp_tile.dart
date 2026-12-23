@@ -160,7 +160,7 @@ class _KeyNestTotpTileState extends State<KeyNestTotpTile>
 
     final row = KeyNestFieldRow(
       label: displayLabel,
-      icon: Icons.timer_outlined,
+      icon: KeyNestSymbols.timer,
       onTap: copyCallback,
       value: Text.rich(
         TextSpan(
@@ -192,14 +192,14 @@ class _KeyNestTotpTileState extends State<KeyNestTotpTile>
         if (widget.onToggleMask != null)
           KeyNestRowAction(
             icon: widget.isMasked
-                ? Icons.visibility_outlined
-                : Icons.visibility_off_outlined,
+                ? KeyNestSymbols.visibility
+                : KeyNestSymbols.visibilityOff,
             tooltip: widget.isMasked ? 'Reveal TOTP' : 'Hide TOTP',
             onPressed: widget.onToggleMask,
           ),
         if (widget.onDelete != null)
           KeyNestRowAction(
-            icon: Icons.delete_outline_rounded,
+            icon: KeyNestSymbols.delete,
             tooltip: 'Delete field',
             color: KeyNestTokens.errorColorFor(isDark),
             onPressed: widget.onDelete,

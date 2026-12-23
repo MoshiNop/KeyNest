@@ -133,7 +133,7 @@ class _KeyNestPopupMenuButtonState<T> extends State<KeyNestPopupMenuButton<T>> {
     }
 
     return IconButton(
-      icon: widget.icon ?? const Icon(Icons.more_vert_rounded),
+      icon: widget.icon ?? const Icon(KeyNestSymbols.moreVert),
       padding: widget.padding,
       splashRadius: widget.splashRadius,
       iconSize: widget.iconSize,

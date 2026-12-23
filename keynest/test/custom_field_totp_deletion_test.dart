@@ -5,6 +5,7 @@ import 'package:kdbx/kdbx.dart';
 import 'package:keynest/l10n-generated/app_localizations.dart';
 import 'package:keynest/l10n-generated/app_localizations_en.dart';
 import 'package:keynest/ui/common_fields.dart';
+import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/ui/widgets/keynest_add_field_sheet.dart';
 import 'package:keynest/ui/widgets/keynest_custom_field_sheet.dart';
 import 'package:keynest/ui/widgets/keynest_totp_tile.dart';
@@ -130,7 +131,7 @@ void main() {
           expect(find.text(expectedCode), findsOneWidget);
           expect(find.text(customSecret), findsNothing);
           // Must display timer countdown
-          expect(find.textContaining('s'), findsOneWidget);
+          expect(find.byType(KeyNestCountdown), findsOneWidget);
         });
       },
     );
@@ -236,61 +237,61 @@ void main() {
       // Kind-based
       expect(
         KeyNestCustomFieldSheet.getIconForField('my_otp', kind: CustomFieldKind.authenticator),
-        equals(Icons.shield_outlined),
+        equals(KeyNestSymbols.shield),
       );
       expect(
         KeyNestCustomFieldSheet.getIconForField('my_pin', kind: CustomFieldKind.pin),
-        equals(Icons.pin_rounded),
+        equals(KeyNestSymbols.pin),
       );
       expect(
         KeyNestCustomFieldSheet.getIconForField('my_date', kind: CustomFieldKind.date),
-        equals(Icons.calendar_today_rounded),
+        equals(KeyNestSymbols.calendarToday),
       );
       expect(
         KeyNestCustomFieldSheet.getIconForField('my_switch', kind: CustomFieldKind.yesNo),
-        equals(Icons.toggle_on_rounded),
+        equals(KeyNestSymbols.toggleOn),
       );
 
       // Name-based keywords
       expect(
         KeyNestCustomFieldSheet.getIconForField('Personal Email'),
-        equals(Icons.mail_outline_rounded),
+        equals(KeyNestSymbols.mail),
       );
       expect(
         KeyNestCustomFieldSheet.getIconForField('Admin Username'),
-        equals(Icons.person_outline_rounded),
+        equals(KeyNestSymbols.person),
       );
       expect(
         KeyNestCustomFieldSheet.getIconForField('Client Secret'),
-        equals(Icons.lock_outline_rounded),
+        equals(KeyNestSymbols.lock),
       );
       expect(
         KeyNestCustomFieldSheet.getIconForField('Backup Website'),
-        equals(Icons.language_rounded),
+        equals(KeyNestSymbols.language),
       );
       expect(
         KeyNestCustomFieldSheet.getIconForField('Emergency Phone'),
-        equals(Icons.phone_outlined),
+        equals(KeyNestSymbols.phone),
       );
       expect(
         KeyNestCustomFieldSheet.getIconForField('Expiration Date'),
-        equals(Icons.calendar_today_rounded),
+        equals(KeyNestSymbols.calendarToday),
       );
       expect(
         KeyNestCustomFieldSheet.getIconForField('Office Address'),
-        equals(Icons.place_outlined),
+        equals(KeyNestSymbols.place),
       );
       expect(
         KeyNestCustomFieldSheet.getIconForField('Project Tags'),
-        equals(Icons.tag_rounded),
+        equals(KeyNestSymbols.tag),
       );
       expect(
         KeyNestCustomFieldSheet.getIconForField('2FA Token'),
-        equals(Icons.shield_outlined),
+        equals(KeyNestSymbols.shield),
       );
       expect(
         KeyNestCustomFieldSheet.getIconForField('Random Custom', kind: CustomFieldKind.text),
-        equals(Icons.text_fields_rounded),
+        equals(KeyNestSymbols.textFields),
       );
     });
   });

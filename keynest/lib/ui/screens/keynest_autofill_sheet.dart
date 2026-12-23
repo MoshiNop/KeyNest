@@ -502,7 +502,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
         title: Row(
           children: [
             Icon(
-              Icons.warning_amber_rounded,
+              KeyNestSymbols.warning,
               color: KeyNestPalette.warningColorFor(Theme.of(context).brightness == Brightness.dark),
               size: 24,
             ),
@@ -900,7 +900,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                                                     BorderRadius.circular(KeyNestTokens.radiusCompact),
                                               ),
                                               child: Icon(
-                                                Icons.key_rounded,
+                                                KeyNestSymbols.key,
                                                 color: isDark
                                                     ? KeyNestPalette.primaryDark
                                                     : KeyNestPalette.primary,
@@ -997,7 +997,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                                             ),
                                             IconButton(
                                               icon: const Icon(
-                                                Icons.close_rounded,
+                                                KeyNestSymbols.close,
                                               ),
                                               onPressed: () {
                                                 if (!_hasFilled) {
@@ -1057,7 +1057,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                                           child: Row(
                                             children: [
                                               Icon(
-                                                Icons.warning_amber_rounded,
+                                                KeyNestSymbols.warning,
                                                 size: 18,
                                                 color: KeyNestPalette.warningColorFor(Theme.of(context).brightness == Brightness.dark),
                                               ),
@@ -1091,14 +1091,14 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                                           decoration: InputDecoration(
                                             hintText: 'Search all logins...',
                                             prefixIcon: const Icon(
-                                              Icons.search_rounded,
+                                              KeyNestSymbols.search,
                                               size: 20,
                                             ),
                                             suffixIcon: _searchQuery.isNotEmpty
                                                 ? IconButton(
                                                     tooltip: 'Clear',
                                                     icon: const Icon(
-                                                      Icons.clear_rounded,
+                                                      KeyNestSymbols.close,
                                                       size: 18,
                                                     ),
                                                     onPressed: () {
@@ -1178,7 +1178,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                                           child: Row(
                                             children: [
                                               Icon(
-                                                Icons.info_outline_rounded,
+                                                KeyNestSymbols.info,
                                                 size: 16,
                                                 color: isDark
                                                     ? KeyNestPalette.primaryDark
@@ -1493,7 +1493,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                                                 ),
                                               ),
                                               icon: const Icon(
-                                                Icons.add_rounded,
+                                                KeyNestSymbols.add,
                                                 size: 16,
                                               ),
                                               label: const Text('New Login'),
@@ -1508,7 +1508,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                                                 ),
                                               ),
                                               icon: const Icon(
-                                                Icons.password_rounded,
+                                                KeyNestSymbols.password,
                                                 size: 16,
                                               ),
                                               label: const Text('Generate'),
@@ -1764,7 +1764,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
             Expanded(
               child: _buildModeSegment(
                 label: 'Suggested ($suggestedCount)',
-                icon: Icons.auto_awesome_rounded,
+                icon: KeyNestSymbols.autoAwesome,
                 isSelected: _viewMode == _AutofillViewMode.suggested,
                 isDark: isDark,
                 onTap: () =>
@@ -1775,7 +1775,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
             Expanded(
               child: _buildModeSegment(
                 label: 'All Credentials ($allCount)',
-                icon: Icons.list_alt_rounded,
+                icon: KeyNestSymbols.listAlt,
                 isSelected: _viewMode == _AutofillViewMode.allLogins,
                 isDark: isDark,
                 onTap: () =>
@@ -1917,7 +1917,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                     child: Row(
                       children: [
                         Icon(
-                          Icons.all_inbox_rounded,
+                          KeyNestSymbols.allInbox,
                           size: 16,
                           color: _selectedNavVault == null
                               ? (isDark
@@ -1956,7 +1956,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                       child: Row(
                         children: [
                           Icon(
-                            Icons.inventory_2_outlined,
+                            KeyNestSymbols.inventory2,
                             size: 16,
                             color: isSel
                                 ? (isDark
@@ -2013,7 +2013,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(
-                        Icons.inventory_2_outlined,
+                        KeyNestSymbols.inventory2,
                         size: 14,
                         color: _selectedNavVault != null
                             ? (isDark
@@ -2046,7 +2046,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                       ),
                       const SizedBox(width: 2),
                       Icon(
-                        Icons.arrow_drop_down,
+                        KeyNestSymbols.arrowDropDown,
                         size: 16,
                         color: _selectedNavVault != null
                             ? (isDark
@@ -2082,7 +2082,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                     child: Row(
                       children: [
                         Icon(
-                          Icons.folder_copy_outlined,
+                          KeyNestSymbols.folderCopy,
                           size: 16,
                           color: _selectedNavGroup == null
                               ? (isDark
@@ -2157,7 +2157,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(
-                        Icons.folder_outlined,
+                        KeyNestSymbols.folder,
                         size: 14,
                         color: _selectedNavGroup != null
                             ? KeyNestPalette.accent
@@ -2186,7 +2186,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                       ),
                       const SizedBox(width: 2),
                       Icon(
-                        Icons.arrow_drop_down,
+                        KeyNestSymbols.arrowDropDown,
                         size: 16,
                         color: _selectedNavGroup != null
                             ? KeyNestPalette.accent
@@ -2205,7 +2205,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
               // Quick Tree Browse Action
               IconButton(
                 visualDensity: VisualDensity.compact,
-                icon: const Icon(Icons.account_tree_outlined, size: 18),
+                icon: const Icon(KeyNestSymbols.accountTree, size: 18),
                 tooltip: 'Browse Folder Hierarchy',
                 onPressed: () async {
                   final initialF = _selectedNavVault ?? openedFiles.firstOrNull;
@@ -2230,7 +2230,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                 IconButton(
                   visualDensity: VisualDensity.compact,
                   icon: Icon(
-                    Icons.clear_rounded,
+                    KeyNestSymbols.close,
                     size: 18,
                     color: isDark
                         ? KeyNestPalette.primaryDark
@@ -2251,7 +2251,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
             Row(
               children: [
                 Icon(
-                  Icons.filter_list_rounded,
+                  KeyNestSymbols.filterList,
                   size: 13,
                   color:
                       (isDark
@@ -2384,7 +2384,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
           Row(
             children: [
               Icon(
-                Icons.folder_shared_outlined,
+                KeyNestSymbols.folderShared,
                 size: 16,
                 color: isDark
                     ? KeyNestPalette.textSecondaryDark
@@ -2411,7 +2411,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                   minimumSize: Size.zero,
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
-                icon: const Icon(Icons.create_new_folder_outlined, size: 16),
+                icon: const Icon(KeyNestSymbols.createNewFolder, size: 16),
                 label: const Text(
                   'Browse / New',
                   style: TextStyle(fontSize: 12),
@@ -2466,7 +2466,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
               child: Row(
                 children: [
                   Icon(
-                    Icons.inventory_2_outlined,
+                    KeyNestSymbols.inventory2,
                     size: 15,
                     color: isDark
                         ? KeyNestPalette.primaryDark
@@ -2496,7 +2496,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                     ),
                   ),
                   const Icon(
-                    Icons.folder_outlined,
+                    KeyNestSymbols.folder,
                     size: 15,
                     color: KeyNestPalette.accent,
                   ),
@@ -2513,7 +2513,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                     ),
                   ),
                   Icon(
-                    Icons.touch_app_outlined,
+                    KeyNestSymbols.touchApp,
                     size: 15,
                     color: isDark
                         ? KeyNestPalette.primaryDark
@@ -2541,7 +2541,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
             DropdownButtonFormField<KdbxFile>(
               initialValue: currentFile,
               decoration: InputDecoration(
-                prefixIcon: const Icon(Icons.inventory_2_outlined, size: 18),
+                prefixIcon: const Icon(KeyNestSymbols.inventory2, size: 18),
                 isDense: true,
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: 12,
@@ -2588,7 +2588,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
           DropdownButtonFormField<KdbxGroup>(
             initialValue: selectedGroupValue,
             decoration: InputDecoration(
-              prefixIcon: const Icon(Icons.folder_outlined, size: 18),
+              prefixIcon: const Icon(KeyNestSymbols.folder, size: 18),
               isDense: true,
               contentPadding: const EdgeInsets.symmetric(
                 horizontal: 12,
@@ -2750,7 +2750,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
           child: Row(
             children: [
               IconButton(
-                icon: const Icon(Icons.arrow_back_rounded),
+                icon: const Icon(KeyNestSymbols.arrowBack),
                 onPressed: () {
                   setState(() {
                     _isCreatingNewLogin = false;
@@ -2787,7 +2787,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                 ),
               ),
               IconButton(
-                icon: const Icon(Icons.close_rounded),
+                icon: const Icon(KeyNestSymbols.close),
                 onPressed: () {
                   if (!_hasFilled) {
                     AutofillService().cancelAutofill();
@@ -2827,7 +2827,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                       child: Row(
                         children: [
                           Icon(
-                            Icons.error_outline_rounded,
+                            KeyNestSymbols.error,
                             color: Theme.of(context).colorScheme.error,
                             size: 18,
                           ),
@@ -2876,7 +2876,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                               .withValues(alpha: 0.75),
                       hintText: 'https://example.com',
                       prefixIcon: Icon(
-                        Icons.language_rounded,
+                        KeyNestSymbols.language,
                         size: 20,
                         color: isDark
                             ? KeyNestPalette.primaryDark
@@ -2945,7 +2945,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                               .withValues(alpha: 0.75),
                       hintText: 'e.g. Google, GitHub, Proton',
                       prefixIcon: Icon(
-                        Icons.badge_outlined,
+                        KeyNestSymbols.badge,
                         size: 20,
                         color: isDark
                             ? KeyNestPalette.primaryDark
@@ -3014,7 +3014,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                               .withValues(alpha: 0.75),
                       hintText: 'name@example.com',
                       prefixIcon: Icon(
-                        Icons.person_outline_rounded,
+                        KeyNestSymbols.person,
                         size: 20,
                         color: isDark
                             ? KeyNestPalette.primaryDark
@@ -3083,7 +3083,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                                       : const Color(0xFFEDF2FA))
                                   .withValues(alpha: 0.8),
                           avatar: Icon(
-                            Icons.alternate_email_rounded,
+                            KeyNestSymbols.alternateEmail,
                             size: 14,
                             color: isDark
                                 ? KeyNestPalette.primaryDark
@@ -3142,7 +3142,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                               .withValues(alpha: 0.75),
                       hintText: 'Enter or generate password',
                       prefixIcon: Icon(
-                        Icons.lock_outline_rounded,
+                        KeyNestSymbols.lock,
                         size: 20,
                         color: isDark
                             ? KeyNestPalette.primaryDark
@@ -3154,8 +3154,8 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                           IconButton(
                             icon: Icon(
                               _obscureNewPassword
-                                  ? Icons.visibility_outlined
-                                  : Icons.visibility_off_outlined,
+                                  ? KeyNestSymbols.visibility
+                                  : KeyNestSymbols.visibilityOff,
                               size: 20,
                               color: isDark
                                   ? KeyNestPalette.primaryDark
@@ -3170,7 +3170,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                           ),
                           IconButton(
                             icon: Icon(
-                              Icons.auto_awesome_rounded,
+                              KeyNestSymbols.autoAwesome,
                               size: 20,
                               color: isDark
                                   ? KeyNestPalette.primaryDark
@@ -3254,7 +3254,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                         height: 16,
                         child: KeyNestLoader(),
                       )
-                    : const Icon(Icons.check_rounded, size: 18),
+                    : const Icon(KeyNestSymbols.check, size: 18),
                 label: Text(
                   _isSavingNewLogin ? 'Saving...' : 'Save & Autofill',
                 ),
@@ -3280,7 +3280,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
               shape: BoxShape.circle,
             ),
             child: Icon(
-              Icons.lock_rounded,
+              KeyNestSymbols.lock,
               color: KeyNestPalette.warningColorFor(Theme.of(context).brightness == Brightness.dark),
               size: 36,
             ),
@@ -3305,7 +3305,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
           ),
           const SizedBox(height: 20),
           ElevatedButton.icon(
-            icon: const Icon(Icons.lock_open_rounded, size: 18),
+            icon: const Icon(KeyNestSymbols.lockOpen, size: 18),
             label: const Text('Unlock KeyNest'),
             onPressed: () {
               // Fills the waiting form once unlocked.
@@ -3337,7 +3337,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
               shape: BoxShape.circle,
             ),
             child: Icon(
-              Icons.search_off_rounded,
+              KeyNestSymbols.searchOff,
               color: isDark
                   ? KeyNestPalette.primaryDark
                   : KeyNestPalette.primary,
@@ -3371,7 +3371,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
           if (openedFiles.isNotEmpty) ...[
             const SizedBox(height: 20),
             FilledButton.icon(
-              icon: const Icon(Icons.add_rounded, size: 18),
+              icon: const Icon(KeyNestSymbols.add, size: 18),
               label: Text(
                 targetTitle != 'KeyNest Autofill'
                     ? 'New Login for $targetTitle'

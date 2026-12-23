@@ -346,7 +346,7 @@ class _AddTwoFactorScreenState extends State<AddTwoFactorScreen> {
         leading: KeyNestPlatform.isDesktopOrWeb
             ? IconButton(
                 tooltip: 'Close',
-                icon: const Icon(Icons.close_rounded),
+                icon: const Icon(KeyNestSymbols.close),
                 onPressed: () => Navigator.of(context).maybePop(),
               )
             : null,
@@ -394,7 +394,7 @@ class _AddTwoFactorScreenState extends State<AddTwoFactorScreen> {
                   children: [
                     Expanded(
                       child: OutlinedButton.icon(
-                        icon: const Icon(Icons.qr_code_scanner_rounded, size: 18),
+                        icon: const Icon(KeyNestSymbols.qrCodeScanner, size: 18),
                         label: const Text('Scan QR Code'),
                         onPressed: _onScanQrCode,
                       ),
@@ -402,7 +402,7 @@ class _AddTwoFactorScreenState extends State<AddTwoFactorScreen> {
                     const SizedBox(width: 12),
                     Expanded(
                       child: OutlinedButton.icon(
-                        icon: const Icon(Icons.content_paste_rounded, size: 18),
+                        icon: const Icon(KeyNestSymbols.contentPaste, size: 18),
                         label: const Text('Paste Key / URI'),
                         onPressed: _onPasteUri,
                       ),
@@ -423,7 +423,7 @@ class _AddTwoFactorScreenState extends State<AddTwoFactorScreen> {
                       decoration: const InputDecoration(
                         labelText: 'Entry Title *',
                         hintText: 'e.g. GitHub (work), Google, Slack',
-                        prefixIcon: Icon(Icons.label_outline_rounded),
+                        prefixIcon: Icon(KeyNestSymbols.label),
                         border: OutlineInputBorder(),
                       ),
                       validator: (val) {
@@ -444,13 +444,13 @@ class _AddTwoFactorScreenState extends State<AddTwoFactorScreen> {
                       decoration: InputDecoration(
                         labelText: 'Secret Key (Base32) *',
                         hintText: 'e.g. JBSWY3DPEHPK3PXP',
-                        prefixIcon: const Icon(Icons.key_rounded),
+                        prefixIcon: const Icon(KeyNestSymbols.key),
                         suffixIcon: IconButton(
                           tooltip: _isSecretObscured ? 'Show value' : 'Hide value',
                           icon: Icon(
                             _isSecretObscured
-                                ? Icons.visibility_outlined
-                                : Icons.visibility_off_outlined,
+                                ? KeyNestSymbols.visibility
+                                : KeyNestSymbols.visibilityOff,
                           ),
                           onPressed: () => setState(
                             () => _isSecretObscured = !_isSecretObscured,
@@ -477,7 +477,7 @@ class _AddTwoFactorScreenState extends State<AddTwoFactorScreen> {
                       decoration: const InputDecoration(
                         labelText: 'Account / Username (Optional)',
                         hintText: 'e.g. alice@example.com or user123',
-                        prefixIcon: Icon(Icons.person_outline_rounded),
+                        prefixIcon: Icon(KeyNestSymbols.person),
                         border: OutlineInputBorder(),
                       ),
                     ),
@@ -489,7 +489,7 @@ class _AddTwoFactorScreenState extends State<AddTwoFactorScreen> {
                       decoration: const InputDecoration(
                         labelText: 'Issuer / Service (Optional)',
                         hintText: 'e.g. GitHub, Google, Microsoft',
-                        prefixIcon: Icon(Icons.business_rounded),
+                        prefixIcon: Icon(KeyNestSymbols.business),
                         border: OutlineInputBorder(),
                       ),
                     ),
@@ -509,8 +509,8 @@ class _AddTwoFactorScreenState extends State<AddTwoFactorScreen> {
                         children: [
                           Icon(
                             _showAdvanced
-                                ? Icons.tune_rounded
-                                : Icons.tune_outlined,
+                                ? KeyNestSymbols.tune
+                                : KeyNestSymbols.tune,
                             size: 20,
                             color: KeyNestTokens.textSecondaryFor(isDark),
                           ),
@@ -523,8 +523,8 @@ class _AddTwoFactorScreenState extends State<AddTwoFactorScreen> {
                           ),
                           Icon(
                             _showAdvanced
-                                ? Icons.keyboard_arrow_up_rounded
-                                : Icons.keyboard_arrow_down_rounded,
+                                ? KeyNestSymbols.keyboardArrowUp
+                                : KeyNestSymbols.keyboardArrowDown,
                           ),
                         ],
                       ),

@@ -123,7 +123,7 @@ class _KeyNestPasswordHistorySheetState
                               ),
                             ),
                             child: Icon(
-                              Icons.history_rounded,
+                              KeyNestSymbols.history,
                               color: isDark
                                   ? KeyNestPalette.primaryDark
                                   : KeyNestPalette.primary,
@@ -148,7 +148,7 @@ class _KeyNestPasswordHistorySheetState
                     ),
                     IconButton(
                       tooltip: 'Close',
-                      icon: const Icon(Icons.close_rounded),
+                      icon: const Icon(KeyNestSymbols.close),
                       onPressed: () => Navigator.of(context).pop(),
                     ),
                   ],
@@ -164,7 +164,7 @@ class _KeyNestPasswordHistorySheetState
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Icon(
-                                Icons.history_toggle_off_rounded,
+                                KeyNestSymbols.historyToggleOff,
                                 size: 56,
                                 color: Theme.of(
                                   context,
@@ -227,7 +227,7 @@ class _KeyNestPasswordHistorySheetState
                                       Row(
                                         children: [
                                           Icon(
-                                            Icons.access_time_rounded,
+                                            KeyNestSymbols.accessTime,
                                             size: 14,
                                             color: Theme.of(
                                               context,
@@ -300,8 +300,8 @@ class _KeyNestPasswordHistorySheetState
                                       IconButton(
                                         icon: Icon(
                                           isRevealed
-                                              ? Icons.visibility_off_rounded
-                                              : Icons.visibility_rounded,
+                                              ? KeyNestSymbols.visibilityOff
+                                              : KeyNestSymbols.visibility,
                                           size: 18,
                                         ),
                                         tooltip: isRevealed ? 'Hide' : 'Reveal',
@@ -317,7 +317,7 @@ class _KeyNestPasswordHistorySheetState
                                       ),
                                       IconButton(
                                         icon: const Icon(
-                                          Icons.copy_rounded,
+                                          KeyNestSymbols.contentCopy,
                                           size: 18,
                                         ),
                                         tooltip: 'Copy',
@@ -352,7 +352,7 @@ class _KeyNestPasswordHistorySheetState
                                         ),
                                       ),
                                       icon: const Icon(
-                                        Icons.restore_rounded,
+                                        KeyNestSymbols.restore,
                                         size: 16,
                                       ),
                                       label: Text(

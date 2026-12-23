@@ -32,7 +32,7 @@ AppBar keyNestDetailAppBar({
     leading: inPane
         ? null
         : IconButton(
-            icon: const Icon(Icons.arrow_back_rounded),
+            icon: const Icon(KeyNestSymbols.arrowBack),
             tooltip: 'Back',
             onPressed: onBack,
           ),
@@ -81,7 +81,7 @@ class _LocationButton extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.folder_outlined, size: 18, color: color),
+              Icon(KeyNestSymbols.folder, size: 18, color: color),
               const SizedBox(width: 7),
               Flexible(
                 child: Text(
@@ -115,7 +115,7 @@ class KeyNestFavoriteAction extends StatelessWidget {
     return IconButton(
       tooltip: isFavorite ? 'Remove from Favorites' : 'Add to Favorites',
       icon: Icon(
-        isFavorite ? Icons.star_rounded : Icons.star_outline_rounded,
+        isFavorite ? KeyNestSymbols.starFilled : KeyNestSymbols.star,
         color: isFavorite ? KeyNestTokens.favorite : null,
       ),
       onPressed: () async {
@@ -396,8 +396,8 @@ class KeyNestDetailField extends StatelessWidget {
         if (onToggleMask != null)
           KeyNestRowAction(
             icon: isMasked
-                ? Icons.visibility_outlined
-                : Icons.visibility_off_outlined,
+                ? KeyNestSymbols.visibility
+                : KeyNestSymbols.visibilityOff,
             tooltip: isMasked ? 'Show value' : 'Hide value',
             onPressed: onToggleMask,
           ),
@@ -461,7 +461,7 @@ class KeyNestCustomFieldsGroup extends StatelessWidget {
       return KeyNestDetailField(
         label: key,
         value: isOn ? 'Yes' : 'No',
-        icon: isOn ? Icons.toggle_on_outlined : Icons.toggle_off_outlined,
+        icon: isOn ? KeyNestSymbols.toggleOn : KeyNestSymbols.toggleOff,
       );
     }
     if (kind == CustomFieldKind.authenticator) {
@@ -509,7 +509,7 @@ class KeyNestTagsRow extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
     return KeyNestFieldRow(
       label: 'Tags',
-      icon: Icons.sell_outlined,
+      icon: KeyNestSymbols.sell,
       value: Padding(
         padding: const EdgeInsets.only(top: 4),
         child: Wrap(
@@ -557,7 +557,7 @@ class KeyNestAttachmentRow extends StatelessWidget {
         child: Row(
           children: [
             Icon(
-              Icons.attach_file_rounded,
+              KeyNestSymbols.attachFile,
               size: 17,
               color: KeyNestTokens.textSecondaryFor(isDark),
             ),

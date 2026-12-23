@@ -93,9 +93,9 @@ class _Intro extends StatelessWidget {
   final bool isCentered;
 
   static const _facts = [
-    (Icons.lock_outline_rounded, 'AES-256 & Argon2'),
-    (Icons.cloud_off_rounded, '100% Offline & Private'),
-    (Icons.description_outlined, 'Open KDBX 4.0 Standard'),
+    (KeyNestSymbols.lock, 'AES-256 & Argon2'),
+    (KeyNestSymbols.cloudOff, '100% Offline & Private'),
+    (KeyNestSymbols.description, 'Open KDBX 4.0 Standard'),
   ];
 
   @override
@@ -181,7 +181,7 @@ class _Actions extends StatelessWidget {
           margin: const EdgeInsets.only(bottom: 12),
           children: [
             KeyNestSettingsTile(
-              icon: Icons.add_rounded,
+              icon: KeyNestSymbols.add,
               iconColor: theme.colorScheme.primary,
               title: isDesktop ? 'Create New Vault' : 'Create New File',
               subtitle: isDesktop
@@ -190,7 +190,7 @@ class _Actions extends StatelessWidget {
               onTap: () => _createVault(context),
             ),
             KeyNestSettingsTile(
-              icon: Icons.folder_open_rounded,
+              icon: KeyNestSymbols.folderOpen,
               iconColor: theme.colorScheme.primary,
               title: 'Open Existing Vault',
               subtitle: 'A .kdbx file from this device or cloud storage',

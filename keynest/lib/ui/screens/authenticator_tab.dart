@@ -79,7 +79,7 @@ class AuthenticatorTab extends StatefulWidget {
                   children: [
                     KeyNestCompactIconTile(
                       child: Icon(
-                        Icons.qr_code_scanner_rounded,
+                        KeyNestSymbols.qrCodeScanner,
                         color: isDark
                             ? KeyNestPalette.primaryDark
                             : KeyNestPalette.primary,
@@ -110,7 +110,7 @@ class AuthenticatorTab extends StatefulWidget {
                       ),
                     ),
                     Icon(
-                      Icons.chevron_right_rounded,
+                      KeyNestSymbols.chevronRight,
                       size: 20,
                       color: isDark
                           ? KeyNestPalette.textTertiaryDark
@@ -126,7 +126,7 @@ class AuthenticatorTab extends StatefulWidget {
                   children: [
                     KeyNestCompactIconTile(
                       child: Icon(
-                        Icons.keyboard_rounded,
+                        KeyNestSymbols.keyboard,
                         color: isDark
                             ? KeyNestPalette.primaryDark
                             : KeyNestPalette.primary,
@@ -157,7 +157,7 @@ class AuthenticatorTab extends StatefulWidget {
                       ),
                     ),
                     Icon(
-                      Icons.chevron_right_rounded,
+                      KeyNestSymbols.chevronRight,
                       size: 20,
                       color: isDark
                           ? KeyNestPalette.textTertiaryDark
@@ -791,13 +791,13 @@ class _KeyNestTotpCardItemState extends State<KeyNestTotpCardItem> {
               const SizedBox(width: 4),
               if (isDesktop)
                 KeyNestRowAction(
-                  icon: Icons.visibility_outlined,
+                  icon: KeyNestSymbols.visibility,
                   tooltip: 'View details',
                   onPressed: () => _openEntryDetails(context),
                 )
               else
                 KeyNestRowAction(
-                  icon: Icons.edit_outlined,
+                  icon: KeyNestSymbols.edit,
                   tooltip: 'Edit entry',
                   onPressed: () => _openEntryEditor(context),
                 ),

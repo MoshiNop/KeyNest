@@ -51,11 +51,11 @@ class AppBarMenu {
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                 ),
-                leading: const Icon(Icons.brightness_auto_rounded),
+                leading: const Icon(KeyNestSymbols.brightnessAuto),
                 title: const Text('System Default'),
                 trailing: currentTheme == null
                     ? Icon(
-                        Icons.check_circle_rounded,
+                        KeyNestSymbols.checkCircleFilled,
                         color: KeyNestPalette.primaryColor(ctx),
                       )
                     : null,
@@ -68,11 +68,11 @@ class AppBarMenu {
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                 ),
-                leading: const Icon(Icons.light_mode_rounded),
+                leading: const Icon(KeyNestSymbols.lightMode),
                 title: const Text('Light Theme'),
                 trailing: currentTheme == AppDataTheme.light
                     ? Icon(
-                        Icons.check_circle_rounded,
+                        KeyNestSymbols.checkCircleFilled,
                         color: KeyNestPalette.primaryColor(ctx),
                       )
                     : null,
@@ -87,11 +87,11 @@ class AppBarMenu {
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                 ),
-                leading: const Icon(Icons.dark_mode_rounded),
+                leading: const Icon(KeyNestSymbols.darkMode),
                 title: const Text('Dark Theme'),
                 trailing: currentTheme == AppDataTheme.dark
                     ? Icon(
-                        Icons.check_circle_rounded,
+                        KeyNestSymbols.checkCircleFilled,
                         color: KeyNestPalette.primaryColor(ctx),
                       )
                     : null,
@@ -135,7 +135,7 @@ class AppBarMenu {
             await _showThemeSelectionDialog(context);
           },
           child: const ListTile(
-            leading: Icon(Icons.palette_outlined),
+            leading: Icon(KeyNestSymbols.palette),
             title: Text('Theme Selection'),
           ),
         ),
@@ -144,7 +144,7 @@ class AppBarMenu {
             KeyNestSupportService.sendLogs(context);
           },
           child: const ListTile(
-            leading: Icon(Icons.description_outlined),
+            leading: Icon(KeyNestSymbols.description),
             title: Text('Send Logs'),
           ),
         ),
@@ -189,7 +189,7 @@ class AppBarMenu {
           Navigator.of(context).push(KeyNestImportExportScreen.route());
         },
         child: const ListTile(
-          leading: Icon(Icons.swap_vert_rounded),
+          leading: Icon(KeyNestSymbols.swapVert),
           title: Text('Import & Export'),
         ),
       ),
@@ -199,7 +199,7 @@ class AppBarMenu {
           Navigator.of(context).push(KeyNestVaultHealthScreen.route());
         },
         child: const ListTile(
-          leading: Icon(Icons.health_and_safety_outlined),
+          leading: Icon(KeyNestSymbols.healthAndSafety),
           title: Text('Vault Health'),
         ),
       ),
@@ -209,7 +209,7 @@ class AppBarMenu {
           Navigator.of(context).push(KeyNestDuplicatesScreen.route());
         },
         child: const ListTile(
-          leading: Icon(Icons.copy_all_rounded),
+          leading: Icon(KeyNestSymbols.copyAll),
           title: Text('Find Duplicates'),
         ),
       ),
@@ -220,7 +220,7 @@ class AppBarMenu {
             await keyNestSyncOpenVaults(context, kdbxBloc);
           },
           child: const ListTile(
-            leading: Icon(Icons.sync_rounded),
+            leading: Icon(KeyNestSymbols.sync),
             title: Text('Sync Open Vaults'),
           ),
         ),
@@ -276,7 +276,7 @@ class AppBarMenu {
           KeyNestSupportService.sendLogs(context);
         },
         child: ListTile(
-          leading: const Icon(Icons.description_outlined),
+          leading: const Icon(KeyNestSymbols.description),
           title: Text(loc.menuItemSupport),
           subtitle: const Text('Share diagnostic logs'),
         ),
@@ -298,7 +298,7 @@ class AppBarMenu {
           await DialogUtils.openUrl(url);
         },
         child: ListTile(
-          leading: const Icon(Icons.support),
+          leading: const Icon(KeyNestSymbols.support),
           title: Text(loc.menuItemForum),
           subtitle: Text(loc.menuItemForumSubtitle),
         ),
@@ -308,7 +308,7 @@ class AppBarMenu {
           KeyNestSupportService.openUserGuide(context);
         },
         child: ListTile(
-          leading: const Icon(Icons.help_outline_rounded),
+          leading: const Icon(KeyNestSymbols.help),
           title: Text(loc.menuItemHelp),
           subtitle: Text(loc.menuItemHelpSubtitle),
         ),

@@ -6,6 +6,7 @@ import 'package:keynest/l10n-generated/app_localizations.dart';
 import 'package:keynest/services/keynest_preferences_service.dart';
 import 'package:keynest/theme.dart';
 import 'package:keynest/ui/design_system/anchored_popover.dart';
+import 'package:keynest/ui/design_system/symbols.dart';
 import 'package:keynest/ui/screens/password_list.dart';
 import 'package:keynest/ui/widgets/keynest_chips.dart';
 import 'package:keynest/ui/widgets/keynest_empty_state.dart';
@@ -108,7 +109,7 @@ void main() {
               builder: (context, setState) {
                 return KeyNestChip(
                   label: 'Favorites',
-                  icon: Icons.star_rounded,
+                  icon: KeyNestSymbols.starFilled,
                   isSelected: isSelected,
                   onTap: () {
                     setState(() {
@@ -123,14 +124,14 @@ void main() {
       );
 
       // Initially unselected
-      expect(find.byIcon(Icons.check_rounded), findsNothing);
+      expect(find.byIcon(KeyNestSymbols.check), findsNothing);
 
       // Tap chip
       await tester.tap(find.byType(KeyNestChip));
       await tester.pumpAndSettle();
 
       // Now selected with checkmark
-      expect(find.byIcon(Icons.check_rounded), findsOneWidget);
+      expect(find.byIcon(KeyNestSymbols.check), findsOneWidget);
     });
 
     testWidgets('Bug 2: showAnchoredPopover opens directly adjacent to anchor without throwing', (tester) async {

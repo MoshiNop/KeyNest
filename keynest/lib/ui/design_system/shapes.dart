@@ -191,13 +191,25 @@ class KeyNestShapeBorder extends OutlinedBorder {
                   .toDouble(),
         );
       case KeyNestShape.clover:
-        return [
-          for (final x in const [-0.44, 0.44])
-            for (final y in const [-0.44, 0.44])
-              Path()..addOval(
-                Rect.fromCircle(center: Offset(x, y), radius: 0.53),
-              ),
-        ].reduce((a, b) => Path.combine(PathOperation.union, a, b));
+        // Four discs around the center, blended where they meet.
+        const distance = 0.52;
+        const radius = 0.44;
+        double edge(double angle) {
+          final across = distance * math.sin(angle);
+          final inside = radius * radius - across * across;
+          final along = distance * math.cos(angle);
+          return inside <= 0 || along <= 0 ? 0 : along + math.sqrt(inside);
+        }
+        const sharpness = 12.0;
+        return _polar((a) {
+          var sum = 0.0;
+          for (var i = 0; i < 4; i++) {
+            sum += math
+                .pow(edge(a - math.pi / 4 - i * math.pi / 2), sharpness)
+                .toDouble();
+          }
+          return math.pow(sum, 1 / sharpness).toDouble();
+        });
       case KeyNestShape.arch:
         return Path()..addRRect(
           RRect.fromLTRBAndCorners(
@@ -300,46 +312,46 @@ class KeyNestHue {
   Color content(bool isDark) => isDark ? onDark : onLight;
 
   static const indigo = KeyNestHue._(
-    light: Color(0xFFDEE1FF),
-    onLight: Color(0xFF203AAB),
-    dark: Color(0xFF313C82),
-    onDark: Color(0xFFDEE1FF),
+    light: Color(0xFFE6E9FF),
+    onLight: Color(0xFF2733A6),
+    dark: Color(0xFF2B3268),
+    onDark: Color(0xFFD5DAFF),
   );
   static const teal = KeyNestHue._(
-    light: Color(0xFFC2EFF1),
-    onLight: Color(0xFF004F52),
-    dark: Color(0xFF0B4A4D),
-    onDark: Color(0xFFB4F1F4),
+    light: Color(0xFFDBF0F0),
+    onLight: Color(0xFF0B5457),
+    dark: Color(0xFF17393B),
+    onDark: Color(0xFFB5E3E4),
   );
   static const coral = KeyNestHue._(
-    light: Color(0xFFFFDBCF),
-    onLight: Color(0xFF812800),
-    dark: Color(0xFF6B2D14),
-    onDark: Color(0xFFFFDBCF),
+    light: Color(0xFFFBE6DE),
+    onLight: Color(0xFF8A3413),
+    dark: Color(0xFF452A20),
+    onDark: Color(0xFFF6CDBD),
   );
   static const amber = KeyNestHue._(
-    light: Color(0xFFFFE3AE),
-    onLight: Color(0xFF5C4300),
-    dark: Color(0xFF574106),
-    onDark: Color(0xFFFFE3AE),
+    light: Color(0xFFFAECCD),
+    onLight: Color(0xFF66490A),
+    dark: Color(0xFF3D3218),
+    onDark: Color(0xFFF2D9A2),
   );
   static const green = KeyNestHue._(
-    light: Color(0xFFC4F0C8),
-    onLight: Color(0xFF00531F),
-    dark: Color(0xFF104D24),
-    onDark: Color(0xFFC0F3C5),
+    light: Color(0xFFDEF2E1),
+    onLight: Color(0xFF1C5A2C),
+    dark: Color(0xFF1C3A24),
+    onDark: Color(0xFFBDE5C3),
   );
   static const orchid = KeyNestHue._(
-    light: Color(0xFFFFD7F5),
-    onLight: Color(0xFF73286E),
-    dark: Color(0xFF632B5F),
-    onDark: Color(0xFFFFD7F5),
+    light: Color(0xFFF7E4F3),
+    onLight: Color(0xFF74316F),
+    dark: Color(0xFF41263E),
+    onDark: Color(0xFFF2CDEB),
   );
   static const neutral = KeyNestHue._(
-    light: Color(0xFFE5E2F0),
-    onLight: Color(0xFF464554),
-    dark: Color(0xFF383846),
-    onDark: Color(0xFFD5D2E4),
+    light: Color(0xFFEBEBF1),
+    onLight: Color(0xFF4A4A56),
+    dark: Color(0xFF2C2C34),
+    onDark: Color(0xFFCDCDD9),
   );
 
   static const secrets = indigo;
@@ -385,21 +397,34 @@ class KeyNestShapeIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    // The shape, with a hairline of the same outline around it.
     return Container(
       width: size,
       height: size,
-      alignment: Alignment.center,
+      padding: EdgeInsets.all(size * 0.085),
       decoration: ShapeDecoration(
-        color: hue.container(isDark),
-        shape: KeyNestShapeBorder(shape),
+        shape: KeyNestShapeBorder(
+          shape,
+          side: BorderSide(
+            color: hue.content(isDark).withValues(alpha: isDark ? 0.22 : 0.16),
+          ),
+        ),
       ),
-      child: child ?? Icon(icon, size: size * 0.46, color: hue.content(isDark)),
+      child: DecoratedBox(
+        decoration: ShapeDecoration(
+          color: hue.container(isDark),
+          shape: KeyNestShapeBorder(shape),
+        ),
+        child: Center(
+          child:
+              child ?? Icon(icon, size: size * 0.4, color: hue.content(isDark)),
+        ),
+      ),
     );
   }
 }
 
-/// Indeterminate progress: a cookie that turns while its waves swell. Inside
-/// buttons and fields, where that would only be a blob, a plain arc.
+/// Indeterminate progress: a cookie that turns while its waves swell.
 class KeyNestLoader extends StatefulWidget {
   const KeyNestLoader({super.key, this.size = 44, this.color});
 
@@ -459,24 +484,6 @@ class _LoaderPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final t = animation.value;
     final radius = size.shortestSide / 2;
-    if (size.shortestSide < 30) {
-      final width = math.max(2.0, radius * 0.2);
-      canvas.drawArc(
-        Rect.fromCircle(
-          center: size.center(Offset.zero),
-          radius: radius - width / 2,
-        ),
-        t * 8 * math.pi,
-        math.pi * (0.9 + 0.5 * math.sin(t * 4 * math.pi)),
-        false,
-        Paint()
-          ..color = color
-          ..style = PaintingStyle.stroke
-          ..strokeCap = StrokeCap.round
-          ..strokeWidth = width,
-      );
-      return;
-    }
     final swell = 0.055 + 0.035 * math.sin(t * 6 * math.pi);
     final path = Path();
     const steps = 96;
@@ -495,78 +502,52 @@ class _LoaderPainter extends CustomPainter {
   bool shouldRepaint(_LoaderPainter oldDelegate) => oldDelegate.color != color;
 }
 
-/// Seconds left of a one-time code, in a capsule that drains with them.
+/// Seconds left of a one-time code, inside a ring that runs down with them.
+/// The ring is waved so slightly that it is felt more than seen.
 class KeyNestCountdown extends StatelessWidget {
   const KeyNestCountdown({
     super.key,
     required this.remaining,
     required this.period,
+    this.size = 34,
   });
 
   final int remaining;
   final int period;
+  final double size;
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final isEnding = remaining <= 5;
-    final content = isEnding
+    final color = isEnding
         ? KeyNestTokens.errorColorFor(isDark)
-        : KeyNestTokens.onSelection(isDark);
-    final left = period <= 0 ? 0.0 : (remaining / period).clamp(0.0, 1.0);
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(KeyNestTokens.radiusPill),
-      child: SizedBox(
-        width: 46,
-        height: 24,
-        child: ColoredBox(
-          color: content.withValues(alpha: isDark ? 0.12 : 0.07),
-          child: TweenAnimationBuilder<double>(
-            tween: Tween(end: left),
-            duration: KeyNestMotion.duration(context, KeyNestMotion.spatial),
-            curve: Curves.easeOutCubic,
-            builder: (context, shown, child) => CustomPaint(
-              painter: _DrainPainter(
-                shown,
-                content.withValues(alpha: isDark ? 0.26 : 0.16),
-              ),
-              child: child,
-            ),
-            child: Center(
-              child: Text(
-                '${remaining}s',
-                textScaler: TextScaler.noScaling,
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  fontSize: 12,
-                  height: 1,
-                  fontWeight: FontWeight.w600,
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                  color: content,
-                ),
-              ),
-            ),
+        : KeyNestTokens.primaryColorFor(isDark);
+    return Semantics(
+      label: '$remaining seconds left',
+      excludeSemantics: true,
+      child: KeyNestWavyRing(
+        value: period <= 0 ? 0 : remaining / period,
+        color: color,
+        trackColor: color.withValues(alpha: isDark ? 0.2 : 0.14),
+        size: size,
+        strokeWidth: 2.4,
+        amplitude: 0.4,
+        waves: 8,
+        child: Text(
+          '$remaining',
+          textScaler: TextScaler.noScaling,
+          style: Theme.of(context).textTheme.labelSmall?.copyWith(
+            fontSize: size * 0.35,
+            height: 1,
+            fontWeight: FontWeight.w600,
+            fontFeatures: const [FontFeature.tabularFigures()],
+            color: isEnding ? color : KeyNestTokens.textPrimaryFor(isDark),
           ),
         ),
       ),
     );
   }
-}
-
-class _DrainPainter extends CustomPainter {
-  const _DrainPainter(this.value, this.color);
-
-  final double value;
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) => canvas.drawRect(
-    Rect.fromLTWH(0, 0, size.width * value, size.height),
-    Paint()..color = color,
-  );
-
-  @override
-  bool shouldRepaint(_DrainPainter old) =>
-      old.value != value || old.color != color;
 }
 
 /// Circular progress whose filled part is waved and whose track is plain.
@@ -579,6 +560,7 @@ class KeyNestWavyRing extends StatelessWidget {
     this.size = 40,
     this.strokeWidth = 4,
     this.waves = 9,
+    this.amplitude,
     this.child,
   });
 
@@ -589,6 +571,9 @@ class KeyNestWavyRing extends StatelessWidget {
   final double size;
   final double strokeWidth;
   final int waves;
+
+  /// Height of the waves, by default in proportion to the stroke.
+  final double? amplitude;
   final Widget? child;
 
   @override
@@ -598,7 +583,14 @@ class KeyNestWavyRing extends StatelessWidget {
     curve: Curves.easeOutCubic,
     child: child,
     builder: (context, shown, child) => CustomPaint(
-      painter: _WavyRingPainter(shown, color, trackColor, strokeWidth, waves),
+      painter: _WavyRingPainter(
+        shown,
+        color,
+        trackColor,
+        strokeWidth,
+        waves,
+        amplitude ?? strokeWidth * 0.42,
+      ),
       child: SizedBox.square(
         dimension: size,
         child: child == null ? null : Center(child: child),
@@ -614,6 +606,7 @@ class _WavyRingPainter extends CustomPainter {
     this.trackColor,
     this.strokeWidth,
     this.waves,
+    this.amplitude,
   );
 
   final double value;
@@ -621,10 +614,10 @@ class _WavyRingPainter extends CustomPainter {
   final Color trackColor;
   final double strokeWidth;
   final int waves;
+  final double amplitude;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final amplitude = strokeWidth * 0.42;
     final center = size.center(Offset.zero);
     final radius = size.shortestSide / 2 - strokeWidth / 2 - amplitude;
     final stroke = Paint()

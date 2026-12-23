@@ -9,6 +9,7 @@ import 'package:keynest/models/keynest_csv_mapping.dart';
 import 'package:keynest/services/keynest_import_export_service.dart';
 import 'package:keynest/theme.dart';
 import 'package:keynest/ui/design_system/design_tokens.dart';
+import 'package:keynest/ui/design_system/symbols.dart';
 import 'package:keynest/ui/screens/keynest_csv_import_screen.dart';
 import 'package:keynest/ui/screens/keynest_import_export.dart';
 import 'package:keynest/ui/widgets/keynest_destination_picker.dart';
@@ -829,10 +830,10 @@ Server1,admin,pass1,1234
         await tester.pumpAndSettle();
 
         // Icons must be rendered with dark primary accent
-        final shieldIcon = tester.widget<Icon>(find.byIcon(Icons.shield_rounded));
+        final shieldIcon = tester.widget<Icon>(find.byIcon(KeyNestSymbols.shield));
         expect(shieldIcon.color, equals(KeyNestPalette.primaryDark));
 
-        final csvIcon = tester.widgetList<Icon>(find.byIcon(Icons.table_chart_rounded)).first;
+        final csvIcon = tester.widgetList<Icon>(find.byIcon(KeyNestSymbols.tableChart)).first;
         expect(csvIcon.color, equals(KeyNestPalette.primaryDark));
 
         // Badges for UNENCRYPTED must use dark-mode warning color (Color(0xFFF5BD48))

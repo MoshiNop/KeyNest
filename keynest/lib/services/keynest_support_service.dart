@@ -133,7 +133,7 @@ class KeyNestSupportService {
         title: Row(
           children: [
             Icon(
-              Icons.mail_outline_rounded,
+              KeyNestSymbols.mail,
               color: isDark ? KeyNestPalette.primaryDark : KeyNestPalette.primary,
             ),
             const SizedBox(width: 10),
@@ -176,7 +176,7 @@ class KeyNestSupportService {
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.copy_rounded, size: 20),
+                    icon: const Icon(KeyNestSymbols.contentCopy, size: 20),
                     tooltip: 'Copy Email',
                     onPressed: () {
                       Clipboard.setData(const ClipboardData(text: supportEmail));
@@ -200,7 +200,7 @@ class KeyNestSupportService {
             child: const Text('Close'),
           ),
           ElevatedButton.icon(
-            icon: const Icon(Icons.copy_rounded, size: 18),
+            icon: const Icon(KeyNestSymbols.contentCopy, size: 18),
             label: const Text('Copy Address'),
             onPressed: () {
               Clipboard.setData(const ClipboardData(text: supportEmail));
@@ -433,7 +433,7 @@ class KeyNestSupportService {
         title: Row(
           children: [
             Icon(
-              Icons.article_outlined,
+              KeyNestSymbols.article,
               color: isDark ? KeyNestPalette.primaryDark : KeyNestPalette.primary,
             ),
             const SizedBox(width: 10),
@@ -494,7 +494,7 @@ class KeyNestSupportService {
             child: const Text('Close'),
           ),
           OutlinedButton.icon(
-            icon: const Icon(Icons.copy_rounded, size: 16),
+            icon: const Icon(KeyNestSymbols.contentCopy, size: 16),
             label: const Text('Copy Logs'),
             onPressed: () {
               Clipboard.setData(ClipboardData(text: sanitizedContent));
@@ -508,7 +508,7 @@ class KeyNestSupportService {
             },
           ),
           ElevatedButton.icon(
-            icon: const Icon(Icons.mail_outline_rounded, size: 16),
+            icon: const Icon(KeyNestSymbols.mail, size: 16),
             label: const Text('Send via Email'),
             onPressed: () async {
               Navigator.of(ctx).pop();

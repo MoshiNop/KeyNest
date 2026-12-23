@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:keynest/l10n-generated/app_localizations.dart';
 import 'package:keynest/theme.dart';
 import 'package:keynest/ui/design_system/design_tokens.dart';
+import 'package:keynest/ui/design_system/symbols.dart';
 import 'package:keynest/ui/screens/keynest_cloud_vault_browser_screen.dart';
 import 'package:keynest/ui/screens/main_app_scaffold.dart';
 import 'package:keynest/ui/widgets/keynest_custom_field_sheet.dart';
@@ -74,7 +75,7 @@ void main() {
         // Verify title text fits and KeyNestDialogTitle exists
         expect(find.text('Add Switch / Boolean Field'), findsOneWidget);
         expect(find.byType(KeyNestDialogTitle), findsOneWidget);
-        expect(find.byIcon(Icons.toggle_on_rounded), findsOneWidget);
+        expect(find.byIcon(KeyNestSymbols.toggleOn), findsOneWidget);
 
         // Verify input field, switch tile, and actions are rendered
         expect(find.text('Field Name'), findsOneWidget);
@@ -136,7 +137,7 @@ void main() {
         // Verify title text matches Add Authenticator (2FA) and does not overflow
         expect(find.text('Add Authenticator (2FA)'), findsOneWidget);
         expect(find.byType(KeyNestDialogTitle), findsOneWidget);
-        expect(find.byIcon(Icons.timer_outlined), findsOneWidget);
+        expect(find.byIcon(KeyNestSymbols.timer), findsOneWidget);
 
         // Verify inputs - Authenticator does not ask for Field Name per simplified creation
         expect(find.text('Field Name'), findsNothing);
@@ -198,7 +199,7 @@ void main() {
                             actionsOverflowDirection: VerticalDirection.down,
                             title: const KeyNestDialogTitle(
                               title: 'Delete Selected Vaults?',
-                              icon: Icons.warning_amber_rounded,
+                              icon: KeyNestSymbols.warning,
                               iconColor: KeyNestTokens.error,
                             ),
                             content: SingleChildScrollView(
@@ -297,7 +298,7 @@ void main() {
         // Verify title & warning icon
         expect(find.text('Delete Selected Vaults?'), findsOneWidget);
         expect(find.byType(KeyNestDialogTitle), findsOneWidget);
-        expect(find.byIcon(Icons.warning_amber_rounded), findsOneWidget);
+        expect(find.byIcon(KeyNestSymbols.warning), findsOneWidget);
 
         // Verify SingleChildScrollView exists to handle large multiple vault list
         expect(find.byType(SingleChildScrollView), findsOneWidget);
@@ -327,7 +328,7 @@ void main() {
                 title: KeyNestDialogTitle(
                   title:
                       'Very Extremely Long Dialog Title That Would Definitely Overflow On Narrow Screens Without Proper Flex Constraints',
-                  icon: Icons.shield_rounded,
+                  icon: KeyNestSymbols.shield,
                 ),
                 content: Text('Content'),
               ),

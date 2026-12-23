@@ -17,19 +17,19 @@ class KeyNestBottomNav extends StatelessWidget {
   final Map<int, int> counts;
 
   static const _navItems = [
-    _NavItemData(Icons.key_outlined, Icons.key_rounded, 'Secrets'),
-    _NavItemData(Icons.badge_outlined, Icons.badge_rounded, 'Records'),
+    _NavItemData(KeyNestSymbols.key, KeyNestSymbols.keyFilled, 'Secrets'),
+    _NavItemData(KeyNestSymbols.badge, KeyNestSymbols.badgeFilled, 'Records'),
     _NavItemData(
-      Icons.credit_card_outlined,
-      Icons.credit_card_rounded,
+      KeyNestSymbols.creditCard,
+      KeyNestSymbols.creditCardFilled,
       'Cards',
     ),
     _NavItemData(
-      Icons.sticky_note_2_outlined,
-      Icons.sticky_note_2_rounded,
+      KeyNestSymbols.stickyNote2,
+      KeyNestSymbols.stickyNote2Filled,
       'Notes',
     ),
-    _NavItemData(Icons.shield_outlined, Icons.shield_rounded, '2FA'),
+    _NavItemData(KeyNestSymbols.shield, KeyNestSymbols.shieldFilled, '2FA'),
   ];
 
   static const _blockSize = Size(66, 54);

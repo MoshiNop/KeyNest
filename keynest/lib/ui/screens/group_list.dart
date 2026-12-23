@@ -9,6 +9,7 @@ import 'package:keynest/bloc/kdbx/file_source_ui.dart';
 import 'package:keynest/bloc/kdbx_bloc.dart';
 import 'package:keynest/l10n-generated/app_localizations.dart';
 import 'package:keynest/services/keynest_preferences_service.dart';
+import 'package:keynest/ui/design_system/symbols.dart';
 import 'package:keynest/ui/screens/group_edit.dart';
 import 'package:keynest/ui/widgets/link_button.dart';
 import 'package:keynest/utils/dialog_utils.dart';
@@ -135,7 +136,7 @@ class GroupList extends StatelessWidget {
                             context,
                           ).pop(GroupListLongPressAction.delete),
                           child: ListTile(
-                            leading: const Icon(Icons.delete),
+                            leading: const Icon(KeyNestSymbols.delete),
                             title: Text(loc.groupActionDelete),
                           ),
                         ),
@@ -540,7 +541,7 @@ class _GroupListFlatContentState extends State<GroupListFlatContent> {
       appBar: AppBar(
         leading: IconButton(
           icon: Icon(
-            Icons.close,
+            KeyNestSymbols.close,
             semanticLabel: loc.close,
           ),
           tooltip: loc.close,
@@ -560,7 +561,7 @@ class _GroupListFlatContentState extends State<GroupListFlatContent> {
                   Builder(
                     builder: (context) => IconButton(
                       icon: Icon(
-                        Icons.save,
+                        KeyNestSymbols.save,
                         semanticLabel: loc.saveButtonLabel,
                       ),
                       tooltip: loc.saveButtonLabel,
@@ -595,7 +596,7 @@ class _GroupListFlatContentState extends State<GroupListFlatContent> {
               ? [
                   IconButton(
                     icon: Icon(
-                      Icons.check,
+                      KeyNestSymbols.check,
                       semanticLabel: loc.selectItem,
                     ),
                     onPressed: () {
@@ -718,7 +719,7 @@ class GroupListFlatList extends StatelessWidget {
                         onPressed: () =>
                             Navigator.of(context).pop(GroupAction.create),
                         child: ListTile(
-                          leading: const Icon(Icons.create_new_folder),
+                          leading: const Icon(KeyNestSymbols.createNewFolder),
                           title: Text(loc.createSubgroup),
                         ),
                       ),
@@ -738,7 +739,7 @@ class GroupListFlatList extends StatelessWidget {
                         onPressed: () =>
                             Navigator.of(context).pop(GroupAction.delete),
                         child: ListTile(
-                          leading: const Icon(Icons.delete),
+                          leading: const Icon(KeyNestSymbols.delete),
                           title: Text(loc.deleteAction),
                         ),
                       ),
@@ -749,7 +750,7 @@ class GroupListFlatList extends StatelessWidget {
                           context,
                         ).pop(GroupAction.deletePermanently),
                         child: ListTile(
-                          leading: const Icon(Icons.delete_forever),
+                          leading: const Icon(KeyNestSymbols.deleteForever),
                           title: Text(loc.deletePermanentlyAction),
                         ),
                       ),
@@ -1090,7 +1091,7 @@ class GroupListTile extends StatelessWidget {
             const SizedBox(width: 8),
             IconButton(
               tooltip: 'More options',
-              icon: const Icon(Icons.more_vert),
+              icon: const Icon(KeyNestSymbols.moreVert),
               onPressed: onLongPress,
             ),
           ],

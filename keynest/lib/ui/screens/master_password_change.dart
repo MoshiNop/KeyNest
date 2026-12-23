@@ -501,7 +501,7 @@ class _MasterPasswordChangeScreenState
             content: Row(
               children: [
                 const Icon(
-                  Icons.check_circle_rounded,
+                  KeyNestSymbols.checkCircleFilled,
                   color: Colors.white,
                   size: 20,
                 ),
@@ -532,7 +532,7 @@ class _MasterPasswordChangeScreenState
           builder: (ctx) => AlertDialog(
             title: Row(
               children: [
-                Icon(Icons.error_outline_rounded, color: Theme.of(context).colorScheme.error),
+                Icon(KeyNestSymbols.error, color: Theme.of(context).colorScheme.error),
                 SizedBox(width: 10),
                 Text('Password Change Failed'),
               ],
@@ -587,7 +587,7 @@ class _MasterPasswordChangeScreenState
         actions: [
           if (KeyNestPlatform.isDesktopOrWeb)
             IconButton(
-              icon: const Icon(Icons.close_rounded),
+              icon: const Icon(KeyNestSymbols.close),
               tooltip: 'Close',
               onPressed: _isSaving
                   ? null
@@ -642,8 +642,8 @@ class _MasterPasswordChangeScreenState
                       tooltip: _obscureCurrent ? 'Show password' : 'Hide password',
                       icon: Icon(
                         _obscureCurrent
-                            ? Icons.visibility_outlined
-                            : Icons.visibility_off_outlined,
+                            ? KeyNestSymbols.visibility
+                            : KeyNestSymbols.visibilityOff,
                       ),
                       onPressed: () {
                         setState(() {
@@ -689,8 +689,8 @@ class _MasterPasswordChangeScreenState
                       tooltip: _obscureNew ? 'Show password' : 'Hide password',
                       icon: Icon(
                         _obscureNew
-                            ? Icons.visibility_outlined
-                            : Icons.visibility_off_outlined,
+                            ? KeyNestSymbols.visibility
+                            : KeyNestSymbols.visibilityOff,
                       ),
                       onPressed: () {
                         setState(() {
@@ -734,8 +734,8 @@ class _MasterPasswordChangeScreenState
                       tooltip: _obscureConfirm ? 'Show password' : 'Hide password',
                       icon: Icon(
                         _obscureConfirm
-                            ? Icons.visibility_outlined
-                            : Icons.visibility_off_outlined,
+                            ? KeyNestSymbols.visibility
+                            : KeyNestSymbols.visibilityOff,
                       ),
                       onPressed: () {
                         setState(() {
@@ -773,7 +773,7 @@ class _MasterPasswordChangeScreenState
                         Row(
                           children: [
                             Icon(
-                              Icons.vpn_key_rounded,
+                              KeyNestSymbols.key,
                               size: 20,
                               color: KeyNestPalette.primaryColorFor(isDark),
                             ),
@@ -807,7 +807,7 @@ class _MasterPasswordChangeScreenState
                         Row(
                           children: [
                             Icon(
-                              Icons.remove_circle_outline_rounded,
+                              KeyNestSymbols.doNotDisturbOn,
                               size: 20,
                               color: KeyNestPalette.errorColorFor(isDark),
                             ),
@@ -832,7 +832,7 @@ class _MasterPasswordChangeScreenState
                         Row(
                           children: [
                             Icon(
-                              Icons.check_circle_rounded,
+                              KeyNestSymbols.checkCircleFilled,
                               size: 20,
                               color: KeyNestPalette.primaryColorFor(isDark),
                             ),
@@ -863,7 +863,7 @@ class _MasterPasswordChangeScreenState
                             ),
                             IconButton(
                               tooltip: 'Remove key file',
-                              icon: const Icon(Icons.close_rounded, size: 18),
+                              icon: const Icon(KeyNestSymbols.close, size: 18),
                               onPressed: () => setState(() {
                                 _newKeyFileBytes = null;
                                 _newKeyFileName = null;
@@ -877,7 +877,7 @@ class _MasterPasswordChangeScreenState
                         Row(
                           children: [
                             Icon(
-                              Icons.key_off_outlined,
+                              KeyNestSymbols.keyOff,
                               size: 20,
                               color: Theme.of(context).colorScheme.onSurfaceVariant,
                             ),
@@ -890,7 +890,7 @@ class _MasterPasswordChangeScreenState
                             ),
                             OutlinedButton.icon(
                               onPressed: _pickNewKeyFile,
-                              icon: const Icon(Icons.add, size: 16),
+                              icon: const Icon(KeyNestSymbols.add, size: 16),
                               label: const Text('Add Key File'),
                             ),
                           ],
@@ -919,7 +919,7 @@ class _MasterPasswordChangeScreenState
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Icon(
-                        Icons.warning_amber_rounded,
+                        KeyNestSymbols.warning,
                         color: KeyNestPalette.warningColorFor(isDark),
                         size: 20,
                       ),
@@ -1004,7 +1004,7 @@ class _MasterPasswordChangeScreenState
                 borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
               ),
               child: Icon(
-                Icons.folder_special_rounded,
+                KeyNestSymbols.folderSpecial,
                 color: isDark
                     ? KeyNestPalette.primaryDark
                     : KeyNestPalette.primary,
@@ -1072,7 +1072,7 @@ class _MasterPasswordChangeScreenState
         child: DropdownButton<FileSource>(
           value: selectedSource,
           isExpanded: true,
-          icon: const Icon(Icons.arrow_drop_down_rounded, size: 28),
+          icon: const Icon(KeyNestSymbols.arrowDropDown, size: 28),
           dropdownColor: isDark ? KeyNestPalette.surfaceDark : Colors.white,
           borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
           items: openedFilesList.map((entry) {
@@ -1094,7 +1094,7 @@ class _MasterPasswordChangeScreenState
                       borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                     ),
                     child: Icon(
-                      Icons.folder_special_rounded,
+                      KeyNestSymbols.folderSpecial,
                       color: isDark
                           ? KeyNestPalette.primaryDark
                           : KeyNestPalette.primary,
@@ -1157,7 +1157,7 @@ class _MasterPasswordChangeScreenState
                 shape: BoxShape.circle,
               ),
               child: Icon(
-                Icons.lock_open_rounded,
+                KeyNestSymbols.lockOpen,
                 size: 36,
                 color: isDark
                     ? KeyNestPalette.primaryDark
@@ -1187,7 +1187,7 @@ class _MasterPasswordChangeScreenState
             ElevatedButton.icon(
               onPressed: () => SelectFileScreen.navigate(context),
               icon: Icon(
-                Icons.file_open_rounded,
+                KeyNestSymbols.fileOpen,
                 size: 18,
                 color: isDark ? KeyNestPalette.onPrimaryDark : Colors.white,
               ),

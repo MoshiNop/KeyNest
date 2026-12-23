@@ -450,8 +450,8 @@ class _KeyNestAutofillSaveDialogState extends State<KeyNestAutofillSaveDialog> {
                     ),
                     child: Icon(
                       _saveMode == SaveMode.updateExisting
-                          ? Icons.published_with_changes_rounded
-                          : Icons.bookmark_add_rounded,
+                          ? KeyNestSymbols.publishedWithChanges
+                          : KeyNestSymbols.bookmarkAdd,
                       color: KeyNestPalette.primaryColorFor(isDark),
                       size: 24,
                     ),
@@ -514,7 +514,7 @@ class _KeyNestAutofillSaveDialogState extends State<KeyNestAutofillSaveDialog> {
                       Expanded(
                         child: _buildChoiceTab(
                           label: 'Save as New',
-                          icon: Icons.add_circle_outline_rounded,
+                          icon: KeyNestSymbols.addCircle,
                           isSelected: _saveMode == SaveMode.saveNew,
                           isDark: isDark,
                           onTap: () {
@@ -528,7 +528,7 @@ class _KeyNestAutofillSaveDialogState extends State<KeyNestAutofillSaveDialog> {
                       Expanded(
                         child: _buildChoiceTab(
                           label: 'Update Existing',
-                          icon: Icons.sync_rounded,
+                          icon: KeyNestSymbols.sync,
                           isSelected: _saveMode == SaveMode.updateExisting,
                           isDark: isDark,
                           countBadge: _candidates.length > 1
@@ -616,8 +616,8 @@ class _KeyNestAutofillSaveDialogState extends State<KeyNestAutofillSaveDialog> {
                             children: [
                               Icon(
                                 isSelected
-                                    ? Icons.radio_button_checked_rounded
-                                    : Icons.radio_button_off_rounded,
+                                    ? KeyNestSymbols.radioButtonChecked
+                                    : KeyNestSymbols.radioButtonUnchecked,
                                 size: 20,
                                 color: isSelected
                                     ? (isDark
@@ -723,8 +723,8 @@ class _KeyNestAutofillSaveDialogState extends State<KeyNestAutofillSaveDialog> {
                       tooltip: _obscurePassword ? 'Show password' : 'Hide password',
                       icon: Icon(
                         _obscurePassword
-                            ? Icons.visibility_off_rounded
-                            : Icons.visibility_rounded,
+                            ? KeyNestSymbols.visibilityOff
+                            : KeyNestSymbols.visibility,
                         size: 20,
                       ),
                       onPressed: () {
@@ -776,8 +776,8 @@ class _KeyNestAutofillSaveDialogState extends State<KeyNestAutofillSaveDialog> {
                       tooltip: _obscurePassword ? 'Show password' : 'Hide password',
                       icon: Icon(
                         _obscurePassword
-                            ? Icons.visibility_off_rounded
-                            : Icons.visibility_rounded,
+                            ? KeyNestSymbols.visibilityOff
+                            : KeyNestSymbols.visibility,
                         size: 20,
                       ),
                       onPressed: () {
@@ -809,7 +809,7 @@ class _KeyNestAutofillSaveDialogState extends State<KeyNestAutofillSaveDialog> {
                   child: Row(
                     children: [
                       Icon(
-                        Icons.error_outline_rounded,
+                        KeyNestSymbols.error,
                         size: 18,
                         color: Theme.of(context).colorScheme.error,
                       ),
@@ -976,7 +976,7 @@ class _KeyNestAutofillSaveDialogState extends State<KeyNestAutofillSaveDialog> {
         child: Row(
           children: [
             Icon(
-              Icons.folder_outlined,
+              KeyNestSymbols.folder,
               size: 20,
               color: isDark
                   ? KeyNestPalette.primaryDark

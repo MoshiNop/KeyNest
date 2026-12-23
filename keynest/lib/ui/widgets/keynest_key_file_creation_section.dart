@@ -7,7 +7,6 @@ import 'package:flutter/material.dart';
 import 'package:keynest/services/key_file_store.dart';
 import 'package:keynest/theme.dart';
 import 'package:keynest/ui/design_system/design_system.dart';
-import 'package:keynest/ui/design_system/design_tokens.dart';
 import 'package:keynest/ui/widgets/keynest_desktop_key_file_dialog.dart';
 import 'package:keynest/utils/dialog_utils.dart';
 import 'package:keynest/utils/key_file_handler.dart';
@@ -330,7 +329,7 @@ class KeyNestKeyFileCreationSection extends StatelessWidget {
             Row(
               children: [
                 Icon(
-                  Icons.vpn_key_outlined,
+                  KeyNestSymbols.key,
                   size: 18,
                   color: isDark
                       ? KeyNestTokens.textSecondaryDark
@@ -406,7 +405,7 @@ class KeyNestKeyFileCreationSection extends StatelessWidget {
                   child: Row(
                     children: [
                       Icon(
-                        Icons.warning_amber_rounded,
+                        KeyNestSymbols.warning,
                         size: 20,
                         color: Colors.amber.shade700,
                       ),
@@ -445,7 +444,7 @@ class KeyNestKeyFileCreationSection extends StatelessWidget {
                             controller: controller,
                             getVaultName: getVaultName,
                           ),
-                          icon: const Icon(Icons.tune_rounded, size: 16),
+                          icon: const Icon(KeyNestSymbols.tune, size: 16),
                           label: const Text('Configure...'),
                           style: ElevatedButton.styleFrom(
                             padding: const EdgeInsets.symmetric(
@@ -489,7 +488,7 @@ class KeyNestKeyFileCreationSection extends StatelessWidget {
       child: Row(
         children: [
           Icon(
-            Icons.check_circle_rounded,
+            KeyNestSymbols.checkCircleFilled,
             color: isDark ? KeyNestPalette.primaryDark : KeyNestTokens.primary,
             size: 20,
           ),
@@ -539,7 +538,7 @@ class KeyNestKeyFileCreationSection extends StatelessWidget {
                 controller: controller,
                 getVaultName: getVaultName,
               ),
-              icon: const Icon(Icons.edit_outlined, size: 14),
+              icon: const Icon(KeyNestSymbols.edit, size: 14),
               label: const Text('Change', style: TextStyle(fontSize: 11)),
               style: OutlinedButton.styleFrom(
                 padding: const EdgeInsets.symmetric(
@@ -556,7 +555,7 @@ class KeyNestKeyFileCreationSection extends StatelessWidget {
           ),
           const SizedBox(width: 4),
           IconButton(
-            icon: const Icon(Icons.close_rounded, size: 18),
+            icon: const Icon(KeyNestSymbols.close, size: 18),
             onPressed: controller.clear,
             tooltip: 'Remove key file',
             padding: EdgeInsets.zero,
@@ -581,7 +580,7 @@ class KeyNestKeyFileCreationSection extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Icon(
-            Icons.warning_amber_rounded,
+            KeyNestSymbols.warning,
             color: Colors.amber,
             size: 16,
           ),
@@ -629,7 +628,7 @@ class KeyNestKeyFileCreationSection extends StatelessWidget {
             Row(
               children: [
                 Icon(
-                  Icons.vpn_key_rounded,
+                  KeyNestSymbols.key,
                   size: 20,
                   color: isDark
                       ? KeyNestPalette.primaryDark
@@ -710,8 +709,8 @@ class KeyNestKeyFileCreationSection extends StatelessWidget {
                         children: [
                           Icon(
                             controller.option == KeyNestKeyFileOption.generate
-                                ? Icons.radio_button_checked_rounded
-                                : Icons.radio_button_off_rounded,
+                                ? KeyNestSymbols.radioButtonChecked
+                                : KeyNestSymbols.radioButtonUnchecked,
                             size: 16,
                             color:
                                 controller.option ==
@@ -770,8 +769,8 @@ class KeyNestKeyFileCreationSection extends StatelessWidget {
                         children: [
                           Icon(
                             controller.option == KeyNestKeyFileOption.existing
-                                ? Icons.radio_button_checked_rounded
-                                : Icons.radio_button_off_rounded,
+                                ? KeyNestSymbols.radioButtonChecked
+                                : KeyNestSymbols.radioButtonUnchecked,
                             size: 16,
                             color:
                                 controller.option ==
@@ -824,7 +823,7 @@ class KeyNestKeyFileCreationSection extends StatelessWidget {
                       context: context,
                       defaultBaseName: getVaultName(),
                     ),
-                    icon: const Icon(Icons.download_rounded, size: 16),
+                    icon: const Icon(KeyNestSymbols.download, size: 16),
                     label: const Text('Save & Generate Key File (*.keyx)'),
                   ),
                 ] else ...[
@@ -839,7 +838,7 @@ class KeyNestKeyFileCreationSection extends StatelessWidget {
                   OutlinedButton.icon(
                     onPressed: () =>
                         controller.pickExistingKeyFile(context: context),
-                    icon: const Icon(Icons.folder_open_rounded, size: 16),
+                    icon: const Icon(KeyNestSymbols.folderOpen, size: 16),
                     label: const Text('Select Existing Key File'),
                   ),
                 ] else ...[
@@ -865,7 +864,7 @@ class KeyNestKeyFileCreationSection extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Icon(
-                      Icons.warning_amber_rounded,
+                      KeyNestSymbols.warning,
                       color: Colors.amber,
                       size: 16,
                     ),
@@ -928,7 +927,7 @@ class KeyNestKeyFileCreationSection extends StatelessWidget {
       child: Row(
         children: [
           Icon(
-            Icons.check_circle_rounded,
+            KeyNestSymbols.checkCircleFilled,
             color: isDark ? KeyNestPalette.primaryDark : KeyNestTokens.primary,
             size: 18,
           ),
@@ -985,7 +984,7 @@ class KeyNestKeyFileCreationSection extends StatelessWidget {
             ),
           ],
           IconButton(
-            icon: const Icon(Icons.close_rounded, size: 18),
+            icon: const Icon(KeyNestSymbols.close, size: 18),
             onPressed: controller.clear,
             tooltip: 'Remove key file',
             padding: EdgeInsets.zero,

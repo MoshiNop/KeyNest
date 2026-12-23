@@ -158,7 +158,7 @@ class KeyNestPrivacyScoreSheet extends StatelessWidget {
                     ),
                     IconButton(
                       tooltip: 'Close',
-                      icon: const Icon(Icons.close_rounded),
+                      icon: const Icon(KeyNestSymbols.close),
                       onPressed: () => Navigator.of(context).pop(),
                     ),
                   ],
@@ -241,7 +241,7 @@ class KeyNestPrivacyScoreSheet extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Icon(
-                                  Icons.repeat_rounded,
+                                  KeyNestSymbols.repeat,
                                   color: KeyNestPalette.warningColorFor(Theme.of(context).brightness == Brightness.dark),
                                   size: 22,
                                 ),
@@ -273,7 +273,7 @@ class KeyNestPrivacyScoreSheet extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Icon(
-                                  Icons.error_outline_rounded,
+                                  KeyNestSymbols.error,
                                   color: Theme.of(context).colorScheme.error,
                                   size: 22,
                                 ),
@@ -309,7 +309,7 @@ class KeyNestPrivacyScoreSheet extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Icon(
-                                  Icons.security_rounded,
+                                  KeyNestSymbols.security,
                                   color: isDark
                                       ? KeyNestPalette.primaryDark
                                       : KeyNestPalette.primary,
@@ -343,7 +343,7 @@ class KeyNestPrivacyScoreSheet extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Icon(
-                                  Icons.check_circle_outline_rounded,
+                                  KeyNestSymbols.checkCircle,
                                   color: isDark
                                       ? KeyNestPalette.successDark
                                       : KeyNestPalette.success,
@@ -394,7 +394,7 @@ class KeyNestPrivacyScoreSheet extends StatelessWidget {
                           leading: CircleAvatar(
                             backgroundColor: Color(0x22F43F5E),
                             child: Icon(
-                              Icons.lock_open_rounded,
+                              KeyNestSymbols.lockOpen,
                               color: Theme.of(context).colorScheme.error,
                               size: 18,
                             ),
@@ -411,7 +411,7 @@ class KeyNestPrivacyScoreSheet extends StatelessWidget {
                             style: const TextStyle(fontSize: 12),
                           ),
                           trailing: const Icon(
-                            Icons.chevron_right_rounded,
+                            KeyNestSymbols.chevronRight,
                             size: 18,
                           ),
                           onTap: () {
@@ -602,7 +602,7 @@ class _KeyNestManageCategoriesScreenState
           backgroundColor: Colors.transparent,
         ),
         body: const KeyNestPlaceholder(
-          icon: Icons.lock_outline_rounded,
+          icon: KeyNestSymbols.lock,
           hue: KeyNestHue.indigo,
           shape: KeyNestShape.gem,
           title: 'No vault open',
@@ -652,20 +652,20 @@ class _KeyNestManageCategoriesScreenState
             tooltip: _sortByCount ? 'Sort by Name' : 'Sort by Item Count',
             icon: Icon(
               _sortByCount
-                  ? Icons.format_list_numbered_rounded
-                  : Icons.sort_by_alpha_rounded,
+                  ? KeyNestSymbols.formatListNumbered
+                  : KeyNestSymbols.sortByAlpha,
             ),
             onPressed: () => setState(() => _sortByCount = !_sortByCount),
           ),
           if (KeyNestPlatform.isDesktopOrWeb)
             IconButton(
-              icon: const Icon(Icons.add_rounded),
+              icon: const Icon(KeyNestSymbols.add),
               tooltip: 'New Category',
               onPressed: () => _onCreateCategory(currentFile, kdbxBloc),
             ),
           if (KeyNestPlatform.isDesktopOrWeb)
             IconButton(
-              icon: const Icon(Icons.close_rounded),
+              icon: const Icon(KeyNestSymbols.close),
               tooltip: 'Close',
               onPressed: () => Navigator.of(context).pop(),
             ),
@@ -676,7 +676,7 @@ class _KeyNestManageCategoriesScreenState
           : FloatingActionButton(
               tooltip: 'New Category',
               onPressed: () => _onCreateCategory(currentFile, kdbxBloc),
-              child: const Icon(Icons.add_rounded),
+              child: const Icon(KeyNestSymbols.add),
             ),
       body: ListView(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
@@ -782,7 +782,7 @@ class _KeyNestManageCategoriesScreenState
                     actions: [
                       if (!KeyNestCategoryService.isTypeCategory(cat.name))
                       IconButton(
-                        icon: const Icon(Icons.edit_outlined, size: 18),
+                        icon: const Icon(KeyNestSymbols.edit, size: 18),
                         tooltip: 'Edit Category',
                         onPressed: () =>
                             _onEditCategory(currentFile, kdbxBloc, cat),
@@ -791,7 +791,7 @@ class _KeyNestManageCategoriesScreenState
                           !KeyNestCategoryService.isTypeCategory(cat.name))
                         IconButton(
                           icon: const Icon(
-                            Icons.delete_outline_rounded,
+                            KeyNestSymbols.delete,
                             size: 18,
                           ),
                           tooltip: 'Delete Category',
@@ -953,7 +953,7 @@ class _KeyNestCategoryDetailScreenState
         actions: [
           if (!KeyNestCategoryService.isTypeCategory(_category.name))
           IconButton(
-            icon: const Icon(Icons.edit_outlined),
+            icon: const Icon(KeyNestSymbols.edit),
             tooltip: 'Edit Category',
             onPressed: _editCategory,
           ),
@@ -961,7 +961,7 @@ class _KeyNestCategoryDetailScreenState
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _addNewItem,
-        icon: const Icon(Icons.add_rounded),
+        icon: const Icon(KeyNestSymbols.add),
         label: const Text('Add Item'),
       ),
       body: ListView(
@@ -984,7 +984,7 @@ class _KeyNestCategoryDetailScreenState
             Padding(
               padding: const EdgeInsets.only(top: 24),
               child: KeyNestPlaceholder(
-                icon: Icons.folder_open_rounded,
+                icon: KeyNestSymbols.folderOpen,
                 hue: KeyNestHue.teal,
                 shape: KeyNestShape.arch,
                 title: 'No items in this category',
@@ -992,7 +992,7 @@ class _KeyNestCategoryDetailScreenState
                     'Add items to "${_category.name}" to organize your vault.',
                 action: OutlinedButton.icon(
                   onPressed: _addNewItem,
-                  icon: const Icon(Icons.add_rounded, size: 18),
+                  icon: const Icon(KeyNestSymbols.add, size: 18),
                   label: const Text('Add First Item'),
                 ),
               ),
@@ -1003,7 +1003,7 @@ class _KeyNestCategoryDetailScreenState
               children: [
                 for (final entry in entries)
                   _DataRow(
-                    icon: Icons.vpn_key_outlined,
+                    icon: KeyNestSymbols.key,
                     title: entry.label?.isNotEmpty == true
                         ? entry.label!
                         : 'Untitled',
@@ -1015,7 +1015,7 @@ class _KeyNestCategoryDetailScreenState
                         .then((_) => setState(() {})),
                     actions: [
                       KeyNestPopupMenuButton<String>(
-                        icon: const Icon(Icons.more_vert_rounded, size: 20),
+                        icon: const Icon(KeyNestSymbols.moreVert, size: 20),
                         onSelected: (action) {
                           if (action == 'open') {
                             Navigator.of(context)
@@ -1034,7 +1034,7 @@ class _KeyNestCategoryDetailScreenState
                             value: 'open',
                             child: Row(
                               children: [
-                                Icon(Icons.open_in_new_rounded, size: 18),
+                                Icon(KeyNestSymbols.openInNew, size: 18),
                                 SizedBox(width: 10),
                                 Text('Open Details'),
                               ],
@@ -1044,7 +1044,7 @@ class _KeyNestCategoryDetailScreenState
                             value: 'move',
                             child: Row(
                               children: [
-                                Icon(Icons.drive_file_move_outlined, size: 18),
+                                Icon(KeyNestSymbols.driveFileMove, size: 18),
                                 SizedBox(width: 10),
                                 Text('Move to Category'),
                               ],
@@ -1055,7 +1055,7 @@ class _KeyNestCategoryDetailScreenState
                             child: Row(
                               children: [
                                 Icon(
-                                  Icons.remove_circle_outline_rounded,
+                                  KeyNestSymbols.doNotDisturbOn,
                                   size: 18,
                                 ),
                                 SizedBox(width: 10),
@@ -1196,7 +1196,7 @@ class _KeyNestRecentlyDeletedScreenState
                 }
               },
               icon: Icon(
-                Icons.delete_sweep_rounded,
+                KeyNestSymbols.deleteSweep,
                 color: Theme.of(context).colorScheme.error,
                 size: 20,
               ),
@@ -1210,7 +1210,7 @@ class _KeyNestRecentlyDeletedScreenState
             ),
           if (KeyNestPlatform.isDesktopOrWeb)
             IconButton(
-              icon: const Icon(Icons.close_rounded),
+              icon: const Icon(KeyNestSymbols.close),
               tooltip: 'Close',
               onPressed: () => Navigator.of(context).pop(),
             ),
@@ -1218,7 +1218,7 @@ class _KeyNestRecentlyDeletedScreenState
       ),
       body: trashEntries.isEmpty
           ? const KeyNestPlaceholder(
-              icon: Icons.delete_outline_rounded,
+              icon: KeyNestSymbols.delete,
               hue: KeyNestHue.neutral,
               shape: KeyNestShape.circle,
               title: 'Trash is Empty',
@@ -1240,7 +1240,7 @@ class _KeyNestRecentlyDeletedScreenState
                     margin: EdgeInsets.zero,
                     children: [
                       _DataRow(
-                        icon: Icons.delete_outline_rounded,
+                        icon: KeyNestSymbols.delete,
                         title: title,
                         subtitle: username,
                         actions: [
@@ -1288,7 +1288,7 @@ class _KeyNestRecentlyDeletedScreenState
                         IconButton(
                           tooltip: 'Delete Permanently',
                           icon: Icon(
-                            Icons.delete_forever_rounded,
+                            KeyNestSymbols.deleteForever,
                             color: Theme.of(context).colorScheme.error,
                             size: 20,
                           ),
@@ -1402,7 +1402,7 @@ class KeyNestArchivedScreen extends StatelessWidget {
       ),
       body: archivedEntries.isEmpty
           ? const KeyNestPlaceholder(
-              icon: Icons.archive_outlined,
+              icon: KeyNestSymbols.archive,
               hue: KeyNestHue.amber,
               shape: KeyNestShape.squircle,
               title: 'No Archived Items',
@@ -1424,7 +1424,7 @@ class KeyNestArchivedScreen extends StatelessWidget {
                     margin: EdgeInsets.zero,
                     children: [
                       _DataRow(
-                        icon: Icons.archive_outlined,
+                        icon: KeyNestSymbols.archive,
                         title: title,
                         subtitle: vaultLabel ?? '',
                         actions: [
@@ -1695,7 +1695,7 @@ class _KeyNestReceiveItemSheetState extends State<KeyNestReceiveItemSheet> {
                 ),
                 IconButton(
                   tooltip: 'Close',
-                  icon: const Icon(Icons.close_rounded),
+                  icon: const Icon(KeyNestSymbols.close),
                   onPressed: _isImporting
                       ? null
                       : () => Navigator.of(context).pop(),
@@ -1728,7 +1728,7 @@ class _KeyNestReceiveItemSheetState extends State<KeyNestReceiveItemSheet> {
             ],
             const SizedBox(height: 20),
             ElevatedButton.icon(
-              icon: const Icon(Icons.qr_code_scanner_rounded),
+              icon: const Icon(KeyNestSymbols.qrCodeScanner),
               label: const Text(
                 'Scan QR Code',
                 style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),

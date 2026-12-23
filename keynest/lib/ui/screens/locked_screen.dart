@@ -222,7 +222,7 @@ class _LockedScreenState extends State<LockedScreen> {
                             child: _isUnlocking
                                 ? const KeyNestLoader(size: 48)
                                 : Icon(
-                                    Icons.lock_rounded,
+                                    KeyNestSymbols.lock,
                                     size: 48,
                                     color: KeyNestHue.indigo.content(isDark),
                                   ),
@@ -270,7 +270,7 @@ class _LockedScreenState extends State<LockedScreen> {
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Icon(
-                                    Icons.error_outline_rounded,
+                                    KeyNestSymbols.error,
                                     size: 18,
                                     color: isDark
                                         ? KeyNestTokens.darkError
@@ -304,7 +304,7 @@ class _LockedScreenState extends State<LockedScreen> {
                                     ? null
                                     : _attemptQuickUnlock,
                                 icon: const Icon(
-                                  Icons.fingerprint_rounded,
+                                  KeyNestSymbols.fingerprint,
                                   size: 24,
                                 ),
                                 child: const Text('Unlock with Biometrics'),
@@ -316,7 +316,7 @@ class _LockedScreenState extends State<LockedScreen> {
                               height: KeyNestPlatform.isDesktopOrWeb ? 38 : 48,
                               child: OutlinedButton.icon(
                                 onPressed: _openMasterPassword,
-                                icon: const Icon(Icons.key_rounded, size: 18),
+                                icon: const Icon(KeyNestSymbols.key, size: 18),
                                 label: const Text('Enter Master Password'),
                               ),
                             ),
@@ -325,7 +325,7 @@ class _LockedScreenState extends State<LockedScreen> {
                               width: double.infinity,
                               child: PrimaryButton(
                                 onPressed: _openMasterPassword,
-                                icon: const Icon(Icons.lock_open_rounded),
+                                icon: const Icon(KeyNestSymbols.lockOpen),
                                 child: Text(loc.unlock),
                               ),
                             ),

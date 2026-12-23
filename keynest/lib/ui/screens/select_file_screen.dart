@@ -362,7 +362,7 @@ class _SelectFileWidgetState extends State<SelectFileWidget>
                         ),
                       ),
                       LinkButton(
-                        icon: const Icon(Icons.content_copy),
+                        icon: const Icon(KeyNestSymbols.contentCopy),
                         onPressed: () async {
                           await Clipboard.setData(
                             const ClipboardData(text: _linuxAppArmorCommand),
@@ -425,7 +425,7 @@ class _SelectFileWidgetState extends State<SelectFileWidget>
                         margin: EdgeInsets.zero,
                         children: [
                           KeyNestSettingsTile(
-                            icon: Icons.folder_open_rounded,
+                            icon: KeyNestSymbols.folderOpen,
                             title: loc.openLocalFile,
                             subtitle: KeyNestPlatform.isDesktopOrWeb
                                 ? 'A .kdbx file on this computer'
@@ -433,7 +433,7 @@ class _SelectFileWidgetState extends State<SelectFileWidget>
                             onTap: () => _openLocalOrInternalFile(context),
                           ),
                           KeyNestSettingsTile(
-                            icon: Icons.add_rounded,
+                            icon: KeyNestSymbols.add,
                             title: loc.createNewFile,
                             subtitle: KeyNestPlatform.isDesktopOrWeb
                                 ? 'A new encrypted database on your computer'
@@ -982,7 +982,7 @@ class OpenedFileTile extends StatelessWidget {
               ),
             ),
             KeyNestRowAction(
-              icon: Icons.more_vert_rounded,
+              icon: KeyNestSymbols.moreVert,
               tooltip: 'Vault options',
               onPressed: onLongPressed,
             ),
@@ -1112,7 +1112,7 @@ class _SelectUrlDialogState extends State<SelectUrlDialog> {
           validator: _parseUrl(loc),
           onSaved: _parseUrl(loc),
           decoration: InputDecoration(
-            icon: const Icon(Icons.cloud_download),
+            icon: const Icon(KeyNestSymbols.cloudDownload),
             labelText: loc.loadFromUrlEnterUrl,
             hintText: nonNls('https://'),
           ),
@@ -1413,7 +1413,7 @@ class _CredentialsScreenState extends State<CredentialsScreen> {
                       child: Row(
                         children: [
                           const Icon(
-                            Icons.info_outline_rounded,
+                            KeyNestSymbols.info,
                             color: Colors.amber,
                             size: 16,
                           ),
@@ -1558,7 +1558,7 @@ class _CredentialsScreenState extends State<CredentialsScreen> {
                         ),
                         if (_keyFile != null)
                           IconButton(
-                            icon: const Icon(Icons.close_rounded, size: 18),
+                            icon: const Icon(KeyNestSymbols.close, size: 18),
                             onPressed: () async {
                               final ref = await KeyNestKeyFileStore.instance
                                   .getReference(widget.kdbxFilePath.uuid);
@@ -1578,7 +1578,7 @@ class _CredentialsScreenState extends State<CredentialsScreen> {
                           )
                         else
                           Icon(
-                            Icons.chevron_right_rounded,
+                            KeyNestSymbols.chevronRight,
                             size: 20,
                             color: isDark
                                 ? KeyNestTokens.darkOutline
@@ -1596,7 +1596,7 @@ class _CredentialsScreenState extends State<CredentialsScreen> {
                           KeyNestCompactIconTile(
                             size: 36,
                             child: const Icon(
-                              Icons.fingerprint_rounded,
+                              KeyNestSymbols.fingerprint,
                               size: 20,
                             ),
                           ),
@@ -1633,7 +1633,7 @@ class _CredentialsScreenState extends State<CredentialsScreen> {
                       onPressed: () async {
                         await _tryUnlock();
                       },
-                      icon: const Icon(Icons.lock_open_rounded, size: 20),
+                      icon: const Icon(KeyNestSymbols.lockOpen, size: 20),
                       child: Text(loc.dialogContinue),
                     ),
                 ],

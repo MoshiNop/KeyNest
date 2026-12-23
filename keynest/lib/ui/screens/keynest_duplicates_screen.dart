@@ -361,7 +361,7 @@ class _KeyNestDuplicatesScreenState extends State<KeyNestDuplicatesScreen> {
                   dropdownColor: isDark
                       ? KeyNestPalette.cardDark
                       : Colors.white,
-                  icon: const Icon(Icons.arrow_drop_down_rounded),
+                  icon: const Icon(KeyNestSymbols.arrowDropDown),
                   items: openedFiles.map((file) {
                     final name = file.body.meta.databaseName.get()?.trim();
                     final displayName = (name != null && name.isNotEmpty)
@@ -397,8 +397,8 @@ class _KeyNestDuplicatesScreenState extends State<KeyNestDuplicatesScreen> {
             TextButton.icon(
               icon: Icon(
                 isAllSelected
-                    ? Icons.deselect_rounded
-                    : Icons.select_all_rounded,
+                    ? KeyNestSymbols.deselect
+                    : KeyNestSymbols.selectAll,
                 size: 18,
               ),
               label: Text(isAllSelected ? 'Deselect All' : 'Select All'),
@@ -414,7 +414,7 @@ class _KeyNestDuplicatesScreenState extends State<KeyNestDuplicatesScreen> {
             ),
             IconButton(
               icon: Icon(
-                Icons.delete_sweep_rounded,
+                KeyNestSymbols.deleteSweep,
                 color: Theme.of(context).colorScheme.error,
               ),
               tooltip: 'Delete All Duplicates',
@@ -427,7 +427,7 @@ class _KeyNestDuplicatesScreenState extends State<KeyNestDuplicatesScreen> {
           ],
           if (KeyNestPlatform.isDesktopOrWeb)
             IconButton(
-              icon: const Icon(Icons.close_rounded),
+              icon: const Icon(KeyNestSymbols.close),
               tooltip: 'Close',
               onPressed: () => Navigator.of(context).pop(),
             ),
@@ -485,7 +485,7 @@ class _KeyNestDuplicatesScreenState extends State<KeyNestDuplicatesScreen> {
                   const Spacer(),
                   FilledButton.icon(
                     style: keyNestDangerButton,
-                    icon: const Icon(Icons.delete_outline_rounded, size: 18),
+                    icon: const Icon(KeyNestSymbols.delete, size: 18),
                     label: Text('Delete Selected (${selectedEntries.length})'),
                     onPressed: () => _deleteDuplicatesBatch(
                       selectedEntries,
@@ -562,7 +562,7 @@ class _KeyNestDuplicatesScreenState extends State<KeyNestDuplicatesScreen> {
                             Row(
                               children: [
                                 Icon(
-                                  Icons.copy_all_rounded,
+                                  KeyNestSymbols.copyAll,
                                   color: KeyNestPalette.warningColorFor(Theme.of(context).brightness == Brightness.dark),
                                   size: 28,
                                 ),
@@ -603,7 +603,7 @@ class _KeyNestDuplicatesScreenState extends State<KeyNestDuplicatesScreen> {
                                 FilledButton.icon(
                                   style: keyNestDangerButton,
                                   icon: const Icon(
-                                    Icons.delete_sweep_rounded,
+                                    KeyNestSymbols.deleteSweep,
                                     size: 18,
                                   ),
                                   label: Text(
@@ -629,7 +629,7 @@ class _KeyNestDuplicatesScreenState extends State<KeyNestDuplicatesScreen> {
                                       ),
                                     ),
                                     icon: const Icon(
-                                      Icons.delete_outline_rounded,
+                                      KeyNestSymbols.delete,
                                       size: 18,
                                     ),
                                     label: Text(
@@ -669,7 +669,7 @@ class _KeyNestDuplicatesScreenState extends State<KeyNestDuplicatesScreen> {
 
   Widget _buildEmptyState(BuildContext context, bool isDark) {
     return const KeyNestPlaceholder(
-      icon: Icons.check_circle_outline_rounded,
+      icon: KeyNestSymbols.checkCircle,
       hue: KeyNestHue.green,
       shape: KeyNestShape.clover,
       title: 'No Duplicates Found',
@@ -747,7 +747,7 @@ class _KeyNestDuplicatesScreenState extends State<KeyNestDuplicatesScreen> {
                               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                             ),
                             icon: const Icon(
-                              Icons.delete_sweep_outlined,
+                              KeyNestSymbols.deleteSweep,
                               size: 16,
                             ),
                             label: const Text(
@@ -806,7 +806,7 @@ class _KeyNestDuplicatesScreenState extends State<KeyNestDuplicatesScreen> {
                         minimumSize: Size.zero,
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
-                      icon: const Icon(Icons.delete_sweep_outlined, size: 16),
+                      icon: const Icon(KeyNestSymbols.deleteSweep, size: 16),
                       label: const Text(
                         'Delete Group',
                         style: TextStyle(fontSize: 11),
@@ -841,7 +841,7 @@ class _KeyNestDuplicatesScreenState extends State<KeyNestDuplicatesScreen> {
               child: Row(
                 children: [
                   Icon(
-                    Icons.star_rounded,
+                    KeyNestSymbols.starFilled,
                     color: isDark
                         ? KeyNestPalette.primaryDark
                         : KeyNestPalette.lightIcon,
@@ -913,7 +913,7 @@ class _KeyNestDuplicatesScreenState extends State<KeyNestDuplicatesScreen> {
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.open_in_new_rounded, size: 18),
+                    icon: const Icon(KeyNestSymbols.openInNew, size: 18),
                     color: isDark
                         ? KeyNestPalette.primaryDark
                         : KeyNestPalette.primary,
@@ -1024,14 +1024,14 @@ class _KeyNestDuplicatesScreenState extends State<KeyNestDuplicatesScreen> {
                       ),
                     ),
                     IconButton(
-                      icon: const Icon(Icons.merge_type_rounded, size: 18),
+                      icon: const Icon(KeyNestSymbols.mergeType, size: 18),
                       color: KeyNestPalette.info,
                       tooltip: 'Merge into Primary',
                       onPressed: () =>
                           _mergeDuplicate(cluster.primaryEntry, dup, file),
                     ),
                     IconButton(
-                      icon: const Icon(Icons.delete_outline_rounded, size: 18),
+                      icon: const Icon(KeyNestSymbols.delete, size: 18),
                       color: Theme.of(context).colorScheme.error,
                       tooltip: 'Delete Duplicate',
                       onPressed: () => _deleteDuplicate(dup, file),

@@ -10,13 +10,13 @@ class KeyNestTokens {
   // Light Theme Colors
   static const Color lightPrimary = Color(0xFF3A49E8);
   static const Color lightOnPrimary = Color(0xFFFFFFFF);
-  static const Color lightPrimaryContainer = Color(0xFFDEE1FF);
-  static const Color lightOnPrimaryContainer = Color(0xFF1B2A9A);
-  static const Color lightSecondary = Color(0xFF595B81);
+  static const Color lightPrimaryContainer = Color(0xFFE6E9FF);
+  static const Color lightOnPrimaryContainer = Color(0xFF2733A6);
+  static const Color lightSecondary = Color(0xFF585A72);
   static const Color lightOnSecondary = Color(0xFFFFFFFF);
-  static const Color lightSecondaryContainer = Color(0xFFE0E0FF);
+  static const Color lightSecondaryContainer = Color(0xFFE9EAF6);
   static const Color lightOnSecondaryContainer = Color(0xFF2A2D50);
-  static const Color lightIcon = Color(0xFF5D5D6C);
+  static const Color lightIcon = Color(0xFF5B5C68);
   static const Color lightTertiary = Color(0xFF8E4088);
   static const Color lightOnTertiary = Color(0xFFFFFFFF);
   static const Color lightTertiaryContainer = Color(0xFFFFD7F5);
@@ -31,15 +31,15 @@ class KeyNestTokens {
   static const Color lightSuccess = Color(0xFF286C2A);
   static const Color lightSuccessContainer = Color(0xFFBDF2C1);
   static const Color lightOnSuccessContainer = Color(0xFF003913);
-  static const Color lightBackground = Color(0xFFF4F1FB);
-  static const Color lightOnBackground = Color(0xFF1B1B22);
+  static const Color lightBackground = Color(0xFFF4F4F8);
+  static const Color lightOnBackground = Color(0xFF18181D);
   static const Color lightSurface = Color(0xFFFFFFFF);
-  static const Color lightOnSurface = Color(0xFF1B1B22);
-  static const Color lightSurfaceVariant = Color(0xFFEAE7F4);
-  static const Color lightOnSurfaceVariant = Color(0xFF565565);
-  static const Color lightOutline = Color(0xFF6F6E7E);
-  static const Color lightOutlineVariant = Color(0xFFE0DDEB);
-  static const Color lightInverseSurface = Color(0xFF303037);
+  static const Color lightOnSurface = Color(0xFF18181D);
+  static const Color lightSurfaceVariant = Color(0xFFEBEBF1);
+  static const Color lightOnSurfaceVariant = Color(0xFF5A5B67);
+  static const Color lightOutline = Color(0xFF6E6F7B);
+  static const Color lightOutlineVariant = Color(0xFFE4E4EB);
+  static const Color lightInverseSurface = Color(0xFF26262C);
   static const Color lightInverseOnSurface = Color(0xFFF2EFF9);
   static const Color lightInversePrimary = Color(0xFFBAC3FF);
 
@@ -49,11 +49,11 @@ class KeyNestTokens {
   // Dark Theme Colors
   static const Color darkPrimary = Color(0xFFBAC3FF);
   static const Color darkOnPrimary = Color(0xFF14237F);
-  static const Color darkPrimaryContainer = Color(0xFF34408F);
+  static const Color darkPrimaryContainer = Color(0xFF2B3268);
   static const Color darkOnPrimaryContainer = Color(0xFFDEE1FF);
   static const Color darkSecondary = Color(0xFFC1C3EE);
   static const Color darkOnSecondary = Color(0xFF2A2D50);
-  static const Color darkSecondaryContainer = Color(0xFF383B5E);
+  static const Color darkSecondaryContainer = Color(0xFF303247);
   static const Color darkOnSecondaryContainer = Color(0xFFE0E0FF);
   static const Color darkTertiary = Color(0xFFFFABF2);
   static const Color darkOnTertiary = Color(0xFF580C56);
@@ -69,21 +69,21 @@ class KeyNestTokens {
   static const Color darkSuccess = Color(0xFF90D889);
   static const Color darkSuccessContainer = Color(0xFF00531F);
   static const Color darkOnSuccessContainer = Color(0xFFB6F5BC);
-  static const Color darkBackground = Color(0xFF15151B);
-  static const Color darkOnBackground = Color(0xFFE6E3EC);
-  static const Color darkSurface = Color(0xFF212129);
-  static const Color darkOnSurface = Color(0xFFE6E3EC);
-  static const Color darkSurfaceVariant = Color(0xFF2C2C36);
-  static const Color darkOnSurfaceVariant = Color(0xFFBAB8C8);
-  static const Color darkOutline = Color(0xFF918F9F);
-  static const Color darkOutlineVariant = Color(0xFF34343F);
+  static const Color darkBackground = Color(0xFF111114);
+  static const Color darkOnBackground = Color(0xFFECECF1);
+  static const Color darkSurface = Color(0xFF1B1B20);
+  static const Color darkOnSurface = Color(0xFFECECF1);
+  static const Color darkSurfaceVariant = Color(0xFF28282F);
+  static const Color darkOnSurfaceVariant = Color(0xFFAFB0BC);
+  static const Color darkOutline = Color(0xFF8C8D99);
+  static const Color darkOutlineVariant = Color(0xFF2D2D35);
   static const Color darkInverseSurface = Color(0xFFE4E1EA);
   static const Color darkInverseOnSurface = Color(0xFF303037);
   static const Color darkInversePrimary = Color(0xFF3A49E8);
 
   // Entry & Container Outlines
-  static const Color entryBorderLight = Color(0xFFE0DDEB);
-  static const Color entryBorderDark = Color(0xFF34343F);
+  static const Color entryBorderLight = Color(0xFFE4E4EB);
+  static const Color entryBorderDark = Color(0xFF2D2D35);
 
   // Semantic & Convenience Color Aliases
   static const Color primary = lightPrimary;
@@ -151,10 +151,10 @@ class KeyNestTokens {
 
   // Tonal planes: canvas (window and sidebar), pane, segment. Each step is a
   // lighter tone of the same hue, so nothing needs a border to stand apart.
-  static const Color sidebarLight = Color(0xFFE8E5F3);
-  static const Color sidebarDark = Color(0xFF0C0C12);
-  static const Color listPaneLight = Color(0xFFF4F1FB);
-  static const Color listPaneDark = Color(0xFF15151B);
+  static const Color sidebarLight = Color(0xFFEBEBF1);
+  static const Color sidebarDark = Color(0xFF0A0A0D);
+  static const Color listPaneLight = Color(0xFFF4F4F8);
+  static const Color listPaneDark = Color(0xFF111114);
   static const Color hoverLight = Color(0x0D171A21);
   static const Color hoverDark = Color(0x0FFFFFFF);
   static const Color favorite = Color(0xFFE0A100);
@@ -200,8 +200,8 @@ class KeyNestTokens {
 
   // Segmented lists: the outer corners of a group are round, the corners
   // between its rows almost square, with a small gap instead of a divider.
-  static const double radiusSegment = 5.0;
-  static const double segmentGap = 2.0;
+  static const double radiusSegment = 3.0;
+  static const double segmentGap = 1.0;
 
   /// Rounded panes of the desktop window.
   static const double radiusPane = 24.0;

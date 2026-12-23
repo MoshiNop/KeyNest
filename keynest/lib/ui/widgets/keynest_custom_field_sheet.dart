@@ -54,37 +54,37 @@ class KeyNestCustomFieldSheet extends StatelessWidget {
       kind: CustomFieldKind.text,
       title: 'Text',
       subtitle: 'e.g. account number, IFSC, notes',
-      icon: Icons.text_fields_rounded,
+      icon: KeyNestSymbols.textFields,
     ),
     CustomFieldTypeItem(
       kind: CustomFieldKind.hidden,
       title: 'Hidden',
       subtitle: 'masked like a password',
-      icon: Icons.lock_outline_rounded,
+      icon: KeyNestSymbols.lock,
     ),
     CustomFieldTypeItem(
       kind: CustomFieldKind.pin,
       title: 'PIN',
       subtitle: 'digits only, masked',
-      icon: Icons.pin_rounded,
+      icon: KeyNestSymbols.pin,
     ),
     CustomFieldTypeItem(
       kind: CustomFieldKind.date,
       title: 'Date',
       subtitle: 'pick a calendar date',
-      icon: Icons.calendar_today_rounded,
+      icon: KeyNestSymbols.calendarToday,
     ),
     CustomFieldTypeItem(
       kind: CustomFieldKind.yesNo,
       title: 'Switch / Boolean',
       subtitle: 'an on-off switch',
-      icon: Icons.toggle_on_rounded,
+      icon: KeyNestSymbols.toggleOn,
     ),
     CustomFieldTypeItem(
       kind: CustomFieldKind.authenticator,
       title: 'Authenticator (2FA)',
       subtitle: 'TOTP secret key or token',
-      icon: Icons.timer_outlined,
+      icon: KeyNestSymbols.timer,
     ),
   ];
 
@@ -218,19 +218,19 @@ class KeyNestCustomFieldSheet extends StatelessWidget {
   }) {
     // 1. Explicit kind check
     if (kind == CustomFieldKind.authenticator) {
-      return Icons.shield_outlined;
+      return KeyNestSymbols.shield;
     }
     if (kind == CustomFieldKind.pin) {
-      return Icons.pin_rounded;
+      return KeyNestSymbols.pin;
     }
     if (kind == CustomFieldKind.hidden) {
-      return Icons.lock_outline_rounded;
+      return KeyNestSymbols.lock;
     }
     if (kind == CustomFieldKind.date) {
-      return Icons.calendar_today_rounded;
+      return KeyNestSymbols.calendarToday;
     }
     if (kind == CustomFieldKind.yesNo) {
-      return Icons.toggle_on_rounded;
+      return KeyNestSymbols.toggleOn;
     }
 
     // 2. Name-based semantic recognition
@@ -242,12 +242,12 @@ class KeyNestCustomFieldSheet extends StatelessWidget {
         lower.contains('2fa') ||
         lower.contains('mfa') ||
         lower.contains('authenticator')) {
-      return Icons.shield_outlined;
+      return KeyNestSymbols.shield;
     }
 
     // Email
     if (lower.contains('mail')) {
-      return Icons.mail_outline_rounded;
+      return KeyNestSymbols.mail;
     }
 
     // Username / account / login
@@ -256,7 +256,7 @@ class KeyNestCustomFieldSheet extends StatelessWidget {
         lower.contains('account') ||
         lower.contains('member') ||
         lower.contains('profile')) {
-      return Icons.person_outline_rounded;
+      return KeyNestSymbols.person;
     }
 
     // Password / secret / keys
@@ -268,12 +268,12 @@ class KeyNestCustomFieldSheet extends StatelessWidget {
         lower.contains('cvv') ||
         lower.contains('cvc') ||
         lower.contains('security')) {
-      return Icons.lock_outline_rounded;
+      return KeyNestSymbols.lock;
     }
     if (lower.contains('key') ||
         lower.contains('token') ||
         lower.contains('cert')) {
-      return Icons.key_rounded;
+      return KeyNestSymbols.key;
     }
 
     // URL / website / web
@@ -283,7 +283,7 @@ class KeyNestCustomFieldSheet extends StatelessWidget {
         lower.contains('site') ||
         lower.contains('domain') ||
         lower.contains('host')) {
-      return Icons.language_rounded;
+      return KeyNestSymbols.language;
     }
 
     // Phone / mobile
@@ -293,7 +293,7 @@ class KeyNestCustomFieldSheet extends StatelessWidget {
         lower.contains('cell') ||
         lower.contains('fax') ||
         lower.contains('contact')) {
-      return Icons.phone_outlined;
+      return KeyNestSymbols.phone;
     }
 
     // Date / expiration / time
@@ -305,7 +305,7 @@ class KeyNestCustomFieldSheet extends StatelessWidget {
         lower.contains('valid') ||
         lower.contains('time') ||
         lower.contains('year')) {
-      return Icons.calendar_today_rounded;
+      return KeyNestSymbols.calendarToday;
     }
 
     // Address / location
@@ -318,7 +318,7 @@ class KeyNestCustomFieldSheet extends StatelessWidget {
         lower.contains('street') ||
         lower.contains('location') ||
         lower.contains('residence')) {
-      return Icons.place_outlined;
+      return KeyNestSymbols.place;
     }
 
     // Tags / labels
@@ -326,7 +326,7 @@ class KeyNestCustomFieldSheet extends StatelessWidget {
         lower.contains('label') ||
         lower.contains('category') ||
         lower.contains('topic')) {
-      return Icons.tag_rounded;
+      return KeyNestSymbols.tag;
     }
 
     // Card / bank / financial / IBAN
@@ -336,7 +336,7 @@ class KeyNestCustomFieldSheet extends StatelessWidget {
         lower.contains('swift') ||
         lower.contains('bic') ||
         lower.contains('routing')) {
-      return Icons.credit_card_rounded;
+      return KeyNestSymbols.creditCard;
     }
 
     // Notes / comments / memo
@@ -344,16 +344,16 @@ class KeyNestCustomFieldSheet extends StatelessWidget {
         lower.contains('comment') ||
         lower.contains('memo') ||
         lower.contains('desc')) {
-      return Icons.notes_rounded;
+      return KeyNestSymbols.notes;
     }
 
     // Explicit text kind default
     if (kind == CustomFieldKind.text) {
-      return Icons.text_fields_rounded;
+      return KeyNestSymbols.textFields;
     }
 
     // Sensible fallback
-    return fallback ?? Icons.text_snippet_outlined;
+    return fallback ?? KeyNestSymbols.textSnippet;
   }
 
   /// Prompts user to select a field type (if not provided) and enters field name and value.
@@ -594,7 +594,7 @@ class KeyNestCustomFieldSheet extends StatelessWidget {
                               labelText: 'Date Value',
                               border: OutlineInputBorder(),
                               suffixIcon: Icon(
-                                Icons.calendar_today_rounded,
+                                KeyNestSymbols.calendarToday,
                                 size: 20,
                               ),
                               contentPadding: EdgeInsets.symmetric(
@@ -652,8 +652,8 @@ class KeyNestCustomFieldSheet extends StatelessWidget {
                                         : 'Hide value',
                                     icon: Icon(
                                       obscureValue
-                                          ? Icons.visibility_rounded
-                                          : Icons.visibility_off_rounded,
+                                          ? KeyNestSymbols.visibility
+                                          : KeyNestSymbols.visibilityOff,
                                       size: 20,
                                     ),
                                     onPressed: () {
@@ -665,7 +665,7 @@ class KeyNestCustomFieldSheet extends StatelessWidget {
                                 : (isAuth
                                       ? IconButton(
                                           icon: const Icon(
-                                            Icons.qr_code_scanner_rounded,
+                                            KeyNestSymbols.qrCodeScanner,
                                             size: 20,
                                           ),
                                           tooltip: 'Scan QR Code',
@@ -843,7 +843,7 @@ class KeyNestCustomFieldSheet extends StatelessWidget {
                         ),
                         IconButton(
                           tooltip: 'Close',
-                          icon: const Icon(Icons.close_rounded, size: 20),
+                          icon: const Icon(KeyNestSymbols.close, size: 20),
                           splashRadius: 18,
                           onPressed: () => Navigator.pop(context),
                         ),

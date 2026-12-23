@@ -414,10 +414,10 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
                       padding: const EdgeInsets.only(right: 14),
                       child: Icon(
                         widget.format == KeyNestExportFormat.kdbx
-                            ? Icons.shield_rounded
+                            ? KeyNestSymbols.shield
                             : widget.format == KeyNestExportFormat.csv
-                            ? Icons.table_chart_rounded
-                            : Icons.code_rounded,
+                            ? KeyNestSymbols.tableChart
+                            : KeyNestSymbols.code,
                         color: isDark
                             ? KeyNestPalette.primaryDark
                             : KeyNestPalette.primary,
@@ -451,7 +451,7 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
                     ),
                     IconButton(
                       tooltip: 'Close',
-                      icon: const Icon(Icons.close_rounded),
+                      icon: const Icon(KeyNestSymbols.close),
                       onPressed: () => Navigator.of(context).pop(),
                     ),
                   ],
@@ -482,7 +482,7 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
                         child: Row(
                           children: [
                             Icon(
-                              Icons.error_outline_rounded,
+                              KeyNestSymbols.error,
                               color: Theme.of(context).colorScheme.error,
                               size: 20,
                             ),
@@ -540,7 +540,7 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
                             child: Row(
                               children: [
                                 Icon(
-                                  Icons.all_inclusive_rounded,
+                                  KeyNestSymbols.allInclusive,
                                   size: 18,
                                   color: isDark
                                       ? KeyNestPalette.primaryDark
@@ -559,7 +559,7 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
                                 ),
                                 if (_selectedFile == null)
                                   Icon(
-                                    Icons.check_circle_rounded,
+                                    KeyNestSymbols.checkCircleFilled,
                                     color: isDark
                                         ? KeyNestPalette.primaryDark
                                         : KeyNestPalette.primary,
@@ -614,7 +614,7 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
                               child: Row(
                                 children: [
                                   Icon(
-                                    Icons.lock_rounded,
+                                    KeyNestSymbols.lock,
                                     size: 18,
                                     color: isDark
                                         ? KeyNestPalette.primaryDark
@@ -635,7 +635,7 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
                                   ),
                                   if (isSelected)
                                     Icon(
-                                      Icons.check_circle_rounded,
+                                      KeyNestSymbols.checkCircleFilled,
                                       color: isDark
                                           ? KeyNestPalette.primaryDark
                                           : KeyNestPalette.primary,
@@ -662,7 +662,7 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
                                 ? 'All Vaults'
                                 : 'Entire Vault',
                             subtitle: '${allEntries.length} items',
-                            icon: Icons.all_inbox_rounded,
+                            icon: KeyNestSymbols.allInbox,
                           ),
                         ),
                         const SizedBox(width: 8),
@@ -671,7 +671,7 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
                             scope: KeyNestExportScope.folder,
                             title: 'Folder',
                             subtitle: 'Folder & subfolders',
-                            icon: Icons.folder_outlined,
+                            icon: KeyNestSymbols.folder,
                           ),
                         ),
                         const SizedBox(width: 8),
@@ -680,7 +680,7 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
                             scope: KeyNestExportScope.selectedEntries,
                             title: 'Selected',
                             subtitle: '${_selectedEntries.length} chosen',
-                            icon: Icons.checklist_rounded,
+                            icon: KeyNestSymbols.checklist,
                           ),
                         ),
                       ],
@@ -785,7 +785,7 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
                         decoration: InputDecoration(
                           hintText: 'Search entries...',
                           prefixIcon: Icon(
-                            Icons.search,
+                            KeyNestSymbols.search,
                             size: 20,
                             color: isDark
                                 ? KeyNestPalette.primaryDark
@@ -921,7 +921,7 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Icon(
-                              Icons.warning_amber_rounded,
+                              KeyNestSymbols.warning,
                               color: isDark
                                   ? KeyNestPalette.primaryDark
                                   : KeyNestPalette.primary,
@@ -972,7 +972,7 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
                             labelText:
                                 'Master password of "${KeyNestVaultScope.cleanVaultName(widget.kdbxBloc, _targetVault)}"',
                             prefixIcon: Icon(
-                              Icons.lock_outline_rounded,
+                              KeyNestSymbols.lock,
                               size: 20,
                               color: isDark
                                   ? KeyNestPalette.primaryDark
@@ -982,8 +982,8 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
                               tooltip: _obscureVerify ? 'Show password' : 'Hide password',
                               icon: Icon(
                                 _obscureVerify
-                                    ? Icons.visibility
-                                    : Icons.visibility_off,
+                                    ? KeyNestSymbols.visibility
+                                    : KeyNestSymbols.visibilityOff,
                                 size: 20,
                               ),
                               onPressed: () => setState(
@@ -1028,7 +1028,7 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
                         decoration: InputDecoration(
                           labelText: 'New Master Password for Export',
                           prefixIcon: Icon(
-                            Icons.vpn_key_rounded,
+                            KeyNestSymbols.key,
                             size: 20,
                             color: isDark
                                 ? KeyNestPalette.primaryDark
@@ -1038,8 +1038,8 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
                             tooltip: _obscureNew ? 'Show password' : 'Hide password',
                             icon: Icon(
                               _obscureNew
-                                  ? Icons.visibility
-                                  : Icons.visibility_off,
+                                  ? KeyNestSymbols.visibility
+                                  : KeyNestSymbols.visibilityOff,
                               size: 20,
                             ),
                             onPressed: () =>
@@ -1064,7 +1064,7 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
                         decoration: InputDecoration(
                           labelText: 'Confirm Export Master Password',
                           prefixIcon: Icon(
-                            Icons.check_circle_outline,
+                            KeyNestSymbols.checkCircle,
                             size: 20,
                             color: isDark
                                 ? KeyNestPalette.primaryDark
@@ -1074,8 +1074,8 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
                             tooltip: _obscureConfirm ? 'Show password' : 'Hide password',
                             icon: Icon(
                               _obscureConfirm
-                                  ? Icons.visibility
-                                  : Icons.visibility_off,
+                                  ? KeyNestSymbols.visibility
+                                  : KeyNestSymbols.visibilityOff,
                               size: 20,
                             ),
                             onPressed: () => setState(

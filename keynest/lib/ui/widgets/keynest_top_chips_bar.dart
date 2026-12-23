@@ -132,7 +132,7 @@ class KeyNestTopChipsBar extends StatelessWidget {
                       borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                     ),
                     child: Icon(
-                      Icons.inventory_2_outlined,
+                      KeyNestSymbols.inventory2,
                       color: isDark
                           ? KeyNestPalette.primaryDark
                           : KeyNestPalette.primary,
@@ -164,7 +164,7 @@ class KeyNestTopChipsBar extends StatelessWidget {
                   if (KeyNestPlatform.isDesktopOrWeb)
                     IconButton(
                       tooltip: 'Close',
-                      icon: const Icon(Icons.close_rounded, size: 20),
+                      icon: const Icon(KeyNestSymbols.close, size: 20),
                       onPressed: () => Navigator.pop(ctx),
                     ),
                 ],
@@ -173,7 +173,7 @@ class KeyNestTopChipsBar extends StatelessWidget {
             const Divider(),
             ListTile(
               leading: Icon(
-                Icons.all_inclusive_rounded,
+                KeyNestSymbols.allInclusive,
                 color: isDark
                     ? KeyNestPalette.primaryDark
                     : KeyNestPalette.primary,
@@ -187,7 +187,7 @@ class KeyNestTopChipsBar extends StatelessWidget {
               ),
               trailing: selectedVault == null
                   ? Icon(
-                      Icons.check_circle_rounded,
+                      KeyNestSymbols.checkCircleFilled,
                       color: isDark
                           ? KeyNestPalette.primaryDark
                           : KeyNestPalette.primary,
@@ -216,7 +216,7 @@ class KeyNestTopChipsBar extends StatelessWidget {
                   .length;
               return ListTile(
                 leading: Icon(
-                  Icons.shield_rounded,
+                  KeyNestSymbols.shield,
                   color: isSelected
                       ? (isDark
                             ? KeyNestPalette.primaryDark
@@ -239,7 +239,7 @@ class KeyNestTopChipsBar extends StatelessWidget {
                 subtitle: Text('$count items'),
                 trailing: isSelected
                     ? Icon(
-                        Icons.check_circle_rounded,
+                        KeyNestSymbols.checkCircleFilled,
                         color: isDark
                             ? KeyNestPalette.primaryDark
                             : KeyNestPalette.primary,
@@ -309,7 +309,7 @@ class KeyNestTopChipsBar extends StatelessWidget {
                   if (KeyNestPlatform.isDesktopOrWeb)
                     IconButton(
                       tooltip: 'Close',
-                      icon: const Icon(Icons.close_rounded, size: 20),
+                      icon: const Icon(KeyNestSymbols.close, size: 20),
                       onPressed: () => Navigator.pop(ctx),
                     ),
                 ],
@@ -425,7 +425,7 @@ class KeyNestTopChipsBar extends StatelessWidget {
                 label: selectedVault == null
                     ? 'All Vault Items'
                     : KeyNestVaultScope.cleanVaultName(kdbxBloc, selectedVault),
-                icon: Icons.keyboard_arrow_down_rounded,
+                icon: KeyNestSymbols.keyboardArrowDown,
                 isSelected: selectedVault != null,
                 onTap: () => showVaultSelectionSheet(chipCtx, kdbxBloc, tab: tab),
               ),
@@ -434,7 +434,7 @@ class KeyNestTopChipsBar extends StatelessWidget {
             Builder(
               builder: (chipCtx) => KeyNestChip(
                 label: sortLabel(sortMode),
-                icon: Icons.sort_rounded,
+                icon: KeyNestSymbols.sort,
                 isSelected: sortMode != VaultSortMode.alphabeticalAsc,
                 onTap: () => showSortModal(chipCtx, tab: tab),
               ),
@@ -444,7 +444,7 @@ class KeyNestTopChipsBar extends StatelessWidget {
               Builder(
                 builder: (chipCtx) => KeyNestChip(
                   label: scope.selectedCategory ?? 'Category',
-                  icon: Icons.keyboard_arrow_down_rounded,
+                  icon: KeyNestSymbols.keyboardArrowDown,
                   isSelected: scope.selectedCategory != null,
                   onTap: () async {
                     final cat = await KeyNestCategoryPicker.show(
@@ -461,7 +461,7 @@ class KeyNestTopChipsBar extends StatelessWidget {
             const SizedBox(width: 8),
             KeyNestChip(
               label: 'Favorites',
-              icon: Icons.star_rounded,
+              icon: KeyNestSymbols.starFilled,
               isSelected: scope.favoritesOnly,
               onTap: () {
                 scope.setFavoritesOnly(!scope.favoritesOnly);
@@ -471,7 +471,7 @@ class KeyNestTopChipsBar extends StatelessWidget {
               const SizedBox(width: 8),
               KeyNestChip(
                 label: 'Clear category',
-                icon: Icons.close_rounded,
+                icon: KeyNestSymbols.close,
                 onTap: () {
                   scope.setSelectedCategory(null);
                 },

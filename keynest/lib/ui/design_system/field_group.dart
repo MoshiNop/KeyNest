@@ -3,6 +3,7 @@ import 'package:keynest/ui/design_system/design_tokens.dart';
 import 'package:keynest/ui/design_system/list_row.dart';
 import 'package:keynest/ui/design_system/motion.dart';
 import 'package:keynest/ui/design_system/shapes.dart';
+import 'package:keynest/ui/design_system/symbols.dart';
 import 'package:keynest/utils/platform.dart';
 
 /// Related fields, stacked as segments with rounded outer corners.
@@ -134,57 +135,57 @@ IconData keyNestFieldIcon(String label) {
   final name = label.toLowerCase();
   bool has(String pattern) => RegExp(pattern).hasMatch(name);
   if (has(r'e-?mail')) {
-    return Icons.alternate_email_rounded;
+    return KeyNestSymbols.alternateEmail;
   }
   if (has(r'one[- ]time|totp|2fa|authenticator')) {
-    return Icons.timer_outlined;
+    return KeyNestSymbols.timer;
   }
   if (has(r'\bpin\b|security code|cvv|cvc')) {
-    return Icons.pin_outlined;
+    return KeyNestSymbols.pin;
   }
   if (has('passw|secret|private key|api key|token')) {
-    return Icons.key_rounded;
+    return KeyNestSymbols.key;
   }
   if (has('website|url|domain|server|host')) {
-    return Icons.language_rounded;
+    return KeyNestSymbols.language;
   }
   if (has('phone|mobile')) {
-    return Icons.call_outlined;
+    return KeyNestSymbols.call;
   }
   if (has('expir|date|birth|issued|valid')) {
-    return Icons.event_outlined;
+    return KeyNestSymbols.event;
   }
   if (has('address|city|country|nationality|place')) {
-    return Icons.place_outlined;
+    return KeyNestSymbols.place;
   }
   if (has('card number|card type|account number|iban')) {
-    return Icons.credit_card_rounded;
+    return KeyNestSymbols.creditCard;
   }
   if (has('bank')) {
-    return Icons.account_balance_outlined;
+    return KeyNestSymbols.accountBalance;
   }
   if (has('network|ssid|wi-?fi')) {
-    return Icons.contactless_outlined;
+    return KeyNestSymbols.contactless;
   }
   if (has('number|licen|passport|serial|\\bid\\b')) {
-    return Icons.badge_outlined;
+    return KeyNestSymbols.badge;
   }
   if (has('user|name|holder|owner|login')) {
-    return Icons.person_outline_rounded;
+    return KeyNestSymbols.person;
   }
   if (has('note')) {
-    return Icons.notes_rounded;
+    return KeyNestSymbols.notes;
   }
   if (has('tag')) {
-    return Icons.sell_outlined;
+    return KeyNestSymbols.sell;
   }
   if (has('category')) {
-    return Icons.category_outlined;
+    return KeyNestSymbols.category;
   }
   if (has('title')) {
-    return Icons.title_rounded;
+    return KeyNestSymbols.title;
   }
-  return Icons.short_text_rounded;
+  return KeyNestSymbols.shortText;
 }
 
 /// Text input that sits inside a [KeyNestFieldRow] without a box of its own.
@@ -303,7 +304,7 @@ class _KeyNestFieldRowState extends State<KeyNestFieldRow> {
                 Visibility.maintain(
                   visible: _hovered || !isDesktop,
                   child: KeyNestRowAction(
-                    icon: Icons.content_copy_rounded,
+                    icon: KeyNestSymbols.contentCopy,
                     tooltip: 'Copy',
                     onPressed: widget.onTap,
                   ),

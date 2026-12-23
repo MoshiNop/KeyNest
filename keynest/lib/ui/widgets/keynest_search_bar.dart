@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:keynest/theme.dart';
 import 'package:keynest/ui/design_system/design_system.dart';
-import 'package:keynest/ui/design_system/design_tokens.dart';
 
 class KeyNestSearchBar extends StatelessWidget {
   const KeyNestSearchBar({
@@ -74,7 +73,7 @@ class KeyNestSearchBar extends StatelessWidget {
                     fontWeight: FontWeight.normal,
                   ),
                   prefixIcon: Icon(
-                    Icons.search_rounded,
+                    KeyNestSymbols.search,
                     color: isDark
                         ? KeyNestPalette.textTertiaryDark
                         : KeyNestPalette.textSecondaryLight,
@@ -83,7 +82,7 @@ class KeyNestSearchBar extends StatelessWidget {
                   suffixIcon: controller.text.isNotEmpty
                       ? IconButton(
                           tooltip: 'Clear',
-                          icon: const Icon(Icons.clear_rounded, size: 18),
+                          icon: const Icon(KeyNestSymbols.close, size: 18),
                           splashRadius: 18,
                           onPressed: () {
                             controller.clear();
@@ -126,7 +125,7 @@ class KeyNestSearchBar extends StatelessWidget {
           if (onSortPressed != null) ...[
             const SizedBox(width: 10),
             _ActionSquareButton(
-              icon: Icons.sort_rounded,
+              icon: KeyNestSymbols.sort,
               tooltip: 'Sort items',
               onPressed: onSortPressed!,
             ),
@@ -135,8 +134,8 @@ class KeyNestSearchBar extends StatelessWidget {
             const SizedBox(width: 8),
             _ActionSquareButton(
               icon: isGridView
-                  ? Icons.view_list_rounded
-                  : Icons.grid_view_rounded,
+                  ? KeyNestSymbols.viewList
+                  : KeyNestSymbols.gridView,
               tooltip: isGridView ? 'List view' : 'Grid view',
               onPressed: onViewModeToggle!,
             ),
@@ -283,7 +282,7 @@ class KeyNestExpandableSearchChip extends StatelessWidget {
                       children: [
                         const SizedBox(width: 10),
                         Icon(
-                          Icons.search_rounded,
+                          KeyNestSymbols.search,
                           size: 18,
                           color: iconColor,
                         ),
@@ -337,7 +336,7 @@ class KeyNestExpandableSearchChip extends StatelessWidget {
                               vertical: 6,
                             ),
                             child: Icon(
-                              Icons.close_rounded,
+                              KeyNestSymbols.close,
                               size: 16,
                               color: isDark
                                   ? KeyNestPalette.textSecondaryDark
@@ -358,7 +357,7 @@ class KeyNestExpandableSearchChip extends StatelessWidget {
                       onTap: onExpand,
                       child: Center(
                         child: Icon(
-                          Icons.search_rounded,
+                          KeyNestSymbols.search,
                           size: 18,
                           color: iconColor,
                         ),

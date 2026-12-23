@@ -68,73 +68,73 @@ class KeyNestCategories {
   static const List<KeyNestCategoryItem> defaultCategories = [
     KeyNestCategoryItem(
       name: 'General',
-      icon: Icons.vpn_key_rounded,
+      icon: KeyNestSymbols.key,
       color: Color(0xFF6C5CE7),
       isDefault: true,
     ),
     KeyNestCategoryItem(
       name: 'Social Media',
-      icon: Icons.people_outline_rounded,
+      icon: KeyNestSymbols.group,
       color: Color(0xFF0984E3),
       isDefault: true,
     ),
     KeyNestCategoryItem(
       name: 'Email',
-      icon: Icons.mail_outline_rounded,
+      icon: KeyNestSymbols.mail,
       color: Color(0xFF00CEC9),
       isDefault: true,
     ),
     KeyNestCategoryItem(
       name: 'Banking',
-      icon: Icons.account_balance_outlined,
+      icon: KeyNestSymbols.accountBalance,
       color: Color(0xFF00B894),
       isDefault: true,
     ),
     KeyNestCategoryItem(
       name: 'Mobile Banking',
-      icon: Icons.smartphone_rounded,
+      icon: KeyNestSymbols.smartphone,
       color: Color(0xFF20BF6B),
       isDefault: true,
     ),
     KeyNestCategoryItem(
       name: 'Shopping',
-      icon: Icons.shopping_bag_outlined,
+      icon: KeyNestSymbols.shoppingBag,
       color: Color(0xFFE17055),
       isDefault: true,
     ),
     KeyNestCategoryItem(
       name: 'Entertainment',
-      icon: Icons.movie_outlined,
+      icon: KeyNestSymbols.movie,
       color: Color(0xFFFD79A8),
       isDefault: true,
     ),
     KeyNestCategoryItem(
       name: 'Work',
-      icon: Icons.work_outline_rounded,
+      icon: KeyNestSymbols.work,
       color: Color(0xFF636E72),
       isDefault: true,
     ),
     KeyNestCategoryItem(
       name: 'Gaming',
-      icon: Icons.sports_esports_outlined,
+      icon: KeyNestSymbols.sportsEsports,
       color: Color(0xFFE84393),
       isDefault: true,
     ),
     KeyNestCategoryItem(
       name: 'Crypto',
-      icon: Icons.currency_bitcoin_rounded,
+      icon: KeyNestSymbols.currencyBitcoin,
       color: Color(0xFFF39C12),
       isDefault: true,
     ),
     KeyNestCategoryItem(
       name: 'Personal',
-      icon: Icons.favorite_border_rounded,
+      icon: KeyNestSymbols.favorite,
       color: Color(0xFFE056FD),
       isDefault: true,
     ),
     KeyNestCategoryItem(
       name: 'Other',
-      icon: Icons.category_outlined,
+      icon: KeyNestSymbols.category,
       color: Color(0xFF7F8C8D),
       isDefault: true,
     ),
@@ -158,54 +158,54 @@ class KeyNestCategories {
   ];
 
   static const List<IconData> availableIcons = [
-    Icons.vpn_key_rounded,
-    Icons.lock_rounded,
-    Icons.shield_rounded,
-    Icons.person_rounded,
-    Icons.people_outline_rounded,
-    Icons.mail_outline_rounded,
-    Icons.account_balance_outlined,
-    Icons.credit_card_rounded,
-    Icons.account_balance_wallet_outlined,
-    Icons.smartphone_rounded,
-    Icons.shopping_bag_outlined,
-    Icons.shopping_cart_outlined,
-    Icons.movie_outlined,
-    Icons.music_note_rounded,
-    Icons.sports_esports_outlined,
-    Icons.work_outline_rounded,
-    Icons.business_center_outlined,
-    Icons.code_rounded,
-    Icons.terminal_rounded,
-    Icons.dns_rounded,
-    Icons.cloud_outlined,
-    Icons.folder_rounded,
-    Icons.description_outlined,
-    Icons.bookmark_border_rounded,
-    Icons.star_border_rounded,
-    Icons.favorite_border_rounded,
-    Icons.home_outlined,
-    Icons.directions_car_outlined,
-    Icons.flight_takeoff_rounded,
-    Icons.local_cafe_outlined,
-    Icons.medical_services_outlined,
-    Icons.school_outlined,
-    Icons.currency_bitcoin_rounded,
-    Icons.wifi_rounded,
-    Icons.label_outline_rounded,
-    Icons.category_outlined,
+    KeyNestSymbols.key,
+    KeyNestSymbols.lock,
+    KeyNestSymbols.shield,
+    KeyNestSymbols.person,
+    KeyNestSymbols.group,
+    KeyNestSymbols.mail,
+    KeyNestSymbols.accountBalance,
+    KeyNestSymbols.creditCard,
+    KeyNestSymbols.accountBalanceWallet,
+    KeyNestSymbols.smartphone,
+    KeyNestSymbols.shoppingBag,
+    KeyNestSymbols.shoppingCart,
+    KeyNestSymbols.movie,
+    KeyNestSymbols.musicNote,
+    KeyNestSymbols.sportsEsports,
+    KeyNestSymbols.work,
+    KeyNestSymbols.businessCenter,
+    KeyNestSymbols.code,
+    KeyNestSymbols.terminal,
+    KeyNestSymbols.dns,
+    KeyNestSymbols.cloud,
+    KeyNestSymbols.folder,
+    KeyNestSymbols.description,
+    KeyNestSymbols.bookmark,
+    KeyNestSymbols.star,
+    KeyNestSymbols.favorite,
+    KeyNestSymbols.home,
+    KeyNestSymbols.directionsCar,
+    KeyNestSymbols.flightTakeoff,
+    KeyNestSymbols.localCafe,
+    KeyNestSymbols.medicalServices,
+    KeyNestSymbols.school,
+    KeyNestSymbols.currencyBitcoin,
+    KeyNestSymbols.wifi,
+    KeyNestSymbols.label,
+    KeyNestSymbols.category,
   ];
 
   static IconData getIconFromCode(int? codePoint) {
     if (codePoint == null) {
-      return Icons.folder_rounded;
+      return KeyNestSymbols.folder;
     }
     for (final icon in availableIcons) {
       if (icon.codePoint == codePoint) {
         return icon;
       }
     }
-    return Icons.folder_rounded;
+    return KeyNestSymbols.folder;
   }
 
   static Future<String?> showCategoryBottomSheet({
@@ -318,7 +318,7 @@ class KeyNestCategoryService {
           final recordItem = RecordTypeHelper.findType(catName);
           map[catName.toLowerCase()] = KeyNestCategoryItem(
             name: catName,
-            icon: recordItem?.icon ?? Icons.label_outline_rounded,
+            icon: recordItem?.icon ?? KeyNestSymbols.label,
             color: const Color(0xFF6C5CE7),
             isCustom: true,
           );
@@ -549,7 +549,7 @@ class _CategoryBottomSheetState extends State<_CategoryBottomSheet> {
                   if (widget.isDialog)
                     IconButton(
                       tooltip: 'Close',
-                      icon: const Icon(Icons.close_rounded, size: 20),
+                      icon: const Icon(KeyNestSymbols.close, size: 20),
                       splashRadius: 18,
                       onPressed: () => Navigator.of(context).pop(),
                     ),
@@ -561,7 +561,7 @@ class _CategoryBottomSheetState extends State<_CategoryBottomSheet> {
             ListTile(
               contentPadding: const EdgeInsets.symmetric(horizontal: 24),
               leading: Icon(
-                Icons.add_circle_outline_rounded,
+                KeyNestSymbols.addCircle,
                 color: isDark
                     ? KeyNestPalette.primaryDark
                     : KeyNestPalette.primary,
@@ -610,7 +610,7 @@ class _CategoryBottomSheetState extends State<_CategoryBottomSheet> {
                   if (widget.showAllOption)
                     _CategoryRadioTile(
                       name: 'All',
-                      icon: Icons.all_inclusive_rounded,
+                      icon: KeyNestSymbols.allInclusive,
                       color: isDark
                           ? KeyNestPalette.primaryDark
                           : KeyNestPalette.primary,
@@ -674,8 +674,8 @@ class _CategoryRadioTile extends StatelessWidget {
       onTap: onTap,
       leading: Icon(
         isSelected
-            ? Icons.check_circle_rounded
-            : Icons.radio_button_unchecked_rounded,
+            ? KeyNestSymbols.checkCircleFilled
+            : KeyNestSymbols.radioButtonUnchecked,
         color: isSelected
             ? (isDark ? KeyNestPalette.primaryDark : KeyNestPalette.primary)
             : (isDark
@@ -739,7 +739,7 @@ class _CategoryEditorDialogState extends State<_CategoryEditorDialog> {
     _nameController = TextEditingController(text: widget.existing?.name ?? '');
     _selectedColor =
         widget.existing?.color ?? KeyNestCategories.availableColors.first;
-    _selectedIcon = widget.existing?.icon ?? Icons.folder_rounded;
+    _selectedIcon = widget.existing?.icon ?? KeyNestSymbols.folder;
   }
 
   @override
@@ -774,8 +774,8 @@ class _CategoryEditorDialogState extends State<_CategoryEditorDialog> {
                 children: [
                   Icon(
                     isEditing
-                        ? Icons.edit_rounded
-                        : Icons.add_circle_outline_rounded,
+                        ? KeyNestSymbols.edit
+                        : KeyNestSymbols.addCircle,
                     color: isDark
                         ? KeyNestPalette.primaryDark
                         : KeyNestPalette.primary,
@@ -880,7 +880,7 @@ class _CategoryEditorDialogState extends State<_CategoryEditorDialog> {
                       ? 'Built-in categories keep their name'
                       : null,
                   hintText: 'e.g., Gaming, Crypto, Taxes',
-                  prefixIcon: const Icon(Icons.label_rounded),
+                  prefixIcon: const Icon(KeyNestSymbols.label),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                   ),
@@ -928,7 +928,7 @@ class _CategoryEditorDialogState extends State<_CategoryEditorDialog> {
                       ),
                       child: isSelected
                           ? const Icon(
-                              Icons.check,
+                              KeyNestSymbols.check,
                               size: 20,
                               color: Colors.white,
                             )

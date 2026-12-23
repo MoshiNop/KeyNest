@@ -170,6 +170,7 @@ flutter:
     # Shown on the licences page.
     - assets/fonts/google_sans_flex/OFL.txt
     - assets/fonts/Inter-LICENSE.txt
+    - assets/fonts/material_symbols/LICENSE.txt
 
   fonts:
     - family: GoogleSansFlex
@@ -204,6 +205,13 @@ flutter:
         - asset: assets/fonts/jetbrains/JetBrainsMono-Regular.ttf
         - asset: assets/fonts/jetbrains/JetBrainsMono-Bold.ttf
           weight: 700
+    # Cut from Material Symbols by tool/generate_symbols.py.
+    - family: KeyNestSymbols
+      fonts:
+        - asset: assets/fonts/material_symbols/KeyNestSymbols.ttf
+    - family: KeyNestSymbolsFilled
+      fonts:
+        - asset: assets/fonts/material_symbols/KeyNestSymbolsFilled.ttf
     - family: KeyNestIcons
       fonts:
        - asset: assets/fonts/KeyNestIcons.ttf
@@ -244,5 +252,5 @@ flutter_launcher_icons:
   web:
     generate: true
     image_path: "assets/images/app_icon_squircle.png"
-    background_color: "#F4F1FB"
-    theme_color: "#F4F1FB"
+    background_color: "#F4F4F8"
+    theme_color: "#F4F4F8"

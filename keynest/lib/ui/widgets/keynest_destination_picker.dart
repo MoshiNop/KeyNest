@@ -198,7 +198,7 @@ class _KeyNestDestinationPickerSheetState
                     ),
                     alignment: Alignment.center,
                     child: Icon(
-                      Icons.drive_file_move_rounded,
+                      KeyNestSymbols.driveFileMove,
                       color: isDark
                           ? KeyNestPalette.primaryDark
                           : KeyNestPalette.primary,
@@ -282,7 +282,7 @@ class _KeyNestDestinationPickerSheetState
                               child: Row(
                                 children: [
                                   Icon(
-                                    Icons.shield_rounded,
+                                    KeyNestSymbols.shield,
                                     size: 18,
                                     color: isSelected
                                         ? (isDark
@@ -308,7 +308,7 @@ class _KeyNestDestinationPickerSheetState
                                   ),
                                   if (isSelected)
                                     Icon(
-                                      Icons.check_circle_rounded,
+                                      KeyNestSymbols.checkCircleFilled,
                                       color: isDark
                                           ? KeyNestPalette.primaryDark
                                           : KeyNestPalette.primary,
@@ -345,7 +345,7 @@ class _KeyNestDestinationPickerSheetState
                           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         ),
                         icon: const Icon(
-                          Icons.create_new_folder_rounded,
+                          KeyNestSymbols.createNewFolder,
                           size: 16,
                         ),
                         label: const Text(
@@ -395,8 +395,8 @@ class _KeyNestDestinationPickerSheetState
                               children: [
                                 Icon(
                                   isRoot
-                                      ? Icons.folder_special_rounded
-                                      : Icons.folder_rounded,
+                                      ? KeyNestSymbols.folderSpecial
+                                      : KeyNestSymbols.folder,
                                   size: 18,
                                   color: isSelected
                                       ? (isDark
@@ -426,7 +426,7 @@ class _KeyNestDestinationPickerSheetState
                                 ),
                                 if (isSelected)
                                   Icon(
-                                    Icons.check_rounded,
+                                    KeyNestSymbols.check,
                                     color: isDark
                                         ? KeyNestPalette.primaryDark
                                         : KeyNestPalette.primary,
@@ -447,7 +447,7 @@ class _KeyNestDestinationPickerSheetState
             Padding(
               padding: const EdgeInsets.all(16),
               child: ElevatedButton.icon(
-                icon: const Icon(Icons.check_rounded, size: 20),
+                icon: const Icon(KeyNestSymbols.check, size: 20),
                 label: const Text(
                   'Confirm Destination',
                   style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),

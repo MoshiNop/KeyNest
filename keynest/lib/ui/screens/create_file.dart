@@ -407,7 +407,7 @@ class _CreateFileState extends State<CreateFile> with FutureTaskStateMixin {
                           KeyNestCompactIconTile(
                             size: 36,
                             child: const Icon(
-                              Icons.fingerprint_rounded,
+                              KeyNestSymbols.fingerprint,
                               size: 20,
                             ),
                           ),
@@ -510,12 +510,12 @@ class _CreateFileState extends State<CreateFile> with FutureTaskStateMixin {
                                               : 'Enter folder path...',
                                           isDense: true,
                                           prefixIcon: const Icon(
-                                            Icons.folder_outlined,
+                                            KeyNestSymbols.folder,
                                             size: 20,
                                           ),
                                           suffixIcon: IconButton(
                                             icon: const Icon(
-                                              Icons.folder_open_rounded,
+                                              KeyNestSymbols.folderOpen,
                                               size: 20,
                                             ),
                                             tooltip:
@@ -533,7 +533,7 @@ class _CreateFileState extends State<CreateFile> with FutureTaskStateMixin {
                                           if (KeyNestPlatform.isAndroid) ...[
                                             ActionChip(
                                               avatar: const Icon(
-                                                Icons.description_outlined,
+                                                KeyNestSymbols.description,
                                                 size: 14,
                                               ),
                                               label: const Text(
@@ -549,7 +549,7 @@ class _CreateFileState extends State<CreateFile> with FutureTaskStateMixin {
                                             ),
                                             ActionChip(
                                               avatar: const Icon(
-                                                Icons.phone_android_rounded,
+                                                KeyNestSymbols.phoneAndroid,
                                                 size: 14,
                                               ),
                                               label: const Text(
@@ -566,7 +566,7 @@ class _CreateFileState extends State<CreateFile> with FutureTaskStateMixin {
                                           ],
                                           ActionChip(
                                             avatar: const Icon(
-                                              Icons.folder_open_rounded,
+                                              KeyNestSymbols.folderOpen,
                                               size: 14,
                                             ),
                                             label: const Text(

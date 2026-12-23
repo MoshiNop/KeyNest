@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:kdbx/kdbx.dart';
 import 'package:keynest/bloc/kdbx_bloc.dart';
 import 'package:keynest/services/keynest_pending_login_memory.dart';
+import 'package:keynest/ui/design_system/symbols.dart';
 import 'package:keynest/ui/screens/keynest_autofill_sheet.dart';
 import 'package:keynest/utils/entry_totp_helper.dart';
 import 'package:logging/logging.dart';
@@ -31,7 +32,7 @@ class AutofillResumeHelper {
       builder: (ctx) => AlertDialog(
         title: const Row(
           children: [
-            Icon(Icons.warning_amber_rounded, color: Colors.orange, size: 24),
+            Icon(KeyNestSymbols.warning, color: Colors.orange, size: 24),
             SizedBox(width: 8),
             Expanded(
               child: Text(

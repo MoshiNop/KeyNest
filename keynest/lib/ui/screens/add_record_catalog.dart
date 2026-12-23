@@ -74,7 +74,7 @@ class _AddRecordCatalogScreenState extends State<AddRecordCatalogScreen> {
     // SECURITY
     RecordTypeItem(
       name: 'Wi-Fi Password',
-      icon: Icons.wifi_rounded,
+      icon: KeyNestSymbols.wifi,
       category: 'Security',
       templateFields: {
         'Network SSID': false,
@@ -86,7 +86,7 @@ class _AddRecordCatalogScreenState extends State<AddRecordCatalogScreen> {
     ),
     RecordTypeItem(
       name: 'SSH Key',
-      icon: Icons.terminal_rounded,
+      icon: KeyNestSymbols.terminal,
       category: 'Security',
       templateFields: {
         'Key Name': false,
@@ -99,7 +99,7 @@ class _AddRecordCatalogScreenState extends State<AddRecordCatalogScreen> {
     ),
     RecordTypeItem(
       name: 'Software License',
-      icon: Icons.verified_rounded,
+      icon: KeyNestSymbols.verified,
       category: 'Security',
       templateFields: {
         'Product Name': false,
@@ -111,7 +111,7 @@ class _AddRecordCatalogScreenState extends State<AddRecordCatalogScreen> {
     ),
     RecordTypeItem(
       name: 'API Credential',
-      icon: Icons.key_rounded,
+      icon: KeyNestSymbols.key,
       category: 'Security',
       templateFields: {
         'Service Name': false,
@@ -123,7 +123,7 @@ class _AddRecordCatalogScreenState extends State<AddRecordCatalogScreen> {
     ),
     RecordTypeItem(
       name: 'Combination Lock',
-      icon: Icons.lock_rounded,
+      icon: KeyNestSymbols.lock,
       category: 'Security',
       templateFields: {
         'Location / Purpose': false,
@@ -135,7 +135,7 @@ class _AddRecordCatalogScreenState extends State<AddRecordCatalogScreen> {
     // PERSONAL & IDENTITY
     RecordTypeItem(
       name: 'ID Card',
-      icon: Icons.badge_rounded,
+      icon: KeyNestSymbols.badge,
       category: 'Personal',
       templateFields: {
         'Full Name': false,
@@ -148,7 +148,7 @@ class _AddRecordCatalogScreenState extends State<AddRecordCatalogScreen> {
     ),
     RecordTypeItem(
       name: 'Passport',
-      icon: Icons.public_rounded,
+      icon: KeyNestSymbols.public,
       category: 'Personal',
       templateFields: {
         'Full Name': false,
@@ -162,7 +162,7 @@ class _AddRecordCatalogScreenState extends State<AddRecordCatalogScreen> {
     ),
     RecordTypeItem(
       name: "Driver's Licence",
-      icon: Icons.directions_car_rounded,
+      icon: KeyNestSymbols.directionsCar,
       category: 'Personal',
       templateFields: {
         'Full Name': false,
@@ -175,7 +175,7 @@ class _AddRecordCatalogScreenState extends State<AddRecordCatalogScreen> {
     ),
     RecordTypeItem(
       name: 'Social Security Number',
-      icon: Icons.groups_rounded,
+      icon: KeyNestSymbols.groups,
       category: 'Personal',
       templateFields: {
         'Full Name': false,
@@ -184,7 +184,7 @@ class _AddRecordCatalogScreenState extends State<AddRecordCatalogScreen> {
     ),
     RecordTypeItem(
       name: 'National Insurance No',
-      icon: Icons.shield_rounded,
+      icon: KeyNestSymbols.shield,
       category: 'Personal',
       templateFields: {
         'Full Name': false,
@@ -193,7 +193,7 @@ class _AddRecordCatalogScreenState extends State<AddRecordCatalogScreen> {
     ),
     RecordTypeItem(
       name: 'Tax Number',
-      icon: Icons.receipt_long_rounded,
+      icon: KeyNestSymbols.receiptLong,
       category: 'Personal',
       templateFields: {
         'Taxpayer / Entity Name': false,
@@ -203,7 +203,7 @@ class _AddRecordCatalogScreenState extends State<AddRecordCatalogScreen> {
     ),
     RecordTypeItem(
       name: 'Birth Certificate',
-      icon: Icons.face_rounded,
+      icon: KeyNestSymbols.face,
       category: 'Personal',
       templateFields: {
         'Full Name': false,
@@ -215,7 +215,7 @@ class _AddRecordCatalogScreenState extends State<AddRecordCatalogScreen> {
     ),
     RecordTypeItem(
       name: 'Marriage Certificate',
-      icon: Icons.favorite_rounded,
+      icon: KeyNestSymbols.favoriteFilled,
       category: 'Personal',
       templateFields: {
         'Spouse 1': false,
@@ -229,7 +229,7 @@ class _AddRecordCatalogScreenState extends State<AddRecordCatalogScreen> {
     // TECHNOLOGY / IT
     RecordTypeItem(
       name: 'Database',
-      icon: Icons.storage_rounded,
+      icon: KeyNestSymbols.storage,
       category: 'Technology',
       templateFields: {
         'Database Name': false,
@@ -242,7 +242,7 @@ class _AddRecordCatalogScreenState extends State<AddRecordCatalogScreen> {
     ),
     RecordTypeItem(
       name: 'Server',
-      icon: Icons.dns_rounded,
+      icon: KeyNestSymbols.dns,
       category: 'Technology',
       templateFields: {
         'Server Name': false,
@@ -255,7 +255,7 @@ class _AddRecordCatalogScreenState extends State<AddRecordCatalogScreen> {
     ),
     RecordTypeItem(
       name: 'FTP Info',
-      icon: Icons.folder_shared_rounded,
+      icon: KeyNestSymbols.folderShared,
       category: 'Technology',
       templateFields: {
         'Host / Server': false,
@@ -267,7 +267,7 @@ class _AddRecordCatalogScreenState extends State<AddRecordCatalogScreen> {
     ),
     RecordTypeItem(
       name: 'Internet Provider',
-      icon: Icons.router_rounded,
+      icon: KeyNestSymbols.router,
       category: 'Technology',
       templateFields: {
         'Provider Name': false,
@@ -279,7 +279,7 @@ class _AddRecordCatalogScreenState extends State<AddRecordCatalogScreen> {
     ),
     RecordTypeItem(
       name: 'Web Hosting',
-      icon: Icons.cloud_rounded,
+      icon: KeyNestSymbols.cloud,
       category: 'Technology',
       templateFields: {
         'Hosting Provider': false,
@@ -291,7 +291,7 @@ class _AddRecordCatalogScreenState extends State<AddRecordCatalogScreen> {
     ),
     RecordTypeItem(
       name: 'Wireless Router',
-      icon: Icons.settings_input_antenna_rounded,
+      icon: KeyNestSymbols.settingsInputAntenna,
       category: 'Technology',
       templateFields: {
         'Router Model': false,
@@ -305,7 +305,7 @@ class _AddRecordCatalogScreenState extends State<AddRecordCatalogScreen> {
     // MEMBERSHIP & SERVICES
     RecordTypeItem(
       name: 'Reward Program',
-      icon: Icons.card_giftcard_rounded,
+      icon: KeyNestSymbols.cardGiftcard,
       category: 'Memberships and services',
       templateFields: {
         'Program Name': false,
@@ -316,7 +316,7 @@ class _AddRecordCatalogScreenState extends State<AddRecordCatalogScreen> {
     ),
     RecordTypeItem(
       name: 'Membership',
-      icon: Icons.military_tech_rounded,
+      icon: KeyNestSymbols.militaryTech,
       category: 'Memberships and services',
       templateFields: {
         'Organization Name': false,
@@ -329,7 +329,7 @@ class _AddRecordCatalogScreenState extends State<AddRecordCatalogScreen> {
     // ASSETS
     RecordTypeItem(
       name: 'Vehicle',
-      icon: Icons.directions_car_rounded,
+      icon: KeyNestSymbols.directionsCar,
       category: 'Assets',
       templateFields: {
         'Make & Model': false,
@@ -414,8 +414,8 @@ class _AddRecordCatalogScreenState extends State<AddRecordCatalogScreen> {
           tooltip: KeyNestPlatform.isDesktopOrWeb ? 'Close' : 'Back',
           icon: Icon(
             KeyNestPlatform.isDesktopOrWeb
-                ? Icons.close_rounded
-                : Icons.arrow_back_rounded,
+                ? KeyNestSymbols.close
+                : KeyNestSymbols.arrowBack,
           ),
           onPressed: () => Navigator.pop(context),
         ),
@@ -473,7 +473,7 @@ class RecordTypeHelper {
   }
 
   static IconData iconForType(String? name) {
-    return findType(name)?.icon ?? Icons.description_rounded;
+    return findType(name)?.icon ?? KeyNestSymbols.description;
   }
 
   static String? findPrimaryFieldValue(KdbxEntry entry, [String? typeName]) {

@@ -198,7 +198,7 @@ class _GroupEditScreenState extends State<GroupEditScreen>
           title: Text(loc.editGroupScreenTitle),
           actions: [
             IconButton(
-              icon: const Icon(Icons.check),
+              icon: const Icon(KeyNestSymbols.check),
               tooltip: loc.saveButtonLabel,
               onPressed: _saveGroup,
             ),
@@ -334,7 +334,7 @@ class _GroupEditState extends State<GroupEdit> {
                   KeyNestTextField(
                     controller: widget.nameController,
                     placeholder: loc.editGroupGroupNameLabel,
-                    prefixIcon: Icons.folder_rounded,
+                    prefixIcon: KeyNestSymbols.folder,
                     autofocus: true,
                     validator: (val) => (val == null || val.trim().isEmpty)
                         ? 'Folder name is required'
@@ -383,7 +383,7 @@ class _GroupEditState extends State<GroupEdit> {
                 child: Row(
                   children: [
                     KeyNestCompactIconTile(
-                      icon: Icons.account_tree_rounded,
+                      icon: KeyNestSymbols.accountTree,
                       tint: isDark
                           ? KeyNestTokens.darkPrimary
                           : KeyNestTokens.primary,
@@ -412,7 +412,7 @@ class _GroupEditState extends State<GroupEdit> {
                       ),
                     ),
                     Icon(
-                      Icons.chevron_right_rounded,
+                      KeyNestSymbols.chevronRight,
                       size: 20,
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),

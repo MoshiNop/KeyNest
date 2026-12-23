@@ -174,7 +174,7 @@ class KeyNestSettingsTile extends StatelessWidget {
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   const Icon(
-                                    Icons.lock_rounded,
+                                    KeyNestSymbols.lock,
                                     size: 10,
                                     color: Colors.white,
                                   ),
@@ -214,7 +214,7 @@ class KeyNestSettingsTile extends StatelessWidget {
               ] else if (onTap != null) ...[
                 const SizedBox(width: 12),
                 Icon(
-                  Icons.chevron_right_rounded,
+                  KeyNestSymbols.chevronRight,
                   size: 18,
                   color: isDark
                       ? KeyNestPalette.textTertiaryDark

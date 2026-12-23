@@ -80,7 +80,7 @@ class _KeyNestMergeVaultsScreenState extends State<KeyNestMergeVaultsScreen> {
         actions: [
           if (KeyNestPlatform.isDesktopOrWeb)
             IconButton(
-              icon: const Icon(Icons.close_rounded),
+              icon: const Icon(KeyNestSymbols.close),
               tooltip: 'Close',
               onPressed: () => Navigator.of(context).pop(),
             ),
@@ -172,7 +172,7 @@ class _KeyNestMergeVaultsScreenState extends State<KeyNestMergeVaultsScreen> {
                 const SizedBox(height: 16),
                 KeyNestGlassButton(
                   text: 'Start Vault Merge',
-                  icon: Icons.merge_type_rounded,
+                  icon: KeyNestSymbols.mergeType,
                   tone: KeyNestSemanticTone.primary,
                   fullWidth: true,
                   onClick:
@@ -193,7 +193,7 @@ class _KeyNestMergeVaultsScreenState extends State<KeyNestMergeVaultsScreen> {
     int openedCount,
   ) {
     return KeyNestPlaceholder(
-      icon: Icons.merge_type_rounded,
+      icon: KeyNestSymbols.mergeType,
       hue: KeyNestHue.orchid,
       shape: KeyNestShape.leaf,
       title: 'Open a second vault first',
@@ -290,7 +290,7 @@ class _KeyNestMergeVaultsScreenState extends State<KeyNestMergeVaultsScreen> {
                 shape: BoxShape.circle,
               ),
               child: Icon(
-                Icons.archive_rounded,
+                KeyNestSymbols.archive,
                 color: isSelected
                     ? (isDark
                           ? KeyNestPalette.primaryDark
@@ -397,7 +397,7 @@ class _KeyNestMergeVaultsScreenState extends State<KeyNestMergeVaultsScreen> {
                 style: const TextStyle(fontSize: 12),
               ),
               secondary: const Icon(
-                Icons.folder_shared_rounded,
+                KeyNestSymbols.folderShared,
                 color: KeyNestPalette.accent,
                 size: 20,
               ),
@@ -481,7 +481,7 @@ class _KeyNestMergeVaultsScreenState extends State<KeyNestMergeVaultsScreen> {
         children: [
           ListTile(
             leading: Icon(
-              Icons.check_circle_rounded,
+              KeyNestSymbols.checkCircleFilled,
               color: KeyNestPalette.successColorFor(isDark),
             ),
             title: const Text(
@@ -540,7 +540,7 @@ class _KeyNestMergeVaultsScreenState extends State<KeyNestMergeVaultsScreen> {
           Row(
             children: [
               Icon(
-                Icons.preview_rounded,
+                KeyNestSymbols.preview,
                 size: 18,
                 color: isDark
                     ? KeyNestPalette.primaryDark
@@ -664,7 +664,7 @@ class _KeyNestMergeVaultsScreenState extends State<KeyNestMergeVaultsScreen> {
         builder: (ctx) => AlertDialog(
           title: const Row(
             children: [
-              Icon(Icons.check_circle_rounded, color: KeyNestPalette.success),
+              Icon(KeyNestSymbols.checkCircleFilled, color: KeyNestPalette.success),
               SizedBox(width: 8),
               Text('Merge Successful'),
             ],

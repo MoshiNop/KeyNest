@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keynest/bloc/analytics.dart';
+import 'package:keynest/ui/design_system/symbols.dart';
 import 'package:keynest/ui/screens/onboarding/onboarding.dart';
 import 'package:keynest/ui/widgets/keynest_desktop_key_file_dialog.dart';
 import 'package:keynest/ui/widgets/keynest_key_file_creation_section.dart';
@@ -208,7 +209,7 @@ void main() {
       expect(find.text('active_key.key'), findsOneWidget);
 
       // Tap delete/remove icon
-      await tester.tap(find.byIcon(Icons.delete_outline_rounded));
+      await tester.tap(find.byIcon(KeyNestSymbols.delete));
       await tester.pumpAndSettle();
 
       // Now it should show "No key file selected"
@@ -273,7 +274,7 @@ void main() {
       expect((creationDialogCenter.dx - screenCenter.dx).abs(), lessThan(100.0));
 
       // Close popover
-      await tester.tap(find.byIcon(Icons.close_rounded));
+      await tester.tap(find.byIcon(KeyNestSymbols.close));
       await tester.pumpAndSettle();
       expect(find.text('Key File Protection'), findsNothing);
     });

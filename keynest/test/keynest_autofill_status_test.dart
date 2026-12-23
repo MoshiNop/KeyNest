@@ -2,6 +2,7 @@ import 'package:autofill_service/autofill_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:keynest/ui/design_system/symbols.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -186,13 +187,13 @@ void main() {
               builder: (context) {
                 if (status == AutofillServiceStatus.enabled) {
                   return OutlinedButton.icon(
-                    icon: const Icon(Icons.check_circle_rounded),
+                    icon: const Icon(KeyNestSymbols.checkCircleFilled),
                     label: const Text('Autofill Active'),
                     onPressed: () {},
                   );
                 } else if (status == AutofillServiceStatus.disabled) {
                   return ElevatedButton.icon(
-                    icon: const Icon(Icons.touch_app_rounded),
+                    icon: const Icon(KeyNestSymbols.touchApp),
                     label: const Text('Turn on Autofill'),
                     onPressed: () {},
                   );
@@ -255,19 +256,19 @@ void main() {
                 buildDiagRow(
                   'Android API Level',
                   'API $sdkInt',
-                  Icons.android_rounded,
+                  KeyNestSymbols.android,
                   Colors.blue,
                 ),
                 buildDiagRow(
                   'Autofill Framework Status',
                   isEnabled ? 'Active & Enabled' : 'Not Enabled in Settings',
-                  isEnabled ? Icons.check_circle_rounded : Icons.warning_amber_rounded,
+                  isEnabled ? KeyNestSymbols.checkCircleFilled : KeyNestSymbols.warning,
                   isEnabled ? Colors.green : Colors.orange,
                 ),
                 buildDiagRow(
                   'Default Provider',
                   isKeyNestDefault ? 'KeyNest is Active Provider' : 'Another app is default',
-                  isKeyNestDefault ? Icons.verified_user_rounded : Icons.info_outline_rounded,
+                  isKeyNestDefault ? KeyNestSymbols.verifiedUser : KeyNestSymbols.info,
                   isKeyNestDefault ? Colors.green : Colors.orange,
                 ),
               ],

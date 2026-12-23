@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:keynest/ui/design_system/design_tokens.dart';
+import 'package:keynest/ui/design_system/symbols.dart';
 
 /// Styled text field supporting labels, hints, prefixes, password reveal,
 /// clear buttons, and consistent outline styling.
@@ -135,8 +136,8 @@ class _KeyNestTextFieldState extends State<KeyNestTextField> {
           tooltip: _obscureText ? 'Show password' : 'Hide password',
           icon: Icon(
             _obscureText
-                ? Icons.visibility_outlined
-                : Icons.visibility_off_outlined,
+                ? KeyNestSymbols.visibility
+                : KeyNestSymbols.visibilityOff,
             size: 20.0,
             color: textColor.withValues(alpha: 0.6),
           ),
@@ -154,7 +155,7 @@ class _KeyNestTextFieldState extends State<KeyNestTextField> {
         IconButton(
           tooltip: 'Clear text',
           icon: Icon(
-            Icons.clear_rounded,
+            KeyNestSymbols.close,
             size: 20.0,
             color: textColor.withValues(alpha: 0.6),
           ),
@@ -260,7 +261,7 @@ class KeyNestSearchTextField extends StatelessWidget {
       onChanged: onChanged,
       hintText: hintText,
       autofocus: autofocus,
-      leadingIcon: const Icon(Icons.search_rounded),
+      leadingIcon: const Icon(KeyNestSymbols.search),
       showClearButton: true,
       textInputAction: TextInputAction.search,
     );

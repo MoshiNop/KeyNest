@@ -90,7 +90,7 @@ class KeyNestDuplicateWarningSheet extends StatelessWidget {
                   borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                 ),
                 child: Icon(
-                  Icons.copy_all_rounded,
+                  KeyNestSymbols.copyAll,
                   color: KeyNestPalette.warningColorFor(Theme.of(context).brightness == Brightness.dark),
                   size: 24,
                 ),
@@ -141,7 +141,7 @@ class KeyNestDuplicateWarningSheet extends StatelessWidget {
                 Row(
                   children: [
                     Icon(
-                      Icons.key_rounded,
+                      KeyNestSymbols.key,
                       size: 18,
                       color: isDark
                           ? KeyNestPalette.primaryDark

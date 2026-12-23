@@ -487,7 +487,7 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
                         child: Row(
                           children: [
                             Icon(
-                              Icons.vpn_key_rounded,
+                              KeyNestSymbols.key,
                               size: 18,
                               color: isDark
                                   ? KeyNestPalette.primaryDark
@@ -509,7 +509,7 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
                             if (selectedKeyBytes != null)
                               IconButton(
                                 tooltip: 'Remove key file',
-                                icon: const Icon(Icons.close, size: 16),
+                                icon: const Icon(KeyNestSymbols.close, size: 16),
                                 onPressed: () => setDialogState(() {
                                   selectedKeyBytes = null;
                                   selectedKeyName = null;
@@ -697,7 +697,7 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
         actions: [
           if (KeyNestPlatform.isDesktopOrWeb)
             IconButton(
-              icon: const Icon(Icons.close_rounded),
+              icon: const Icon(KeyNestSymbols.close),
               tooltip: 'Close',
               onPressed: () => Navigator.of(context).pop(),
             ),
@@ -714,7 +714,7 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
                 margin: const EdgeInsets.only(bottom: 20),
                 children: [
               _buildTile(
-                icon: Icons.shield_rounded,
+                icon: KeyNestSymbols.shield,
                 iconColor: accentColor,
                 title: 'Export KeePass (.kdbx)',
                 badge: 'ENCRYPTED',
@@ -724,7 +724,7 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
                 onAction: _exportKdbx,
               ),
               _buildTile(
-                icon: Icons.table_chart_rounded,
+                icon: KeyNestSymbols.tableChart,
                 iconColor: accentColor,
                 title: 'Export CSV Spreadsheet',
                 badge: 'UNENCRYPTED',
@@ -734,7 +734,7 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
                 onAction: _exportCsv,
               ),
               _buildTile(
-                icon: Icons.code_rounded,
+                icon: KeyNestSymbols.code,
                 iconColor: accentColor,
                 title: 'Export JSON Document',
                 badge: 'UNENCRYPTED',
@@ -753,7 +753,7 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
                 margin: EdgeInsets.zero,
                 children: [
               _buildTile(
-                icon: Icons.folder_zip_rounded,
+                icon: KeyNestSymbols.folderZip,
                 iconColor: accentColor,
                 title: 'KeePass Database (.kdbx)',
                 subtitle: 'Merge entries from another KeePass 3.x / 4.x vault into your current database.',
@@ -761,7 +761,7 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
                 onAction: _importKdbx,
               ),
               _buildTile(
-                icon: Icons.table_chart_rounded,
+                icon: KeyNestSymbols.tableChart,
                 iconColor: accentColor,
                 title: 'CSV Spreadsheet (.csv)',
                 badge: 'UNIFIED IMPORT',
@@ -771,7 +771,7 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
                 onAction: _startUnifiedCsvImport,
               ),
               _buildTile(
-                icon: Icons.code_rounded,
+                icon: KeyNestSymbols.code,
                 iconColor: accentColor,
                 title: 'JSON Document',
                 subtitle: 'Import credentials from KeyNest or Bitwarden JSON export files.',

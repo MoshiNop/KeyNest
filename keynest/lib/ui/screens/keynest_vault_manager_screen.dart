@@ -91,20 +91,20 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
         title: const Text('Vaults & Folders'),
         actions: [
           IconButton(
-            icon: const Icon(Icons.sync_rounded),
+            icon: const Icon(KeyNestSymbols.sync),
             tooltip: 'Sync All Vaults',
             onPressed: openedFiles.isEmpty || _isProcessing
                 ? null
                 : () => _syncAllVaults(context, kdbxBloc),
           ),
           IconButton(
-            icon: const Icon(Icons.add_box_outlined),
+            icon: const Icon(KeyNestSymbols.addBox),
             tooltip: 'Add / Open Vault',
             onPressed: _isProcessing ? null : () => _showAddVaultSheet(context),
           ),
           if (KeyNestPlatform.isDesktopOrWeb)
             IconButton(
-              icon: const Icon(Icons.close_rounded),
+              icon: const Icon(KeyNestSymbols.close),
               tooltip: 'Close',
               onPressed: () => Navigator.of(context).pop(),
             ),
@@ -168,7 +168,7 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
             height: height,
             child: FilledButton.icon(
               onPressed: () => _showCreateVaultDialog(context, kdbxBloc),
-              icon: const Icon(Icons.add_rounded, size: 18),
+              icon: const Icon(KeyNestSymbols.add, size: 18),
               label: const Text('New Vault'),
             ),
           ),
@@ -179,7 +179,7 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
             height: height,
             child: OutlinedButton.icon(
               onPressed: () => _openExistingVault(context),
-              icon: const Icon(Icons.folder_open_rounded, size: 18),
+              icon: const Icon(KeyNestSymbols.folderOpen, size: 18),
               label: const Text('Open Vault'),
             ),
           ),
@@ -275,7 +275,7 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                 child: Row(
                   children: [
                     KeyNestCompactIconTile(
-                      icon: Icons.inventory_2_outlined,
+                      icon: KeyNestSymbols.inventory2,
                       tint: vaultColor,
                       containerColor: vaultColor.withValues(alpha: 0.14),
                     ),
@@ -341,8 +341,8 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                               ),
                               icon: Icon(
                                 isCollapsed
-                                    ? Icons.expand_more_rounded
-                                    : Icons.expand_less_rounded,
+                                    ? KeyNestSymbols.expandMore
+                                    : KeyNestSymbols.expandLess,
                                 color: isDark
                                     ? KeyNestTokens.textSecondaryDark
                                     : KeyNestTokens.textSecondaryLight,
@@ -359,7 +359,7 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                               },
                             ),
                             KeyNestPopupMenuButton<_VaultAction>(
-                              icon: const Icon(Icons.more_vert_rounded, size: 18),
+                              icon: const Icon(KeyNestSymbols.moreVert, size: 18),
                               padding: EdgeInsets.zero,
                               tooltip: 'Vault options',
                               onSelected: (action) => _handleVaultAction(
@@ -374,7 +374,7 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                                   value: _VaultAction.addRootFolder,
                                   child: ListTile(
                                     dense: true,
-                                    leading: Icon(Icons.create_new_folder_outlined),
+                                    leading: Icon(KeyNestSymbols.createNewFolder),
                                     title: Text('Add Root Folder'),
                                   ),
                                 ),
@@ -382,7 +382,7 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                                   value: _VaultAction.syncVault,
                                   child: ListTile(
                                     dense: true,
-                                    leading: Icon(Icons.sync_rounded),
+                                    leading: Icon(KeyNestSymbols.sync),
                                     title: Text('Sync Vault'),
                                   ),
                                 ),
@@ -390,7 +390,7 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                                   value: _VaultAction.filterEntries,
                                   child: ListTile(
                                     dense: true,
-                                    leading: Icon(Icons.filter_list_rounded),
+                                    leading: Icon(KeyNestSymbols.filterList),
                                     title: Text('Filter View to This Vault'),
                                   ),
                                 ),
@@ -399,7 +399,7 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                                     value: _VaultAction.moveVault,
                                     child: ListTile(
                                       dense: true,
-                                      leading: Icon(Icons.drive_file_move_outlined),
+                                      leading: Icon(KeyNestSymbols.driveFileMove),
                                       title: Text('Move Vault'),
                                     ),
                                   ),
@@ -409,7 +409,7 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                                   child: ListTile(
                                     dense: true,
                                     leading: Icon(
-                                      Icons.lock_outline_rounded,
+                                      KeyNestSymbols.lock,
                                       color: KeyNestTokens.textSecondaryLight,
                                     ),
                                     title: Text('Close / Lock Vault'),
@@ -420,7 +420,7 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                                   child: ListTile(
                                     dense: true,
                                     leading: Icon(
-                                      Icons.link_off_rounded,
+                                      KeyNestSymbols.linkOff,
                                       color: Theme.of(context).colorScheme.error,
                                     ),
                                     title: Text(
@@ -463,7 +463,7 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                     ),
                     const Spacer(),
                     TextButton.icon(
-                      icon: const Icon(Icons.add_rounded, size: 16),
+                      icon: const Icon(KeyNestSymbols.add, size: 16),
                       label: const Text('New folder'),
                       onPressed: () => _promptCreateSubfolder(
                         context,
@@ -573,8 +573,8 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                       ),
                       child: Icon(
                         isFolderCollapsed
-                            ? Icons.chevron_right_rounded
-                            : Icons.expand_more_rounded,
+                            ? KeyNestSymbols.chevronRight
+                            : KeyNestSymbols.expandMore,
                         size: 20,
                         color: isDark
                             ? KeyNestPalette.textSecondaryDark
@@ -586,10 +586,10 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                   const SizedBox(width: 24),
                 Icon(
                   isRecycleBin
-                      ? Icons.delete_outline_rounded
+                      ? KeyNestSymbols.delete
                       : hasSubgroups && !isFolderCollapsed
-                      ? Icons.folder_open_rounded
-                      : Icons.folder_outlined,
+                      ? KeyNestSymbols.folderOpen
+                      : KeyNestSymbols.folder,
                   size: 18,
                   color: KeyNestTokens.textSecondaryFor(isDark),
                 ),
@@ -614,7 +614,7 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                     ),
                   ),
                 KeyNestPopupMenuButton<_FolderAction>(
-                  icon: const Icon(Icons.more_vert_rounded, size: 18),
+                  icon: const Icon(KeyNestSymbols.moreVert, size: 18),
                   padding: EdgeInsets.zero,
                   onSelected: (action) => _handleFolderAction(
                     context,
@@ -628,7 +628,7 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                       value: _FolderAction.viewEntries,
                       child: ListTile(
                         dense: true,
-                        leading: Icon(Icons.filter_list_rounded),
+                        leading: Icon(KeyNestSymbols.filterList),
                         title: Text('View Entries'),
                       ),
                     ),
@@ -637,7 +637,7 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                         value: _FolderAction.restore,
                         child: ListTile(
                           dense: true,
-                          leading: Icon(Icons.restore_from_trash_rounded),
+                          leading: Icon(KeyNestSymbols.restoreFromTrash),
                           title: Text('Restore Folder'),
                         ),
                       ),
@@ -647,7 +647,7 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                         child: ListTile(
                           dense: true,
                           leading: Icon(
-                            Icons.delete_forever_rounded,
+                            KeyNestSymbols.deleteForever,
                             color: Theme.of(context).colorScheme.error,
                           ),
                           title: Text(
@@ -661,7 +661,7 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                         value: _FolderAction.addSubfolder,
                         child: ListTile(
                           dense: true,
-                          leading: Icon(Icons.create_new_folder_outlined),
+                          leading: Icon(KeyNestSymbols.createNewFolder),
                           title: Text('Add Subfolder'),
                         ),
                       ),
@@ -669,7 +669,7 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                         value: _FolderAction.rename,
                         child: ListTile(
                           dense: true,
-                          leading: Icon(Icons.edit_outlined),
+                          leading: Icon(KeyNestSymbols.edit),
                           title: Text('Rename'),
                         ),
                       ),
@@ -677,7 +677,7 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                         value: _FolderAction.moveFolder,
                         child: ListTile(
                           dense: true,
-                          leading: Icon(Icons.drive_file_move_outlined),
+                          leading: Icon(KeyNestSymbols.driveFileMove),
                           title: Text('Move Folder'),
                         ),
                       ),
@@ -687,7 +687,7 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                         child: ListTile(
                           dense: true,
                           leading: Icon(
-                            Icons.delete_outline,
+                            KeyNestSymbols.delete,
                             color: Theme.of(context).colorScheme.error,
                           ),
                           title: Text(
@@ -705,7 +705,7 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                         child: ListTile(
                           dense: true,
                           leading: Icon(
-                            Icons.delete_sweep_rounded,
+                            KeyNestSymbols.deleteSweep,
                             color: Theme.of(context).colorScheme.error,
                           ),
                           title: Text(
@@ -841,7 +841,7 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                   Row(
                     children: [
                       Icon(
-                        Icons.security_rounded,
+                        KeyNestSymbols.security,
                         size: 16,
                         color: KeyNestTokens.primaryColor(ctx),
                       ),
@@ -1321,7 +1321,7 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
         ),
         title: Row(
           children: [
-            Icon(Icons.link_off_rounded, color: Theme.of(context).colorScheme.error),
+            Icon(KeyNestSymbols.linkOff, color: Theme.of(context).colorScheme.error),
             SizedBox(width: 8),
             Text('Disconnect Vault?'),
           ],
@@ -1360,7 +1360,7 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Icon(
-                    Icons.info_outline_rounded,
+                    KeyNestSymbols.info,
                     size: 20,
                     color: Theme.of(ctx).brightness == Brightness.dark
                         ? KeyNestPalette.primaryDark
@@ -1683,8 +1683,8 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
             child: ListTile(
               leading: Icon(
                 isRoot
-                    ? Icons.home_repair_service_rounded
-                    : Icons.folder_rounded,
+                    ? KeyNestSymbols.homeRepairService
+                    : KeyNestSymbols.folder,
                 color: Theme.of(ctx).brightness == Brightness.dark
                     ? KeyNestPalette.primaryDark
                     : KeyNestTokens.primary,
@@ -1985,7 +1985,7 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
         children: [
           KeyNestCompactCard(
             leading: KeyNestCompactIconTile(
-              icon: Icons.create_new_folder_rounded,
+              icon: KeyNestSymbols.createNewFolder,
               tint: Theme.of(context).brightness == Brightness.dark
                   ? KeyNestPalette.primaryDark
                   : KeyNestTokens.primary,
@@ -2001,7 +2001,7 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
           const SizedBox(height: 10),
           KeyNestCompactCard(
             leading: KeyNestCompactIconTile(
-              icon: Icons.folder_open_rounded,
+              icon: KeyNestSymbols.folderOpen,
               tint: KeyNestTokens.accent,
             ),
             title: 'Open Existing Vault',
@@ -2285,7 +2285,7 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
               title: Row(
                 children: [
                   Icon(
-                    Icons.shield_rounded,
+                    KeyNestSymbols.shield,
                     color: Theme.of(ctx).brightness == Brightness.dark
                         ? KeyNestPalette.primaryDark
                         : KeyNestTokens.primary,
@@ -2391,7 +2391,7 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                           child: Row(
                             children: [
                               Icon(
-                                Icons.fingerprint_rounded,
+                                KeyNestSymbols.fingerprint,
                                 size: 22,
                                 color:
                                     Theme.of(ctx).brightness == Brightness.dark
@@ -2461,7 +2461,7 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                             Row(
                               children: [
                                 Icon(
-                                  Icons.folder_special_rounded,
+                                  KeyNestSymbols.folderSpecial,
                                   size: 18,
                                   color:
                                       Theme.of(ctx).brightness ==
@@ -2508,7 +2508,7 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                                         MaterialTapTargetSize.shrinkWrap,
                                   ),
                                   icon: const Icon(
-                                    Icons.folder_open_rounded,
+                                    KeyNestSymbols.folderOpen,
                                     size: 16,
                                   ),
                                   label: Text(

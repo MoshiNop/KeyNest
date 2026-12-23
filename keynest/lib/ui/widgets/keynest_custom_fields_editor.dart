@@ -95,7 +95,7 @@ class KeyNestCustomFieldsEditor extends StatelessWidget {
             ),
           ),
         KeyNestRowAction(
-          icon: Icons.delete_outline_rounded,
+          icon: KeyNestSymbols.delete,
           tooltip: 'Remove field',
           onPressed: () => _remove(context, field),
         ),
@@ -117,7 +117,7 @@ class KeyNestCustomFieldsEditor extends StatelessWidget {
           alignment: Alignment.centerLeft,
           child: TextButton.icon(
             onPressed: () => _add(context),
-            icon: const Icon(Icons.add_rounded, size: 17),
+            icon: const Icon(KeyNestSymbols.add, size: 17),
             label: const Text('Add Field'),
           ),
         ),

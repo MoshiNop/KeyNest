@@ -162,7 +162,7 @@ class _KeyNestCloudManagementScreenState
         actions: [
           IconButton(
             tooltip: 'Browse Cloud Vaults',
-            icon: const Icon(Icons.cloud_download_outlined),
+            icon: const Icon(KeyNestSymbols.cloudDownload),
             onPressed: () {
               Navigator.of(context).push(
                 KeyNestCloudVaultBrowserScreen.route(widget.provider),
@@ -171,7 +171,7 @@ class _KeyNestCloudManagementScreenState
           ),
           if (KeyNestPlatform.isDesktopOrWeb)
             IconButton(
-              icon: const Icon(Icons.close_rounded),
+              icon: const Icon(KeyNestSymbols.close),
               tooltip: 'Close',
               onPressed: () => Navigator.of(context).pop(),
             ),
@@ -281,7 +281,7 @@ class _KeyNestCloudManagementScreenState
                                 Row(
                                   children: [
                                     Icon(
-                                      Icons.folder_outlined,
+                                      KeyNestSymbols.folder,
                                       size: 14,
                                       color: Theme.of(context).colorScheme.onSurfaceVariant,
                                     ),
@@ -312,7 +312,7 @@ class _KeyNestCloudManagementScreenState
                         children: [
                           OutlinedButton.icon(
                             icon: const Icon(
-                              Icons.cloud_download_rounded,
+                              KeyNestSymbols.cloudDownload,
                               size: 16,
                             ),
                             label: const Text(
@@ -332,7 +332,7 @@ class _KeyNestCloudManagementScreenState
                           ),
                           TextButton.icon(
                             icon: Icon(
-                              Icons.link_off_rounded,
+                              KeyNestSymbols.linkOff,
                               size: 16,
                               color: Theme.of(context).colorScheme.error,
                             ),
@@ -404,7 +404,7 @@ class _KeyNestCloudManagementScreenState
                               height: 14,
                               child: KeyNestLoader(),
                             )
-                          : const Icon(Icons.sync_rounded, size: 16),
+                          : const Icon(KeyNestSymbols.sync, size: 16),
                       label: Text(
                         _isSyncing ? 'Syncing...' : 'Sync Selected Vaults',
                         style: const TextStyle(
@@ -531,7 +531,7 @@ class _KeyNestCloudManagementScreenState
                     child: Column(
                       children: [
                         Icon(
-                          Icons.lock_clock_outlined,
+                          KeyNestSymbols.lockClock,
                           size: 40,
                           color: Theme.of(context).colorScheme.outline,
                         ),
@@ -629,7 +629,7 @@ class _KeyNestCloudManagementScreenState
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
-              Icons.check_circle_rounded,
+              KeyNestSymbols.checkCircleFilled,
               size: 13,
               color: isDark
                   ? KeyNestPalette.successDark
@@ -655,7 +655,7 @@ class _KeyNestCloudManagementScreenState
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
-              Icons.warning_amber_rounded,
+              KeyNestSymbols.warning,
               size: 13,
               color: KeyNestPalette.warningColorFor(isDark),
             ),
@@ -675,7 +675,7 @@ class _KeyNestCloudManagementScreenState
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
-              Icons.error_outline_rounded,
+              KeyNestSymbols.error,
               size: 13,
               color: Theme.of(context).colorScheme.error,
             ),
@@ -770,7 +770,7 @@ class _KeyNestCloudManagementScreenState
           ),
           IconButton(
             tooltip: 'Sync this vault now',
-            icon: const Icon(Icons.sync_rounded, size: 20),
+            icon: const Icon(KeyNestSymbols.sync, size: 20),
             onPressed: isSelected && !_isSyncing
                 ? () async {
                     final kdbxBloc = context.read<KdbxBloc>();

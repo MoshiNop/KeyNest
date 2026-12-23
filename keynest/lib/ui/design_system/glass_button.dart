@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:keynest/ui/design_system/animations.dart';
 import 'package:keynest/ui/design_system/design_tokens.dart';
+import 'package:keynest/ui/design_system/shapes.dart';
 
 enum KeyNestBottomActionTone { neutral, accent, highlight, destructive }
 
@@ -141,10 +142,7 @@ class KeyNestGlassButton extends StatelessWidget {
       innerContent = SizedBox(
         width: KeyNestTokens.iconSize,
         height: KeyNestTokens.iconSize,
-        child: CircularProgressIndicator(
-          strokeWidth: 2.0,
-          valueColor: AlwaysStoppedAnimation(contentColor),
-        ),
+        child: KeyNestLoader(color: contentColor),
       );
     } else {
       final children = <Widget>[];

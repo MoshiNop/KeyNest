@@ -534,7 +534,7 @@ class _EntryDetailsScreenState extends State<EntryDetailsScreen>
               padding: const EdgeInsets.only(right: 8),
               child: Center(
                 child: KeyNestActionPillButton(
-                  icon: const Icon(Icons.edit_outlined, size: 16),
+                  icon: const Icon(KeyNestSymbols.edit, size: 16),
                   label: 'Edit',
                   onClick: () {
                     setState(() {
@@ -551,7 +551,7 @@ class _EntryDetailsScreenState extends State<EntryDetailsScreen>
                 padding: const EdgeInsets.only(right: 4),
                 child: Center(
                   child: KeyNestActionPillButton(
-                    icon: const Icon(Icons.close_rounded, size: 16),
+                    icon: const Icon(KeyNestSymbols.close, size: 16),
                     label: 'Cancel',
                     onClick: () async {
                       if (await confirmDiscardChanges() && mounted) {
@@ -566,7 +566,7 @@ class _EntryDetailsScreenState extends State<EntryDetailsScreen>
                 padding: const EdgeInsets.only(right: 4),
                 child: Center(
                   child: KeyNestActionPillButton(
-                    icon: const Icon(Icons.close_rounded, size: 16),
+                    icon: const Icon(KeyNestSymbols.close, size: 16),
                     label: 'Cancel',
                     onClick: () async {
                       final navigator = Navigator.of(context);
@@ -583,7 +583,7 @@ class _EntryDetailsScreenState extends State<EntryDetailsScreen>
               child: Center(
                 child: KeyNestActionPillButton(
                   tone: KeyNestActionPillTone.primary,
-                  icon: const Icon(Icons.check_rounded, size: 16),
+                  icon: const Icon(KeyNestSymbols.check, size: 16),
                   label: 'Save',
                   enabled: saveCallback != null,
                   onClick: () => saveCallback?.call(),
@@ -593,7 +593,7 @@ class _EntryDetailsScreenState extends State<EntryDetailsScreen>
           ],
           KeyNestPopupMenuButton<String>(
             key: const ValueKey('appBarOverflowMenu'),
-            icon: const Icon(Icons.more_vert_rounded),
+            icon: const Icon(KeyNestSymbols.moreVert),
             onSelected: (val) async {
               if (val == 'move') {
                 await _showMoveToGroup(entry);
@@ -652,7 +652,7 @@ class _EntryDetailsScreenState extends State<EntryDetailsScreen>
                 value: 'move',
                 child: Row(
                   children: [
-                    Icon(Icons.drive_file_move_rounded, size: 20),
+                    Icon(KeyNestSymbols.driveFileMove, size: 20),
                     SizedBox(width: 10),
                     Text('Move to Folder'),
                   ],
@@ -662,7 +662,7 @@ class _EntryDetailsScreenState extends State<EntryDetailsScreen>
                 value: 'duplicate',
                 child: Row(
                   children: [
-                    Icon(Icons.copy_rounded, size: 20),
+                    Icon(KeyNestSymbols.contentCopy, size: 20),
                     SizedBox(width: 10),
                     Text('Duplicate'),
                   ],
@@ -673,7 +673,7 @@ class _EntryDetailsScreenState extends State<EntryDetailsScreen>
                 child: Row(
                   children: [
                     Icon(
-                      Icons.delete_outline_rounded,
+                      KeyNestSymbols.delete,
                       color: Theme.of(context).colorScheme.error,
                       size: 20,
                     ),
@@ -689,7 +689,7 @@ class _EntryDetailsScreenState extends State<EntryDetailsScreen>
                 value: 'history',
                 child: Row(
                   children: [
-                    const Icon(Icons.history_rounded, size: 20),
+                    const Icon(KeyNestSymbols.history, size: 20),
                     const SizedBox(width: 10),
                     Text(
                       entry.history.isNotEmpty
@@ -1540,7 +1540,7 @@ class _EntryDetailsState extends State<EntryDetails>
                   Align(
                     alignment: Alignment.centerLeft,
                     child: TextButton.icon(
-                      icon: const Icon(Icons.attach_file_rounded, size: 17),
+                      icon: const Icon(KeyNestSymbols.attachFile, size: 17),
                       onPressed: _attachFile,
                       label: Text(loc.entryAddAttachment),
                     ),
@@ -1549,7 +1549,7 @@ class _EntryDetailsState extends State<EntryDetails>
                   if (!KeyNestPlatform.isDesktopOrWeb) ...[
                     const SizedBox(height: 16),
                     PrimaryButton(
-                      icon: const Icon(Icons.check_rounded),
+                      icon: const Icon(KeyNestSymbols.check),
                       onPressed: widget.onSavedPressed,
                       child: Text(loc.saveButtonLabel),
                     ),
@@ -1705,7 +1705,7 @@ class AttachmentBottomSheet extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         ListTile(
-          leading: const Icon(Icons.open_in_new),
+          leading: const Icon(KeyNestSymbols.openInNew),
           title: Text(loc.entryAttachmentOpenActionLabel),
           onTap: () async {
             analytics.events.trackAttachmentAction('open');
@@ -1729,7 +1729,7 @@ class AttachmentBottomSheet extends StatelessWidget {
           },
         ),
         ListTile(
-          leading: const Icon(Icons.share),
+          leading: const Icon(KeyNestSymbols.share),
           title: Text(loc.entryAttachmentShareActionLabel),
           onTap: () async {
             analytics.events.trackAttachmentAction('share');
@@ -1780,7 +1780,7 @@ class AttachmentBottomSheet extends StatelessWidget {
         ),
         if (!KeyNestPlatform.isWeb)
           ListTile(
-            leading: const Icon(Icons.save),
+            leading: const Icon(KeyNestSymbols.save),
             title: Text(loc.entryAttachmentSaveActionLabel),
             onTap: () async {
               analytics.events.trackAttachmentAction('saveToDevice');
@@ -1815,7 +1815,7 @@ class AttachmentBottomSheet extends StatelessWidget {
             },
           ),
         ListTile(
-          leading: const Icon(Icons.delete),
+          leading: const Icon(KeyNestSymbols.delete),
           title: Text(loc.entryAttachmentRemoveActionLabel),
           onTap: () async {
             analytics.events.trackAttachmentAction('remove');
@@ -1850,7 +1850,7 @@ class _CategoryRow extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return KeyNestFieldRow(
       label: 'Category',
-      icon: Icons.category_outlined,
+      icon: KeyNestSymbols.category,
       value: Text(category),
       showCopyHint: false,
       onTap: onTap,
@@ -1858,7 +1858,7 @@ class _CategoryRow extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.only(right: 8),
           child: Icon(
-            Icons.expand_more_rounded,
+            KeyNestSymbols.expandMore,
             size: 18,
             color: KeyNestTokens.textSecondaryFor(isDark),
           ),
@@ -1878,7 +1878,7 @@ class AddFieldButton extends StatelessWidget {
     return Align(
       alignment: Alignment.centerLeft,
       child: TextButton.icon(
-        icon: const Icon(Icons.add_rounded, size: 17),
+        icon: const Icon(KeyNestSymbols.add, size: 17),
         label: const Text('Add Field'),
         onPressed: () async {
           final result = await KeyNestAddFieldSheet.show(context);
@@ -2059,7 +2059,7 @@ class _EntryFieldState extends State<EntryField>
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            const Icon(Icons.lock),
+            const Icon(KeyNestSymbols.lock),
             const SizedBox(height: 4),
             Text(loc.swipeCopyField),
           ],
@@ -2094,7 +2094,7 @@ class _EntryFieldState extends State<EntryField>
                 children: <Widget>[
                   KeyNestFieldGlyph(
                     widget.fieldType == FieldType.otp
-                        ? Icons.timer_outlined
+                        ? KeyNestSymbols.timer
                         : keyNestFieldIcon(widget.fieldKey.key),
                   ),
                   Expanded(
@@ -2122,7 +2122,7 @@ class _EntryFieldState extends State<EntryField>
                       firstChild: KeyNestPopupMenuButton<EntryAction>(
                         padding: EdgeInsets.zero,
                         icon: Icon(
-                          Icons.more_vert_rounded,
+                          KeyNestSymbols.moreVert,
                           size: 20,
                           color: theme.brightness == Brightness.dark
                               ? KeyNestPalette.textSecondaryDark
@@ -2168,7 +2168,7 @@ class _EntryFieldState extends State<EntryField>
             Tooltip(
               message: 'Protected',
               child: Icon(
-                Icons.lock_outline_rounded,
+                KeyNestSymbols.lock,
                 size: 12,
                 color: KeyNestTokens.textTertiaryFor(
                   theme.brightness == Brightness.dark,
@@ -2280,7 +2280,7 @@ class _EntryFieldState extends State<EntryField>
       PopupMenuItem(
         value: EntryAction.copy,
         child: ListTile(
-          leading: const Icon(Icons.content_copy),
+          leading: const Icon(KeyNestSymbols.contentCopy),
           title: Text(loc.swipeCopyField),
         ),
       ),
@@ -2289,7 +2289,7 @@ class _EntryFieldState extends State<EntryField>
           value: EntryAction.passwordHistory,
           child: ListTile(
             leading: Icon(
-              Icons.history_rounded,
+              KeyNestSymbols.history,
               color: Theme.of(context).brightness == Brightness.dark
                   ? KeyNestPalette.primaryDark
                   : KeyNestPalette.primary,
@@ -2302,7 +2302,7 @@ class _EntryFieldState extends State<EntryField>
       PopupMenuItem(
         value: EntryAction.rename,
         child: ListTile(
-          leading: const Icon(Icons.edit),
+          leading: const Icon(KeyNestSymbols.edit),
           title: Text(loc.fieldRename),
         ),
       ),
@@ -2317,7 +2317,7 @@ class _EntryFieldState extends State<EntryField>
         value: EntryAction.protect,
         child: ListTile(
           leading: Icon(
-            _isProtected ? Icons.no_encryption : Icons.enhanced_encryption,
+            _isProtected ? KeyNestSymbols.noEncryption : KeyNestSymbols.enhancedEncryption,
           ),
           title: Text(_isProtected ? loc.fieldUnprotect : loc.fieldProtect),
         ),
@@ -2326,7 +2326,7 @@ class _EntryFieldState extends State<EntryField>
         PopupMenuItem(
           value: EntryAction.delete,
           child: ListTile(
-            leading: Icon(Icons.delete, color: Theme.of(context).colorScheme.error),
+            leading: Icon(KeyNestSymbols.delete, color: Theme.of(context).colorScheme.error),
             title: Text(
               loc.deleteAction,
               style: TextStyle(color: Theme.of(context).colorScheme.error),
@@ -2506,7 +2506,7 @@ class _EntryFieldState extends State<EntryField>
               vertical: 10,
             ),
             suffixIcon: Icon(
-              Icons.calendar_today_rounded,
+              KeyNestSymbols.calendarToday,
               size: 18,
             ),
           ),
@@ -2819,7 +2819,7 @@ class _OtpEntryFieldState extends _EntryFieldState with WidgetsBindingObserver {
         children: [
           Expanded(child: Text(_errorMessage!)),
           IconButton(
-            icon: const Icon(Icons.edit_outlined),
+            icon: const Icon(KeyNestSymbols.edit),
             tooltip: 'Edit TOTP Settings',
             onPressed: _showEditTotpDialog,
           ),
@@ -2836,7 +2836,7 @@ class _OtpEntryFieldState extends _EntryFieldState with WidgetsBindingObserver {
           ),
         ),
         IconButton(
-          icon: const Icon(Icons.edit_outlined, size: 18),
+          icon: const Icon(KeyNestSymbols.edit, size: 18),
           tooltip: 'Edit TOTP Settings',
           onPressed: _showEditTotpDialog,
         ),
@@ -2921,7 +2921,7 @@ class _OtpEntryFieldState extends _EntryFieldState with WidgetsBindingObserver {
             title: Row(
               children: [
                 Icon(
-                  Icons.timer_rounded,
+                  KeyNestSymbols.timer,
                   color: Theme.of(ctx).brightness == Brightness.dark
                       ? KeyNestPalette.primaryDark
                       : KeyNestPalette.primary,
@@ -2950,7 +2950,7 @@ class _OtpEntryFieldState extends _EntryFieldState with WidgetsBindingObserver {
                         labelText: 'Secret Key or otpauth:// URI',
                         filled: true,
                         suffixIcon: IconButton(
-                          icon: const Icon(Icons.qr_code_scanner_rounded),
+                          icon: const Icon(KeyNestSymbols.qrCodeScanner),
                           tooltip: 'Scan QR Code',
                           onPressed: () async {
                             final barcodeResult =
@@ -3166,14 +3166,14 @@ class _OtpEntryFieldState extends _EntryFieldState with WidgetsBindingObserver {
       PopupMenuItem(
         value: EntryAction.copy,
         child: ListTile(
-          leading: const Icon(Icons.content_copy),
+          leading: const Icon(KeyNestSymbols.contentCopy),
           title: Text(loc.swipeCopyField),
         ),
       ),
       PopupMenuItem(
         value: EntryAction.copyRawData,
         child: ListTile(
-          leading: const Icon(Icons.code),
+          leading: const Icon(KeyNestSymbols.code),
           title: Text(loc.otpCopySecretActionLabel),
         ),
       ),
@@ -3182,7 +3182,7 @@ class _OtpEntryFieldState extends _EntryFieldState with WidgetsBindingObserver {
         value: EntryAction.editOtp,
         child: ListTile(
           leading: Icon(
-            Icons.edit_outlined,
+            KeyNestSymbols.edit,
             color: Theme.of(context).brightness == Brightness.dark
                 ? KeyNestPalette.primaryDark
                 : KeyNestPalette.primary,
@@ -3194,7 +3194,7 @@ class _OtpEntryFieldState extends _EntryFieldState with WidgetsBindingObserver {
         value: EntryAction.protect,
         child: ListTile(
           leading: Icon(
-            _isProtected ? Icons.no_encryption : Icons.enhanced_encryption,
+            _isProtected ? KeyNestSymbols.noEncryption : KeyNestSymbols.enhancedEncryption,
           ),
           title: Text(_isProtected ? loc.fieldUnprotect : loc.fieldProtect),
         ),
@@ -3202,7 +3202,7 @@ class _OtpEntryFieldState extends _EntryFieldState with WidgetsBindingObserver {
       PopupMenuItem(
         value: EntryAction.delete,
         child: ListTile(
-          leading: const Icon(Icons.delete),
+          leading: const Icon(KeyNestSymbols.delete),
           title: Text(loc.deleteAction),
         ),
       ),
@@ -3352,8 +3352,8 @@ class StringEntryFieldEditor extends StatelessWidget {
                   : 'Hide field',
               icon: Icon(
                 effectiveObscured
-                    ? Icons.visibility_outlined
-                    : Icons.visibility_off_outlined,
+                    ? KeyNestSymbols.visibility
+                    : KeyNestSymbols.visibilityOff,
                 color: isDark
                     ? KeyNestPalette.textSecondaryDark
                     : KeyNestPalette.textSecondaryLight,
@@ -3375,7 +3375,7 @@ class StringEntryFieldEditor extends StatelessWidget {
                   ),
                   iconSize: 20,
                   tooltip: '${loc.menuItemGeneratePassword} (cmd+g)',
-                  icon: const Icon(Icons.refresh_rounded),
+                  icon: const Icon(KeyNestSymbols.refresh),
                   onPressed: delegate.generatePassword,
                 ),
               );
@@ -3392,7 +3392,7 @@ class StringEntryFieldEditor extends StatelessWidget {
                   ),
                   iconSize: 18,
                   tooltip: '${loc.actionOpenUrl} (shift+cmd+U)',
-                  icon: const Icon(Icons.open_in_new_rounded),
+                  icon: const Icon(KeyNestSymbols.openInNew),
                   onPressed: delegate.openUrl,
                 ),
               );
@@ -3596,7 +3596,7 @@ class _EntryViewModeState extends State<_EntryViewMode> {
         'Website',
         actions: (url) => [
           KeyNestRowAction(
-            icon: Icons.open_in_new_rounded,
+            icon: KeyNestSymbols.openInNew,
             tooltip: 'Open website',
             onPressed: () => DialogUtils.openUrl(url),
           ),
@@ -3667,7 +3667,7 @@ class _EntryViewModeState extends State<_EntryViewMode> {
     return [
       if (password.isNotEmpty)
         KeyNestQuickAction(
-          icon: Icons.key_rounded,
+          icon: KeyNestSymbols.key,
           label: 'Copy password',
           isPrimary: true,
           onPressed: () => SecurityService.copySensitive(
@@ -3678,7 +3678,7 @@ class _EntryViewModeState extends State<_EntryViewMode> {
         ),
       if (userName.isNotEmpty)
         KeyNestQuickAction(
-          icon: Icons.person_rounded,
+          icon: KeyNestSymbols.person,
           label: 'Copy username',
           onPressed: () => SecurityService.copyNonSensitive(
             context,
@@ -3688,7 +3688,7 @@ class _EntryViewModeState extends State<_EntryViewMode> {
         ),
       if (url.isNotEmpty)
         KeyNestQuickAction(
-          icon: Icons.arrow_outward_rounded,
+          icon: KeyNestSymbols.arrowOutward,
           label: 'Open website',
           onPressed: () => DialogUtils.openUrl(url),
         ),

@@ -3,6 +3,7 @@ import 'package:keynest/services/keynest_preferences_service.dart';
 import 'package:keynest/ui/design_system/design_tokens.dart';
 import 'package:keynest/ui/design_system/motion.dart';
 import 'package:keynest/ui/design_system/shapes.dart';
+import 'package:keynest/ui/design_system/symbols.dart';
 import 'package:keynest/ui/screens/keynest_vault_manager_screen.dart';
 import 'package:keynest/ui/screens/preferences.dart';
 import 'package:keynest/ui/widgets/keynest_lock.dart';
@@ -55,32 +56,32 @@ class KeyNestDesktopNavRail extends StatelessWidget {
 
   static const _navItems = [
     _RailItemData(
-      icon: Icons.key_outlined,
-      selectedIcon: Icons.key_rounded,
+      icon: KeyNestSymbols.key,
+      selectedIcon: KeyNestSymbols.keyFilled,
       label: 'Secrets',
       tooltip: 'Secrets / Passwords (Ctrl+1)',
     ),
     _RailItemData(
-      icon: Icons.badge_outlined,
-      selectedIcon: Icons.badge_rounded,
+      icon: KeyNestSymbols.badge,
+      selectedIcon: KeyNestSymbols.badgeFilled,
       label: 'Records',
       tooltip: 'Personal Records & IDs (Ctrl+2)',
     ),
     _RailItemData(
-      icon: Icons.credit_card_outlined,
-      selectedIcon: Icons.credit_card_rounded,
+      icon: KeyNestSymbols.creditCard,
+      selectedIcon: KeyNestSymbols.creditCardFilled,
       label: 'Cards',
       tooltip: 'Payment Cards (Ctrl+3)',
     ),
     _RailItemData(
-      icon: Icons.sticky_note_2_outlined,
-      selectedIcon: Icons.sticky_note_2_rounded,
+      icon: KeyNestSymbols.stickyNote2,
+      selectedIcon: KeyNestSymbols.stickyNote2Filled,
       label: 'Notes',
       tooltip: 'Encrypted Notes (Ctrl+4)',
     ),
     _RailItemData(
-      icon: Icons.shield_outlined,
-      selectedIcon: Icons.shield_rounded,
+      icon: KeyNestSymbols.shield,
+      selectedIcon: KeyNestSymbols.shieldFilled,
       label: '2FA',
       tooltip: 'Authenticator Codes (Ctrl+5)',
     ),
@@ -174,8 +175,8 @@ class KeyNestDesktopNavRail extends StatelessWidget {
                   for (final folder in folders)
                     _RailTile(
                       icon: folder.isTrash
-                          ? Icons.delete_outline_rounded
-                          : Icons.folder_rounded,
+                          ? KeyNestSymbols.delete
+                          : KeyNestSymbols.folder,
                       label: folder.name,
                       isSelected: folder.isSelected,
                       isQuiet: true,
@@ -193,7 +194,7 @@ class KeyNestDesktopNavRail extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _RailTile(
-                  icon: Icons.inventory_2_outlined,
+                  icon: KeyNestSymbols.inventory2,
                   label: 'Vaults',
                   tooltip: 'Manage Vaults',
                   isDark: isDark,
@@ -203,7 +204,7 @@ class KeyNestDesktopNavRail extends StatelessWidget {
                   ).push(KeyNestVaultManagerScreen.route()),
                 ),
                 _RailTile(
-                  icon: Icons.settings_outlined,
+                  icon: KeyNestSymbols.settings,
                   label: 'Settings',
                   tooltip: 'Settings',
                   isDark: isDark,
@@ -212,7 +213,7 @@ class KeyNestDesktopNavRail extends StatelessWidget {
                       Navigator.of(context).push(PreferencesScreen.route()),
                 ),
                 _RailTile(
-                  icon: Icons.lock_outline_rounded,
+                  icon: KeyNestSymbols.lock,
                   label: 'Lock',
                   tooltip: 'Lock Vault',
                   isDark: isDark,
@@ -291,7 +292,7 @@ class _VaultSwitcher extends StatelessWidget {
                       ),
                       if (onTap != null)
                         Icon(
-                          Icons.unfold_more_rounded,
+                          KeyNestSymbols.unfoldMore,
                           size: 18,
                           color: KeyNestTokens.textTertiaryFor(isDark),
                         ),

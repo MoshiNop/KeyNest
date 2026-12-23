@@ -59,7 +59,7 @@ class PasswordGeneratorScreen extends StatelessWidget {
         actions: [
           if (KeyNestPlatform.isDesktopOrWeb)
             IconButton(
-              icon: const Icon(Icons.close_rounded),
+              icon: const Icon(KeyNestSymbols.close),
               tooltip: 'Close',
               onPressed: () => Navigator.of(context).pop(),
             ),
@@ -232,13 +232,13 @@ class _GeneratePasswordState extends State<GeneratePassword> {
                           ),
                         ),
                         IconButton(
-                          icon: const Icon(Icons.refresh_rounded),
+                          icon: const Icon(KeyNestSymbols.refresh),
                           tooltip: loc.generatePassword,
                           onPressed: _generatePassword,
                         ),
                         if (!widget.showsCopyButton)
                           IconButton(
-                            icon: const Icon(Icons.content_copy_rounded),
+                            icon: const Icon(KeyNestSymbols.contentCopy),
                             tooltip: loc.shortcutCopyPassword,
                             onPressed: _copy,
                           ),
@@ -364,7 +364,7 @@ class _GeneratePasswordState extends State<GeneratePassword> {
                       Padding(
                         padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
                         child: PrimaryButton(
-                          icon: const Icon(Icons.content_copy_rounded),
+                          icon: const Icon(KeyNestSymbols.contentCopy),
                           onPressed: _copy,
                           child: Text(loc.shortcutCopyPassword),
                         ),
@@ -493,7 +493,7 @@ class OptionToggleTile extends StatelessWidget {
                   child: Row(
                     children: [
                       Icon(
-                        value ? Icons.check_circle_rounded : Icons.circle_outlined,
+                        value ? KeyNestSymbols.checkCircleFilled : KeyNestSymbols.circle,
                         size: 20,
                         color: content,
                       ),

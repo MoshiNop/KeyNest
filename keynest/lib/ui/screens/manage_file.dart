@@ -10,6 +10,7 @@ import 'package:keynest/bloc/kdbx_bloc.dart';
 import 'package:keynest/env/_base.dart';
 import 'package:keynest/l10n-generated/app_localizations.dart';
 import 'package:keynest/theme.dart';
+import 'package:keynest/ui/design_system/symbols.dart';
 import 'package:keynest/ui/screens/master_password_change.dart';
 import 'package:keynest/ui/screens/select_file_screen.dart';
 import 'package:keynest/ui/widgets/savefile/save_file_diag_button.dart';
@@ -155,7 +156,7 @@ class _ManageFileState extends State<ManageFile> with FutureTaskStateMixin {
               children: <Widget>[
                 ListTile(
                   title: Text(databaseName),
-                  trailing: const Icon(Icons.edit),
+                  trailing: const Icon(KeyNestSymbols.edit),
                   onTap: () async {
                     final newName = await SimplePromptDialog(
                       title: loc.databaseRenameInputLabel,
@@ -225,7 +226,7 @@ class _ManageFileState extends State<ManageFile> with FutureTaskStateMixin {
                 // consumes this, and there is none on the other platforms.
                 if (KeyNestPlatform.isIOS) ...[
                   SwitchListTile(
-                    secondary: const Icon(Icons.password),
+                    secondary: const Icon(KeyNestSymbols.password),
                     title: Text(loc.databaseAutofill),
                     // Explicitly inform users when KDBX3 format cannot support autofill key caching.
                     subtitle: Text(
@@ -270,7 +271,7 @@ class _ManageFileState extends State<ManageFile> with FutureTaskStateMixin {
                   ),
                   trailing: _file!.kdbxFile.header.version < KdbxVersion.V4
                       ? IconButton(
-                          icon: const Icon(Icons.upgrade),
+                          icon: const Icon(KeyNestSymbols.upgrade),
                           tooltip: loc.databaseKdbxUpgradeVersion(
                             KdbxVersion.V4,
                           ),
@@ -308,7 +309,7 @@ class _ManageFileState extends State<ManageFile> with FutureTaskStateMixin {
                 OverflowBar(
                   children: <Widget>[
                     TextButton.icon(
-                      icon: const Icon(Icons.refresh),
+                      icon: const Icon(KeyNestSymbols.refresh),
                       label: Text(loc.databaseReload),
                       onPressed: asyncTaskCallback((progress) async {
                         final appender = MemoryAppender()
@@ -346,7 +347,7 @@ class _ManageFileState extends State<ManageFile> with FutureTaskStateMixin {
                           ),
                         );
                       },
-                      icon: const Icon(Icons.lock),
+                      icon: const Icon(KeyNestSymbols.lock),
                       label: Text(loc.changeMasterPasswordActionLabel),
                     ),
                     TextButton(

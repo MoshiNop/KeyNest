@@ -277,7 +277,7 @@ class KeyNestPaymentCardView extends StatelessWidget {
         );
       default:
         return Icon(
-          Icons.credit_card_rounded,
+          KeyNestSymbols.creditCard,
           color: _mutedForeground,
           size: 26,
         );
@@ -369,8 +369,8 @@ class KeyNestPaymentCardView extends StatelessWidget {
                                     ),
                                     child: Icon(
                                       isMasked
-                                          ? Icons.visibility_off_rounded
-                                          : Icons.visibility_rounded,
+                                          ? KeyNestSymbols.visibilityOff
+                                          : KeyNestSymbols.visibility,
                                       color: Colors.white,
                                       size: 16,
                                     ),
@@ -380,7 +380,7 @@ class KeyNestPaymentCardView extends StatelessWidget {
                               const SizedBox(width: 8),
                             ],
                             Icon(
-                              Icons.contactless_rounded,
+                              KeyNestSymbols.contactless,
                               color: _mutedForeground,
                               size: 26,
                             ),

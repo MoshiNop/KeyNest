@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:keynest/ui/design_system/animations.dart';
 import 'package:keynest/ui/design_system/design_tokens.dart';
 import 'package:keynest/ui/design_system/motion.dart';
+import 'package:keynest/ui/design_system/symbols.dart';
 
 /// Clean styled chip component for KeyNest filters and selectors.
 class KeyNestChip extends StatelessWidget {
@@ -71,13 +72,13 @@ class KeyNestChip extends StatelessWidget {
           children: [
             if (isSelected && showCheckmark) ...[
               Icon(
-                Icons.check_rounded,
+                KeyNestSymbols.check,
                 size: 17,
                 color: textColor,
               ),
               const SizedBox(width: 5),
             ],
-            if (iconWidget != null && (!isSelected || !showCheckmark || icon == Icons.keyboard_arrow_down_rounded)) ...[
+            if (iconWidget != null && (!isSelected || !showCheckmark || icon == KeyNestSymbols.keyboardArrowDown)) ...[
               iconWidget,
               const SizedBox(width: 5),
             ],

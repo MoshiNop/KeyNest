@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:keynest/theme.dart';
+import 'package:keynest/ui/design_system/symbols.dart';
 import 'package:keynest/ui/screens/keynest_vault_manager_screen.dart';
 import 'package:keynest/ui/screens/preferences.dart';
 import 'package:keynest/ui/widgets/keynest_lock.dart';
@@ -88,19 +89,19 @@ class KeyNestHeader extends StatelessWidget {
             const SizedBox(width: 8),
             if (onAdd != null) ...[
               _HeaderIconButton(
-                icon: Icons.add_rounded,
+                icon: KeyNestSymbols.add,
                 tooltip: 'Add item',
                 onPressed: onAdd!,
               ),
             ],
             // Action Buttons: Lock & Settings
             _HeaderIconButton(
-              icon: Icons.lock_outline_rounded,
+              icon: KeyNestSymbols.lock,
               tooltip: 'Lock Vault',
               onPressed: () => keyNestLockVaults(context),
             ),
             _HeaderIconButton(
-              icon: Icons.folder_outlined,
+              icon: KeyNestSymbols.folder,
               tooltip: 'Folders & Groups',
               onPressed: () {
                 Navigator.of(context).push(
@@ -109,7 +110,7 @@ class KeyNestHeader extends StatelessWidget {
               },
             ),
             _HeaderIconButton(
-              icon: Icons.settings_outlined,
+              icon: KeyNestSymbols.settings,
               tooltip: 'Settings',
               onPressed: () {
                 Navigator.of(context).push(PreferencesScreen.route());

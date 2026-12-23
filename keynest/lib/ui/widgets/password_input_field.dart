@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:keynest/l10n-generated/app_localizations.dart';
+import 'package:keynest/ui/design_system/symbols.dart';
 
 /// Password input field which by default is obscured, but displays
 /// a suffix icon to change it to make it visible.
@@ -54,8 +55,8 @@ class _PasswordInputFieldState extends State<PasswordInputField> {
         labelText: widget.labelText,
         suffixIcon: IconButton(
           icon: _obscureText
-              ? const Icon(Icons.visibility_outlined, size: 20)
-              : const Icon(Icons.visibility_off_outlined, size: 20),
+              ? const Icon(KeyNestSymbols.visibility, size: 20)
+              : const Icon(KeyNestSymbols.visibilityOff, size: 20),
           onPressed: () {
             setState(() {
               _obscureText = !_obscureText;

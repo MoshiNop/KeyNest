@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:kdbx/kdbx.dart';
 import 'package:keynest/theme.dart';
 import 'package:keynest/ui/design_system/design_system.dart';
-import 'package:keynest/ui/design_system/design_tokens.dart';
 import 'package:keynest/ui/widgets/keynest_custom_field_sheet.dart';
 import 'package:keynest/ui/widgets/keynest_dispose_scope.dart';
 import 'package:keynest/utils/dialog_utils.dart';
@@ -141,7 +140,7 @@ class KeyNestAddFieldSheet extends StatelessWidget {
     const KeyNestFieldOption(
       title: 'Authenticator (2FA / TOTP)',
       subtitle: 'Live 6-digit verification code token',
-      icon: Icons.timer_outlined,
+      icon: KeyNestSymbols.timer,
       fixedKey: KdbxKeyCommon.OTP,
       isProtected: true,
       customKind: CustomFieldKind.authenticator,
@@ -149,7 +148,7 @@ class KeyNestAddFieldSheet extends StatelessWidget {
     const KeyNestFieldOption(
       title: 'Secret / Hidden Field',
       subtitle: 'Masked value for API keys, recovery phrases',
-      icon: Icons.lock_outline_rounded,
+      icon: KeyNestSymbols.lock,
       promptLabel: 'Field Label (e.g. API Secret, Security Key)',
       defaultName: 'Secret',
       isProtected: true,
@@ -158,7 +157,7 @@ class KeyNestAddFieldSheet extends StatelessWidget {
     KeyNestFieldOption(
       title: 'PIN Code',
       subtitle: 'Numeric security PIN or pass-code',
-      icon: Icons.pin_rounded,
+      icon: KeyNestSymbols.pin,
       fixedKey: KdbxKey('PIN'),
       isProtected: true,
       customKind: CustomFieldKind.pin,
@@ -166,7 +165,7 @@ class KeyNestAddFieldSheet extends StatelessWidget {
     const KeyNestFieldOption(
       title: 'Text Field',
       subtitle: 'Custom single-line text (e.g. Account Number)',
-      icon: Icons.text_fields_rounded,
+      icon: KeyNestSymbols.textFields,
       promptLabel: 'Field Label (e.g. Account No, Member ID)',
       defaultName: 'Custom Field',
       isProtected: false,
@@ -175,21 +174,21 @@ class KeyNestAddFieldSheet extends StatelessWidget {
     KeyNestFieldOption(
       title: 'Notes',
       subtitle: 'Additional notes or remarks',
-      icon: Icons.notes_rounded,
+      icon: KeyNestSymbols.notes,
       fixedKey: KdbxKey('Notes'),
       isProtected: false,
     ),
     KeyNestFieldOption(
       title: 'Secondary URL / Website',
       subtitle: 'Alternative login or portal address',
-      icon: Icons.link_rounded,
+      icon: KeyNestSymbols.link,
       fixedKey: KdbxKey('URL 2'),
       isProtected: false,
     ),
     const KeyNestFieldOption(
       title: 'Date / Expiration',
       subtitle: 'Renewal date or milestone calendar timestamp',
-      icon: Icons.calendar_today_rounded,
+      icon: KeyNestSymbols.calendarToday,
       promptLabel: 'Date Field Label (e.g. Expires, Renew Date)',
       defaultName: 'Expires',
       isProtected: false,
@@ -198,7 +197,7 @@ class KeyNestAddFieldSheet extends StatelessWidget {
     const KeyNestFieldOption(
       title: 'Switch / Boolean',
       subtitle: 'On / off toggle switch for boolean settings',
-      icon: Icons.toggle_on_rounded,
+      icon: KeyNestSymbols.toggleOn,
       promptLabel: 'Field Label (e.g. 2FA Enabled, Auto-Pay)',
       defaultName: '',
       isProtected: false,
@@ -207,7 +206,7 @@ class KeyNestAddFieldSheet extends StatelessWidget {
     KeyNestFieldOption(
       title: 'Tags / Labels',
       subtitle: 'Semicolon-separated tags (e.g. Personal; Finance)',
-      icon: Icons.tag_rounded,
+      icon: KeyNestSymbols.tag,
       fixedKey: KdbxKey('Tags'),
       isProtected: false,
     ),
@@ -274,7 +273,7 @@ class KeyNestAddFieldSheet extends StatelessWidget {
                       borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                     ),
                     child: Icon(
-                      Icons.playlist_add_rounded,
+                      KeyNestSymbols.playlistAdd,
                       color: isDark
                           ? KeyNestPalette.primaryDark
                           : KeyNestPalette.primary,
@@ -310,7 +309,7 @@ class KeyNestAddFieldSheet extends StatelessWidget {
                   if (isDialog)
                     IconButton(
                       tooltip: 'Close',
-                      icon: const Icon(Icons.close_rounded, size: 20),
+                      icon: const Icon(KeyNestSymbols.close, size: 20),
                       splashRadius: 18,
                       onPressed: () => Navigator.of(context).pop(),
                     ),
@@ -379,7 +378,7 @@ class KeyNestAddFieldSheet extends StatelessWidget {
                                 ),
                               ),
                               Icon(
-                                Icons.chevron_right_rounded,
+                                KeyNestSymbols.chevronRight,
                                 size: 20,
                                 color: isDark
                                     ? KeyNestPalette.textSecondaryDark
@@ -516,7 +515,7 @@ class KeyNestAddFieldSheet extends StatelessWidget {
                 ),
                 title: KeyNestDialogTitle(
                   title: 'Add Switch Field',
-                  icon: Icons.toggle_on_rounded,
+                  icon: KeyNestSymbols.toggleOn,
                   iconColor: isDark
                       ? KeyNestPalette.primaryDark
                       : KeyNestPalette.primary,
@@ -651,7 +650,7 @@ class KeyNestAddFieldSheet extends StatelessWidget {
                 ),
                 title: KeyNestDialogTitle(
                   title: 'Add Date / Expiration',
-                  icon: Icons.calendar_today_rounded,
+                  icon: KeyNestSymbols.calendarToday,
                   iconColor: isDark
                       ? KeyNestPalette.primaryDark
                       : KeyNestPalette.primary,
@@ -713,7 +712,7 @@ class KeyNestAddFieldSheet extends StatelessWidget {
                               borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                             ),
                             suffixIcon: const Icon(
-                              Icons.calendar_today_rounded,
+                              KeyNestSymbols.calendarToday,
                               size: 20,
                             ),
                           ),

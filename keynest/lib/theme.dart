@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:keynest/ui/design_system/animations.dart';
 import 'package:keynest/ui/design_system/design_tokens.dart';
+import 'package:keynest/ui/design_system/symbols.dart';
 import 'package:keynest/utils/platform.dart';
 import 'package:logging/logging.dart';
 import 'package:string_literal_finder_annotations/string_literal_finder_annotations.dart';
@@ -215,6 +216,7 @@ void _addFontLicenses() {
     for (final (name, path) in [
       (nonNls('fonts_google_sans_flex'), 'google_sans_flex/OFL.txt'),
       (nonNls('fonts_inter'), 'Inter-LICENSE.txt'),
+      (nonNls('material_symbols'), 'material_symbols/LICENSE.txt'),
     ]) {
       final license = await rootBundle.loadString('assets/fonts/$path');
       yield LicenseEntryWithLineBreaks([name], license);
@@ -296,28 +298,28 @@ TextStyle _label(double size, [FontWeight weight = FontWeight.w600]) =>
 TextStyle _heading(double size, [FontWeight weight = FontWeight.w600]) =>
     _label(size, weight).copyWith(fontFamily: _headingFontFamily);
 
-/// Type scale. Headings are large, bold and rounded; everything meant to be
-/// read or scanned stays plain.
+/// Type scale. Headings are large, rounded and set a little tighter; everything
+/// meant to be read or scanned stays plain.
 TextTheme _textTheme() {
   TextStyle heading(double size, FontWeight weight, double height) =>
-      _heading(size, weight).copyWith(height: height, letterSpacing: -0.2);
+      _heading(size, weight).copyWith(height: height, letterSpacing: size * -0.012);
   TextStyle body(double size, FontWeight weight, double height) =>
       _label(size, weight).copyWith(height: height);
   final bump = KeyNestPlatform.isDesktopOrWeb ? 0.0 : 1.0;
   return TextTheme(
-    displayLarge: heading(48, FontWeight.w700, 1.1),
-    displayMedium: heading(40, FontWeight.w700, 1.12),
-    displaySmall: heading(34, FontWeight.w700, 1.15),
-    headlineLarge: heading(30, FontWeight.w700, 1.2),
-    headlineMedium: heading(26, FontWeight.w700, 1.2),
-    headlineSmall: heading(22, FontWeight.w700, 1.25),
-    titleLarge: heading(18 + bump, FontWeight.w600, 1.3),
-    titleMedium: body(14.5 + bump, FontWeight.w600, 1.35),
-    titleSmall: body(13.5 + bump, FontWeight.w600, 1.35),
+    displayLarge: heading(46, FontWeight.w600, 1.1),
+    displayMedium: heading(38, FontWeight.w600, 1.12),
+    displaySmall: heading(32, FontWeight.w600, 1.15),
+    headlineLarge: heading(28, FontWeight.w600, 1.2),
+    headlineMedium: heading(24, FontWeight.w600, 1.2),
+    headlineSmall: heading(21, FontWeight.w600, 1.25),
+    titleLarge: heading(17.5 + bump, FontWeight.w600, 1.3),
+    titleMedium: body(14.5 + bump, FontWeight.w500, 1.35),
+    titleSmall: body(13.5 + bump, FontWeight.w500, 1.35),
     bodyLarge: body(14.5 + bump, FontWeight.w400, 1.45),
     bodyMedium: body(14 + bump / 2, FontWeight.w400, 1.45),
     bodySmall: body(12.5 + bump / 2, FontWeight.w400, 1.4),
-    labelLarge: body(13.5 + bump, FontWeight.w600, 1.3),
+    labelLarge: body(13.5 + bump, FontWeight.w500, 1.3),
     labelMedium: body(12.5 + bump / 2, FontWeight.w500, 1.3),
     labelSmall: body(11.5, FontWeight.w500, 1.3),
   );
@@ -344,9 +346,9 @@ ThemeData _buildTheme(Brightness brightness) {
   // One step stronger than the hairline, for controls that must read as
   // operable: inputs, outlined buttons.
   final controlBorder = isDark
-      ? const Color(0xFF464554)
-      : const Color(0xFFCAC7D8);
-  final raised = isDark ? const Color(0xFF1C1C24) : const Color(0xFFF8F6FE);
+      ? const Color(0xFF3F3F49)
+      : const Color(0xFFD2D2DC);
+  final raised = isDark ? const Color(0xFF17171B) : const Color(0xFFF7F7FA);
 
   final colorScheme =
       (isDark ? const ColorScheme.dark() : const ColorScheme.light()).copyWith(
@@ -415,7 +417,7 @@ ThemeData _buildTheme(Brightness brightness) {
   // Desktop density is compact, which takes 8 px off the height below.
   final buttonSize = Size(64, isDesktop ? 46 : 50);
   final buttonPadding = EdgeInsets.symmetric(horizontal: isDesktop ? 20 : 24);
-  final buttonText = _label(isDesktop ? 13.5 : 15);
+  final buttonText = _label(isDesktop ? 13.5 : 15, FontWeight.w500);
 
   OutlineInputBorder inputBorder(Color color, [double width = 1]) =>
       OutlineInputBorder(
@@ -428,8 +430,8 @@ ThemeData _buildTheme(Brightness brightness) {
       ? dis
       : (states.contains(WidgetState.selected) ? on : off);
   final disabledFill = isDark
-      ? const Color(0xFF383846)
-      : const Color(0xFFD5D2E4);
+      ? const Color(0xFF34343D)
+      : const Color(0xFFD9D9E2);
   final uncheckedOutline = isDark
       ? const Color(0xFF94A3B8)
       : const Color(0xFF73777F);
@@ -479,7 +481,7 @@ ThemeData _buildTheme(Brightness brightness) {
         waitDuration: const Duration(milliseconds: 500),
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
         decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF464554) : const Color(0xFF303037),
+          color: isDark ? const Color(0xFF3A3A43) : const Color(0xFF26262C),
           borderRadius: BorderRadius.circular(8),
         ),
         textStyle: _label(12, FontWeight.w500).copyWith(color: Colors.white),
@@ -521,7 +523,7 @@ ThemeData _buildTheme(Brightness brightness) {
         toolbarHeight: isDesktop ? 60 : 64,
         titleTextStyle: _heading(
           isDesktop ? 19 : 22,
-          FontWeight.w700,
+          FontWeight.w600,
         ).copyWith(color: text, letterSpacing: -0.2),
         iconTheme: IconThemeData(color: textSecondary, size: isDesktop ? 20 : 24),
         actionsIconTheme: IconThemeData(
@@ -546,7 +548,7 @@ ThemeData _buildTheme(Brightness brightness) {
         shadowColor: Colors.black.withValues(alpha: isDark ? 0.7 : 0.35),
         titleTextStyle: _heading(
           isDesktop ? 20 : 22,
-          FontWeight.w700,
+          FontWeight.w600,
         ).copyWith(color: text, letterSpacing: -0.2),
         contentTextStyle: _label(
           isDesktop ? 13.5 : 14.5,
@@ -582,8 +584,8 @@ ThemeData _buildTheme(Brightness brightness) {
         behavior: SnackBarBehavior.floating,
         width: isDesktop ? 380 : null,
         backgroundColor: isDark
-            ? const Color(0xFF383846)
-            : const Color(0xFF303037),
+            ? const Color(0xFF2F2F37)
+            : const Color(0xFF26262C),
         contentTextStyle: _label(
           13,
           FontWeight.w500,
@@ -601,7 +603,7 @@ ThemeData _buildTheme(Brightness brightness) {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: isDark ? const Color(0xFF23232C) : Colors.white,
+        fillColor: isDark ? const Color(0xFF1B1B20) : Colors.white,
         hoverColor: Colors.transparent,
         contentPadding: EdgeInsets.symmetric(
           horizontal: isDesktop ? 12 : 16,
@@ -693,7 +695,7 @@ ThemeData _buildTheme(Brightness brightness) {
               states,
               primary,
               uncheckedOutline,
-              isDark ? const Color(0xFF464554) : disabledFill,
+              isDark ? const Color(0xFF3F3F49) : disabledFill,
             )!,
             width: 2,
           ),
@@ -714,8 +716,8 @@ ThemeData _buildTheme(Brightness brightness) {
       sliderTheme: SliderThemeData(
         activeTrackColor: primary,
         inactiveTrackColor: isDark
-            ? const Color(0xFF3C3C4A)
-            : const Color(0xFFD9D7F0),
+            ? const Color(0xFF34343D)
+            : const Color(0xFFDDE0F6),
         thumbColor: primary,
         overlayColor: primary.withValues(alpha: 0.12),
         activeTickMarkColor: Colors.transparent,
@@ -729,24 +731,24 @@ ThemeData _buildTheme(Brightness brightness) {
         thumbColor: WidgetStateProperty.resolveWith(
           (states) => states.contains(WidgetState.selected)
               ? onPrimary
-              : (isDark ? const Color(0xFFBAB8C8) : const Color(0xFF6F6E7E)),
+              : (isDark ? const Color(0xFFAFB0BC) : const Color(0xFF6E6F7B)),
         ),
         trackColor: WidgetStateProperty.resolveWith(
           (states) => states.contains(WidgetState.selected)
               ? primary
-              : (isDark ? const Color(0xFF383846) : const Color(0xFFE0DDEB)),
+              : (isDark ? const Color(0xFF2D2D35) : const Color(0xFFE4E4EB)),
         ),
         // The check mark grows the thumb, so on and off differ by more than
         // color.
         thumbIcon: WidgetStateProperty.resolveWith(
           (states) => states.contains(WidgetState.selected)
-              ? Icon(Icons.check_rounded, color: primary)
+              ? Icon(KeyNestSymbols.check, color: primary)
               : null,
         ),
         trackOutlineColor: WidgetStateProperty.resolveWith(
           (states) => states.contains(WidgetState.selected)
               ? Colors.transparent
-              : (isDark ? const Color(0xFF6A6978) : const Color(0xFF908F9F)),
+              : (isDark ? const Color(0xFF63646F) : const Color(0xFFA3A4AF)),
         ),
       ),
     ),

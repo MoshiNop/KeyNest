@@ -932,8 +932,8 @@ class _PasswordListContentState extends State<PasswordListContent>
               ),
               child: Icon(
                 allInTrash
-                    ? Icons.delete_forever_rounded
-                    : Icons.delete_outline_rounded,
+                    ? KeyNestSymbols.deleteForever
+                    : KeyNestSymbols.delete,
                 color: Theme.of(context).colorScheme.error,
                 size: 22,
               ),
@@ -1078,7 +1078,7 @@ class _PasswordListContentState extends State<PasswordListContent>
                   children: [
                     Expanded(
                       child: _buildToolbarButton(
-                        icon: Icons.content_copy_rounded,
+                        icon: KeyNestSymbols.contentCopy,
                         label: 'Copy',
                         onPressed: canAct ? _handleBulkCopy : null,
                       ),
@@ -1086,7 +1086,7 @@ class _PasswordListContentState extends State<PasswordListContent>
                     const SizedBox(width: 6),
                     Expanded(
                       child: _buildToolbarButton(
-                        icon: Icons.drive_file_move_outlined,
+                        icon: KeyNestSymbols.driveFileMove,
                         label: 'Move',
                         onPressed: canAct ? _handleBulkMove : null,
                       ),
@@ -1094,7 +1094,7 @@ class _PasswordListContentState extends State<PasswordListContent>
                     const SizedBox(width: 6),
                     Expanded(
                       child: _buildToolbarButton(
-                        icon: Icons.delete_outline_rounded,
+                        icon: KeyNestSymbols.delete,
                         label: 'Delete',
                         color: KeyNestTokens.errorColorFor(isDark),
                         onPressed: canAct ? _handleBulkDelete : null,
@@ -1253,7 +1253,7 @@ class _PasswordListContentState extends State<PasswordListContent>
                           borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                         ),
                         child: Icon(
-                          Icons.inventory_2_outlined,
+                          KeyNestSymbols.inventory2,
                           color: isDark
                               ? KeyNestPalette.primaryDark
                               : KeyNestPalette.primary,
@@ -1286,7 +1286,7 @@ class _PasswordListContentState extends State<PasswordListContent>
                 const Divider(),
                 ListTile(
                   leading: Icon(
-                    Icons.all_inclusive_rounded,
+                    KeyNestSymbols.allInclusive,
                     color: isDark
                         ? KeyNestPalette.primaryDark
                         : KeyNestPalette.primary,
@@ -1300,7 +1300,7 @@ class _PasswordListContentState extends State<PasswordListContent>
                   ),
                   trailing: selectedVault == null
                       ? Icon(
-                          Icons.check_circle_rounded,
+                          KeyNestSymbols.checkCircleFilled,
                           color: isDark
                               ? KeyNestPalette.primaryDark
                               : KeyNestPalette.primary,
@@ -1329,7 +1329,7 @@ class _PasswordListContentState extends State<PasswordListContent>
                       .length;
                   return ListTile(
                     leading: Icon(
-                      Icons.shield_rounded,
+                      KeyNestSymbols.shield,
                       color: isSelected
                           ? (isDark
                                 ? KeyNestPalette.primaryDark
@@ -1352,7 +1352,7 @@ class _PasswordListContentState extends State<PasswordListContent>
                     subtitle: Text('$count items'),
                     trailing: isSelected
                         ? Icon(
-                            Icons.check_circle_rounded,
+                            KeyNestSymbols.checkCircleFilled,
                             color: isDark
                                 ? KeyNestPalette.primaryDark
                                 : KeyNestPalette.primary,
@@ -1418,7 +1418,7 @@ class _PasswordListContentState extends State<PasswordListContent>
         mainAxisSize: MainAxisSize.max,
         children: [
           KeyNestRowAction(
-            icon: Icons.arrow_upward_rounded,
+            icon: KeyNestSymbols.arrowUpward,
             tooltip: 'Up one folder',
             onPressed: () {
               _isNavigatingDeeper = false;
@@ -1467,7 +1467,7 @@ class _PasswordListContentState extends State<PasswordListContent>
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 2),
                       child: Icon(
-                        Icons.chevron_right_rounded,
+                        KeyNestSymbols.chevronRight,
                         size: 12,
                         color: Theme.of(context).colorScheme.outline,
                       ),
@@ -1514,7 +1514,7 @@ class _PasswordListContentState extends State<PasswordListContent>
             // 16dp glyph, 40dp hit area.
             constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
             icon: Icon(
-              Icons.more_vert_rounded,
+              KeyNestSymbols.moreVert,
               size: 16,
               color: isDark
                   ? KeyNestPalette.textSecondaryDark
@@ -1562,7 +1562,7 @@ class _PasswordListContentState extends State<PasswordListContent>
                     child: Row(
                       children: [
                         Icon(
-                          Icons.delete_forever_rounded,
+                          KeyNestSymbols.deleteForever,
                           size: 18,
                           color: Theme.of(context).colorScheme.error,
                         ),
@@ -1581,7 +1581,7 @@ class _PasswordListContentState extends State<PasswordListContent>
                   value: 'rename',
                   child: Row(
                     children: [
-                      Icon(Icons.drive_file_rename_outline_rounded, size: 18),
+                      Icon(KeyNestSymbols.driveFileRenameOutline, size: 18),
                       SizedBox(width: 8),
                       Text('Rename Folder'),
                     ],
@@ -1591,7 +1591,7 @@ class _PasswordListContentState extends State<PasswordListContent>
                   value: 'subfolder',
                   child: Row(
                     children: [
-                      Icon(Icons.create_new_folder_outlined, size: 18),
+                      Icon(KeyNestSymbols.createNewFolder, size: 18),
                       SizedBox(width: 8),
                       Text('Add Subfolder'),
                     ],
@@ -1603,7 +1603,7 @@ class _PasswordListContentState extends State<PasswordListContent>
                   child: Row(
                     children: [
                       Icon(
-                        Icons.delete_outline_rounded,
+                        KeyNestSymbols.delete,
                         size: 18,
                         color: Theme.of(context).colorScheme.error,
                       ),
@@ -1958,7 +1958,7 @@ class _PasswordListContentState extends State<PasswordListContent>
     return KeyNestListRow(
       segment: segment,
       leading: KeyNestItemAvatar(
-        icon: isTrash ? Icons.delete_outline_rounded : Icons.folder_rounded,
+        icon: isTrash ? KeyNestSymbols.delete : KeyNestSymbols.folder,
       ),
       title: Text(g.name.get() ?? 'Folder'),
       subtitle: Text(
@@ -1968,7 +1968,7 @@ class _PasswordListContentState extends State<PasswordListContent>
         '${childGroupCount > 0 ? ' · $childGroupCount ${childGroupCount == 1 ? 'subfolder' : 'subfolders'}' : ''}',
       ),
       trailing: Icon(
-        Icons.chevron_right_rounded,
+        KeyNestSymbols.chevronRight,
         size: 18,
         color: KeyNestTokens.textTertiaryFor(isDark),
       ),
@@ -2627,7 +2627,7 @@ class _PasswordListContentState extends State<PasswordListContent>
                       borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                     ),
                     child: Icon(
-                      Icons.shield_rounded,
+                      KeyNestSymbols.shield,
                       color: isDark
                           ? KeyNestPalette.primaryDark
                           : KeyNestPalette.primary,
@@ -2704,7 +2704,7 @@ class _PasswordListContentState extends State<PasswordListContent>
                         );
                       },
                       icon: Icon(
-                        Icons.flash_on_rounded,
+                        KeyNestSymbols.flashOn,
                         size: 16,
                         color: isDark ? KeyNestPalette.onPrimaryDark : Colors.white,
                       ),
@@ -2737,7 +2737,7 @@ class _PasswordListContentState extends State<PasswordListContent>
                         );
                       }
                     },
-                    icon: const Icon(Icons.key_rounded, size: 16),
+                    icon: const Icon(KeyNestSymbols.key, size: 16),
                     label: const Text(
                       'Generate',
                       style: TextStyle(
@@ -3052,21 +3052,21 @@ class _PasswordListContentState extends State<PasswordListContent>
                             kdbxBloc,
                             selectedVault,
                           ),
-                    icon: Icons.keyboard_arrow_down_rounded,
+                    icon: KeyNestSymbols.keyboardArrowDown,
                     isSelected: selectedVault != null,
                     onTap: () => _showVaultSelectionSheet(context, kdbxBloc),
                   ),
                   const SizedBox(width: 8),
                   KeyNestChip(
                     label: _sortLabel(),
-                    icon: Icons.sort_rounded,
+                    icon: KeyNestSymbols.sort,
                     isSelected: scope.sortMode != VaultSortMode.alphabeticalAsc,
                     onTap: () => _showSortModal(context),
                   ),
                   const SizedBox(width: 8),
                   KeyNestChip(
                     label: scope.selectedCategory ?? 'Category',
-                    icon: Icons.keyboard_arrow_down_rounded,
+                    icon: KeyNestSymbols.keyboardArrowDown,
                     isSelected: scope.selectedCategory != null,
                     onTap: () async {
                       final cat = await KeyNestCategoryPicker.show(
@@ -3081,7 +3081,7 @@ class _PasswordListContentState extends State<PasswordListContent>
                   const SizedBox(width: 8),
                   KeyNestChip(
                     label: 'Favorites',
-                    icon: Icons.star_rounded,
+                    icon: KeyNestSymbols.starFilled,
                     isSelected: scope.favoritesOnly,
                     onTap: () {
                       scope.setFavoritesOnly(!scope.favoritesOnly);
@@ -3091,7 +3091,7 @@ class _PasswordListContentState extends State<PasswordListContent>
                     const SizedBox(width: 8),
                     KeyNestChip(
                       label: 'Clear category',
-                      icon: Icons.close_rounded,
+                      icon: KeyNestSymbols.close,
                       onTap: () {
                         scope.setSelectedCategory(null);
                       },
@@ -3180,7 +3180,7 @@ class _PasswordListContentState extends State<PasswordListContent>
                           action: _filterQuery != null
                               ? null
                               : OutlinedButton.icon(
-                                  icon: const Icon(Icons.add_rounded, size: 17),
+                                  icon: const Icon(KeyNestSymbols.add, size: 17),
                                   label: const Text('Add Entry'),
                                   onPressed: () {
                                     final entry = kdbxBloc.createEntry(
@@ -3417,7 +3417,7 @@ class PasswordEntryListTileWrapper extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              const Icon(Icons.lock),
+              const Icon(KeyNestSymbols.lock),
               const SizedBox(height: 4),
               Text(loc.swipeCopyPassword),
             ],
@@ -3432,7 +3432,7 @@ class PasswordEntryListTileWrapper extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              const Icon(Icons.account_circle),
+              const Icon(KeyNestSymbols.accountCircle),
               const SizedBox(height: 4),
               Text(loc.swipeCopyUsername),
             ],
@@ -3530,7 +3530,7 @@ class UnsupportedWrite extends StatelessWidget {
           padding: const EdgeInsets.all(16.0),
           child: Row(
             children: <Widget>[
-              Icon(Icons.warning, color: theme.colorScheme.error),
+              Icon(KeyNestSymbols.warning, color: theme.colorScheme.error),
               const SizedBox(width: 16),
               Expanded(
                 child: Column(
@@ -3690,7 +3690,7 @@ class PasswordEntryTile extends StatelessWidget {
     }
     final isFavorite = KeyNestItemTypeHelper.isFavorite(vm.entry);
     final star = KeyNestRowAction(
-      icon: isFavorite ? Icons.star_rounded : Icons.star_border_rounded,
+      icon: isFavorite ? KeyNestSymbols.starFilled : KeyNestSymbols.star,
       tooltip: isFavorite ? 'Remove from favorites' : 'Add to favorites',
       color: isFavorite ? KeyNestTokens.favorite : null,
       onPressed: () => _toggleFavorite(context),
@@ -3727,7 +3727,7 @@ class PasswordEntryTile extends StatelessWidget {
                       ? const Padding(
                           padding: EdgeInsets.only(right: 7),
                           child: Icon(
-                            Icons.star_rounded,
+                            KeyNestSymbols.starFilled,
                             size: 15,
                             color: KeyNestTokens.favorite,
                           ),
@@ -3741,7 +3741,7 @@ class PasswordEntryTile extends StatelessWidget {
               children: [
                 if (hasPassword && onCopyPassword != null)
                   KeyNestRowAction(
-                    icon: Icons.content_copy_rounded,
+                    icon: KeyNestSymbols.contentCopy,
                     tooltip: 'Copy password',
                     onPressed: onCopyPassword,
                   ),
@@ -3857,7 +3857,7 @@ class _SelectionMark extends StatelessWidget {
       ),
       child: isSelected
           ? Icon(
-              Icons.check_rounded,
+              KeyNestSymbols.check,
               size: 14,
               color: isDark ? KeyNestPalette.onPrimaryDark : Colors.white,
             )
@@ -3907,9 +3907,9 @@ class EntryAvatar extends StatelessWidget {
       KeyNestItemType.record => RecordTypeHelper.iconForType(
         entry.getString(KdbxKey('RecordType'))?.getText() ?? 'Record',
       ),
-      KeyNestItemType.card => Icons.credit_card_rounded,
-      KeyNestItemType.note => Icons.sticky_note_2_rounded,
-      KeyNestItemType.twoFactor => Icons.shield_rounded,
+      KeyNestItemType.card => KeyNestSymbols.creditCard,
+      KeyNestItemType.note => KeyNestSymbols.stickyNote2,
+      KeyNestItemType.twoFactor => KeyNestSymbols.shield,
       KeyNestItemType.login => null,
     };
     if (glyph != null) {
@@ -4119,7 +4119,7 @@ class EntryIcon extends StatelessWidget {
 
     if (type == KeyNestItemType.card) {
       return Icon(
-        Icons.credit_card_rounded,
+        KeyNestSymbols.creditCard,
         color: color,
         size: size,
       );
@@ -4127,7 +4127,7 @@ class EntryIcon extends StatelessWidget {
 
     if (type == KeyNestItemType.note) {
       return Icon(
-        Icons.note_alt_rounded,
+        KeyNestSymbols.noteAlt,
         color: color,
         size: size,
       );
@@ -4135,7 +4135,7 @@ class EntryIcon extends StatelessWidget {
 
     if (type == KeyNestItemType.twoFactor) {
       return Icon(
-        Icons.security_rounded,
+        KeyNestSymbols.security,
         color: color,
         size: size,
       );

@@ -2,6 +2,7 @@ import 'package:collection/collection.dart' show IterableExtension;
 import 'package:flutter/material.dart';
 import 'package:kdbx/kdbx.dart';
 import 'package:keynest/l10n-generated/app_localizations.dart';
+import 'package:keynest/ui/design_system/symbols.dart';
 import 'package:string_literal_finder_annotations/string_literal_finder_annotations.dart';
 
 class CommonField {
@@ -14,7 +15,7 @@ class CommonField {
     this.autocorrect = false,
     this.enableSuggestions = false,
     this.textCapitalization = TextCapitalization.none,
-    this.icon = Icons.label_outline,
+    this.icon = KeyNestSymbols.label,
     this.showByDefault = true,
   });
 
@@ -49,7 +50,7 @@ class CommonFields {
           key: KdbxKeyCommon.TITLE,
           displayName: loc.fieldTitle,
           includeInSearch: true,
-          icon: Icons.label,
+          icon: KeyNestSymbols.label,
           autocorrect: true,
           enableSuggestions: true,
           textCapitalization: TextCapitalization.sentences,
@@ -59,35 +60,35 @@ class CommonFields {
           displayName: loc.fieldUserName,
           includeInSearch: true,
           keyboardType: TextInputType.text,
-          icon: Icons.account_circle,
+          icon: KeyNestSymbols.accountCircle,
         ),
         CommonField(
           key: KdbxKey('Email'),
           displayName: 'Email',
           includeInSearch: true,
           keyboardType: TextInputType.emailAddress,
-          icon: Icons.alternate_email_rounded,
+          icon: KeyNestSymbols.alternateEmail,
         ),
         CommonField(
           key: KdbxKeyCommon.PASSWORD,
           displayName: loc.fieldPassword,
           protect: true,
           keyboardType: TextInputType.visiblePassword,
-          icon: Icons.lock,
+          icon: KeyNestSymbols.lock,
         ),
         CommonField(
           key: KdbxKeyCommon.URL,
           displayName: loc.fieldWebsite,
           includeInSearch: true,
           keyboardType: TextInputType.url,
-          icon: Icons.link,
+          icon: KeyNestSymbols.link,
         ),
         CommonField(
           key: KdbxKey('Notes'),
           displayName: 'Notes',
           includeInSearch: true,
           keyboardType: TextInputType.multiline,
-          icon: Icons.notes_rounded,
+          icon: KeyNestSymbols.notes,
           autocorrect: true,
           enableSuggestions: true,
           textCapitalization: TextCapitalization.sentences,
@@ -96,7 +97,7 @@ class CommonFields {
         CommonField(
           key: KdbxKeyCommon.OTP,
           displayName: loc.fieldTotp,
-          icon: Icons.watch_later,
+          icon: KeyNestSymbols.watchLater,
           protect: true,
           showByDefault: false,
         ),
@@ -104,7 +105,7 @@ class CommonFields {
           key: KdbxKey('Tags'),
           displayName: 'Tags',
           includeInSearch: true,
-          icon: Icons.tag_rounded,
+          icon: KeyNestSymbols.tag,
           autocorrect: false,
           enableSuggestions: true,
           showByDefault: false,

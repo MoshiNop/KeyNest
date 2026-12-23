@@ -34,7 +34,7 @@ class BackupBanner extends StatelessWidget {
           Row(
             children: [
               Icon(
-                Icons.cloud_off_rounded,
+                KeyNestSymbols.cloudOff,
                 size: 20,
                 color: KeyNestHue.amber.content(isDark),
               ),

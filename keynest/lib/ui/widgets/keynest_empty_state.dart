@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:keynest/ui/design_system/design_tokens.dart';
 import 'package:keynest/ui/design_system/shapes.dart';
+import 'package:keynest/ui/design_system/symbols.dart';
 import 'package:keynest/utils/platform.dart';
 
 enum EmptyStateType {
@@ -64,11 +65,11 @@ class KeyNestEmptyState extends StatelessWidget {
 
     final isDesktop = KeyNestPlatform.isDesktopOrWeb;
     final icon = switch (type) {
-      EmptyStateType.secrets => Icons.lock_outline_rounded,
-      EmptyStateType.records => Icons.badge_outlined,
-      EmptyStateType.cards => Icons.credit_card_outlined,
-      EmptyStateType.notes => Icons.sticky_note_2_outlined,
-      EmptyStateType.twoFactor => Icons.shield_outlined,
+      EmptyStateType.secrets => KeyNestSymbols.lock,
+      EmptyStateType.records => KeyNestSymbols.badge,
+      EmptyStateType.cards => KeyNestSymbols.creditCard,
+      EmptyStateType.notes => KeyNestSymbols.stickyNote2,
+      EmptyStateType.twoFactor => KeyNestSymbols.shield,
     };
 
     return Center(
@@ -109,7 +110,7 @@ class KeyNestEmptyState extends StatelessWidget {
                 const SizedBox(height: 24),
                 ElevatedButton.icon(
                   onPressed: onAction,
-                  icon: const Icon(Icons.add_rounded, size: 20),
+                  icon: const Icon(KeyNestSymbols.add, size: 20),
                   label: Text(actionLabel!),
                 ),
               ],

@@ -3,6 +3,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:keynest/bloc/kdbx_bloc.dart';
 import 'package:keynest/cloud_storage/cloud_storage_bloc.dart';
 import 'package:keynest/l10n-generated/app_localizations.dart';
+import 'package:keynest/ui/design_system/symbols.dart';
 import 'package:keynest/ui/widgets/savefile/save_file.dart';
 import 'package:provider/provider.dart';
 
@@ -81,7 +82,7 @@ class SaveFileAsDialogButton extends StatelessWidget {
     }
     return IconButton(
       tooltip: 'More options',
-      icon: const Icon(Icons.more_vert),
+      icon: const Icon(KeyNestSymbols.moreVert),
       onPressed: () => _showBottomModal(context),
     );
   }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:keynest/ui/design_system/animations.dart';
 import 'package:keynest/ui/design_system/design_tokens.dart';
+import 'package:keynest/ui/design_system/symbols.dart';
 
 /// Filter chip for selection and filtering sheets.
 class KeyNestFilterChip extends StatelessWidget {
@@ -9,7 +10,7 @@ class KeyNestFilterChip extends StatelessWidget {
     required this.selected,
     required this.onClick,
     required this.label,
-    this.selectedIcon = Icons.done_rounded,
+    this.selectedIcon = KeyNestSymbols.check,
     this.leadingIcon,
   });
 

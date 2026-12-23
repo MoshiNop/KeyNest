@@ -411,7 +411,7 @@ class _KeyNestVaultHealthScreenState extends State<KeyNestVaultHealthScreen> {
         title: const Text('Vault Health Overview'),
         actions: [
           IconButton(
-            icon: const Icon(Icons.refresh_rounded),
+            icon: const Icon(KeyNestSymbols.refresh),
             tooltip: 'Rescan Vault',
             onPressed: (_scannedFile != null && !_isScanning)
                 ? () => _startScan(_scannedFile!)
@@ -419,7 +419,7 @@ class _KeyNestVaultHealthScreenState extends State<KeyNestVaultHealthScreen> {
           ),
           if (KeyNestPlatform.isDesktopOrWeb)
             IconButton(
-              icon: const Icon(Icons.close_rounded),
+              icon: const Icon(KeyNestSymbols.close),
               tooltip: 'Close',
               onPressed: () => Navigator.of(context).pop(),
             ),
@@ -493,7 +493,7 @@ class _KeyNestVaultHealthScreenState extends State<KeyNestVaultHealthScreen> {
               ? '1 password is easy to guess'
               : '${report.weakPasswords.length} passwords are easy to guess',
               count: report.weakPasswords.length,
-              icon: Icons.shield_outlined,
+              icon: KeyNestSymbols.shield,
               badgeColor: report.weakPasswords.isEmpty
                   ? KeyNestPalette.successColorFor(isDark)
                   : KeyNestPalette.errorColorFor(isDark),
@@ -531,7 +531,7 @@ class _KeyNestVaultHealthScreenState extends State<KeyNestVaultHealthScreen> {
                   ? 'No shared passwords detected'
                   : '${report.reusedPasswordClusters.length} password sets shared across multiple accounts',
               count: report.reusedPasswordClusters.length,
-              icon: Icons.repeat_rounded,
+              icon: KeyNestSymbols.repeat,
               badgeColor: report.reusedPasswordClusters.isEmpty
                   ? KeyNestPalette.successColorFor(isDark)
                   : KeyNestPalette.warningColorFor(isDark),
@@ -542,7 +542,7 @@ class _KeyNestVaultHealthScreenState extends State<KeyNestVaultHealthScreen> {
                       onPressed: () => Navigator.of(
                         context,
                       ).push(KeyNestDuplicatesScreen.route()),
-                      icon: const Icon(Icons.copy_all_rounded, size: 18),
+                      icon: const Icon(KeyNestSymbols.copyAll, size: 18),
                       label: const Text('Open Duplicate Cleaner'),
                     )
                   : null,
@@ -577,7 +577,7 @@ class _KeyNestVaultHealthScreenState extends State<KeyNestVaultHealthScreen> {
                   ? 'All logins have active TOTP / 2FA protection'
                   : '${report.missing2FaEntries.length} accounts without one-time codes',
               count: report.missing2FaEntries.length,
-              icon: Icons.phonelink_lock_rounded,
+              icon: KeyNestSymbols.phonelinkLock,
               badgeColor: report.missing2FaEntries.isEmpty
                   ? KeyNestPalette.successColorFor(isDark)
                   : KeyNestPalette.warningColorFor(isDark),
@@ -612,7 +612,7 @@ class _KeyNestVaultHealthScreenState extends State<KeyNestVaultHealthScreen> {
                   ? 'No expired credit or debit cards'
                   : '${report.expiredCardEntries.length} cards passed their expiration date',
               count: report.expiredCardEntries.length,
-              icon: Icons.credit_card_off_rounded,
+              icon: KeyNestSymbols.creditCardOff,
               badgeColor: report.expiredCardEntries.isEmpty
                   ? KeyNestPalette.successColorFor(isDark)
                   : KeyNestPalette.errorColorFor(isDark),
@@ -792,7 +792,7 @@ class _KeyNestVaultHealthScreenState extends State<KeyNestVaultHealthScreen> {
                   const SizedBox(width: 12),
                   if (count == 0)
                     Icon(
-                      Icons.check_rounded,
+                      KeyNestSymbols.check,
                       size: 18,
                       color: KeyNestPalette.successColorFor(isDark),
                     )
@@ -808,8 +808,8 @@ class _KeyNestVaultHealthScreenState extends State<KeyNestVaultHealthScreen> {
                       message: isExpanded ? 'Collapse' : 'Expand',
                       child: Icon(
                         isExpanded
-                            ? Icons.expand_less_rounded
-                            : Icons.expand_more_rounded,
+                            ? KeyNestSymbols.expandLess
+                            : KeyNestSymbols.expandMore,
                         size: 20,
                         color: KeyNestTokens.textSecondaryFor(isDark),
                       ),
@@ -867,7 +867,7 @@ class _KeyNestVaultHealthScreenState extends State<KeyNestVaultHealthScreen> {
             ),
             const SizedBox(width: 4),
             Icon(
-              Icons.chevron_right_rounded,
+              KeyNestSymbols.chevronRight,
               size: 18,
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),

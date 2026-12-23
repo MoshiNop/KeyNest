@@ -601,7 +601,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                     visualDensity: VisualDensity.compact,
                     padding: const EdgeInsets.all(6),
                     constraints: const BoxConstraints(),
-                    icon: const Icon(Icons.close_rounded, size: 20),
+                    icon: const Icon(KeyNestSymbols.close, size: 20),
                     onPressed: () => Navigator.of(context).pop(false),
                   ),
                 ],
@@ -633,7 +633,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Icon(
-                                Icons.error_outline_rounded,
+                                KeyNestSymbols.error,
                                 color: Theme.of(context).colorScheme.error,
                                 size: 18,
                               ),
@@ -672,7 +672,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                           child: Row(
                             children: [
                               const Icon(
-                                Icons.check_circle_outline_rounded,
+                                KeyNestSymbols.checkCircle,
                                 color: KeyNestPalette.accent,
                                 size: 18,
                               ),
@@ -735,7 +735,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                               hintText:
                                   'https://cloud.example.com/remote.php/webdav/',
                               prefixIcon: const Icon(
-                                Icons.link_rounded,
+                                KeyNestSymbols.link,
                                 size: 20,
                               ),
                               filled: true,
@@ -755,7 +755,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                             decoration: InputDecoration(
                               labelText: 'Username / Email',
                               prefixIcon: const Icon(
-                                Icons.person_outline_rounded,
+                                KeyNestSymbols.person,
                                 size: 20,
                               ),
                               filled: true,
@@ -779,15 +779,15 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                             decoration: InputDecoration(
                               labelText: 'Password / App Password',
                               prefixIcon: const Icon(
-                                Icons.lock_outline_rounded,
+                                KeyNestSymbols.lock,
                                 size: 20,
                               ),
                               suffixIcon: IconButton(
                                 tooltip: _obscurePass ? 'Show password' : 'Hide password',
                                 icon: Icon(
                                   _obscurePass
-                                      ? Icons.visibility_rounded
-                                      : Icons.visibility_off_rounded,
+                                      ? KeyNestSymbols.visibility
+                                      : KeyNestSymbols.visibilityOff,
                                   size: 20,
                                 ),
                                 onPressed: () => setState(
@@ -814,7 +814,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                                       height: 16,
                                       child: KeyNestLoader(),
                                     )
-                                  : const Icon(Icons.check_rounded, size: 18),
+                                  : const Icon(KeyNestSymbols.check, size: 18),
                               label: const Text(
                                 'Connect & Verify WebDAV',
                                 style: TextStyle(fontWeight: FontWeight.bold),
@@ -859,7 +859,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                                         CrossAxisAlignment.start,
                                     children: [
                                       const Icon(
-                                        Icons.warning_amber_rounded,
+                                        KeyNestSymbols.warning,
                                         color: Colors.amber,
                                         size: 20,
                                       ),
@@ -895,7 +895,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                                       const Row(
                                         children: [
                                           Icon(
-                                            Icons.shield_outlined,
+                                            KeyNestSymbols.shield,
                                             color: KeyNestTokens.dropbox,
                                             size: 20,
                                           ),
@@ -935,7 +935,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                                                       KeyNestLoader(),
                                                 )
                                               : const Icon(
-                                                  Icons.open_in_browser_rounded,
+                                                  KeyNestSymbols.openInBrowser,
                                                   size: 18,
                                                 ),
                                           label: const Text(
@@ -970,7 +970,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                                     const Row(
                                       children: [
                                         Icon(
-                                          Icons.check_circle_outline_rounded,
+                                          KeyNestSymbols.checkCircle,
                                           color: KeyNestTokens.dropbox,
                                           size: 18,
                                         ),
@@ -1011,13 +1011,13 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                                   hintText:
                                       'Paste authorization code from Dropbox...',
                                   prefixIcon: const Icon(
-                                    Icons.vpn_key_rounded,
+                                    KeyNestSymbols.key,
                                     size: 20,
                                   ),
                                   suffixIcon: IconButton(
                                     tooltip: 'Paste from clipboard',
                                     icon: const Icon(
-                                      Icons.paste_rounded,
+                                      KeyNestSymbols.contentPaste,
                                       size: 18,
                                     ),
                                     onPressed: () async {
@@ -1049,7 +1049,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                                 children: [
                                   TextButton.icon(
                                     icon: const Icon(
-                                      Icons.open_in_browser_rounded,
+                                      KeyNestSymbols.openInBrowser,
                                       size: 16,
                                     ),
                                     label: const Text(
@@ -1086,7 +1086,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                                           child: KeyNestLoader(),
                                         )
                                       : const Icon(
-                                          Icons.check_circle_rounded,
+                                          KeyNestSymbols.checkCircleFilled,
                                           size: 18,
                                         ),
                                   label: const Text(
@@ -1112,7 +1112,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Icon(
-                                    Icons.info_outline_rounded,
+                                    KeyNestSymbols.info,
                                     color: KeyNestTokens.dropbox,
                                     size: 18,
                                   ),
@@ -1141,7 +1141,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                                 labelText: 'Dropbox Access Token',
                                 hintText: 'sl.u...',
                                 prefixIcon: const Icon(
-                                  Icons.vpn_key_rounded,
+                                  KeyNestSymbols.key,
                                   size: 20,
                                 ),
                                 suffixIcon: Row(
@@ -1153,8 +1153,8 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                                           : 'Hide token',
                                       icon: Icon(
                                         _obscurePat
-                                            ? Icons.visibility_outlined
-                                            : Icons.visibility_off_outlined,
+                                            ? KeyNestSymbols.visibility
+                                            : KeyNestSymbols.visibilityOff,
                                         size: 18,
                                       ),
                                       onPressed: () => setState(
@@ -1164,7 +1164,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                                     IconButton(
                                       tooltip: 'Paste from clipboard',
                                       icon: const Icon(
-                                        Icons.paste_rounded,
+                                        KeyNestSymbols.contentPaste,
                                         size: 18,
                                       ),
                                       onPressed: () async {
@@ -1196,7 +1196,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                               alignment: Alignment.centerRight,
                               child: TextButton.icon(
                                 icon: const Icon(
-                                  Icons.open_in_new_rounded,
+                                  KeyNestSymbols.openInNew,
                                   size: 14,
                                 ),
                                 label: const Text(
@@ -1218,7 +1218,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                                         height: 16,
                                         child: KeyNestLoader(),
                                       )
-                                    : const Icon(Icons.check_rounded, size: 18),
+                                    : const Icon(KeyNestSymbols.check, size: 18),
                                 label: const Text(
                                   'Connect with Access Token',
                                   style: TextStyle(fontWeight: FontWeight.bold),
@@ -1244,7 +1244,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                                 const Row(
                                   children: [
                                     Icon(
-                                      Icons.cloud_sync_rounded,
+                                      KeyNestSymbols.cloudSync,
                                       color: KeyNestTokens.googleDrive,
                                       size: 20,
                                     ),
@@ -1282,7 +1282,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                                             child: KeyNestLoader(),
                                           )
                                         : const Icon(
-                                            Icons.login_rounded,
+                                            KeyNestSymbols.login,
                                             size: 18,
                                           ),
                                     label: const Text(
@@ -1401,7 +1401,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
               Row(
                 children: [
                   Icon(
-                    Icons.check_circle_rounded,
+                    KeyNestSymbols.checkCircleFilled,
                     color: isDark
                         ? KeyNestPalette.successDark
                         : KeyNestPalette.success,
@@ -1444,7 +1444,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                     ),
                   ),
                   OutlinedButton.icon(
-                    icon: const Icon(Icons.link_off_rounded, size: 14),
+                    icon: const Icon(KeyNestSymbols.linkOff, size: 14),
                     label: const Text(
                       'Disconnect',
                       style: TextStyle(fontSize: 11),
@@ -1481,7 +1481,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
               Row(
                 children: [
                   Icon(
-                    Icons.folder_outlined,
+                    KeyNestSymbols.folder,
                     size: 14,
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
@@ -1551,7 +1551,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                     borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                   ),
                   child: const Icon(
-                    Icons.sync_alt_rounded,
+                    KeyNestSymbols.syncAlt,
                     color: KeyNestPalette.accent,
                     size: 20,
                   ),
@@ -1577,7 +1577,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                   ),
                 ),
                 Icon(
-                  Icons.chevron_right_rounded,
+                  KeyNestSymbols.chevronRight,
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                   size: 20,
                 ),
@@ -1613,7 +1613,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                     borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                   ),
                   child: const Icon(
-                    Icons.cloud_download_rounded,
+                    KeyNestSymbols.cloudDownload,
                     color: KeyNestTokens.dropbox,
                     size: 20,
                   ),
@@ -1639,7 +1639,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                   ),
                 ),
                 Icon(
-                  Icons.chevron_right_rounded,
+                  KeyNestSymbols.chevronRight,
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                   size: 20,
                 ),

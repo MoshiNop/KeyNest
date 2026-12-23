@@ -4,6 +4,7 @@ import 'package:keynest/bloc/kdbx_bloc.dart';
 import 'package:keynest/services/keynest_preferences_service.dart';
 import 'package:keynest/ui/design_system/animations.dart';
 import 'package:keynest/ui/design_system/design_tokens.dart';
+import 'package:keynest/ui/design_system/symbols.dart';
 import 'package:keynest/ui/screens/add_payment_card.dart';
 import 'package:keynest/ui/screens/add_record_catalog.dart';
 import 'package:keynest/ui/screens/authenticator_tab.dart';
@@ -652,7 +653,7 @@ class _KeyNestHomeShellState extends State<KeyNestHomeShell>
                 child: FloatingActionButton(
                   tooltip: 'Add item',
                   onPressed: _onFabPressed,
-                  child: const Icon(Icons.add_rounded, size: 32),
+                  child: const Icon(KeyNestSymbols.add, size: 32),
                 ),
               ),
         bottomNavigationBar: widget.isDesktopMaster

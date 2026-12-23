@@ -313,7 +313,7 @@ void main() {
       );
 
       // Only the selected chip has a checkmark icon
-      expect(find.byIcon(Icons.check_rounded), findsOneWidget);
+      expect(find.byIcon(KeyNestSymbols.check), findsOneWidget);
       expect(find.text('Selected'), findsOneWidget);
       expect(find.text('Unselected'), findsOneWidget);
     });
@@ -332,14 +332,14 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.byIcon(Icons.lock_outline_rounded), findsOneWidget);
+      expect(find.byIcon(KeyNestSymbols.lock), findsOneWidget);
       expect(find.text('No items'), findsOneWidget);
       expect(find.text('Items will appear here once added'), findsOneWidget);
     });
   });
 
   group('KeyNestTotpCardItem Platform Parity & Regression Tests', () {
-    testWidgets('Android platform renders Edit button (Icons.edit_outlined) and opens edit mode directly', (tester) async {
+    testWidgets('Android platform renders Edit button (KeyNestSymbols.edit) and opens edit mode directly', (tester) async {
       KeyNestPlatform.debugOverrideIsAndroid = true;
       KeyNestPlatform.debugOverrideIsIOS = false;
       expect(KeyNestPlatform.isDesktopOrWeb, isFalse);
@@ -376,14 +376,14 @@ void main() {
       await tester.pumpAndSettle();
 
       // Verify Android displays the Edit icon with tooltip 'Edit entry'
-      expect(find.byIcon(Icons.edit_outlined), findsOneWidget);
+      expect(find.byIcon(KeyNestSymbols.edit), findsOneWidget);
       expect(find.byTooltip('Edit entry'), findsOneWidget);
       // Desktop 'View details' icon must NOT be present on Android
-      expect(find.byIcon(Icons.visibility_outlined), findsNothing);
+      expect(find.byIcon(KeyNestSymbols.visibility), findsNothing);
       expect(find.byTooltip('View details'), findsNothing);
 
       // Tap Edit button
-      await tester.tap(find.byIcon(Icons.edit_outlined));
+      await tester.tap(find.byIcon(KeyNestSymbols.edit));
 
       // Verify EntryDetailsScreen route was pushed with isEditing: true matching main branch
       expect(navObserver.lastPushedRoute, isNotNull);
@@ -397,7 +397,7 @@ void main() {
       expect(screen.entry, equals(entry));
     });
 
-    testWidgets('Desktop platform renders View details button (Icons.visibility_outlined) and preserves desktop behavior', (tester) async {
+    testWidgets('Desktop platform renders View details button (KeyNestSymbols.visibility) and preserves desktop behavior', (tester) async {
       KeyNestPlatform.debugOverrideIsAndroid = false;
       KeyNestPlatform.debugOverrideIsIOS = false;
       expect(KeyNestPlatform.isDesktopOrWeb, isTrue);
@@ -434,14 +434,14 @@ void main() {
       await tester.pumpAndSettle();
 
       // Verify Desktop displays the View details icon with tooltip 'View details'
-      expect(find.byIcon(Icons.visibility_outlined), findsOneWidget);
+      expect(find.byIcon(KeyNestSymbols.visibility), findsOneWidget);
       expect(find.byTooltip('View details'), findsOneWidget);
       // Mobile 'Edit entry' icon must NOT be present on desktop
-      expect(find.byIcon(Icons.edit_outlined), findsNothing);
+      expect(find.byIcon(KeyNestSymbols.edit), findsNothing);
       expect(find.byTooltip('Edit entry'), findsNothing);
 
       // Tap View details button - should trigger onSelect on desktop
-      await tester.tap(find.byIcon(Icons.visibility_outlined));
+      await tester.tap(find.byIcon(KeyNestSymbols.visibility));
 
       expect(onSelectCalled, isTrue);
     });
@@ -481,10 +481,10 @@ void main() {
       await tester.pumpAndSettle();
 
       // Verify View details icon
-      expect(find.byIcon(Icons.visibility_outlined), findsOneWidget);
+      expect(find.byIcon(KeyNestSymbols.visibility), findsOneWidget);
 
       // Tap View details button
-      await tester.tap(find.byIcon(Icons.visibility_outlined));
+      await tester.tap(find.byIcon(KeyNestSymbols.visibility));
 
       // Verify EntryDetailsScreen route was pushed with isEditing: false
       expect(navObserver.lastPushedRoute, isNotNull);

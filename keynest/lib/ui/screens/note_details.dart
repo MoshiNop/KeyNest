@@ -603,7 +603,7 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
           isNew ? 'New Note' : 'Edit Note',
         ),
         leading: IconButton(
-          icon: const Icon(Icons.close_rounded),
+          icon: const Icon(KeyNestSymbols.close),
           tooltip: 'Cancel',
           onPressed: _handleBack,
         ),
@@ -613,7 +613,7 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
             child: Center(
               child: KeyNestActionPillButton(
                 tone: KeyNestActionPillTone.primary,
-                icon: const Icon(Icons.check_rounded, size: 16),
+                icon: const Icon(KeyNestSymbols.check, size: 16),
                 label: 'Save',
                 onClick: _saveNote,
               ),
@@ -642,7 +642,7 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
           padding: const EdgeInsets.only(right: 8),
           child: Center(
             child: KeyNestActionPillButton(
-              icon: const Icon(Icons.edit_outlined, size: 16),
+              icon: const Icon(KeyNestSymbols.edit, size: 16),
               label: 'Edit',
               onClick: () {
                 setState(() {
@@ -655,7 +655,7 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
           ),
         ),
         KeyNestPopupMenuButton<String>(
-          icon: const Icon(Icons.more_vert_rounded),
+          icon: const Icon(KeyNestSymbols.moreVert),
           onSelected: (val) async {
             if (val == 'move') {
               await _showMoveToGroup(entry);
@@ -712,7 +712,7 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
               value: 'move',
               child: Row(
                 children: [
-                  Icon(Icons.drive_file_move_rounded, size: 20),
+                  Icon(KeyNestSymbols.driveFileMove, size: 20),
                   SizedBox(width: 10),
                   Text('Move to Folder'),
                 ],
@@ -722,7 +722,7 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
               value: 'duplicate',
               child: Row(
                 children: [
-                  Icon(Icons.copy_rounded, size: 20),
+                  Icon(KeyNestSymbols.contentCopy, size: 20),
                   SizedBox(width: 10),
                   Text('Duplicate'),
                 ],
@@ -733,7 +733,7 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
               child: Row(
                 children: [
                   Icon(
-                    Icons.delete_outline_rounded,
+                    KeyNestSymbols.delete,
                     color: Theme.of(context).colorScheme.error,
                     size: 20,
                   ),
@@ -749,7 +749,7 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
               value: 'history',
               child: Row(
                 children: [
-                  const Icon(Icons.history_rounded, size: 20),
+                  const Icon(KeyNestSymbols.history, size: 20),
                   const SizedBox(width: 10),
                   Text(
                     entry.history.isNotEmpty
@@ -803,8 +803,8 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
                 if (isNotesProtected)
                   KeyNestRowAction(
                     icon: isNotesMasked
-                        ? Icons.visibility_outlined
-                        : Icons.visibility_off_outlined,
+                        ? KeyNestSymbols.visibility
+                        : KeyNestSymbols.visibilityOff,
                     tooltip: isNotesMasked ? 'Reveal note' : 'Hide note',
                     onPressed: () => setState(() => _showNotes = !_showNotes),
                   ),
@@ -867,7 +867,7 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
           alignment: Alignment.centerLeft,
           child: TextButton.icon(
             onPressed: _attachFile,
-            icon: const Icon(Icons.attach_file_rounded, size: 17),
+            icon: const Icon(KeyNestSymbols.attachFile, size: 17),
             label: const Text('Attach file'),
           ),
         ),
@@ -970,7 +970,7 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
                       ),
                       const SizedBox(width: 4),
                       KeyNestRowAction(
-                        icon: Icons.delete_outline_rounded,
+                        icon: KeyNestSymbols.delete,
                         tooltip: 'Remove attachment',
                         onPressed: () async {
                           final confirm = await DialogUtils.showConfirmDialog(
@@ -1006,7 +1006,7 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
                 alignment: Alignment.centerLeft,
                 child: TextButton.icon(
                   onPressed: _attachFile,
-                  icon: const Icon(Icons.attach_file_rounded, size: 17),
+                  icon: const Icon(KeyNestSymbols.attachFile, size: 17),
                   label: const Text('Add File'),
                 ),
               ),

@@ -438,7 +438,7 @@ class _KeyNestCloudVaultBrowserScreenState
         ),
         title: Row(
           children: [
-            Icon(Icons.warning_amber_rounded, color: Theme.of(context).colorScheme.error),
+            Icon(KeyNestSymbols.warning, color: Theme.of(context).colorScheme.error),
             SizedBox(width: 8),
             Text('Delete Cloud Vault?'),
           ],
@@ -648,7 +648,7 @@ class _KeyNestCloudVaultBrowserScreenState
         ),
         title: KeyNestDialogTitle(
           title: 'Delete Selected Vaults?',
-          icon: Icons.warning_amber_rounded,
+          icon: KeyNestSymbols.warning,
           iconColor: Theme.of(context).colorScheme.error,
         ),
         content: SingleChildScrollView(
@@ -856,7 +856,7 @@ class _KeyNestCloudVaultBrowserScreenState
               title: Row(
                 children: [
                   Icon(
-                    Icons.download_rounded,
+                    KeyNestSymbols.download,
                     color: KeyNestTokens.primaryColorFor(isDark),
                   ),
                   const SizedBox(width: 8),
@@ -915,7 +915,7 @@ class _KeyNestCloudVaultBrowserScreenState
                                   foregroundColor: KeyNestTokens.primary,
                                 ),
                                 icon: const Icon(
-                                  Icons.folder_open_rounded,
+                                  KeyNestSymbols.folderOpen,
                                   size: 15,
                                 ),
                                 label: const Text(
@@ -947,7 +947,7 @@ class _KeyNestCloudVaultBrowserScreenState
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               const Icon(
-                                Icons.folder_rounded,
+                                KeyNestSymbols.folder,
                                 size: 16,
                                 color: KeyNestTokens.primary,
                               ),
@@ -1243,19 +1243,19 @@ class _KeyNestCloudVaultBrowserScreenState
             IconButton(
               tooltip: 'Delete Selected from Cloud',
               icon: Icon(
-                Icons.delete_outline_rounded,
+                KeyNestSymbols.delete,
                 color: Theme.of(context).colorScheme.error,
               ),
               onPressed: _isActionRunning ? null : _confirmAndDeleteSelectedVaults,
             ),
           IconButton(
             tooltip: 'Refresh',
-            icon: const Icon(Icons.refresh_rounded),
+            icon: const Icon(KeyNestSymbols.refresh),
             onPressed: _isLoading ? null : _fetchCloudVaults,
           ),
           if (KeyNestPlatform.isDesktopOrWeb)
             IconButton(
-              icon: const Icon(Icons.close_rounded),
+              icon: const Icon(KeyNestSymbols.close),
               tooltip: 'Close',
               onPressed: () => Navigator.of(context).pop(),
             ),
@@ -1285,7 +1285,7 @@ class _KeyNestCloudVaultBrowserScreenState
                       Row(
                         children: [
                           Icon(
-                            Icons.info_outline_rounded,
+                            KeyNestSymbols.info,
                             size: 18,
                             color: brandColor,
                           ),
@@ -1383,7 +1383,7 @@ class _KeyNestCloudVaultBrowserScreenState
                       ? Center(
                           child: FilledButton.tonalIcon(
                             onPressed: _fetchCloudVaults,
-                            icon: const Icon(Icons.refresh_rounded),
+                            icon: const Icon(KeyNestSymbols.refresh),
                             label: const Text('Try Again'),
                           ),
                         )
@@ -1393,7 +1393,7 @@ class _KeyNestCloudVaultBrowserScreenState
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               Icon(
-                                Icons.folder_open_rounded,
+                                KeyNestSymbols.folderOpen,
                                 size: 48,
                                 color: Theme.of(context).colorScheme.outline,
                               ),
@@ -1525,7 +1525,7 @@ class _KeyNestCloudVaultBrowserScreenState
                                   IconButton(
                                     tooltip: 'Delete from Cloud',
                                     icon: Icon(
-                                      Icons.delete_outline_rounded,
+                                      KeyNestSymbols.delete,
                                       size: 20,
                                       color: Theme.of(context).colorScheme.error,
                                     ),
@@ -1561,7 +1561,7 @@ class _KeyNestCloudVaultBrowserScreenState
                     children: [
                       Expanded(
                         child: OutlinedButton.icon(
-                          icon: const Icon(Icons.download_rounded, size: 16),
+                          icon: const Icon(KeyNestSymbols.download, size: 16),
                           label: const Text(
                             'Import to Local',
                             style: TextStyle(fontWeight: FontWeight.bold),
@@ -1580,7 +1580,7 @@ class _KeyNestCloudVaultBrowserScreenState
                                   height: 14,
                                   child: KeyNestLoader(),
                                 )
-                              : const Icon(Icons.lock_open_rounded, size: 16),
+                              : const Icon(KeyNestSymbols.lockOpen, size: 16),
                           label: const Text(
                             'Open in KeyNest',
                             style: TextStyle(fontWeight: FontWeight.bold),

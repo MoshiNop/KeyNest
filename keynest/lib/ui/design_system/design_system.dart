@@ -15,4 +15,5 @@ export 'segmented_control.dart';
 export 'shapes.dart';
 export 'shell_scope.dart';
 export 'surface_card.dart';
+export 'symbols.dart';
 export 'text_field.dart';

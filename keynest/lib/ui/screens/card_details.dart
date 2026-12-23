@@ -217,7 +217,7 @@ class _CardDetailsScreenState extends State<CardDetailsScreen> {
             },
           ),
           KeyNestActionPillButton(
-            icon: const Icon(Icons.edit_outlined, size: 16),
+            icon: const Icon(KeyNestSymbols.edit, size: 16),
             label: 'Edit',
             onClick: () async {
               final navigator = Navigator.of(context);
@@ -238,7 +238,7 @@ class _CardDetailsScreenState extends State<CardDetailsScreen> {
             },
           ),
           KeyNestPopupMenuButton<String>(
-            icon: const Icon(Icons.more_vert_rounded),
+            icon: const Icon(KeyNestSymbols.moreVert),
             onSelected: (val) async {
               if (val == 'move') {
                 await _showMoveToGroup(widget.entry);
@@ -297,7 +297,7 @@ class _CardDetailsScreenState extends State<CardDetailsScreen> {
                 value: 'move',
                 child: Row(
                   children: [
-                    Icon(Icons.drive_file_move_rounded, size: 20),
+                    Icon(KeyNestSymbols.driveFileMove, size: 20),
                     SizedBox(width: 10),
                     Text('Move to Folder'),
                   ],
@@ -307,7 +307,7 @@ class _CardDetailsScreenState extends State<CardDetailsScreen> {
                 value: 'duplicate',
                 child: Row(
                   children: [
-                    Icon(Icons.copy_rounded, size: 20),
+                    Icon(KeyNestSymbols.contentCopy, size: 20),
                     SizedBox(width: 10),
                     Text('Duplicate'),
                   ],
@@ -318,7 +318,7 @@ class _CardDetailsScreenState extends State<CardDetailsScreen> {
                 child: Row(
                   children: [
                     Icon(
-                      Icons.delete_outline_rounded,
+                      KeyNestSymbols.delete,
                       color: Theme.of(context).colorScheme.error,
                       size: 20,
                     ),
@@ -334,7 +334,7 @@ class _CardDetailsScreenState extends State<CardDetailsScreen> {
                 value: 'history',
                 child: Row(
                   children: [
-                    const Icon(Icons.history_rounded, size: 20),
+                    const Icon(KeyNestSymbols.history, size: 20),
                     const SizedBox(width: 10),
                     Text(
                       widget.entry.history.isNotEmpty

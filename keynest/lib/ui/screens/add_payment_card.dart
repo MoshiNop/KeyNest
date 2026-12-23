@@ -715,7 +715,7 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Icon(
-                      Icons.calendar_month_rounded,
+                      KeyNestSymbols.calendarMonth,
                       size: 20,
                       color: isDark
                           ? KeyNestPalette.primaryDark
@@ -757,7 +757,7 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
                         children: [
                           IconButton(
                             tooltip: 'Previous year',
-                            icon: const Icon(Icons.chevron_left_rounded),
+                            icon: const Icon(KeyNestSymbols.chevronLeft),
                             iconSize: 22,
                             onPressed: tempYear > currentYear - 5
                                 ? () {
@@ -777,7 +777,7 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
                           ),
                           IconButton(
                             tooltip: 'Next year',
-                            icon: const Icon(Icons.chevron_right_rounded),
+                            icon: const Icon(KeyNestSymbols.chevronRight),
                             iconSize: 22,
                             onPressed: tempYear < currentYear + 30
                                 ? () {
@@ -992,8 +992,8 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
             tooltip: KeyNestPlatform.isDesktopOrWeb ? 'Close' : 'Back',
             icon: Icon(
               KeyNestPlatform.isDesktopOrWeb
-                  ? Icons.close_rounded
-                  : Icons.arrow_back_rounded,
+                  ? KeyNestSymbols.close
+                  : KeyNestSymbols.arrowBack,
             ),
             onPressed: _handleBackRequest,
           ),
@@ -1094,8 +1094,8 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
                     iconSize: 18,
                     icon: Icon(
                       _isNumberMasked
-                          ? Icons.visibility_off_outlined
-                          : Icons.visibility_outlined,
+                          ? KeyNestSymbols.visibilityOff
+                          : KeyNestSymbols.visibility,
                       size: 18,
                       color: isDark
                           ? KeyNestPalette.textSecondaryDark
@@ -1142,7 +1142,7 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
                           iconSize: 18,
                           tooltip: 'Select Expiry Date',
                           icon: Icon(
-                            Icons.edit_calendar_rounded,
+                            KeyNestSymbols.editCalendar,
                             size: 18,
                             color: isDark
                                 ? KeyNestPalette.textSecondaryDark
@@ -1184,8 +1184,8 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
                           iconSize: 18,
                           icon: Icon(
                             _isCvvMasked
-                                ? Icons.visibility_off_outlined
-                                : Icons.visibility_outlined,
+                                ? KeyNestSymbols.visibilityOff
+                                : KeyNestSymbols.visibility,
                             size: 18,
                             color: isDark
                                 ? KeyNestPalette.textSecondaryDark
@@ -1232,7 +1232,7 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
                           minHeight: 28,
                         ),
                         iconSize: 18,
-                        icon: const Icon(Icons.shuffle_rounded, size: 18),
+                        icon: const Icon(KeyNestSymbols.shuffle, size: 18),
                         tooltip: 'Generate Random PIN',
                         onPressed: () {
                           final random = Random.secure();
@@ -1257,8 +1257,8 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
                         iconSize: 18,
                         icon: Icon(
                           _isPinMasked
-                              ? Icons.visibility_off_outlined
-                              : Icons.visibility_outlined,
+                              ? KeyNestSymbols.visibilityOff
+                              : KeyNestSymbols.visibility,
                           size: 18,
                           color: isDark
                               ? KeyNestPalette.textSecondaryDark
@@ -1394,7 +1394,7 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
                       ),
                       child: isSelected
                           ? const Icon(
-                              Icons.check_rounded,
+                              KeyNestSymbols.check,
                               color: Colors.white,
                               size: 20,
                             )
@@ -1446,7 +1446,7 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
                       ),
                       child: isSelected
                           ? const Icon(
-                              Icons.check_rounded,
+                              KeyNestSymbols.check,
                               color: Colors.white,
                               size: 20,
                             )

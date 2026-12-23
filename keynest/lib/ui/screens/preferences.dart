@@ -86,7 +86,7 @@ class PreferencesScreen extends StatelessWidget {
           PreferencesOverflowMenuAction(),
           if (KeyNestPlatform.isDesktopOrWeb)
             IconButton(
-              icon: const Icon(Icons.close_rounded),
+              icon: const Icon(KeyNestSymbols.close),
               tooltip: 'Close',
               onPressed: () => Navigator.of(context).pop(),
             ),
@@ -234,7 +234,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
                         ),
                         alignment: Alignment.center,
                         child: Icon(
-                          Icons.flash_on_rounded,
+                          KeyNestSymbols.flashOn,
                           color: isDark
                               ? KeyNestPalette.primaryDark
                               : KeyNestPalette.primary,
@@ -277,7 +277,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
                     children: [
                       IconButton(
                         tooltip: 'Autofill Diagnostics',
-                        icon: const Icon(Icons.troubleshoot_rounded, size: 22),
+                        icon: const Icon(KeyNestSymbols.troubleshoot, size: 22),
                         color: isDark
                             ? KeyNestPalette.primaryDark
                             : KeyNestPalette.primary,
@@ -287,7 +287,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
                       if (_autofillStatus == AutofillServiceStatus.enabled)
                         OutlinedButton.icon(
                           icon: Icon(
-                            Icons.check_circle_rounded,
+                            KeyNestSymbols.checkCircleFilled,
                             color: isDark
                                 ? KeyNestTokens.primaryAccent
                                 : KeyNestPalette.primary,
@@ -324,7 +324,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
                       else if (_autofillStatus ==
                           AutofillServiceStatus.disabled)
                         ElevatedButton.icon(
-                          icon: const Icon(Icons.touch_app_rounded, size: 18),
+                          icon: const Icon(KeyNestSymbols.touchApp, size: 18),
                           label: const Text(
                             'Turn on Autofill',
                             style: TextStyle(fontWeight: FontWeight.w600),
@@ -351,7 +351,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
                 child: Row(
                   children: [
                     Icon(
-                      Icons.open_in_browser_rounded,
+                      KeyNestSymbols.openInBrowser,
                       color: isDark
                           ? KeyNestPalette.primaryDark
                           : KeyNestPalette.primary,
@@ -384,7 +384,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
                     ),
                     IconButton(
                       tooltip: 'Open autofill settings',
-                      icon: const Icon(Icons.open_in_new_rounded, size: 20),
+                      icon: const Icon(KeyNestSymbols.openInNew, size: 20),
                       onPressed: () async {
                         await AutofillService().openBrowserAutofillSettings(
                           browser.packageName,
@@ -401,12 +401,12 @@ class _PreferencesBodyState extends State<PreferencesBody>
         // Security Settings
         KeyNestSettingsGroup(
           header: 'Security',
-          headerIcon: Icons.security_rounded,
+          headerIcon: KeyNestSymbols.security,
           children: [
             KeyNestSettingsTile(
               title: 'Change Master Password',
               subtitle: 'Update master password for open vaults',
-              icon: Icons.password_rounded,
+              icon: KeyNestSymbols.password,
               onTap: () {
                 Navigator.of(context).push(
                   MasterPasswordChangeScreen.route(),
@@ -416,7 +416,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
             KeyNestSettingsTile(
               title: loc.lockAllFiles,
               subtitle: 'Instantly lock and secure all open vaults',
-              icon: Icons.lock_outline_rounded,
+              icon: KeyNestSymbols.lock,
               onTap: () async {
                 final kdbxBloc = _kdbxBloc ?? context.read<KdbxBloc>();
                 if (kdbxBloc.openedFilesWithSources.isNotEmpty) {
@@ -433,7 +433,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
             KeyNestSettingsTile(
               title: loc.clearQuickUnlock,
               subtitle: loc.clearQuickUnlockSubtitle,
-              icon: Icons.fingerprint_rounded,
+              icon: KeyNestSymbols.fingerprint,
               onTap: () async {
                 final confirmed = await DialogUtils.showConfirmDialog(
                   context: context,
@@ -465,7 +465,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
               KeyNestSettingsTile(
                 title: loc.preferenceAllowScreenshots,
                 subtitle: 'Disabled by default for security',
-                icon: Icons.camera_alt_rounded,
+                icon: KeyNestSymbols.cameraAlt,
                 trailing: Switch(
                   value: !appData.secureWindowOrDefault,
                   onChanged: (value) {
@@ -491,13 +491,13 @@ class _PreferencesBodyState extends State<PreferencesBody>
         KeyNestSettingsGroup(
           header: 'Vault & Storage',
           hue: KeyNestHue.teal,
-          headerIcon: Icons.folder_open_outlined,
+          headerIcon: KeyNestSymbols.folderOpen,
           children: [
             KeyNestSettingsTile(
               title: 'Manage Vaults & Folders',
               subtitle:
                   '${_kdbxBloc?.openedFiles.length ?? 0} active vault(s) • Organize hierarchy',
-              icon: Icons.folder_open_rounded,
+              icon: KeyNestSymbols.folderOpen,
               onTap: () {
                 Navigator.of(context).push(KeyNestVaultManagerScreen.route());
               },
@@ -509,13 +509,13 @@ class _PreferencesBodyState extends State<PreferencesBody>
         KeyNestSettingsGroup(
           header: 'Vault Merge',
           hue: KeyNestHue.teal,
-          headerIcon: Icons.merge_type_rounded,
+          headerIcon: KeyNestSymbols.mergeType,
           children: [
             KeyNestSettingsTile(
               title: 'Merge KDBX Vaults',
               subtitle:
                   'Combine entries and folder hierarchies from multiple open vaults',
-              icon: Icons.merge_type_rounded,
+              icon: KeyNestSymbols.mergeType,
               onTap: () {
                 Navigator.of(context).push(KeyNestMergeVaultsScreen.route());
               },
@@ -527,7 +527,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
         KeyNestSettingsGroup(
           header: 'Your Own Cloud',
           hue: KeyNestHue.green,
-          headerIcon: Icons.cloud_outlined,
+          headerIcon: KeyNestSymbols.cloud,
           children: [
             _buildCloudProviderTile(
               provider: cloudStorageBloc.availableCloudStorage.firstWhereOrNull(
@@ -602,7 +602,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
                       height: 20,
                       child: KeyNestLoader(),
                     )
-                  : Icons.sync_rounded,
+                  : KeyNestSymbols.sync,
               trailing: _isSyncingVaults
                   ? SizedBox(
                       width: 18,
@@ -619,14 +619,14 @@ class _PreferencesBodyState extends State<PreferencesBody>
         KeyNestSettingsGroup(
           header: 'Security & Auto-Lock',
           hue: KeyNestHue.indigo,
-          headerIcon: Icons.lock_clock_outlined,
+          headerIcon: KeyNestSymbols.lockClock,
           children: [
             Builder(
               builder: (tileCtx) => KeyNestSettingsTile(
                 title: 'Auto-Lock Vault',
                 subtitle:
                     'Timeout: ${_autoLockLabel(SecuritySettingsStore.instance.autoLockSeconds)}',
-                icon: Icons.timer_outlined,
+                icon: KeyNestSymbols.timer,
                 onTap: () => _showAutoLockPicker(tileCtx),
               ),
             ),
@@ -635,7 +635,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
                 title: 'Clipboard Auto-Clear',
                 subtitle:
                     'Clear copied secrets after: ${_clipboardClearLabel(SecuritySettingsStore.instance.clipboardClearSeconds)}',
-                icon: Icons.content_paste_off_rounded,
+                icon: KeyNestSymbols.contentPasteOff,
                 onTap: () => _showClipboardClearPicker(tileCtx),
               ),
             ),
@@ -646,13 +646,13 @@ class _PreferencesBodyState extends State<PreferencesBody>
         KeyNestSettingsGroup(
           header: 'Data',
           hue: KeyNestHue.amber,
-          headerIcon: Icons.dns_outlined,
+          headerIcon: KeyNestSymbols.dns,
           children: [
             KeyNestSettingsTile(
               title: 'Import & Export',
               subtitle:
                   'Export KDBX, CSV, JSON • Import Bitwarden, LastPass, CSV',
-              icon: Icons.swap_vert_rounded,
+              icon: KeyNestSymbols.swapVert,
               onTap: () {
                 Navigator.of(context).push(KeyNestImportExportScreen.route());
               },
@@ -661,7 +661,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
               title: 'Vault Health Overview',
               subtitle:
                   'Check weak passwords, duplicates, 2FA, and card expiry',
-              icon: Icons.health_and_safety_outlined,
+              icon: KeyNestSymbols.healthAndSafety,
               onTap: () {
                 Navigator.of(context).push(KeyNestVaultHealthScreen.route());
               },
@@ -669,7 +669,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
             KeyNestSettingsTile(
               title: 'Find & Clean Duplicates',
               subtitle: 'Scan for matching logins, websites, and usernames',
-              icon: Icons.copy_all_rounded,
+              icon: KeyNestSymbols.copyAll,
               onTap: () {
                 Navigator.of(context).push(KeyNestDuplicatesScreen.route());
               },
@@ -677,7 +677,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
             KeyNestSettingsTile(
               title: 'Manage Categories',
               subtitle: 'Custom labels, colors, and organization',
-              icon: Icons.category_rounded,
+              icon: KeyNestSymbols.category,
               onTap: () {
                 Navigator.of(
                   context,
@@ -687,7 +687,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
             KeyNestSettingsTile(
               title: 'Recently Deleted',
               subtitle: 'Recycle bin • Restore or purge items',
-              icon: Icons.delete_outline_rounded,
+              icon: KeyNestSymbols.delete,
               onTap: () {
                 Navigator.of(
                   context,
@@ -701,12 +701,12 @@ class _PreferencesBodyState extends State<PreferencesBody>
         KeyNestSettingsGroup(
           header: 'Tools',
           hue: KeyNestHue.coral,
-          headerIcon: Icons.build_circle_outlined,
+          headerIcon: KeyNestSymbols.buildCircle,
           children: [
             KeyNestSettingsTile(
               title: loc.generatePassword,
               subtitle: 'Generate strong passwords and passphrases',
-              icon: Icons.shuffle_rounded,
+              icon: KeyNestSymbols.shuffle,
               onTap: () {
                 Navigator.of(context).push(
                   PasswordGeneratorScreen.route(
@@ -719,7 +719,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
               KeyNestSettingsTile(
                 title: loc.preferenceEnableSystemWideShortcuts,
                 subtitle: loc.preferenceEnableSystemWideShortcutsHelp,
-                icon: Icons.keyboard_rounded,
+                icon: KeyNestSymbols.keyboard,
                 trailing: Switch(
                   value: appData.systemWideShortcuts,
                   onChanged: (value) {
@@ -740,7 +740,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
         KeyNestSettingsGroup(
           header: 'Appearance',
           hue: KeyNestHue.orchid,
-          headerIcon: Icons.palette_outlined,
+          headerIcon: KeyNestSymbols.palette,
           children: [
             KeyNestSettingsTile(
               title: loc.preferenceTheme,
@@ -749,7 +749,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
                   : appData.theme == AppDataTheme.light
                   ? loc.preferenceThemeLight
                   : loc.preferenceThemeDark,
-              icon: Icons.palette_rounded,
+              icon: KeyNestSymbols.palette,
               onTap: () async {
                 final newTheme = await _appDataBloc.updateNextTheme();
                 _analytics.events.trackPreferences(
@@ -762,7 +762,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
               title: 'Fetch website icons',
               subtitle:
                   'When enabled, requests website icons from external services (Google, DuckDuckGo) using domain names in the ${commonFields.url.displayName} field.',
-              icon: Icons.image_search_rounded,
+              icon: KeyNestSymbols.imageSearch,
               trailing: Switch(
                 value:
                     appData.fetchWebsiteIcons ??
@@ -822,12 +822,12 @@ class _PreferencesBodyState extends State<PreferencesBody>
         KeyNestSettingsGroup(
           header: 'About',
           hue: KeyNestHue.neutral,
-          headerIcon: Icons.info_outline_rounded,
+          headerIcon: KeyNestSymbols.info,
           children: [
             KeyNestSettingsTile(
               title: 'KeyNest Password Manager',
               subtitle: 'Help, About, and Contact • v1.0.1',
-              icon: Icons.shield_rounded,
+              icon: KeyNestSymbols.shield,
               onTap: () => KeyNestSupportService.openAbout(context),
             ),
           ],
@@ -899,7 +899,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
                             borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                           ),
                           child: Icon(
-                            Icons.timer_outlined,
+                            KeyNestSymbols.timer,
                             color: KeyNestPalette.warningColorFor(isDark),
                             size: 18,
                           ),
@@ -919,7 +919,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
                     ),
                     IconButton(
                       tooltip: 'Close',
-                      icon: const Icon(Icons.close_rounded, size: 18),
+                      icon: const Icon(KeyNestSymbols.close, size: 18),
                       padding: EdgeInsets.zero,
                       constraints: const BoxConstraints(),
                       splashRadius: 16,
@@ -985,7 +985,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
                           ),
                           if (isSelected)
                             Icon(
-                              Icons.check_circle_rounded,
+                              KeyNestSymbols.checkCircleFilled,
                               color: isDark
                                   ? KeyNestPalette.primaryDark
                                   : KeyNestPalette.primary,
@@ -1052,7 +1052,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
                               borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                             ),
                             child: Icon(
-                              Icons.timer_outlined,
+                              KeyNestSymbols.timer,
                               color: KeyNestPalette.warningColorFor(isDark),
                               size: 20,
                             ),
@@ -1072,7 +1072,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
                       ),
                       IconButton(
                         tooltip: 'Close',
-                        icon: const Icon(Icons.close_rounded),
+                        icon: const Icon(KeyNestSymbols.close),
                         onPressed: () => Navigator.of(sheetContext).pop(),
                       ),
                     ],
@@ -1135,7 +1135,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
                             ),
                             if (isSelected)
                               Icon(
-                                Icons.check_circle_rounded,
+                                KeyNestSymbols.checkCircleFilled,
                                 color: isDark
                                     ? KeyNestPalette.primaryDark
                                     : KeyNestPalette.primary,
@@ -1191,7 +1191,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
                             borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                           ),
                           child: Icon(
-                            Icons.content_paste_off_rounded,
+                            KeyNestSymbols.contentPasteOff,
                             color: KeyNestPalette.successColorFor(isDark),
                             size: 18,
                           ),
@@ -1211,7 +1211,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
                     ),
                     IconButton(
                       tooltip: 'Close',
-                      icon: const Icon(Icons.close_rounded, size: 18),
+                      icon: const Icon(KeyNestSymbols.close, size: 18),
                       padding: EdgeInsets.zero,
                       constraints: const BoxConstraints(),
                       splashRadius: 16,
@@ -1277,7 +1277,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
                           ),
                           if (isSelected)
                             Icon(
-                              Icons.check_circle_rounded,
+                              KeyNestSymbols.checkCircleFilled,
                               color: isDark
                                   ? KeyNestPalette.primaryDark
                                   : KeyNestPalette.primary,
@@ -1344,7 +1344,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
                               borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                             ),
                             child: Icon(
-                              Icons.content_paste_off_rounded,
+                              KeyNestSymbols.contentPasteOff,
                               color: KeyNestPalette.successColorFor(isDark),
                               size: 20,
                             ),
@@ -1364,7 +1364,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
                       ),
                       IconButton(
                         tooltip: 'Close',
-                        icon: const Icon(Icons.close_rounded),
+                        icon: const Icon(KeyNestSymbols.close),
                         onPressed: () => Navigator.of(sheetContext).pop(),
                       ),
                     ],
@@ -1427,7 +1427,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
                             ),
                             if (isSelected)
                               Icon(
-                                Icons.check_circle_rounded,
+                                KeyNestSymbols.checkCircleFilled,
                                 color: isDark
                                     ? KeyNestPalette.primaryDark
                                     : KeyNestPalette.primary,
@@ -1491,7 +1491,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(
-                    Icons.check_circle_rounded,
+                    KeyNestSymbols.checkCircleFilled,
                     size: 12,
                     color: isDark
                         ? KeyNestPalette.successDark
@@ -1524,7 +1524,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
                   padding: const EdgeInsets.all(6),
                   constraints: const BoxConstraints(),
                   tooltip: 'Configure $name',
-                  icon: const Icon(Icons.settings_outlined, size: 20),
+                  icon: const Icon(KeyNestSymbols.settings, size: 20),
                   onPressed: () async {
                     await KeyNestCloudConnectModal.show(context, provider);
                     if (mounted) {
@@ -1539,7 +1539,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
                   padding: const EdgeInsets.all(6),
                   constraints: const BoxConstraints(),
                   tooltip: 'Disconnect $name',
-                  icon: const Icon(Icons.link_off_rounded, size: 20),
+                  icon: const Icon(KeyNestSymbols.linkOff, size: 20),
                   onPressed: () async {
                     final confirmed = await DialogUtils.showConfirmDialog(
                       context: context,
@@ -1633,7 +1633,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
               height: 20,
               child: KeyNestLoader(),
             )
-          : Icons.cloud_sync_rounded,
+          : KeyNestSymbols.cloudSync,
       iconColor: KeyNestTokens.googleDrive,
       trailing: _isSyncingGoogleDrive
           ? const SizedBox(
@@ -1656,7 +1656,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
     return KeyNestSettingsTile(
       title: 'Restore from Google Drive Backup',
       subtitle: 'View and restore from the last 5 automatic pre-sync backups',
-      icon: Icons.history_rounded,
+      icon: KeyNestSymbols.history,
       iconColor: KeyNestTokens.googleDrive,
       onTap: () => _showGoogleDriveBackupsSheet(context, google),
     );
@@ -1775,7 +1775,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
             children: [
               for (final b in backups)
                 KeyNestSettingsTile(
-                  icon: Icons.settings_backup_restore_rounded,
+                  icon: KeyNestSymbols.settingsBackupRestore,
                   title: b.name,
                   subtitle: switch (vaultOf(b)) {
                     final vault? => KeyNestVaultScope.cleanVaultName(
@@ -1907,7 +1907,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
               height: 20,
               child: KeyNestLoader(),
             )
-          : Icons.cloud_sync_rounded,
+          : KeyNestSymbols.cloudSync,
       iconColor: KeyNestTokens.dropbox,
       trailing: _isSyncingDropbox
           ? const SizedBox(
@@ -1930,7 +1930,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
     return KeyNestSettingsTile(
       title: 'Restore from Dropbox Backup',
       subtitle: 'View and restore from the last 5 automatic pre-sync backups',
-      icon: Icons.history_rounded,
+      icon: KeyNestSymbols.history,
       iconColor: KeyNestTokens.dropbox,
       onTap: () => _showDropboxBackupsSheet(context, dropbox),
     );
@@ -2126,7 +2126,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
                   content: Row(
                     children: [
                       Icon(
-                        Icons.check_circle_rounded,
+                        KeyNestSymbols.checkCircleFilled,
                         color: accent,
                         size: 20,
                       ),
@@ -2204,7 +2204,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
                       borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                     ),
                     child: Icon(
-                      Icons.troubleshoot_rounded,
+                      KeyNestSymbols.troubleshoot,
                       color: isDark
                           ? KeyNestPalette.primaryDark
                           : KeyNestPalette.primary,
@@ -2222,7 +2222,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
                   ),
                   IconButton(
                     tooltip: 'Close',
-                    icon: const Icon(Icons.close_rounded),
+                    icon: const Icon(KeyNestSymbols.close),
                     onPressed: () => Navigator.of(ctx).pop(),
                   ),
                 ],
@@ -2231,15 +2231,15 @@ class _PreferencesBodyState extends State<PreferencesBody>
               _buildDiagRow(
                 'Android API Level',
                 'API $sdkInt',
-                Icons.android_rounded,
+                KeyNestSymbols.android,
                 isDark ? KeyNestPalette.primaryDark : KeyNestPalette.primary,
               ),
               _buildDiagRow(
                 'Autofill Framework Status',
                 isEnabled ? 'Active & Enabled' : 'Not Enabled in Settings',
                 isEnabled
-                    ? Icons.check_circle_rounded
-                    : Icons.warning_amber_rounded,
+                    ? KeyNestSymbols.checkCircleFilled
+                    : KeyNestSymbols.warning,
                 isEnabled
                     ? (isDark
                           ? KeyNestPalette.successDark
@@ -2254,8 +2254,8 @@ class _PreferencesBodyState extends State<PreferencesBody>
                         ? 'No provider selected in Settings'
                         : 'Another app is default'),
                 isKeyNestDefault
-                    ? Icons.verified_user_rounded
-                    : Icons.info_outline_rounded,
+                    ? KeyNestSymbols.verifiedUser
+                    : KeyNestSymbols.info,
                 isKeyNestDefault
                     ? (isDark
                           ? KeyNestPalette.successDark
@@ -2265,7 +2265,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
               _buildDiagRow(
                 'Open Vaults',
                 '${openFiles.length} vault(s) unlocked for autofill',
-                Icons.lock_open_rounded,
+                KeyNestSymbols.lockOpen,
                 openFiles.isNotEmpty
                     ? (isDark
                           ? KeyNestPalette.successDark
@@ -2286,8 +2286,8 @@ class _PreferencesBodyState extends State<PreferencesBody>
                         ? '3rd-party autofill enabled'
                         : 'Requires toggle in browser settings',
                     b.thirdPartyModeEnabled
-                        ? Icons.check_rounded
-                        : Icons.browser_not_supported_rounded,
+                        ? KeyNestSymbols.check
+                        : KeyNestSymbols.browserNotSupported,
                     b.thirdPartyModeEnabled
                         ? (isDark
                               ? KeyNestPalette.successDark
@@ -2307,7 +2307,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
                       await _doInit();
                     }
                   },
-                  icon: const Icon(Icons.settings_rounded, size: 18),
+                  icon: const Icon(KeyNestSymbols.settings, size: 18),
                   label: const Text('Open System Autofill Settings'),
                 ),
               ),

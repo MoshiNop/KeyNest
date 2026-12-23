@@ -314,7 +314,7 @@ class _NotesTabState extends State<NotesTab> with WidgetsBindingObserver {
                             ),
                             isSelected: widget.selectedEntry == entry,
                             leading: const KeyNestItemAvatar(
-                              icon: Icons.sticky_note_2_rounded,
+                              icon: KeyNestSymbols.stickyNote2,
                               hue: KeyNestHue.notes,
                             ),
                             title: KeyNestSearchHighlight.text(
