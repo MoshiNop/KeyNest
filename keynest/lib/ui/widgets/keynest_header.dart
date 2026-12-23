@@ -1,12 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:keynest/bloc/analytics.dart';
-import 'package:keynest/bloc/kdbx_bloc.dart';
 import 'package:keynest/theme.dart';
-import 'package:keynest/ui/design_system/design_tokens.dart';
 import 'package:keynest/ui/screens/keynest_vault_manager_screen.dart';
-import 'package:keynest/ui/screens/locked_screen.dart';
 import 'package:keynest/ui/screens/preferences.dart';
-import 'package:provider/provider.dart';
+import 'package:keynest/ui/widgets/keynest_lock.dart';
 
 class KeyNestHeader extends StatelessWidget {
   const KeyNestHeader({
@@ -31,7 +27,7 @@ class KeyNestHeader extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     return SizedBox(
-      height: 68,
+      height: 76,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 0, 10, 0),
         child: Row(
@@ -44,11 +40,11 @@ class KeyNestHeader extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   SizedBox(
-                    height: 30,
+                    height: 40,
                     child: AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 200),
+                      duration: const Duration(milliseconds: 260),
                       reverseDuration: const Duration(milliseconds: 150),
-                      switchInCurve: KeyNestTokens.fastOutSlowIn,
+                      switchInCurve: Curves.easeOutCubic,
                       switchOutCurve: Curves.easeInCubic,
                       layoutBuilder: (currentChild, previousChildren) => Stack(
                         alignment: Alignment.centerLeft,
@@ -77,13 +73,10 @@ class KeyNestHeader extends StatelessWidget {
                           title,
                           maxLines: 1,
                           softWrap: false,
-                          style: theme.textTheme.headlineMedium?.copyWith(
-                            fontWeight: FontWeight.w600,
-                            fontSize: 24,
+                          style: theme.textTheme.displaySmall?.copyWith(
                             color: isDark
                                 ? KeyNestPalette.textPrimaryDark
                                 : KeyNestPalette.textPrimaryLight,
-                            letterSpacing: -0.5,
                           ),
                         ),
                       ),
@@ -104,16 +97,7 @@ class KeyNestHeader extends StatelessWidget {
             _HeaderIconButton(
               icon: Icons.lock_outline_rounded,
               tooltip: 'Lock Vault',
-              onPressed: () {
-                context.read<Analytics>().events.trackActionPressed(
-                  action: 'lockFiles',
-                );
-                context.read<KdbxBloc>().closeAllFiles(clearQuickUnlock: false);
-                Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
-                  LockedScreen.route(),
-                  (_) => false,
-                );
-              },
+              onPressed: () => keyNestLockVaults(context),
             ),
             _HeaderIconButton(
               icon: Icons.folder_outlined,

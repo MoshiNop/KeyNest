@@ -1,15 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:keynest/bloc/analytics.dart';
-import 'package:keynest/bloc/kdbx_bloc.dart';
-import 'package:keynest/services/keynest_pending_login_memory.dart';
 import 'package:keynest/services/keynest_preferences_service.dart';
-import 'package:keynest/services/security_service.dart';
 import 'package:keynest/ui/design_system/design_tokens.dart';
+import 'package:keynest/ui/design_system/motion.dart';
+import 'package:keynest/ui/design_system/shapes.dart';
 import 'package:keynest/ui/screens/keynest_vault_manager_screen.dart';
-import 'package:keynest/ui/screens/locked_screen.dart';
 import 'package:keynest/ui/screens/preferences.dart';
+import 'package:keynest/ui/widgets/keynest_lock.dart';
 import 'package:keynest/utils/constants.dart';
-import 'package:provider/provider.dart';
 
 /// A folder shown in the sidebar.
 class KeyNestSidebarFolder {
@@ -53,52 +50,41 @@ class KeyNestDesktopNavRail extends StatelessWidget {
   final ValueChanged<BuildContext>? onVaultTap;
   final List<KeyNestSidebarFolder> folders;
 
-  static const double width = 212;
-  static const double compactWidth = 60;
+  static const double width = 224;
+  static const double compactWidth = 72;
 
   static const _navItems = [
     _RailItemData(
       icon: Icons.key_outlined,
+      selectedIcon: Icons.key_rounded,
       label: 'Secrets',
       tooltip: 'Secrets / Passwords (Ctrl+1)',
     ),
     _RailItemData(
       icon: Icons.badge_outlined,
+      selectedIcon: Icons.badge_rounded,
       label: 'Records',
       tooltip: 'Personal Records & IDs (Ctrl+2)',
     ),
     _RailItemData(
       icon: Icons.credit_card_outlined,
+      selectedIcon: Icons.credit_card_rounded,
       label: 'Cards',
       tooltip: 'Payment Cards (Ctrl+3)',
     ),
     _RailItemData(
       icon: Icons.sticky_note_2_outlined,
+      selectedIcon: Icons.sticky_note_2_rounded,
       label: 'Notes',
       tooltip: 'Encrypted Notes (Ctrl+4)',
     ),
     _RailItemData(
       icon: Icons.shield_outlined,
+      selectedIcon: Icons.shield_rounded,
       label: '2FA',
       tooltip: 'Authenticator Codes (Ctrl+5)',
     ),
   ];
-
-  Future<void> _lock(BuildContext context) async {
-    context.read<Analytics>().events.trackActionPressed(action: 'lockFiles');
-    final nav = Navigator.of(context, rootNavigator: true);
-    final kdbxBloc = context.read<KdbxBloc>();
-    KeyNestClipboard.clearNow();
-    QuickUnlockStorage.clearSession();
-    KeyNestPendingLoginMemory.instance.clear();
-    if (kdbxBloc.isSaving) {
-      try {
-        await kdbxBloc.waitForPendingSaves();
-      } catch (_) {}
-    }
-    await kdbxBloc.closeAllFiles(clearQuickUnlock: false);
-    nav.pushAndRemoveUntil(LockedScreen.route(), (_) => false);
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -111,9 +97,9 @@ class KeyNestDesktopNavRail extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SizedBox(
-            height: 56,
+            height: 68,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(10, 10, 10, 6),
+              padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
               child: _VaultSwitcher(
                 name: vaultName ?? AppConstants.keyNest,
                 isCompact: isCompact,
@@ -124,25 +110,60 @@ class KeyNestDesktopNavRail extends StatelessWidget {
           ),
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(10, 6, 10, 12),
+              padding: const EdgeInsets.fromLTRB(12, 6, 12, 12),
               children: [
-                for (var i = 0; i < _navItems.length; i++)
-                  _RailTile(
-                    icon: _navItems[i].icon,
-                    label: _navItems[i].label,
-                    tooltip: _navItems[i].tooltip,
-                    isSelected: currentIndex == i,
-                    count: counts[i] ?? 0,
-                    isDark: isDark,
-                    isCompact: isCompact,
-                    onTap: () {
-                      onTap(i);
-                      KeyNestVaultScope.instance.setActiveTab(i);
-                    },
-                  ),
+                Stack(
+                  children: [
+                    // One pill for all types, so that it can travel.
+                    AnimatedPositioned(
+                      duration: KeyNestMotion.duration(
+                        context,
+                        KeyNestMotion.spatial,
+                      ),
+                      curve: KeyNestMotion.spatial.curve,
+                      top: currentIndex * _RailTile.extent(isCompact) + 2,
+                      left: 0,
+                      right: 0,
+                      height: _RailTile.extent(isCompact) - 4,
+                      child: AnimatedContainer(
+                        duration: KeyNestMotion.effects.duration,
+                        decoration: BoxDecoration(
+                          color: KeyNestHue.forTab(
+                            currentIndex,
+                          ).container(isDark),
+                          borderRadius: BorderRadius.circular(
+                            KeyNestTokens.radiusPill,
+                          ),
+                        ),
+                      ),
+                    ),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (var i = 0; i < _navItems.length; i++)
+                          _RailTile(
+                            icon: currentIndex == i
+                                ? _navItems[i].selectedIcon
+                                : _navItems[i].icon,
+                            hue: KeyNestHue.forTab(i),
+                            label: _navItems[i].label,
+                            tooltip: _navItems[i].tooltip,
+                            isSelected: currentIndex == i,
+                            count: counts[i] ?? 0,
+                            isDark: isDark,
+                            isCompact: isCompact,
+                            onTap: () {
+                              onTap(i);
+                              KeyNestVaultScope.instance.setActiveTab(i);
+                            },
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
                 if (!isCompact && folders.isNotEmpty) ...[
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(10, 20, 10, 6),
+                    padding: const EdgeInsets.fromLTRB(16, 20, 10, 8),
                     child: Text(
                       'Folders',
                       style: Theme.of(context).textTheme.labelMedium?.copyWith(
@@ -154,7 +175,7 @@ class KeyNestDesktopNavRail extends StatelessWidget {
                     _RailTile(
                       icon: folder.isTrash
                           ? Icons.delete_outline_rounded
-                          : Icons.folder_outlined,
+                          : Icons.folder_rounded,
                       label: folder.name,
                       isSelected: folder.isSelected,
                       isQuiet: true,
@@ -167,7 +188,7 @@ class KeyNestDesktopNavRail extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(10, 6, 10, 10),
+            padding: const EdgeInsets.fromLTRB(12, 6, 12, 12),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -196,7 +217,7 @@ class KeyNestDesktopNavRail extends StatelessWidget {
                   tooltip: 'Lock Vault',
                   isDark: isDark,
                   isCompact: isCompact,
-                  onTap: () => _lock(context),
+                  onTap: () => keyNestLockVaults(context),
                 ),
               ],
             ),
@@ -210,11 +231,13 @@ class KeyNestDesktopNavRail extends StatelessWidget {
 class _RailItemData {
   const _RailItemData({
     required this.icon,
+    required this.selectedIcon,
     required this.label,
     required this.tooltip,
   });
 
   final IconData icon;
+  final IconData selectedIcon;
   final String label;
   final String tooltip;
 }
@@ -236,8 +259,8 @@ class _VaultSwitcher extends StatelessWidget {
   Widget build(BuildContext context) {
     final logo = Image.asset(
       AssetConstants.logoIcon,
-      width: 24,
-      height: 24,
+      width: 34,
+      height: 34,
       filterQuality: FilterQuality.medium,
     );
     return Tooltip(
@@ -245,7 +268,7 @@ class _VaultSwitcher extends StatelessWidget {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
+          borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
           onTap: onTap == null ? null : () => onTap!(context),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -260,7 +283,7 @@ class _VaultSwitcher extends StatelessWidget {
                           name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.titleMedium
+                          style: Theme.of(context).textTheme.titleLarge
                               ?.copyWith(
                                 color: KeyNestTokens.textPrimaryFor(isDark),
                               ),
@@ -269,7 +292,7 @@ class _VaultSwitcher extends StatelessWidget {
                       if (onTap != null)
                         Icon(
                           Icons.unfold_more_rounded,
-                          size: 16,
+                          size: 18,
                           color: KeyNestTokens.textTertiaryFor(isDark),
                         ),
                     ],
@@ -292,7 +315,13 @@ class _RailTile extends StatelessWidget {
     this.isSelected = false,
     this.isQuiet = false,
     this.count = 0,
+    this.hue,
   });
+
+  /// Set for item types, whose selection pill is drawn behind the tiles.
+  final KeyNestHue? hue;
+
+  static double extent(bool isCompact) => isCompact ? 52 : 44;
 
   final IconData icon;
   final String label;
@@ -308,24 +337,21 @@ class _RailTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final primary = KeyNestTokens.primaryColorFor(isDark);
     final foreground = isSelected
-        ? (isQuiet ? KeyNestTokens.textPrimaryFor(isDark) : primary)
+        ? (hue?.content(isDark) ?? KeyNestTokens.textPrimaryFor(isDark))
         : KeyNestTokens.textSecondaryFor(isDark);
     final labelColor = isSelected
         ? foreground
         : KeyNestTokens.textPrimaryFor(isDark);
-    final fill = !isSelected
-        ? Colors.transparent
-        : (isDark
-              ? Colors.white.withValues(alpha: isQuiet ? 0.07 : 0.09)
-              : (isQuiet
-                    ? Colors.black.withValues(alpha: 0.05)
-                    : Colors.white));
-    final radius = BorderRadius.circular(KeyNestTokens.radiusCompact);
+    final fill = isSelected && hue == null
+        ? (isDark
+              ? Colors.white.withValues(alpha: 0.08)
+              : Colors.black.withValues(alpha: 0.06))
+        : Colors.transparent;
+    final radius = BorderRadius.circular(KeyNestTokens.radiusPill);
 
     final tile = Padding(
-      padding: const EdgeInsets.symmetric(vertical: 1),
+      padding: EdgeInsets.symmetric(vertical: isQuiet ? 1 : 2),
       child: Material(
         color: fill,
         borderRadius: radius,
@@ -333,15 +359,15 @@ class _RailTile extends StatelessWidget {
           onTap: onTap,
           borderRadius: radius,
           child: SizedBox(
-            height: isCompact ? 38 : 32,
+            height: isQuiet ? 36 : extent(isCompact) - 4,
             child: isCompact
-                ? Center(child: Icon(icon, size: 19, color: foreground))
+                ? Center(child: Icon(icon, size: 23, color: foreground))
                 : Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
                     child: Row(
                       children: [
-                        Icon(icon, size: 17, color: foreground),
-                        const SizedBox(width: 10),
+                        Icon(icon, size: 20, color: foreground),
+                        const SizedBox(width: 13),
                         Expanded(
                           child: Text(
                             label,
@@ -351,7 +377,7 @@ class _RailTile extends StatelessWidget {
                                 ?.copyWith(
                                   color: labelColor,
                                   fontWeight: isSelected
-                                      ? FontWeight.w600
+                                      ? FontWeight.w700
                                       : FontWeight.w500,
                                 ),
                           ),

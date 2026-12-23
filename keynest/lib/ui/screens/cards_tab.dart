@@ -442,6 +442,10 @@ class _CardsTabState extends State<CardsTab> with WidgetsBindingObserver {
                             ].join('  ');
 
                             return KeyNestListRow(
+                              segment: KeyNestSegment.of(
+                                index - 1,
+                                displayedCardEntries.length,
+                              ),
                               isSelected: isSelected,
                               leading: _MiniCard(color: color),
                               title: KeyNestSearchHighlight.text(
@@ -566,14 +570,13 @@ class _MiniCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 34,
-      height: 23,
+      width: 42,
+      height: 29,
       alignment: Alignment.bottomLeft,
-      padding: const EdgeInsets.all(4),
+      padding: const EdgeInsets.all(6),
       decoration: BoxDecoration(
         color: color,
-        borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.16)),
+        borderRadius: BorderRadius.circular(7),
       ),
       child: Container(
         width: 11,

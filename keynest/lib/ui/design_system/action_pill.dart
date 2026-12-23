@@ -83,7 +83,6 @@ class _KeyNestActionPillButtonState extends State<KeyNestActionPillButton> {
     // Color resolution based on tone
     Color containerColor;
     Color contentColor;
-    BorderSide? border;
 
     if (widget.destructive ||
         widget.tone == KeyNestActionPillTone.destructive) {
@@ -93,10 +92,6 @@ class _KeyNestActionPillButtonState extends State<KeyNestActionPillButton> {
       contentColor = isDark
           ? KeyNestTokens.darkError
           : KeyNestTokens.lightError;
-      border = BorderSide(
-        color: contentColor.withValues(alpha: 0.4),
-        width: 1.0,
-      );
     } else {
       switch (widget.tone) {
         case KeyNestActionPillTone.primary:
@@ -122,12 +117,11 @@ class _KeyNestActionPillButtonState extends State<KeyNestActionPillButton> {
         case KeyNestActionPillTone.neutral:
         default:
           containerColor = isDark
-              ? KeyNestTokens.darkSurface
-              : KeyNestTokens.lightSurface;
-          contentColor = KeyNestTokens.textPrimaryFor(isDark);
-          border = BorderSide(
-            color: isDark ? const Color(0xFF3A414D) : const Color(0xFFCED3DC),
-          );
+              ? KeyNestTokens.darkSecondaryContainer
+              : KeyNestTokens.lightSecondaryContainer;
+          contentColor = isDark
+              ? KeyNestTokens.darkOnSecondaryContainer
+              : KeyNestTokens.lightOnSecondaryContainer;
           break;
       }
     }
@@ -139,14 +133,6 @@ class _KeyNestActionPillButtonState extends State<KeyNestActionPillButton> {
       contentColor = contentColor.withValues(
         alpha: KeyNestTokens.disabledAlpha,
       );
-      if (border != null) {
-        border = BorderSide(
-          color: border.color.withValues(
-            alpha: border.color.a * KeyNestTokens.disabledAlpha,
-          ),
-          width: border.width,
-        );
-      }
     }
 
     Widget content;
@@ -205,10 +191,7 @@ class _KeyNestActionPillButtonState extends State<KeyNestActionPillButton> {
       ),
       decoration: ShapeDecoration(
         color: containerColor,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-          side: border ?? BorderSide.none,
-        ),
+        shape: const StadiumBorder(),
       ),
       alignment: Alignment.center,
       child: content,

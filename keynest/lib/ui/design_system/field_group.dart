@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:keynest/ui/design_system/design_tokens.dart';
 import 'package:keynest/ui/design_system/list_row.dart';
+import 'package:keynest/ui/design_system/shapes.dart';
 import 'package:keynest/utils/platform.dart';
 
-/// One surface holding related fields, separated by hairlines.
+/// Related fields, stacked as segments with rounded outer corners.
 class KeyNestFieldGroup extends StatelessWidget {
   const KeyNestFieldGroup({
     super.key,
@@ -24,36 +25,24 @@ class KeyNestFieldGroup extends StatelessWidget {
       return const SizedBox.shrink();
     }
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final hairline = KeyNestTokens.hairline(isDark);
     return Padding(
       padding: margin,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (title != null) KeyNestSectionLabel(title!, trailing: trailing),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
-              border: Border.all(color: hairline),
-            ),
-            child: Material(
-              color: isDark
-                  ? KeyNestTokens.darkSurface
-                  : KeyNestTokens.lightSurface,
-              borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
-              clipBehavior: Clip.antiAlias,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (var i = 0; i < children.length; i++) ...[
-                    if (i > 0)
-                      Divider(height: 1, thickness: 1, color: hairline),
-                    children[i],
-                  ],
-                ],
+          for (var i = 0; i < children.length; i++)
+            Padding(
+              padding: EdgeInsets.only(
+                top: i == 0 ? 0 : KeyNestTokens.segmentGap,
+              ),
+              child: Material(
+                color: KeyNestTokens.segment(isDark),
+                borderRadius: KeyNestSegment.of(i, children.length).radius(),
+                clipBehavior: Clip.antiAlias,
+                child: children[i],
               ),
             ),
-          ),
         ],
       ),
     );
@@ -84,14 +73,14 @@ class KeyNestSectionLabel extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(2, 4, 2, 8),
+      padding: const EdgeInsets.fromLTRB(6, 6, 2, 10),
       child: Row(
         children: [
           Expanded(
             child: Text(
               text,
               style: theme.textTheme.titleSmall?.copyWith(
-                color: KeyNestTokens.textSecondaryFor(isDark),
+                color: KeyNestTokens.primaryColorFor(isDark),
               ),
             ),
           ),
@@ -139,9 +128,9 @@ class _KeyNestFieldRowState extends State<KeyNestFieldRow> {
       onTap: widget.onTap,
       onHover: canCopy ? (value) => setState(() => _hovered = value) : null,
       child: ConstrainedBox(
-        constraints: BoxConstraints(minHeight: isDesktop ? 54 : 64),
+        constraints: BoxConstraints(minHeight: isDesktop ? 62 : 70),
         child: Padding(
-          padding: EdgeInsets.fromLTRB(16, isDesktop ? 8 : 11, 8, isDesktop ? 9 : 11),
+          padding: EdgeInsets.fromLTRB(18, isDesktop ? 10 : 12, 10, isDesktop ? 11 : 13),
           child: Row(
             children: [
               Expanded(
@@ -198,8 +187,8 @@ class KeyNestSecretText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final digit = isDark ? const Color(0xFF8FB4FF) : const Color(0xFF1D4FD1);
-    final symbol = isDark ? const Color(0xFFFFA28A) : const Color(0xFFB4431F);
+    final digit = isDark ? const Color(0xFF95A6FF) : const Color(0xFF3A49E8);
+    final symbol = isDark ? const Color(0xFFFFB59B) : const Color(0xFFA73907);
     final spans = <TextSpan>[];
     final buffer = StringBuffer();
     Color? current;

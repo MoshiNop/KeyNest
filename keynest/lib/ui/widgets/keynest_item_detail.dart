@@ -74,14 +74,14 @@ class _LocationButton extends StatelessWidget {
     return Tooltip(
       message: 'Move to another folder',
       child: InkWell(
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(16),
         onTap: onPressed,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.folder_outlined, size: 16, color: color),
+              Icon(Icons.folder_outlined, size: 18, color: color),
               const SizedBox(width: 7),
               Flexible(
                 child: Text(
@@ -136,46 +136,94 @@ class KeyNestDetailHeader extends StatelessWidget {
     required this.entry,
     required this.title,
     required this.kind,
+    this.actions = const [],
   });
 
   final KdbxEntry entry;
   final String title;
   final String kind;
 
+  /// The things most often done with the item, within reach at the top.
+  final List<KeyNestQuickAction> actions;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final isDesktop = KeyNestPlatform.isDesktopOrWeb;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(2, 8, 2, 22),
-      child: Row(
+      padding: const EdgeInsets.fromLTRB(4, 8, 4, 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          EntryAvatar(entry: entry, size: 52),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          Row(
+            children: [
+              EntryAvatar(entry: entry, size: isDesktop ? 68 : 72),
+              const SizedBox(width: 18),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: theme.textTheme.headlineLarge,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      kind,
+                      style: theme.textTheme.bodyLarge?.copyWith(
+                        color: KeyNestTokens.textSecondaryFor(isDark),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          if (actions.isNotEmpty) ...[
+            const SizedBox(height: 20),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
               children: [
-                Text(
-                  title,
-                  style: theme.textTheme.headlineMedium,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  kind,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: KeyNestTokens.textSecondaryFor(isDark),
+                for (final action in actions)
+                  FilledButton.tonalIcon(
+                    onPressed: action.onPressed,
+                    icon: Icon(action.icon, size: 18),
+                    label: Text(action.label),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: action.isPrimary
+                          ? KeyNestTokens.primaryColorFor(isDark)
+                          : KeyNestTokens.selection(isDark),
+                      foregroundColor: action.isPrimary
+                          ? theme.colorScheme.onPrimary
+                          : KeyNestTokens.onSelection(isDark),
+                      padding: const EdgeInsets.fromLTRB(16, 0, 20, 0),
+                    ),
                   ),
-                ),
               ],
             ),
-          ),
+          ],
         ],
       ),
     );
   }
+}
+
+class KeyNestQuickAction {
+  const KeyNestQuickAction({
+    required this.icon,
+    required this.label,
+    required this.onPressed,
+    this.isPrimary = false,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onPressed;
+  final bool isPrimary;
 }
 
 /// Scrolling, width-limited body of a detail page.
@@ -411,12 +459,12 @@ class KeyNestTagsRow extends StatelessWidget {
           children: [
             for (final tag in tags)
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
                 decoration: BoxDecoration(
                   color: isDark
                       ? KeyNestTokens.darkSurfaceVariant
-                      : KeyNestTokens.lightBackground,
-                  borderRadius: BorderRadius.circular(5),
+                      : KeyNestTokens.lightSurfaceVariant,
+                  borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(tag, style: theme.textTheme.labelMedium),
               ),
@@ -446,7 +494,7 @@ class KeyNestAttachmentRow extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
         child: Row(
           children: [
             Icon(

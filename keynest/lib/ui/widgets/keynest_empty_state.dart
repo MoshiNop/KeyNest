@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:keynest/ui/design_system/design_tokens.dart';
+import 'package:keynest/ui/design_system/shapes.dart';
 import 'package:keynest/utils/platform.dart';
 
 enum EmptyStateType {
@@ -78,16 +79,16 @@ class KeyNestEmptyState extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(
-                icon,
-                size: isDesktop ? 30 : 40,
-                color: KeyNestTokens.textTertiaryFor(isDark),
+              KeyNestShapeIcon(
+                icon: icon,
+                hue: KeyNestHue.forTab(type.index),
+                size: isDesktop ? 84 : 112,
               ),
-              SizedBox(height: isDesktop ? 12 : 18),
+              SizedBox(height: isDesktop ? 18 : 24),
               Text(
                 title ?? (isDesktop ? _desktopTitle : _getDefaultTitle()),
                 style: isDesktop
-                    ? theme.textTheme.titleMedium
+                    ? theme.textTheme.titleLarge
                     : theme.textTheme.headlineSmall,
                 textAlign: TextAlign.center,
               ),

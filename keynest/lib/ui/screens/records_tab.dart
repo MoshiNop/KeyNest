@@ -333,8 +333,15 @@ class _RecordsTabState extends State<RecordsTab> with WidgetsBindingObserver {
                           );
 
                           return KeyNestListRow(
+                            segment: KeyNestSegment.of(
+                              index - 1,
+                              displayedRecordEntries.length,
+                            ),
                             isSelected: widget.selectedEntry == entry,
-                            leading: KeyNestItemAvatar(icon: typeIcon),
+                            leading: KeyNestItemAvatar(
+                              icon: typeIcon,
+                              hue: KeyNestHue.records,
+                            ),
                             title: KeyNestSearchHighlight.text(
                               text: title,
                               query: effectiveQuery,

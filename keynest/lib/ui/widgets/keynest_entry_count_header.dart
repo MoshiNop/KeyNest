@@ -11,7 +11,11 @@ class KeyNestEntryCountHeader extends StatelessWidget {
     this.customText,
     this.padding = const EdgeInsets.fromLTRB(20, 6, 20, 8),
     this.trailing,
+    this.followsGroup = false,
   });
+
+  /// Whether there is another group of rows right above.
+  final bool followsGroup;
 
   final int count;
   final String singularLabel;
@@ -24,7 +28,7 @@ class KeyNestEntryCountHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     if (trailing == null &&
         (KeyNestShellScope.maybeOf(context)?.toolbarShowsCount ?? false)) {
-      return const SizedBox(height: 2);
+      return SizedBox(height: followsGroup ? 14 : 2);
     }
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
@@ -38,9 +42,7 @@ class KeyNestEntryCountHeader extends StatelessWidget {
         children: [
           Text(
             text,
-            style: TextStyle(
-              fontSize: 12.5,
-              fontWeight: FontWeight.w500,
+            style: theme.textTheme.labelLarge?.copyWith(
               color: isDark
                   ? KeyNestPalette.textSecondaryDark
                   : KeyNestPalette.textSecondaryLight,

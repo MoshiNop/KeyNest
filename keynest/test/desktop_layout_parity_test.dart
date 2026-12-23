@@ -391,7 +391,7 @@ void main() {
       expect(pushedRoute.settings.name, equals('/entry'));
 
       final itemElement = tester.element(find.byType(KeyNestTotpCardItem));
-      final screen = (pushedRoute as PageRouteBuilder).buildPage(
+      final screen = (pushedRoute as PageRoute).buildPage(
         itemElement,
         const AlwaysStoppedAnimation(1.0),
         const AlwaysStoppedAnimation(0.0),
@@ -495,7 +495,7 @@ void main() {
       expect(pushedRoute.settings.name, equals('/entry'));
 
       final itemElement = tester.element(find.byType(KeyNestTotpCardItem));
-      final screen = (pushedRoute as PageRouteBuilder).buildPage(
+      final screen = (pushedRoute as PageRoute).buildPage(
         itemElement,
         const AlwaysStoppedAnimation(1.0),
         const AlwaysStoppedAnimation(0.0),

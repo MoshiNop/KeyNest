@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:kdbx/kdbx.dart';
 import 'package:keynest/bloc/kdbx_bloc.dart';
 import 'package:keynest/services/keynest_preferences_service.dart';
-import 'package:keynest/theme.dart';
 import 'package:keynest/ui/design_system/animations.dart';
 import 'package:keynest/ui/design_system/design_tokens.dart';
 import 'package:keynest/ui/screens/add_payment_card.dart';
@@ -635,14 +634,8 @@ class _KeyNestHomeShellState extends State<KeyNestHomeShell>
                 padding: EdgeInsets.zero,
                 child: FloatingActionButton(
                   tooltip: 'Add item',
-                  backgroundColor: isDark
-                      ? KeyNestPalette.primaryDark
-                      : KeyNestPalette.primary,
-                  foregroundColor: isDark
-                      ? KeyNestPalette.onPrimaryDark
-                      : Colors.white,
                   onPressed: _onFabPressed,
-                  child: const Icon(Icons.add_rounded, size: 28),
+                  child: const Icon(Icons.add_rounded, size: 32),
                 ),
               ),
         bottomNavigationBar: widget.isDesktopMaster

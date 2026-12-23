@@ -3,8 +3,7 @@ import 'package:keynest/theme.dart';
 import 'package:keynest/ui/design_system/animations.dart';
 import 'package:keynest/ui/design_system/design_tokens.dart';
 
-/// Flat surface with a hairline border. Selection is shown by fill and border
-/// color.
+/// Tonal surface. Selection is shown by fill and border.
 class KeyNestCard extends StatelessWidget {
   const KeyNestCard({
     super.key,
@@ -69,11 +68,9 @@ class KeyNestCard extends StatelessWidget {
               ))
         : bg;
 
-    final effectiveBorderColor = accentColor != null
-        ? accentColor!.withValues(alpha: KeyNestTokens.tintedBorderAlpha)
-        : (isDark
-              ? KeyNestPalette.entryBorderDark
-              : KeyNestPalette.entryBorderLight);
+    final effectiveBorderColor =
+        accentColor?.withValues(alpha: KeyNestTokens.tintedBorderAlpha) ??
+        Colors.transparent;
 
     final effectiveBorder = border ??
         (isSelected
@@ -81,10 +78,12 @@ class KeyNestCard extends StatelessWidget {
                 color: selectedBorderColor,
                 width: KeyNestTokens.borderWidth,
               )
-            : Border.all(
-                color: effectiveBorderColor,
-                width: KeyNestTokens.borderWidth,
-              ));
+            : (accentColor == null
+                  ? null
+                  : Border.all(
+                      color: effectiveBorderColor,
+                      width: KeyNestTokens.borderWidth,
+                    )));
 
     Widget content = Container(
       margin: margin,

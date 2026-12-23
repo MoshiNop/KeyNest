@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:keynest/ui/design_system/animations.dart';
 import 'package:keynest/ui/design_system/design_tokens.dart';
+import 'package:keynest/ui/design_system/motion.dart';
 
 /// Clean styled chip component for KeyNest filters and selectors.
 class KeyNestChip extends StatelessWidget {
@@ -28,18 +29,14 @@ class KeyNestChip extends StatelessWidget {
 
     final bg = isSelected
         ? KeyNestTokens.selection(isDark)
-        : Colors.transparent;
+        : KeyNestTokens.segment(isDark);
     final textColor = isSelected
-        ? KeyNestTokens.primaryColorFor(isDark)
+        ? KeyNestTokens.onSelection(isDark)
         : KeyNestTokens.textPrimaryFor(isDark);
-    final border = Border.all(
-      color: isSelected ? Colors.transparent : KeyNestTokens.hairline(isDark),
-    );
-
     Widget? iconWidget;
     if (icon != null) {
       if (icon is IconData) {
-        iconWidget = Icon(icon as IconData, size: 15, color: textColor);
+        iconWidget = Icon(icon as IconData, size: 17, color: textColor);
       } else if (icon is Widget) {
         iconWidget = icon as Widget;
       }
@@ -50,7 +47,7 @@ class KeyNestChip extends StatelessWidget {
       if (trailingIcon is IconData) {
         trailingWidget = Icon(
           trailingIcon as IconData,
-          size: 15,
+          size: 17,
           color: textColor,
         );
       } else if (trailingIcon is Widget) {
@@ -61,12 +58,13 @@ class KeyNestChip extends StatelessWidget {
     return KeyNestPressScale(
       onTap: onTap,
       child: AnimatedContainer(
-        duration: KeyNestTokens.durationShort,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        duration: KeyNestMotion.duration(context, KeyNestMotion.spatialFast),
+        curve: Curves.easeOutCubic,
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
           color: bg,
-          border: border,
-          borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
+          // Resting chips are rounded squares, selected ones pills.
+          borderRadius: BorderRadius.circular(isSelected ? 20 : 12),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -74,7 +72,7 @@ class KeyNestChip extends StatelessWidget {
             if (isSelected && showCheckmark) ...[
               Icon(
                 Icons.check_rounded,
-                size: 14,
+                size: 17,
                 color: textColor,
               ),
               const SizedBox(width: 5),
@@ -88,7 +86,7 @@ class KeyNestChip extends StatelessWidget {
               style: theme.textTheme.labelMedium?.copyWith(
                 fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
                 color: textColor,
-                fontSize: 12.5,
+                fontSize: 13.5,
               ),
             ),
             if (trailingWidget != null) ...[

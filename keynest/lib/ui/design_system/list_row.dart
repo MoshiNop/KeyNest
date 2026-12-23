@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:keynest/ui/design_system/design_tokens.dart';
+import 'package:keynest/ui/design_system/motion.dart';
+import 'package:keynest/ui/design_system/shapes.dart';
 import 'package:keynest/utils/platform.dart';
 
-/// A flat list row: icon, title, one line of detail.
+/// A list row: icon, title, one line of detail.
 ///
-/// Rows carry no border or shadow of their own. State is shown by fill only
-/// (hover, selected), which keeps long lists quiet and cheap to paint.
+/// Rows of a group sit close together; [segment] rounds the outer corners of
+/// the group. The selected row turns into a fully rounded, tinted one.
 class KeyNestListRow extends StatefulWidget {
   const KeyNestListRow({
     super.key,
@@ -19,8 +21,10 @@ class KeyNestListRow extends StatefulWidget {
     this.onLongPress,
     this.onSecondaryTapUp,
     this.minHeight,
+    this.segment = KeyNestSegment.single,
   });
 
+  final KeyNestSegment segment;
   final Widget? leading;
   final Widget title;
   final Widget? subtitle;
@@ -48,18 +52,34 @@ class _KeyNestListRowState extends State<KeyNestListRow> {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final isDesktop = KeyNestPlatform.isDesktopOrWeb;
-    final radius = BorderRadius.circular(KeyNestTokens.radiusCompact);
+    final radius = widget.isSelected
+        ? BorderRadius.circular(KeyNestTokens.radiusCard)
+        : widget.segment.radius();
+    final textColor = widget.isSelected
+        ? KeyNestTokens.onSelection(isDark)
+        : KeyNestTokens.textPrimaryFor(isDark);
     final trailing = _hovered && widget.hoverTrailing != null
         ? widget.hoverTrailing
         : widget.trailing;
 
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 8, vertical: isDesktop ? 1 : 0),
+      padding: EdgeInsets.fromLTRB(
+        isDesktop ? 10 : 14,
+        0,
+        isDesktop ? 10 : 14,
+        KeyNestTokens.segmentGap,
+      ),
       child: Material(
         color: widget.isSelected
             ? KeyNestTokens.selection(isDark)
-            : Colors.transparent,
-        borderRadius: radius,
+            : KeyNestTokens.segment(isDark),
+        // Material animates between shapes, which is what makes the corners
+        // open up when a row is selected.
+        animationDuration: KeyNestMotion.duration(
+          context,
+          KeyNestMotion.spatialFast,
+        ),
+        shape: RoundedRectangleBorder(borderRadius: radius),
         child: InkWell(
           borderRadius: radius,
           onTap: widget.onTap,
@@ -70,18 +90,18 @@ class _KeyNestListRowState extends State<KeyNestListRow> {
               : (value) => setState(() => _hovered = value),
           child: ConstrainedBox(
             constraints: BoxConstraints(
-              minHeight: widget.minHeight ?? (isDesktop ? 50 : 64),
+              minHeight: widget.minHeight ?? (isDesktop ? 58 : 70),
             ),
             child: Padding(
               padding: EdgeInsets.symmetric(
-                horizontal: isDesktop ? 10 : 12,
-                vertical: isDesktop ? 6 : 10,
+                horizontal: isDesktop ? 12 : 14,
+                vertical: isDesktop ? 8 : 11,
               ),
               child: Row(
                 children: [
                   if (widget.leading != null) ...[
                     widget.leading!,
-                    SizedBox(width: isDesktop ? 11 : 14),
+                    SizedBox(width: isDesktop ? 12 : 14),
                   ],
                   Expanded(
                     child: Column(
@@ -90,10 +110,10 @@ class _KeyNestListRowState extends State<KeyNestListRow> {
                       children: [
                         DefaultTextStyle.merge(
                           style: theme.textTheme.titleMedium!.copyWith(
-                            fontSize: isDesktop ? 13.5 : 15.5,
-                            fontWeight: FontWeight.w500,
+                            fontSize: isDesktop ? 14 : 16,
+                            fontWeight: FontWeight.w600,
                             height: 1.3,
-                            color: KeyNestTokens.textPrimaryFor(isDark),
+                            color: textColor,
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -103,9 +123,11 @@ class _KeyNestListRowState extends State<KeyNestListRow> {
                           SizedBox(height: isDesktop ? 1 : 2),
                           DefaultTextStyle.merge(
                             style: theme.textTheme.bodySmall!.copyWith(
-                              fontSize: isDesktop ? 12 : 13.5,
+                              fontSize: isDesktop ? 12.5 : 13.5,
                               height: 1.3,
-                              color: KeyNestTokens.textSecondaryFor(isDark),
+                              color: widget.isSelected
+                                  ? textColor.withValues(alpha: 0.8)
+                                  : KeyNestTokens.textSecondaryFor(isDark),
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -152,7 +174,7 @@ class KeyNestRowAction extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final isDesktop = KeyNestPlatform.isDesktopOrWeb;
-    final extent = size ?? (isDesktop ? 30.0 : 40.0);
+    final extent = size ?? (isDesktop ? 32.0 : 42.0);
     final foreground =
         color ??
         (isActive
@@ -161,7 +183,7 @@ class KeyNestRowAction extends StatelessWidget {
     return IconButton(
       tooltip: tooltip,
       onPressed: onPressed,
-      icon: Icon(icon, size: isDesktop ? 17 : 21),
+      icon: Icon(icon, size: isDesktop ? 18 : 22),
       style: IconButton.styleFrom(
         foregroundColor: foreground,
         disabledForegroundColor: foreground.withValues(alpha: 0.35),
@@ -171,14 +193,14 @@ class KeyNestRowAction extends StatelessWidget {
         padding: EdgeInsets.zero,
         visualDensity: VisualDensity.standard,
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
       ),
     );
   }
 }
 
-/// Square tile that every list icon sits in: a glyph for typed items, a
-/// monogram for logins without a website icon.
+/// Tile that every list icon sits in: a glyph for typed items, a monogram for
+/// logins without a website icon. Typed items use the color of their type,
+/// monograms a color derived from the name.
 class KeyNestItemAvatar extends StatelessWidget {
   const KeyNestItemAvatar({
     super.key,
@@ -187,6 +209,7 @@ class KeyNestItemAvatar extends StatelessWidget {
     this.child,
     this.size,
     this.isImage = false,
+    this.hue,
   });
 
   final IconData? icon;
@@ -196,26 +219,26 @@ class KeyNestItemAvatar extends StatelessWidget {
 
   /// Website icons are drawn for a white page, so they keep one in dark mode.
   final bool isImage;
+  final KeyNestHue? hue;
 
-  static double get defaultSize => KeyNestPlatform.isDesktopOrWeb ? 32 : 40;
+  static double get defaultSize => KeyNestPlatform.isDesktopOrWeb ? 38 : 46;
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final extent = size ?? defaultSize;
-    final foreground = KeyNestTokens.textSecondaryFor(isDark);
     final letter = monogram?.trim();
+    final colors =
+        hue ??
+        (letter == null ? KeyNestHue.neutral : KeyNestHue.forName(letter));
+    final foreground = colors.content(isDark);
     return Container(
       width: extent,
       height: extent,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: isImage
-            ? Colors.white
-            : (isDark
-                  ? KeyNestTokens.darkSurfaceVariant
-                  : const Color(0xFFEDEFF4)),
-        borderRadius: BorderRadius.circular(extent * 0.24),
+        color: isImage ? Colors.white : colors.container(isDark),
+        borderRadius: BorderRadius.circular(extent * 0.36),
         border: isImage && !isDark
             ? Border.all(color: KeyNestTokens.hairline(isDark))
             : null,
@@ -223,15 +246,17 @@ class KeyNestItemAvatar extends StatelessWidget {
       child:
           child ??
           (icon != null
-              ? Icon(icon, size: extent * 0.56, color: foreground)
+              ? Icon(icon, size: extent * 0.54, color: foreground)
               : Text(
                   letter == null || letter.isEmpty
                       ? '?'
                       : letter.characters.first.toUpperCase(),
                   textScaler: TextScaler.noScaling,
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontSize: extent * 0.44,
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    fontSize: extent * 0.46,
+                    fontWeight: FontWeight.w700,
                     height: 1,
+                    letterSpacing: 0,
                     color: foreground,
                   ),
                 )),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:keynest/ui/design_system/design_tokens.dart';
+import 'package:keynest/ui/design_system/shapes.dart';
 
 /// Centered icon, title and one line of help for screens with nothing to show.
 class KeyNestPlaceholder extends StatelessWidget {
@@ -9,12 +10,14 @@ class KeyNestPlaceholder extends StatelessWidget {
     required this.title,
     required this.message,
     this.action,
+    this.hue = KeyNestHue.indigo,
   });
 
   final IconData icon;
   final String title;
   final String message;
   final Widget? action;
+  final KeyNestHue hue;
 
   @override
   Widget build(BuildContext context) {
@@ -28,14 +31,14 @@ class KeyNestPlaceholder extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, size: 32, color: KeyNestTokens.textTertiaryFor(isDark)),
-              const SizedBox(height: 14),
+              KeyNestShapeIcon(icon: icon, hue: hue, size: 88),
+              const SizedBox(height: 20),
               Text(
                 title,
                 textAlign: TextAlign.center,
-                style: theme.textTheme.titleMedium,
+                style: theme.textTheme.titleLarge,
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: 6),
               Text(
                 message,
                 textAlign: TextAlign.center,
@@ -43,7 +46,7 @@ class KeyNestPlaceholder extends StatelessWidget {
                   color: KeyNestTokens.textSecondaryFor(isDark),
                 ),
               ),
-              if (action != null) ...[const SizedBox(height: 18), action!],
+              if (action != null) ...[const SizedBox(height: 22), action!],
             ],
           ),
         ),

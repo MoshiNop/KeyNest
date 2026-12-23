@@ -4,7 +4,7 @@ import 'package:keynest/ui/design_system/design_tokens.dart';
 
 enum KeyNestBottomActionTone { neutral, accent, highlight, destructive }
 
-/// Frosted translucent button pairing an optional [icon] with a [label].
+/// Tonal button pairing an optional [icon] with a [label].
 class KeyNestGlassButton extends StatelessWidget {
   KeyNestGlassButton({
     super.key,
@@ -18,7 +18,7 @@ class KeyNestGlassButton extends StatelessWidget {
     this.showLabel = true,
     dynamic tone = KeyNestBottomActionTone.neutral,
     this.height = KeyNestTokens.glassButtonHeight,
-    this.cornerRadius = KeyNestTokens.radiusCard,
+    this.cornerRadius = KeyNestTokens.radiusPill,
     this.pressScale = true,
     this.tooltip,
     this.fullWidth = false,
@@ -92,11 +92,7 @@ class KeyNestGlassButton extends StatelessWidget {
         contentColor = isDark
             ? KeyNestTokens.darkOnTertiaryContainer
             : KeyNestTokens.lightOnTertiaryContainer;
-        borderColor = isDark
-            ? KeyNestTokens.darkTertiary.withValues(alpha: selected ? 0.6 : 0.4)
-            : KeyNestTokens.lightTertiary.withValues(
-                alpha: selected ? 0.6 : 0.4,
-              );
+        borderColor = Colors.transparent;
         break;
 
       case KeyNestBottomActionTone.destructive:
@@ -110,9 +106,7 @@ class KeyNestGlassButton extends StatelessWidget {
         contentColor = isDark
             ? KeyNestTokens.darkError
             : KeyNestTokens.lightError;
-        borderColor = isDark
-            ? KeyNestTokens.darkError.withValues(alpha: 0.5)
-            : KeyNestTokens.lightError.withValues(alpha: 0.5);
+        borderColor = Colors.transparent;
         break;
 
       case KeyNestBottomActionTone.neutral:
@@ -123,15 +117,15 @@ class KeyNestGlassButton extends StatelessWidget {
           contentColor = isDark
               ? KeyNestTokens.darkOnPrimaryContainer
               : KeyNestTokens.lightOnPrimaryContainer;
-          borderColor = isDark
-              ? KeyNestTokens.darkPrimary.withValues(alpha: 0.55)
-              : KeyNestTokens.lightPrimary.withValues(alpha: 0.45);
+          borderColor = Colors.transparent;
         } else {
           containerColor = isDark
-              ? KeyNestTokens.darkSurface
-              : KeyNestTokens.lightSurface;
-          contentColor = KeyNestTokens.textPrimaryFor(isDark);
-          borderColor = KeyNestTokens.hairline(isDark);
+              ? KeyNestTokens.darkSecondaryContainer
+              : KeyNestTokens.lightSecondaryContainer;
+          contentColor = isDark
+              ? KeyNestTokens.darkOnSecondaryContainer
+              : KeyNestTokens.lightOnSecondaryContainer;
+          borderColor = Colors.transparent;
         }
         break;
     }

@@ -308,9 +308,14 @@ class _NotesTabState extends State<NotesTab> with WidgetsBindingObserver {
                           }
 
                           return KeyNestListRow(
+                            segment: KeyNestSegment.of(
+                              index - 1,
+                              displayedNoteEntries.length,
+                            ),
                             isSelected: widget.selectedEntry == entry,
                             leading: const KeyNestItemAvatar(
-                              icon: Icons.sticky_note_2_outlined,
+                              icon: Icons.sticky_note_2_rounded,
+                              hue: KeyNestHue.notes,
                             ),
                             title: KeyNestSearchHighlight.text(
                               text: title,

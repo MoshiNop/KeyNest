@@ -26,9 +26,11 @@ class KeyNestFilterChip extends StatelessWidget {
 
     final containerColor = selected
         ? KeyNestTokens.selection(isDark)
-        : (isDark ? KeyNestTokens.darkSurface : KeyNestTokens.lightSurface);
+        : (isDark
+              ? KeyNestTokens.darkSurfaceVariant
+              : KeyNestTokens.lightSurfaceVariant);
     final contentColor = selected
-        ? theme.colorScheme.primary
+        ? KeyNestTokens.onSelection(isDark)
         : KeyNestTokens.textPrimaryFor(isDark);
 
     return KeyNestPressScale(
@@ -45,12 +47,7 @@ class KeyNestFilterChip extends StatelessWidget {
             ),
             decoration: BoxDecoration(
               color: containerColor,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(
-                color: selected
-                    ? Colors.transparent
-                    : KeyNestTokens.hairline(isDark),
-              ),
+              borderRadius: BorderRadius.circular(selected ? 18 : 10),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -142,7 +139,7 @@ class KeyNestStatusBadge extends StatelessWidget {
       decoration: ShapeDecoration(
         color: bg,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(6),
+          borderRadius: BorderRadius.circular(8),
         ),
       ),
       child: Row(

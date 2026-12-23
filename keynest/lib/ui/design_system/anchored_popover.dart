@@ -1,7 +1,8 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:keynest/theme.dart';
+import 'package:keynest/ui/design_system/animations.dart';
+import 'package:keynest/ui/design_system/design_tokens.dart';
 
 /// Layout delegate to center a popover directly over an anchor rect, clamped to screen bounds.
 class _CenteredOnAnchorDelegate extends SingleChildLayoutDelegate {
@@ -136,14 +137,8 @@ Future<T?> showAnchoredPopover<T>({
     barrierDismissible: true,
     barrierLabel: 'Dismiss',
     barrierColor: Colors.transparent,
-    transitionDuration: const Duration(milliseconds: 100),
+    transitionDuration: const Duration(milliseconds: 240),
     pageBuilder: (dialogContext, animation, secondaryAnimation) {
-      final curved = CurvedAnimation(
-        parent: animation,
-        curve: Curves.easeOutCubic,
-        reverseCurve: Curves.easeInCubic,
-      );
-
       final popoverCard = Material(
         type: MaterialType.transparency,
         child: ConstrainedBox(
@@ -154,22 +149,16 @@ Future<T?> showAnchoredPopover<T>({
           child: Container(
             decoration: BoxDecoration(
               color: isDark
-                  ? KeyNestPalette.surfaceDark
-                  : KeyNestPalette.surfaceLight,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: isDark
-                    ? KeyNestPalette.cardBorderDark
-                    : KeyNestPalette.cardBorderLight,
-                width: 1,
-              ),
+                  ? const Color(0xFF24242D)
+                  : const Color(0xFFFCFAFF),
+              borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withValues(
-                    alpha: isDark ? 0.50 : 0.18,
+                    alpha: isDark ? 0.50 : 0.16,
                   ),
-                  blurRadius: 24,
-                  offset: const Offset(0, 6),
+                  blurRadius: 28,
+                  offset: const Offset(0, 10),
                 ),
               ],
             ),
@@ -181,12 +170,14 @@ Future<T?> showAnchoredPopover<T>({
         ),
       );
 
-      final animatedCard = ScaleTransition(
-        scale: Tween<double>(begin: 0.98, end: 1.0).animate(curved),
+      final animatedCard = keyNestPopIn(
+        dialogContext,
+        animation,
+        popoverCard,
+        begin: 0.88,
         alignment: centerOnAnchor
             ? Alignment.center
             : (placeBelow ? Alignment.topCenter : Alignment.bottomCenter),
-        child: popoverCard,
       );
 
       if (centerOnAnchor) {
@@ -209,16 +200,6 @@ Future<T?> showAnchoredPopover<T>({
         ],
       );
     },
-    transitionBuilder: (context, animation, secondaryAnimation, child) {
-      final curved = CurvedAnimation(
-        parent: animation,
-        curve: Curves.easeOutCubic,
-        reverseCurve: Curves.easeInCubic,
-      );
-      return FadeTransition(
-        opacity: curved,
-        child: child,
-      );
-    },
+    transitionBuilder: (context, animation, secondaryAnimation, child) => child,
   );
 }

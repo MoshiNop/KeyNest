@@ -24,7 +24,6 @@ import 'package:keynest/utils/entry_totp_helper.dart';
 import 'package:keynest/utils/item_type_helper.dart';
 import 'package:keynest/utils/platform.dart';
 import 'package:keynest/utils/totp_parser.dart';
-import 'package:percent_indicator/circular_percent_indicator.dart';
 import 'package:provider/provider.dart';
 
 class AuthenticatorTab extends StatefulWidget {
@@ -549,6 +548,10 @@ class _AuthenticatorTabState extends State<AuthenticatorTab>
                             key: ValueKey(entry.uuid.uuid),
                             entry: entry,
                             clockNotifier: _clockNotifier,
+                            segment: KeyNestSegment.of(
+                              index - 1,
+                              displayedEntries.length,
+                            ),
                             searchQuery: effectiveQuery,
                             commonFields: commonFields,
                             isDark: isDark,
@@ -594,6 +597,7 @@ class KeyNestTotpCardItem extends StatefulWidget {
     super.key,
     required this.entry,
     required this.clockNotifier,
+    this.segment = KeyNestSegment.single,
     required this.searchQuery,
     required this.commonFields,
     required this.isDark,
@@ -603,6 +607,7 @@ class KeyNestTotpCardItem extends StatefulWidget {
   });
 
   final KdbxEntry entry;
+  final KeyNestSegment segment;
   final ValueNotifier<int> clockNotifier;
   final String searchQuery;
   final CommonFields commonFields;
@@ -733,8 +738,8 @@ class _KeyNestTotpCardItemState extends State<KeyNestTotpCardItem> {
           _cachedCode,
           style: TextStyle(
             fontFamily: KeyNestTheme.monoFontFamily,
-            fontSize: isDesktop ? 17 : 24,
-            fontWeight: FontWeight.w600,
+            fontSize: isDesktop ? 18 : 26,
+            fontWeight: FontWeight.w700,
             letterSpacing: isDesktop ? 0.5 : 1,
             height: 1.2,
             color: isEnding
@@ -744,8 +749,9 @@ class _KeyNestTotpCardItemState extends State<KeyNestTotpCardItem> {
         );
 
         return KeyNestListRow(
+          segment: widget.segment,
           isSelected: widget.isSelected,
-          minHeight: isDesktop ? 54 : 84,
+          minHeight: isDesktop ? 62 : 96,
           onTap: () {
             if (isDesktop && widget.onSelect != null) {
               widget.onSelect!();
@@ -760,25 +766,24 @@ class _KeyNestTotpCardItemState extends State<KeyNestTotpCardItem> {
               );
             }
           },
-          leading: CircularPercentIndicator(
-            radius: isDesktop ? 15 : 19,
-            lineWidth: isDesktop ? 2 : 2.5,
-            percent: percent,
-            center: Text(
+          leading: KeyNestWavyRing(
+            size: isDesktop ? 38 : 48,
+            strokeWidth: isDesktop ? 3 : 3.5,
+            value: percent,
+            color: accent,
+            trackColor: KeyNestTokens.hairline(widget.isDark),
+            child: Text(
               '$remaining',
               textScaler: TextScaler.noScaling,
               style: TextStyle(
-                fontSize: isDesktop ? 10.5 : 12,
-                fontWeight: FontWeight.w600,
+                fontSize: isDesktop ? 11.5 : 14,
+                fontWeight: FontWeight.w700,
                 fontFeatures: const [FontFeature.tabularFigures()],
                 color: isEnding
                     ? accent
                     : KeyNestTokens.textSecondaryFor(widget.isDark),
               ),
             ),
-            progressColor: accent,
-            backgroundColor: KeyNestTokens.hairline(widget.isDark),
-            circularStrokeCap: CircularStrokeCap.round,
           ),
           title: KeyNestSearchHighlight.text(
             text: title,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:keynest/ui/design_system/design_tokens.dart';
+import 'package:keynest/ui/design_system/motion.dart';
 import 'package:keynest/utils/platform.dart';
 
 /// Reusable interactive widget providing tactile spring-scaled press physics
@@ -196,97 +197,110 @@ class _KeyNestPressScaleState extends State<KeyNestPressScale>
   }
 }
 
-Duration get _enterDuration => KeyNestPlatform.isDesktopOrWeb
-    ? const Duration(milliseconds: 110)
-    : KeyNestTokens.durationScreenEnter;
+/// Forward navigation: the new page fades in while it slides into place on a
+/// spring, and the page below moves away a little.
+class KeyNestPageTransitionsBuilder extends PageTransitionsBuilder {
+  const KeyNestPageTransitionsBuilder({this.axis = Axis.horizontal});
 
-Duration get _exitDuration => KeyNestPlatform.isDesktopOrWeb
-    ? const Duration(milliseconds: 90)
-    : KeyNestTokens.durationNormal;
+  final Axis axis;
 
-/// Custom page route with smooth slide and fade transitions.
-class KeyNestPageRoute<T> extends PageRouteBuilder<T> {
-  KeyNestPageRoute({
-    required WidgetBuilder builder,
-    super.settings,
-    super.fullscreenDialog = false,
-  }) : super(
-         pageBuilder: (context, animation, secondaryAnimation) =>
-             builder(context),
-         transitionDuration: _enterDuration,
-         reverseTransitionDuration: _exitDuration,
-         transitionsBuilder: (context, animation, secondaryAnimation, child) {
-           if (KeyNestPlatform.isDesktopOrWeb) {
-             return FadeTransition(opacity: animation, child: child);
-           }
-           final curvedAnimation = CurvedAnimation(
-             parent: animation,
-             curve: KeyNestTokens.fastOutSlowIn,
-             reverseCurve: Curves.easeInCubic,
-           );
+  // Pointer users click through pages quickly, so the distance and the time
+  // are shorter on the desktop.
+  static bool get _isShort => KeyNestPlatform.isDesktopOrWeb;
 
-           final scaleAnimation = Tween<double>(
-             begin: KeyNestTokens.dialogInitialScale,
-             end: 1.0,
-           ).animate(curvedAnimation);
+  @override
+  Duration get transitionDuration =>
+      Duration(milliseconds: _isShort ? 240 : 420);
 
-           final fadeAnimation = Tween<double>(
-             begin: 0.0,
-             end: 1.0,
-           ).animate(curvedAnimation);
+  @override
+  Duration get reverseTransitionDuration =>
+      Duration(milliseconds: _isShort ? 140 : 260);
 
-           return FadeTransition(
-             opacity: fadeAnimation,
-             child: ScaleTransition(
-               scale: scaleAnimation,
-               child: child,
-             ),
-           );
-         },
-       );
+  static const _enter = KeyNestSpringCurve(damping: 0.9, response: 7.4);
+  static const _fadeIn = Interval(0, 0.45, curve: Curves.easeOut);
+  static const _fadeOut = Interval(0.35, 1, curve: Curves.easeIn);
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    if (KeyNestMotion.reduced(context)) {
+      return FadeTransition(opacity: animation, child: child);
+    }
+    Offset along(double distance) => axis == Axis.horizontal
+        ? Offset(distance, 0)
+        : Offset(0, distance);
+    final distance = _isShort ? 0.03 : 0.16;
+    final outgoing = _isShort || axis == Axis.vertical ? 0.0 : -0.06;
+    return SlideTransition(
+      position: Tween(begin: Offset.zero, end: along(outgoing)).animate(
+        CurvedAnimation(
+          parent: secondaryAnimation,
+          curve: _enter,
+          reverseCurve: Curves.easeInCubic,
+        ),
+      ),
+      child: SlideTransition(
+        position: Tween(begin: along(distance), end: Offset.zero).animate(
+          CurvedAnimation(
+            parent: animation,
+            curve: _enter,
+            reverseCurve: Curves.easeInCubic,
+          ),
+        ),
+        child: FadeTransition(
+          opacity: CurvedAnimation(
+            parent: animation,
+            curve: _fadeIn,
+            reverseCurve: _fadeOut,
+          ),
+          child: child,
+        ),
+      ),
+    );
+  }
 }
 
-/// Push page route for modal screens and sub-flows that slide vertically up
-/// on enter (320ms, fastOutSlowIn) and slide down on exit (220ms), with alpha fade.
-class KeyNestPushPageRoute<T> extends PageRouteBuilder<T> {
-  KeyNestPushPageRoute({
-    required WidgetBuilder builder,
+/// Page reached by going deeper. Uses the transition of the theme.
+class KeyNestPageRoute<T> extends MaterialPageRoute<T> {
+  KeyNestPageRoute({
+    required super.builder,
     super.settings,
-    super.fullscreenDialog = false,
-  }) : super(
-         pageBuilder: (context, animation, secondaryAnimation) =>
-             builder(context),
-         transitionDuration: _enterDuration,
-         reverseTransitionDuration: _exitDuration,
-         transitionsBuilder: (context, animation, secondaryAnimation, child) {
-           if (KeyNestPlatform.isDesktopOrWeb) {
-             return FadeTransition(opacity: animation, child: child);
-           }
-           final curvedAnimation = CurvedAnimation(
-             parent: animation,
-             curve: KeyNestTokens.fastOutSlowIn,
-             reverseCurve: Curves.easeInCubic,
-           );
+    super.fullscreenDialog,
+  });
+}
 
-           final slideAnimation = Tween<Offset>(
-             begin: const Offset(0.0, 0.10),
-             end: Offset.zero,
-           ).animate(curvedAnimation);
+/// Page for a task of its own, such as adding an item: rises from below.
+class KeyNestPushPageRoute<T> extends MaterialPageRoute<T> {
+  KeyNestPushPageRoute({
+    required super.builder,
+    super.settings,
+    super.fullscreenDialog,
+  });
 
-           final fadeAnimation = Tween<double>(
-             begin: 0.0,
-             end: 1.0,
-           ).animate(curvedAnimation);
+  static const _transitions = KeyNestPageTransitionsBuilder(
+    axis: Axis.vertical,
+  );
 
-           return SlideTransition(
-             position: slideAnimation,
-             child: FadeTransition(
-               opacity: fadeAnimation,
-               child: child,
-             ),
-           );
-         },
-       );
+  @override
+  Widget buildTransitions(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) => Theme.of(context).platform == TargetPlatform.iOS
+      ? super.buildTransitions(context, animation, secondaryAnimation, child)
+      : _transitions.buildTransitions(
+          this,
+          context,
+          animation,
+          secondaryAnimation,
+          child,
+        );
 }
 
 /// Modal floating dialog route for desktop and web screens (Settings, Vault Manager, etc.)
@@ -294,13 +308,13 @@ class KeyNestDesktopDialogRoute<T> extends PageRouteBuilder<T> {
   KeyNestDesktopDialogRoute({
     required WidgetBuilder builder,
     super.settings,
-    double maxWidth = 540,
-    double maxHeight = 600,
+    double maxWidth = 600,
+    double maxHeight = 680,
     Offset? origin,
     super.barrierDismissible = true,
   }) : super(
          opaque: false,
-         barrierColor: Colors.black54,
+         barrierColor: const Color(0x73101018),
          pageBuilder: (context, animation, secondaryAnimation) {
            return Center(
              child: Dialog(
@@ -316,7 +330,9 @@ class KeyNestDesktopDialogRoute<T> extends PageRouteBuilder<T> {
                    maxHeight: maxHeight,
                  ),
                  child: ClipRRect(
-                   borderRadius: BorderRadius.circular(16),
+                   borderRadius: BorderRadius.circular(
+                     KeyNestTokens.radiusDialog,
+                   ),
                    child: ScaffoldMessenger(
                      child: builder(context),
                    ),
@@ -325,34 +341,59 @@ class KeyNestDesktopDialogRoute<T> extends PageRouteBuilder<T> {
              ),
            );
          },
-         transitionDuration: const Duration(milliseconds: 120),
-         reverseTransitionDuration: const Duration(milliseconds: 90),
+         transitionDuration: const Duration(milliseconds: 280),
+         reverseTransitionDuration: const Duration(milliseconds: 130),
          transitionsBuilder: (context, animation, secondaryAnimation, child) {
-           final curvedAnimation = CurvedAnimation(
-             parent: animation,
-             curve: KeyNestTokens.fastOutSlowIn,
-             reverseCurve: Curves.easeInCubic,
-           );
-           final mediaSize = MediaQuery.maybeOf(context)?.size;
-           final Alignment alignment;
-           if (origin != null && mediaSize != null && mediaSize.width > 0 && mediaSize.height > 0) {
-             alignment = Alignment(
-               ((origin.dx / mediaSize.width) * 2 - 1).clamp(-1.0, 1.0),
-               ((origin.dy / mediaSize.height) * 2 - 1).clamp(-1.0, 1.0),
-             );
-           } else {
-             alignment = Alignment.center;
-           }
-           return FadeTransition(
-             opacity: curvedAnimation,
-             child: ScaleTransition(
-               scale: Tween<double>(begin: 0.98, end: 1.0).animate(curvedAnimation),
-               alignment: alignment,
-               child: child,
-             ),
+           final size = MediaQuery.maybeSizeOf(context);
+           // Grows out of the control that opened it.
+           final alignment = origin == null || size == null || size.isEmpty
+               ? Alignment.center
+               : Alignment(
+                   ((origin.dx / size.width) * 2 - 1).clamp(-1.0, 1.0),
+                   ((origin.dy / size.height) * 2 - 1).clamp(-1.0, 1.0),
+                 );
+           return keyNestPopIn(
+             context,
+             animation,
+             child,
+             alignment: alignment,
+             begin: 0.94,
            );
          },
        );
+}
+
+/// Shared entrance of dialogs, menus and popovers: a quick fade while the
+/// surface grows to size on a spring.
+Widget keyNestPopIn(
+  BuildContext context,
+  Animation<double> animation,
+  Widget child, {
+  Alignment alignment = Alignment.center,
+  double begin = 0.92,
+}) {
+  final fade = FadeTransition(
+    opacity: CurvedAnimation(
+      parent: animation,
+      curve: const Interval(0, 0.5, curve: Curves.easeOut),
+      reverseCurve: Curves.easeIn,
+    ),
+    child: child,
+  );
+  if (KeyNestMotion.reduced(context)) {
+    return fade;
+  }
+  return ScaleTransition(
+    alignment: alignment,
+    scale: Tween<double>(begin: begin, end: 1).animate(
+      CurvedAnimation(
+        parent: animation,
+        curve: KeyNestMotion.spatial.curve,
+        reverseCurve: Curves.easeInCubic,
+      ),
+    ),
+    child: fade,
+  );
 }
 
 /// Transition widget for AnimatedSwitcher that implements reference screenEnter / screenExit physics:

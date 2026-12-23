@@ -6,9 +6,7 @@ import 'package:keynest/bloc/app_data.dart';
 import 'package:keynest/bloc/kdbx_bloc.dart';
 import 'package:keynest/l10n-generated/app_localizations.dart';
 import 'package:keynest/main.dart';
-import 'package:keynest/services/keynest_pending_login_memory.dart';
 import 'package:keynest/services/keynest_preferences_service.dart';
-import 'package:keynest/services/security_service.dart';
 import 'package:keynest/theme.dart';
 import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/ui/screens/add_payment_card.dart';
@@ -18,13 +16,13 @@ import 'package:keynest/ui/screens/card_details.dart';
 import 'package:keynest/ui/screens/entry_details.dart';
 import 'package:keynest/ui/screens/keynest_home_shell.dart';
 import 'package:keynest/ui/screens/keynest_vault_manager_screen.dart';
-import 'package:keynest/ui/screens/locked_screen.dart';
 import 'package:keynest/ui/screens/note_details.dart';
 import 'package:keynest/ui/screens/password_list.dart';
 import 'package:keynest/ui/screens/preferences.dart';
 import 'package:keynest/ui/widgets/keyboard_handler.dart';
 import 'package:keynest/ui/widgets/keynest_category_picker.dart';
 import 'package:keynest/ui/widgets/keynest_desktop_nav_rail.dart';
+import 'package:keynest/ui/widgets/keynest_lock.dart';
 import 'package:keynest/ui/widgets/keynest_nav_bar.dart';
 import 'package:keynest/ui/widgets/keynest_top_chips_bar.dart';
 import 'package:keynest/ui/widgets/utils/back_button_navigator_delegate.dart';
@@ -664,27 +662,6 @@ class _MainAppTabletScaffoldState extends State<MainAppTabletScaffold> {
     _navigateToEntry(entry, isNew: type == EntrySelectionType.newEntry);
   }
 
-  Future<void> _lockVault(BuildContext context) async {
-    context.read<Analytics>().events.trackActionPressed(
-      action: 'lockFiles',
-    );
-    final nav = Navigator.of(context, rootNavigator: true);
-    final kdbxBloc = context.read<KdbxBloc>();
-    KeyNestClipboard.clearNow();
-    QuickUnlockStorage.clearSession();
-    KeyNestPendingLoginMemory.instance.clear();
-    if (kdbxBloc.isSaving) {
-      try {
-        await kdbxBloc.waitForPendingSaves();
-      } catch (_) {}
-    }
-    await kdbxBloc.closeAllFiles(clearQuickUnlock: false);
-    nav.pushAndRemoveUntil(
-      LockedScreen.route(),
-      (_) => false,
-    );
-  }
-
   Widget _buildDesktopTopBar(
     BuildContext context,
     bool isDark, {
@@ -695,13 +672,10 @@ class _MainAppTabletScaffoldState extends State<MainAppTabletScaffold> {
     final canGoForward = _canGoForward;
 
     return Container(
-      height: 52,
-      padding: const EdgeInsets.symmetric(horizontal: 12),
-      decoration: BoxDecoration(
-        color: KeyNestTokens.listPane(isDark),
-        border: Border(
-          bottom: BorderSide(color: KeyNestTokens.hairline(isDark)),
-        ),
+      height: 64,
+      padding: EdgeInsets.only(
+        left: isNarrow ? 12 : 4,
+        right: isNarrow ? 12 : KeyNestTokens.paneGap + 4,
       ),
       child: Row(
         children: [
@@ -720,7 +694,7 @@ class _MainAppTabletScaffoldState extends State<MainAppTabletScaffold> {
             child: Align(
               alignment: Alignment.centerLeft,
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 460),
+                constraints: const BoxConstraints(maxWidth: 520),
                 child: _DesktopSearchField(
                   controller: _searchController,
                   focusNode: _searchFocusNode,
@@ -734,14 +708,14 @@ class _MainAppTabletScaffoldState extends State<MainAppTabletScaffold> {
           if (isNarrow)
             IconButton.filled(
               onPressed: _handleAddNewItem,
-              icon: const Icon(Icons.add_rounded, size: 18),
+              icon: const Icon(Icons.add_rounded, size: 22),
               tooltip: 'New Item',
               style: IconButton.styleFrom(
                 backgroundColor: KeyNestTokens.primaryColorFor(isDark),
                 foregroundColor: isDark
                     ? KeyNestPalette.onPrimaryDark
                     : Colors.white,
-                visualDensity: VisualDensity.compact,
+                fixedSize: const Size.square(44),
               ),
             )
           else
@@ -749,10 +723,11 @@ class _MainAppTabletScaffoldState extends State<MainAppTabletScaffold> {
               message: 'New Item (Ctrl+N)',
               child: FilledButton.icon(
                 onPressed: _handleAddNewItem,
-                icon: const Icon(Icons.add_rounded, size: 17),
+                icon: const Icon(Icons.add_rounded, size: 20),
                 label: const Text('New item'),
                 style: FilledButton.styleFrom(
-                  padding: const EdgeInsets.fromLTRB(12, 0, 16, 0),
+                  minimumSize: const Size(64, 52),
+                  padding: const EdgeInsets.fromLTRB(16, 0, 22, 0),
                 ),
               ),
             ),
@@ -781,7 +756,7 @@ class _MainAppTabletScaffoldState extends State<MainAppTabletScaffold> {
                   _overflowItem(
                     Icons.lock_outline_rounded,
                     'Lock Vault',
-                    () => _lockVault(context),
+                    () => keyNestLockVaults(context),
                   ),
                 ],
               )
@@ -802,7 +777,7 @@ class _MainAppTabletScaffoldState extends State<MainAppTabletScaffold> {
               KeyNestRowAction(
                 icon: Icons.lock_outline_rounded,
                 tooltip: 'Lock Vault',
-                onPressed: () => _lockVault(context),
+                onPressed: () => keyNestLockVaults(context),
               ),
             ],
           ],
@@ -843,9 +818,9 @@ class _MainAppTabletScaffoldState extends State<MainAppTabletScaffold> {
     final hasFilter = category != null || scope.favoritesOnly;
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(18, 10, 12, 4),
+      padding: const EdgeInsets.fromLTRB(20, 14, 12, 10),
       child: SizedBox(
-        height: 32,
+        height: 36,
         child: Row(
           children: [
             Expanded(
@@ -865,7 +840,7 @@ class _MainAppTabletScaffoldState extends State<MainAppTabletScaffold> {
                             _tabTitles[currentTab.clamp(0, 4)],
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.titleMedium,
+                            style: theme.textTheme.headlineSmall,
                           ),
                   ),
                   const SizedBox(width: 8),
@@ -968,12 +943,10 @@ class _MainAppTabletScaffoldState extends State<MainAppTabletScaffold> {
                 child: Text(
                   'Sort entries by',
                   style: theme.textTheme.labelMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: isDark ? Colors.white70 : Colors.black54,
+                    color: KeyNestTokens.textSecondaryFor(isDark),
                   ),
                 ),
               ),
-              const Divider(height: 8),
               ...VaultSortMode.values.map((mode) {
                 final isSelected = scope.sortMode == mode;
                 return InkWell(
@@ -1086,8 +1059,15 @@ class _MainAppTabletScaffoldState extends State<MainAppTabletScaffold> {
             KeyNestVaultScope.instance.setActiveTab(index);
           }
 
-          final listPane = ColoredBox(
+          final paneShape = BorderRadius.circular(
+            isNarrow ? 0 : KeyNestTokens.radiusPane,
+          );
+          // Rounded by the fill of the pane where possible; clipping is only
+          // needed for rows scrolling under the corners.
+          final listPane = Material(
             color: KeyNestTokens.listPane(isDark),
+            borderRadius: paneShape,
+            clipBehavior: isNarrow ? Clip.none : Clip.antiAlias,
             child: Column(
               children: [
                 _buildListToolbar(context, isDark, showVaultPicker: isNarrow),
@@ -1136,9 +1116,7 @@ class _MainAppTabletScaffoldState extends State<MainAppTabletScaffold> {
               sidebarShowsFolders: !isNarrow && !isCompactSidebar,
               toolbarShowsCount: true,
               child: Scaffold(
-                backgroundColor: isDark
-                    ? KeyNestPalette.bgDark
-                    : KeyNestPalette.bgLight,
+                backgroundColor: KeyNestTokens.sidebar(isDark),
                 body: Row(
                   children: <Widget>[
                     if (!isNarrow)
@@ -1199,10 +1177,22 @@ class _MainAppTabletScaffoldState extends State<MainAppTabletScaffold> {
                                     ),
                                   )
                                 else
-                                  Expanded(child: detailPane),
+                                  Expanded(
+                                    child: Padding(
+                                      padding: const EdgeInsets.only(
+                                        right: KeyNestTokens.paneGap,
+                                      ),
+                                      child: ClipRRect(
+                                        borderRadius: paneShape,
+                                        child: detailPane,
+                                      ),
+                                    ),
+                                  ),
                               ],
                             ),
                           ),
+                          if (!isNarrow)
+                            const SizedBox(height: KeyNestTokens.paneGap),
                         ],
                       ),
                     ),
@@ -1317,14 +1307,12 @@ class EmptyStateInitialRoute extends StatelessWidget {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(
-                    _emptyIcon(activeTab),
-                    size: 36,
-                    color: KeyNestTokens.textTertiaryFor(
-                      isDark,
-                    ).withValues(alpha: 0.6),
+                  KeyNestShapeIcon(
+                    icon: _emptyIcon(activeTab),
+                    hue: KeyNestHue.forTab(activeTab),
+                    size: 112,
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 22),
                   Text(
                     typeDescription,
                     textAlign: TextAlign.center,
@@ -1332,10 +1320,10 @@ class EmptyStateInitialRoute extends StatelessWidget {
                       color: KeyNestTokens.textSecondaryFor(isDark),
                     ),
                   ),
-                  const SizedBox(height: 16),
-                  OutlinedButton.icon(
+                  const SizedBox(height: 20),
+                  FilledButton.tonalIcon(
                     onPressed: onAddNewItem,
-                    icon: const Icon(Icons.add_rounded, size: 17),
+                    icon: const Icon(Icons.add_rounded, size: 20),
                     label: Text(buttonLabel),
                   ),
                 ],
@@ -1348,11 +1336,11 @@ class EmptyStateInitialRoute extends StatelessWidget {
   }
 
   static IconData _emptyIcon(int tab) => switch (tab) {
-    1 => Icons.badge_outlined,
-    2 => Icons.credit_card_outlined,
-    3 => Icons.sticky_note_2_outlined,
-    4 => Icons.shield_outlined,
-    _ => Icons.key_outlined,
+    1 => Icons.badge_rounded,
+    2 => Icons.credit_card_rounded,
+    3 => Icons.sticky_note_2_rounded,
+    4 => Icons.shield_rounded,
+    _ => Icons.key_rounded,
   };
 }
 
@@ -1383,14 +1371,26 @@ class _SplitterHandleState extends State<_SplitterHandle> {
         onHorizontalDragUpdate: (details) => widget.onDrag(details.delta.dx),
         onHorizontalDragEnd: (_) => setState(() => _active = false),
         onHorizontalDragCancel: () => setState(() => _active = false),
-        child: Container(
-          width: 5,
-          alignment: Alignment.centerLeft,
-          child: Container(
-            width: highlighted ? 2 : 1,
-            color: highlighted
-                ? KeyNestTokens.primaryColorFor(widget.isDark)
-                : KeyNestTokens.hairline(widget.isDark),
+        child: SizedBox(
+          width: KeyNestTokens.paneGap + 2,
+          child: Center(
+            child: AnimatedContainer(
+              duration: KeyNestMotion.duration(
+                context,
+                KeyNestMotion.spatialFast,
+              ),
+              curve: Curves.easeOutCubic,
+              width: 4,
+              height: _active ? 72 : (highlighted ? 56 : 32),
+              decoration: BoxDecoration(
+                color: highlighted
+                    ? KeyNestTokens.primaryColorFor(widget.isDark)
+                    : KeyNestTokens.textTertiaryFor(
+                        widget.isDark,
+                      ).withValues(alpha: 0.35),
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
           ),
         ),
       ),
@@ -1416,13 +1416,13 @@ class _DesktopSearchField extends StatelessWidget {
     final theme = Theme.of(context);
     final tertiary = KeyNestTokens.textTertiaryFor(isDark);
     OutlineInputBorder border(Color color) => OutlineInputBorder(
-      borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-      borderSide: BorderSide(color: color),
+      borderRadius: BorderRadius.circular(KeyNestTokens.radiusPill),
+      borderSide: BorderSide(color: color, width: 2),
     );
     return ListenableBuilder(
       listenable: controller,
       builder: (context, _) => SizedBox(
-        height: 34,
+        height: 44,
         child: TextField(
           controller: controller,
           focusNode: focusNode,
@@ -1432,32 +1432,35 @@ class _DesktopSearchField extends StatelessWidget {
           decoration: InputDecoration(
             isDense: true,
             visualDensity: VisualDensity.standard,
-            constraints: const BoxConstraints.tightFor(height: 34),
-            contentPadding: const EdgeInsets.symmetric(vertical: 9),
+            constraints: const BoxConstraints.tightFor(height: 44),
+            contentPadding: const EdgeInsets.symmetric(vertical: 13),
             fillColor: isDark
-                ? KeyNestTokens.darkSurfaceVariant
-                : KeyNestTokens.lightBackground,
+                ? KeyNestTokens.darkSurface
+                : KeyNestTokens.lightSurface,
             hintText: hintText,
             hintMaxLines: 1,
             hintStyle: theme.textTheme.bodyMedium?.copyWith(
               color: tertiary,
               height: 1.2,
             ),
-            prefixIcon: Icon(Icons.search_rounded, size: 17, color: tertiary),
-            prefixIconConstraints: const BoxConstraints(minWidth: 34),
+            prefixIcon: Padding(
+              padding: const EdgeInsets.only(left: 16, right: 10),
+              child: Icon(Icons.search_rounded, size: 20, color: tertiary),
+            ),
+            prefixIconConstraints: const BoxConstraints(minWidth: 46),
             suffixIcon: controller.text.isEmpty
                 ? null
                 : KeyNestRowAction(
                     icon: Icons.close_rounded,
                     tooltip: 'Clear search',
-                    size: 26,
+                    size: 32,
                     onPressed: () {
                       controller.clear();
                       KeyNestVaultScope.instance.setSearchQuery('');
                     },
                   ),
-            suffixIconConstraints: const BoxConstraints(minWidth: 32),
-            enabledBorder: border(KeyNestTokens.hairline(isDark)),
+            suffixIconConstraints: const BoxConstraints(minWidth: 44),
+            enabledBorder: border(Colors.transparent),
             focusedBorder: border(KeyNestTokens.primaryColorFor(isDark)),
           ),
         ),
@@ -1490,14 +1493,14 @@ class _ToolbarTextButton extends StatelessWidget {
       message: tooltip,
       child: Material(
         color: isActive ? KeyNestTokens.selection(isDark) : Colors.transparent,
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(18),
         child: InkWell(
-          borderRadius: BorderRadius.circular(6),
+          borderRadius: BorderRadius.circular(18),
           onTap: onTap,
           child: Container(
-            height: 30,
+            height: 34,
             constraints: const BoxConstraints(maxWidth: 170),
-            padding: const EdgeInsets.fromLTRB(8, 0, 4, 0),
+            padding: const EdgeInsets.fromLTRB(12, 0, 8, 0),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -1512,7 +1515,7 @@ class _ToolbarTextButton extends StatelessWidget {
                     ),
                   ),
                 ),
-                Icon(Icons.expand_more_rounded, size: 16, color: color),
+                Icon(Icons.expand_more_rounded, size: 18, color: color),
               ],
             ),
           ),

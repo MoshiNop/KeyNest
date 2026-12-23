@@ -3533,7 +3533,12 @@ class _EntryViewModeState extends State<_EntryViewMode> {
 
     return KeyNestDetailBody(
       children: [
-        KeyNestDetailHeader(entry: entry, title: title, kind: _kind(entry)),
+        KeyNestDetailHeader(
+          entry: entry,
+          title: title,
+          kind: _kind(entry),
+          actions: _quickActions(entry),
+        ),
         KeyNestFieldGroup(children: credentials),
         KeyNestCustomFieldsGroup(
           entry: entry,
@@ -3579,6 +3584,42 @@ class _EntryViewModeState extends State<_EntryViewMode> {
         KeyNestDetailFooter(entry: entry),
       ],
     );
+  }
+
+  List<KeyNestQuickAction> _quickActions(KdbxEntry entry) {
+    String text(KdbxKey key) => entry.getString(key)?.getText()?.trim() ?? '';
+    final password = entry.getString(KdbxKeyCommon.PASSWORD)?.getText() ?? '';
+    final userName = text(KdbxKeyCommon.USER_NAME);
+    final url = text(KdbxKeyCommon.URL);
+    return [
+      if (password.isNotEmpty)
+        KeyNestQuickAction(
+          icon: Icons.key_rounded,
+          label: 'Copy password',
+          isPrimary: true,
+          onPressed: () => SecurityService.copySensitive(
+            context,
+            password,
+            label: 'Password',
+          ),
+        ),
+      if (userName.isNotEmpty)
+        KeyNestQuickAction(
+          icon: Icons.person_rounded,
+          label: 'Copy username',
+          onPressed: () => SecurityService.copyNonSensitive(
+            context,
+            userName,
+            label: 'Username',
+          ),
+        ),
+      if (url.isNotEmpty)
+        KeyNestQuickAction(
+          icon: Icons.arrow_outward_rounded,
+          label: 'Open website',
+          onPressed: () => DialogUtils.openUrl(url),
+        ),
+    ];
   }
 
   static String _kind(KdbxEntry entry) {

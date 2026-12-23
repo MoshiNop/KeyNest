@@ -126,13 +126,6 @@ class _KeyNestTextFieldState extends State<KeyNestTextField> {
         ? KeyNestTokens.darkOnBackground
         : KeyNestTokens.lightOnBackground;
     final hintColor = textColor.withValues(alpha: 0.38);
-    final unfocusedBorder = isDark
-        ? KeyNestTokens.darkOutline.withValues(alpha: 0.25)
-        : KeyNestTokens.lightOutline.withValues(alpha: 0.35);
-    final focusedBorder = isDark
-        ? KeyNestTokens.darkPrimary
-        : KeyNestTokens.lightPrimary;
-
     Widget? effectiveTrailing;
     final trailingActions = <Widget>[];
 
@@ -240,39 +233,6 @@ class _KeyNestTextFieldState extends State<KeyNestTextField> {
               )
             : null,
         suffixIconConstraints: const BoxConstraints(minWidth: 44.0),
-        filled: true,
-        fillColor: isDark
-            ? KeyNestTokens.darkSurfaceVariant.withValues(alpha: 0.35)
-            : KeyNestTokens.lightSurfaceVariant.withValues(alpha: 0.45),
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 16.0,
-          vertical: 14.0,
-        ),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-          borderSide: BorderSide(
-            color: unfocusedBorder,
-            width: KeyNestTokens.borderWidth,
-          ),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-          borderSide: BorderSide(
-            color: unfocusedBorder,
-            width: KeyNestTokens.borderWidth,
-          ),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-          borderSide: BorderSide(color: focusedBorder, width: 1.5),
-        ),
-        errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-          borderSide: BorderSide(
-            color: isDark ? KeyNestTokens.darkError : KeyNestTokens.lightError,
-            width: KeyNestTokens.borderWidth,
-          ),
-        ),
       ),
     );
   }

@@ -1931,7 +1931,11 @@ class _PasswordListContentState extends State<PasswordListContent>
     }
   }
 
-  Widget _buildSubfolderCard(BuildContext context, KdbxGroup g) {
+  Widget _buildSubfolderCard(
+    BuildContext context,
+    KdbxGroup g,
+    KeyNestSegment segment,
+  ) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final isTrash = KeyNestItemTypeHelper.isTrashOrRecycleBin(g);
@@ -1950,12 +1954,15 @@ class _PasswordListContentState extends State<PasswordListContent>
               .length;
 
     return KeyNestListRow(
+      segment: segment,
       leading: KeyNestItemAvatar(
-        icon: isTrash ? Icons.delete_outline_rounded : Icons.folder_outlined,
+        icon: isTrash ? Icons.delete_outline_rounded : Icons.folder_rounded,
       ),
       title: Text(g.name.get() ?? 'Folder'),
       subtitle: Text(
-        '$itemCount ${itemCount == 1 ? 'item' : 'items'}'
+        isTrash && itemCount == 0 && childGroupCount == 0
+            ? 'Empty'
+            : '$itemCount ${itemCount == 1 ? 'item' : 'items'}'
         '${childGroupCount > 0 ? ' · $childGroupCount ${childGroupCount == 1 ? 'subfolder' : 'subfolders'}' : ''}',
       ),
       trailing: Icon(
@@ -2888,7 +2895,7 @@ class _PasswordListContentState extends State<PasswordListContent>
     final isCurrentFolderTrash = KeyNestItemTypeHelper.isTrashOrRecycleBin(
       currentFolder,
     );
-    final subfolders =
+    var subfolders =
         (selectedVault != null && currentFolder != null && _filterQuery == null)
         ? KeyNestItemTypeHelper.sortGroupsWithTrashLast(
             currentFolder.groups.where((g) {
@@ -2907,7 +2914,20 @@ class _PasswordListContentState extends State<PasswordListContent>
     if ((KeyNestShellScope.maybeOf(context)?.sidebarShowsFolders ?? false) &&
         currentFolder == selectedVault?.body.rootGroup &&
         (entries?.isNotEmpty ?? false)) {
-      subfolders.clear();
+      subfolders = [];
+    }
+    // Trash is not one of the user's folders: it goes below everything else.
+    // Folders inside of Trash are listed as usual.
+    final trash = isCurrentFolderTrash
+        ? null
+        : subfolders
+              .where(KeyNestItemTypeHelper.isTrashOrRecycleBin)
+              .firstOrNull;
+    if (trash != null) {
+      subfolders = [
+        for (final g in subfolders)
+          if (g != trash) g,
+      ];
     }
 
     final currentDisplayCount = entries?.length ?? 0;
@@ -2936,7 +2956,17 @@ class _PasswordListContentState extends State<PasswordListContent>
         1 +
         subfolders.length +
         (entries?.length ?? 0) +
-        (hasEntriesHeader ? 1 : 0);
+        (hasEntriesHeader ? 1 : 0) +
+        (trash == null ? 0 : 1);
+    Widget withTrash(Widget emptyState) => trash == null
+        ? emptyState
+        : Column(
+            children: [
+              Expanded(child: emptyState),
+              _buildSubfolderCard(context, trash, KeyNestSegment.single),
+              const SizedBox(height: 88),
+            ],
+          );
 
     final isSearchActive =
         _isSearchExpanded || (_filterQuery != null && _filterQuery!.isNotEmpty);
@@ -3129,7 +3159,8 @@ class _PasswordListContentState extends State<PasswordListContent>
                 child: ProgressOverlay(
                   task: task,
                   child: ((_allEntries?.isEmpty ?? true) && subfolders.isEmpty)
-                      ? KeyNestEmptyState.secrets(
+                      ? withTrash(
+                          KeyNestEmptyState.secrets(
                           onAdd: () {
                             final entry = kdbxBloc.createEntry(
                               file: selectedVault,
@@ -3141,10 +3172,12 @@ class _PasswordListContentState extends State<PasswordListContent>
                               EntrySelectionType.newEntry,
                             );
                           },
+                        ),
                         )
                       : (subfolders.isEmpty &&
                             (entries == null || entries.isEmpty))
-                      ? KeyNestListMessage(
+                      ? withTrash(
+                          KeyNestListMessage(
                           _filterQuery != null
                               ? 'No matching secrets found'
                               : 'This folder is empty',
@@ -3165,6 +3198,7 @@ class _PasswordListContentState extends State<PasswordListContent>
                                     );
                                   },
                                 ),
+                        ),
                         )
                       : ListView.builder(
                           padding: EdgeInsets.only(
@@ -3188,6 +3222,7 @@ class _PasswordListContentState extends State<PasswordListContent>
                               return _buildSubfolderCard(
                                 context,
                                 subfolders[index],
+                                KeyNestSegment.of(index, subfolders.length),
                               );
                             }
                             index -= subfolders.length;
@@ -3203,19 +3238,34 @@ class _PasswordListContentState extends State<PasswordListContent>
                                     20,
                                     subfolders.isNotEmpty ? 14 : 6,
                                     20,
-                                    6,
+                                    8,
                                   ),
+                                  followsGroup: subfolders.isNotEmpty,
                                 );
                               }
                               index--;
                             }
 
+                            if (index >= (entries?.length ?? 0)) {
+                              return Padding(
+                                padding: const EdgeInsets.only(top: 14),
+                                child: _buildSubfolderCard(
+                                  context,
+                                  trash!,
+                                  KeyNestSegment.single,
+                                ),
+                              );
+                            }
                             final entry = entries![index];
                             final openedFile = kdbxBloc.fileForKdbxFile(
                               entry.entry.file,
                             );
                             final fileColor = openedFile.openedFile.color;
                             return PasswordEntryListTileWrapper(
+                              segment: KeyNestSegment.of(
+                                index,
+                                entries.length,
+                              ),
                               entry: entry,
                               fileColor: fileColor,
                               filterQuery: _filterQuery,
@@ -3319,7 +3369,10 @@ class PasswordEntryListTileWrapper extends StatelessWidget {
     this.isItemSelected = false,
     this.onToggleSelection,
     this.onLongPress,
+    this.segment = KeyNestSegment.single,
   }) : _filterQuery = filterQuery;
+
+  final KeyNestSegment segment;
 
   final EntryViewModel entry;
   final KdbxEntry? selectedEntry;
@@ -3399,6 +3452,7 @@ class PasswordEntryListTileWrapper extends StatelessWidget {
         },
         child: PasswordEntryTile(
           vm: entry,
+          segment: segment,
           isSelected: entry.entry == selectedEntry || isItemSelected,
           filterQuery: _filterQuery,
           isSelectionMode: isSelectionMode,
@@ -3516,6 +3570,7 @@ class UnsupportedWrite extends StatelessWidget {
 
 class PasswordEntryTile extends StatelessWidget {
   const PasswordEntryTile({
+    this.segment = KeyNestSegment.single,
     super.key,
     required this.vm,
     required this.isSelected,
@@ -3527,6 +3582,7 @@ class PasswordEntryTile extends StatelessWidget {
     this.onCopyPassword,
   });
 
+  final KeyNestSegment segment;
   final EntryViewModel vm;
   final bool isSelected;
   final String? filterQuery;
@@ -3648,6 +3704,7 @@ class PasswordEntryTile extends StatelessWidget {
         itemType != KeyNestItemType.note;
 
     return KeyNestListRow(
+      segment: segment,
       isSelected: isSelected,
       onTap: onTap,
       onLongPress: onLongPress,
@@ -3854,28 +3911,38 @@ class EntryAvatar extends StatelessWidget {
       KeyNestItemType.record => RecordTypeHelper.iconForType(
         entry.getString(KdbxKey('RecordType'))?.getText() ?? 'Record',
       ),
-      KeyNestItemType.card => Icons.credit_card_outlined,
-      KeyNestItemType.note => Icons.sticky_note_2_outlined,
-      KeyNestItemType.twoFactor => Icons.shield_outlined,
+      KeyNestItemType.card => Icons.credit_card_rounded,
+      KeyNestItemType.note => Icons.sticky_note_2_rounded,
+      KeyNestItemType.twoFactor => Icons.shield_rounded,
       KeyNestItemType.login => null,
     };
     if (glyph != null) {
-      return KeyNestItemAvatar(size: extent, icon: glyph);
+      return KeyNestItemAvatar(
+        size: extent,
+        icon: glyph,
+        hue: switch (KeyNestItemTypeHelper.getItemType(entry)) {
+          KeyNestItemType.record => KeyNestHue.records,
+          KeyNestItemType.card => KeyNestHue.cards,
+          KeyNestItemType.note => KeyNestHue.notes,
+          KeyNestItemType.twoFactor => KeyNestHue.twoFactor,
+          KeyNestItemType.login => KeyNestHue.secrets,
+        },
+      );
     }
     final chosen = entry.icon.get();
     if (chosen != null && chosen != KdbxIcon.Key) {
+      final hue = KeyNestHue.forName(entry.label ?? '');
       return KeyNestItemAvatar(
         size: extent,
+        hue: hue,
         child: FaIcon(
           PredefinedIcons.iconFor(chosen),
-          size: extent * 0.46,
-          color: KeyNestTokens.textSecondaryFor(
-            theme.brightness == Brightness.dark,
-          ),
+          size: extent * 0.44,
+          color: hue.content(theme.brightness == Brightness.dark),
         ),
       );
     }
-    return KeyNestItemAvatar(size: extent, monogram: entry.label);
+    return KeyNestItemAvatar(size: extent, monogram: entry.label ?? '');
   }
 }
 
