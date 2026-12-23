@@ -3,7 +3,7 @@ import 'package:kdbx/kdbx.dart';
 import 'package:keynest/bloc/kdbx_bloc.dart';
 import 'package:keynest/services/keynest_preferences_service.dart';
 import 'package:keynest/theme.dart';
-import 'package:keynest/ui/design_system/field_group.dart';
+import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/utils/dialog_utils.dart';
 import 'package:keynest/utils/item_type_helper.dart';
 import 'package:keynest/utils/platform.dart';
@@ -54,7 +54,7 @@ class KeyNestDestinationPickerSheet extends StatefulWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 480, maxHeight: 580),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
               child: KeyNestDestinationPickerSheet(
                 initialFile: targetFile,
                 initialGroup: targetGroup,
@@ -194,7 +194,7 @@ class _KeyNestDestinationPickerSheetState
                                   ? KeyNestPalette.primaryDark
                                   : KeyNestPalette.primary)
                               .withValues(alpha: isDark ? 0.20 : 0.12),
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                     ),
                     alignment: Alignment.center,
                     child: Icon(
@@ -270,9 +270,9 @@ class _KeyNestDestinationPickerSheetState
                               : (isDark
                                     ? KeyNestPalette.cardDark
                                     : KeyNestPalette.surfaceContainerLight),
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                           child: InkWell(
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                             onTap: () => _onVaultChanged(f),
                             child: Padding(
                               padding: const EdgeInsets.symmetric(
@@ -380,9 +380,9 @@ class _KeyNestDestinationPickerSheetState
                                       : KeyNestPalette.primary)
                                   .withValues(alpha: isDark ? 0.20 : 0.15)
                             : Colors.transparent,
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                         child: InkWell(
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                           onTap: () {
                             setState(() {
                               _selectedGroup = item.group;
@@ -449,18 +449,6 @@ class _KeyNestDestinationPickerSheetState
             Padding(
               padding: const EdgeInsets.all(16),
               child: ElevatedButton.icon(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: isDark
-                      ? KeyNestPalette.primaryDark
-                      : KeyNestPalette.primary,
-                  foregroundColor: isDark
-                      ? KeyNestPalette.onPrimaryDark
-                      : Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
                 icon: const Icon(Icons.check_rounded, size: 20),
                 label: const Text(
                   'Confirm Destination',

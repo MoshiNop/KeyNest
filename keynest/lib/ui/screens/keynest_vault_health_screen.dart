@@ -441,7 +441,7 @@ class _KeyNestVaultHealthScreenState extends State<KeyNestVaultHealthScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const CircularProgressIndicator(),
+            const KeyNestLoader(),
             const SizedBox(height: 16),
             Text(
               'Analyzing vault security (${(_scanProgress * 100).toInt()}%)...',
@@ -702,25 +702,16 @@ class _KeyNestVaultHealthScreenState extends State<KeyNestVaultHealthScreen> {
       padding: const EdgeInsets.all(18),
       child: Row(
         children: [
-          SizedBox(
-            width: 60,
-            height: 60,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                CircularProgressIndicator(
-                  value: report.healthScore / 100.0,
-                  strokeWidth: 5,
-                  backgroundColor: KeyNestTokens.hover(isDark),
-                  valueColor: AlwaysStoppedAnimation(scoreColor),
-                ),
-                Center(
-                  child: Text(
-                    '${report.healthScore}',
-                    style: theme.textTheme.titleLarge,
-                  ),
-                ),
-              ],
+          KeyNestWavyRing(
+            value: report.healthScore / 100,
+            color: scoreColor,
+            trackColor: scoreColor.withValues(alpha: 0.18),
+            size: 84,
+            strokeWidth: 7,
+            waves: 12,
+            child: Text(
+              '${report.healthScore}',
+              style: theme.textTheme.headlineSmall,
             ),
           ),
           const SizedBox(width: 18),
@@ -772,10 +763,10 @@ class _KeyNestVaultHealthScreenState extends State<KeyNestVaultHealthScreen> {
               padding: const EdgeInsets.fromLTRB(16, 11, 12, 11),
               child: Row(
                 children: [
-                  Icon(
-                    icon,
-                    size: 19,
-                    color: KeyNestTokens.textSecondaryFor(isDark),
+                  KeyNestCompactIconTile(
+                    icon: icon,
+                    tint: badgeColor,
+                    containerColor: badgeColor.withValues(alpha: 0.14),
                   ),
                   const SizedBox(width: 14),
                   Expanded(

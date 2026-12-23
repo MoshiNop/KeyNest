@@ -456,7 +456,7 @@ class _KeyNestCloudVaultBrowserScreenState
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 color: KeyNestTokens.error.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                 border: Border.all(
                   color: KeyNestTokens.error.withValues(alpha: 0.3),
                 ),
@@ -515,10 +515,7 @@ class _KeyNestCloudVaultBrowserScreenState
             child: const Text('Cancel'),
           ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: KeyNestTokens.error,
-              foregroundColor: Colors.white,
-            ),
+            style: keyNestDangerButton,
             onPressed: () => Navigator.of(ctx).pop(true),
             child: const Text('Delete from Cloud'),
           ),
@@ -669,7 +666,7 @@ class _KeyNestCloudVaultBrowserScreenState
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
                   color: KeyNestTokens.error.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                   border: Border.all(
                     color: KeyNestTokens.error.withValues(alpha: 0.3),
                   ),
@@ -713,10 +710,7 @@ class _KeyNestCloudVaultBrowserScreenState
             child: const Text('Cancel'),
           ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: KeyNestTokens.error,
-              foregroundColor: Colors.white,
-            ),
+            style: keyNestDangerButton,
             onPressed: () => Navigator.of(ctx).pop(true),
             child: const Text('Delete from Cloud'),
           ),
@@ -885,7 +879,7 @@ class _KeyNestCloudVaultBrowserScreenState
                         color: isDark
                             ? KeyNestTokens.surfaceContainerDark
                             : KeyNestTokens.surfaceLight,
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                         border: Border.all(
                           color: isDark
                               ? KeyNestTokens.borderDark
@@ -1002,10 +996,6 @@ class _KeyNestCloudVaultBrowserScreenState
                   child: const Text('Cancel'),
                 ),
                 ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: KeyNestTokens.primary,
-                    foregroundColor: Colors.white,
-                  ),
                   onPressed: () => Navigator.of(dialogCtx).pop(true),
                   child: const Text('Start Import'),
                 ),
@@ -1128,10 +1118,7 @@ class _KeyNestCloudVaultBrowserScreenState
                   child: const Text('Keep Both (Rename)'),
                 ),
                 ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: KeyNestTokens.error,
-                    foregroundColor: Colors.white,
-                  ),
+                  style: keyNestDangerButton,
                   onPressed: () => Navigator.of(ctx).pop('overwrite'),
                   child: const Text('Overwrite'),
                 ),
@@ -1239,9 +1226,9 @@ class _KeyNestCloudVaultBrowserScreenState
 
     final Color brandColor;
     if (widget.provider is GoogleDriveProvider) {
-      brandColor = const Color(0xFF1EA362);
+      brandColor = KeyNestTokens.googleDrive;
     } else if (widget.provider is DropboxProvider) {
-      brandColor = const Color(0xFF0061FF);
+      brandColor = KeyNestTokens.dropbox;
     } else {
       brandColor = isDark ? KeyNestPalette.primaryDark : KeyNestPalette.primary;
     }
@@ -1275,7 +1262,7 @@ class _KeyNestCloudVaultBrowserScreenState
         ],
       ),
       body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
+          ? const Center(child: KeyNestLoader())
           : Column(
               children: [
                 // Explanatory Banner
@@ -1336,7 +1323,7 @@ class _KeyNestCloudVaultBrowserScreenState
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
                         color: KeyNestTokens.error.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                         border: Border.all(
                           color: KeyNestTokens.error.withValues(alpha: 0.3),
                         ),
@@ -1507,7 +1494,7 @@ class _KeyNestCloudVaultBrowserScreenState
                                                   color: successColor
                                                       .withValues(alpha: 0.12),
                                                   borderRadius:
-                                                      BorderRadius.circular(4),
+                                                      BorderRadius.circular(KeyNestTokens.radiusCompact),
                                                 ),
                                                 child: Text(
                                                   'Linked / Open',
@@ -1581,14 +1568,6 @@ class _KeyNestCloudVaultBrowserScreenState
                             'Import to Local',
                             style: TextStyle(fontWeight: FontWeight.bold),
                           ),
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: brandColor,
-                            side: BorderSide(color: brandColor),
-                            padding: const EdgeInsets.symmetric(vertical: 12),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                          ),
                           onPressed: hasSelection && !_isActionRunning
                               ? _importSelectedToLocal
                               : null,
@@ -1601,23 +1580,12 @@ class _KeyNestCloudVaultBrowserScreenState
                               ? const SizedBox(
                                   width: 14,
                                   height: 14,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    color: Colors.white,
-                                  ),
+                                  child: KeyNestLoader(),
                                 )
                               : const Icon(Icons.lock_open_rounded, size: 16),
                           label: const Text(
                             'Open in KeyNest',
                             style: TextStyle(fontWeight: FontWeight.bold),
-                          ),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: brandColor,
-                            foregroundColor: Colors.white,
-                            padding: const EdgeInsets.symmetric(vertical: 12),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10),
-                            ),
                           ),
                           onPressed: hasSelection && !_isActionRunning
                               ? _openSelectedInKeyNest

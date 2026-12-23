@@ -266,7 +266,7 @@ class _KeyNestHomeShellState extends State<KeyNestHomeShell>
       case 3:
         return 'Notes';
       case 4:
-        return 'Authenticator';
+        return '2FA';
       default:
         return 'Secrets';
     }

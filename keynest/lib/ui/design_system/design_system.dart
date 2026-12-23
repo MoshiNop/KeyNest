@@ -2,6 +2,7 @@ export 'action_pill.dart';
 export 'anchored_popover.dart';
 export 'animations.dart';
 export 'bottom_sheet.dart';
+export 'buttons.dart';
 export 'design_tokens.dart';
 export 'dialog.dart';
 export 'field_group.dart';

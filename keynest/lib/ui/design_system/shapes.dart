@@ -299,12 +299,12 @@ class _LoaderPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final t = animation.value;
     final radius = size.shortestSide / 2;
-    final swell = 0.09 + 0.06 * math.sin(t * 6 * math.pi);
+    final swell = 0.055 + 0.035 * math.sin(t * 6 * math.pi);
     final path = Path();
     const steps = 96;
     for (var i = 0; i <= steps; i++) {
       final angle = i / steps * 2 * math.pi;
-      final r = radius * (1 - swell + swell * math.cos(6 * angle));
+      final r = radius * (1 - swell + swell * math.cos(8 * angle));
       final at = angle + t * 2 * math.pi;
       final x = radius + math.cos(at) * r;
       final y = radius + math.sin(at) * r;

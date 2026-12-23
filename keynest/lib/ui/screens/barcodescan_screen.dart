@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:keynest/theme.dart';
+import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/utils/constants.dart';
 import 'package:keynest/utils/extension_methods.dart';
 import 'package:logging/logging.dart';
@@ -305,7 +306,7 @@ class _BarcodeScanScreenState extends State<BarcodeScanScreen>
           color: isDark ? const Color(0xFF1E212B) : Colors.white,
           elevation: 4,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
             side: BorderSide(
               color: isPermissionDenied
                   ? (isDark
@@ -403,14 +404,6 @@ class _BarcodeScanScreenState extends State<BarcodeScanScreen>
                         },
                         icon: const Icon(Icons.settings_rounded, size: 18),
                         label: const Text('Open Settings'),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: isDark
-                              ? KeyNestPalette.primaryDark
-                              : KeyNestPalette.primary,
-                          foregroundColor: isDark
-                              ? KeyNestPalette.onPrimaryDark
-                              : Colors.white,
-                        ),
                       ),
                       OutlinedButton.icon(
                         onPressed: _isStartingCamera
@@ -525,7 +518,7 @@ class _BarcodeScanScreenState extends State<BarcodeScanScreen>
                                         : KeyNestPalette.primary),
                               width: 3,
                             ),
-                            borderRadius: BorderRadius.circular(20),
+                            borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
                           ),
                         ),
                         const SizedBox(height: 16),
@@ -536,7 +529,7 @@ class _BarcodeScanScreenState extends State<BarcodeScanScreen>
                           ),
                           decoration: BoxDecoration(
                             color: Colors.black.withValues(alpha: 0.65),
-                            borderRadius: BorderRadius.circular(20),
+                            borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
                           ),
                           child: const Text(
                             'Align QR code within the frame',
@@ -565,7 +558,7 @@ class _BarcodeScanScreenState extends State<BarcodeScanScreen>
                       ),
                       decoration: BoxDecoration(
                         color: KeyNestPalette.error.withValues(alpha: 0.95),
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                         boxShadow: const [
                           BoxShadow(
                             color: Colors.black38,

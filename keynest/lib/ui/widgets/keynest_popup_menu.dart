@@ -4,6 +4,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:keynest/theme.dart';
+import 'package:keynest/ui/design_system/design_system.dart';
 
 /// A drop-in replacement for [PopupMenuButton] that does not block underlying scrolling.
 ///
@@ -506,7 +507,7 @@ class _KeyNestPopupMenuCard<T> extends StatelessWidget {
         shape ??
         theme.popupMenuTheme.shape ??
         RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
           side: BorderSide(
             color: borderColor,
             width: 1,

@@ -404,7 +404,7 @@ abstract class AppLocalizations {
   /// No description provided for @preferenceTitle.
   ///
   /// In en, this message translates to:
-  /// **'Preferences'**
+  /// **'Settings'**
   String get preferenceTitle;
 
   ///
@@ -515,7 +515,7 @@ abstract class AppLocalizations {
   /// No description provided for @menuItemPreferences.
   ///
   /// In en, this message translates to:
-  /// **'Preferences'**
+  /// **'Settings'**
   String get menuItemPreferences;
 
   /// No description provided for @menuItemOpenAnotherFile.

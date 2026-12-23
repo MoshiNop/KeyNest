@@ -921,14 +921,14 @@ class _PasswordListContentState extends State<PasswordListContent>
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard)),
         title: Row(
           children: [
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
                 color: KeyNestPalette.error.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
               ),
               child: Icon(
                 allInTrash
@@ -964,13 +964,7 @@ class _PasswordListContentState extends State<PasswordListContent>
             child: const Text('Cancel'),
           ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: KeyNestPalette.error,
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
-              ),
-            ),
+            style: keyNestDangerButton,
             onPressed: () => Navigator.of(ctx).pop(true),
             child: Text(
               allInTrash ? 'Delete Permanently' : 'Delete',
@@ -1256,7 +1250,7 @@ class _PasswordListContentState extends State<PasswordListContent>
                                       ? KeyNestPalette.primaryDark
                                       : KeyNestPalette.primary)
                                   .withValues(alpha: isDark ? 0.20 : 0.12),
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                         ),
                         child: Icon(
                           Icons.inventory_2_outlined,
@@ -1442,7 +1436,7 @@ class _PasswordListContentState extends State<PasswordListContent>
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   InkWell(
-                    borderRadius: BorderRadius.circular(4),
+                    borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                     onTap: () {
                       _isNavigatingDeeper = false;
                       KeyNestVaultScope.instance.setCurrentFolder(
@@ -1479,7 +1473,7 @@ class _PasswordListContentState extends State<PasswordListContent>
                       ),
                     ),
                     InkWell(
-                      borderRadius: BorderRadius.circular(4),
+                      borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                       onTap: () {
                         if (i < crumbs.length - 1) {
                           _isNavigatingDeeper = false;
@@ -1781,10 +1775,7 @@ class _PasswordListContentState extends State<PasswordListContent>
               child: const Text('Cancel'),
             ),
             ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: KeyNestPalette.error,
-                foregroundColor: Colors.white,
-              ),
+              style: keyNestDangerButton,
               onPressed: () => Navigator.of(ctx).pop(true),
               child: const Text('Delete Permanently'),
             ),
@@ -1834,10 +1825,7 @@ class _PasswordListContentState extends State<PasswordListContent>
             child: const Text('Cancel'),
           ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: KeyNestPalette.error,
-              foregroundColor: Colors.white,
-            ),
+            style: keyNestDangerButton,
             onPressed: () => Navigator.of(ctx).pop(true),
             child: const Text('Delete'),
           ),
@@ -1898,10 +1886,7 @@ class _PasswordListContentState extends State<PasswordListContent>
             child: const Text('Cancel'),
           ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: KeyNestPalette.error,
-              foregroundColor: Colors.white,
-            ),
+            style: keyNestDangerButton,
             onPressed: () => Navigator.of(ctx).pop(true),
             child: const Text('Empty Trash'),
           ),
@@ -2607,7 +2592,7 @@ class _PasswordListContentState extends State<PasswordListContent>
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: isDark ? KeyNestPalette.cardDark : KeyNestPalette.cardLight,
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
             border: Border.all(
               color:
                   (isDark ? KeyNestPalette.primaryDark : KeyNestPalette.primary)
@@ -2639,7 +2624,7 @@ class _PasswordListContentState extends State<PasswordListContent>
                                   ? KeyNestPalette.primaryDark
                                   : KeyNestPalette.primary)
                               .withValues(alpha: isDark ? 0.20 : 0.15),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                     ),
                     child: Icon(
                       Icons.shield_rounded,
@@ -2676,7 +2661,7 @@ class _PasswordListContentState extends State<PasswordListContent>
                                 color: KeyNestPalette.successColorFor(
                                   isDark,
                                 ).withValues(alpha: 0.15),
-                                borderRadius: BorderRadius.circular(6),
+                                borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                               ),
                               child: Text(
                                 _autofillMatchedByUrl
@@ -2718,18 +2703,6 @@ class _PasswordListContentState extends State<PasswordListContent>
                           ),
                         );
                       },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: isDark
-                            ? KeyNestPalette.primaryDark
-                            : KeyNestPalette.primary,
-                        foregroundColor: isDark
-                            ? KeyNestPalette.onPrimaryDark
-                            : Colors.white,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        padding: const EdgeInsets.symmetric(vertical: 10),
-                      ),
                       icon: Icon(
                         Icons.flash_on_rounded,
                         size: 16,
@@ -2764,15 +2737,6 @@ class _PasswordListContentState extends State<PasswordListContent>
                         );
                       }
                     },
-                    style: OutlinedButton.styleFrom(
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 10,
-                      ),
-                    ),
                     icon: const Icon(Icons.key_rounded, size: 16),
                     label: const Text(
                       'Generate',

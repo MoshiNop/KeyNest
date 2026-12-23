@@ -1533,31 +1533,11 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
             // Save Card Button
             ElevatedButton(
               onPressed: _isSaving ? null : _onSaveCard,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: isDark
-                    ? KeyNestPalette.primaryDark
-                    : KeyNestPalette.primary,
-                foregroundColor: isDark
-                    ? KeyNestPalette.onPrimaryDark
-                    : Colors.white,
-                elevation: 0,
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(
-                    KeyNestShapes.radiusButton,
-                  ),
-                ),
-              ),
               child: _isSaving
                   ? SizedBox(
                       width: 20,
                       height: 20,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        valueColor: AlwaysStoppedAnimation<Color>(
-                          isDark ? KeyNestPalette.onPrimaryDark : Colors.white,
-                        ),
-                      ),
+                      child: KeyNestLoader(),
                     )
                   : const Text(
                       'Save Card',

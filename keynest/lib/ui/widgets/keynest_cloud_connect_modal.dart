@@ -11,6 +11,7 @@ import 'package:keynest/cloud_storage/google_drive/google_drive_provider.dart';
 import 'package:keynest/cloud_storage/google_drive/sync/gdrive_auth.dart';
 import 'package:keynest/cloud_storage/webdav/webdav_provider.dart';
 import 'package:keynest/theme.dart';
+import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/ui/screens/keynest_cloud_management_screen.dart';
 import 'package:keynest/ui/screens/keynest_cloud_vault_browser_screen.dart';
 import 'package:keynest/ui/screens/select_file_screen.dart';
@@ -515,16 +516,16 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
     final String subtitle;
 
     if (isWebDav) {
-      iconColor = const Color(0xFF0082C9);
+      iconColor = KeyNestTokens.webDav;
       title = 'Connect WebDAV / Nextcloud';
       subtitle =
           'Synchronize your vault with Nextcloud, ownCloud, or custom WebDAV';
     } else if (isDropbox) {
-      iconColor = const Color(0xFF0061FF);
+      iconColor = KeyNestTokens.dropbox;
       title = 'Connect Dropbox';
       subtitle = 'Synchronize your password vault with your Dropbox account';
     } else if (isGoogle) {
-      iconColor = const Color(0xFF1EA362);
+      iconColor = KeyNestTokens.googleDrive;
       title = 'Connect Google Drive';
       subtitle = 'Store and sync password databases directly in Google Drive';
     } else {
@@ -558,7 +559,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                     height: 44,
                     decoration: BoxDecoration(
                       color: iconColor.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                     ),
                     alignment: Alignment.center,
                     child: provider.displayIcon.iconData.widget(
@@ -621,7 +622,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                           padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
                             color: KeyNestPalette.error.withValues(alpha: 0.12),
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                             border: Border.all(
                               color: KeyNestPalette.error.withValues(
                                 alpha: 0.3,
@@ -661,7 +662,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                             color: KeyNestPalette.accent.withValues(
                               alpha: 0.12,
                             ),
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                             border: Border.all(
                               color: KeyNestPalette.accent.withValues(
                                 alpha: 0.3,
@@ -742,7 +743,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                                   ? KeyNestPalette.surfaceDark
                                   : KeyNestPalette.surfaceLight,
                               border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(10),
+                                borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                                 borderSide: BorderSide.none,
                               ),
                             ),
@@ -762,7 +763,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                                   ? KeyNestPalette.surfaceDark
                                   : KeyNestPalette.surfaceLight,
                               border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(10),
+                                borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                                 borderSide: BorderSide.none,
                               ),
                             ),
@@ -798,7 +799,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                                   ? KeyNestPalette.surfaceDark
                                   : KeyNestPalette.surfaceLight,
                               border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(10),
+                                borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                                 borderSide: BorderSide.none,
                               ),
                             ),
@@ -811,25 +812,12 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                                   ? const SizedBox(
                                       width: 16,
                                       height: 16,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                        color: Colors.white,
-                                      ),
+                                      child: KeyNestLoader(),
                                     )
                                   : const Icon(Icons.check_rounded, size: 18),
                               label: const Text(
                                 'Connect & Verify WebDAV',
                                 style: TextStyle(fontWeight: FontWeight.bold),
-                              ),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: const Color(0xFF0082C9),
-                                foregroundColor: Colors.white,
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 12,
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
                               ),
                               onPressed: _isLoading ? null : _connectWebDav,
                             ),
@@ -843,13 +831,13 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                               color: isDark
                                   ? KeyNestPalette.surfaceDark
                                   : KeyNestPalette.surfaceLight,
-                              borderRadius: BorderRadius.circular(10),
+                              borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                             ),
                             child: Row(
                               children: [
                                 Expanded(
                                   child: InkWell(
-                                    borderRadius: BorderRadius.circular(8),
+                                    borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                                     onTap: () =>
                                         setState(() => _dropboxAuthMode = 0),
                                     child: AnimatedContainer(
@@ -859,9 +847,9 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                                       alignment: Alignment.center,
                                       decoration: BoxDecoration(
                                         color: _dropboxAuthMode == 0
-                                            ? const Color(0xFF0061FF)
+                                            ? KeyNestTokens.dropbox
                                             : Colors.transparent,
-                                        borderRadius: BorderRadius.circular(7),
+                                        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                                       ),
                                       child: Text(
                                         'OAuth 2.0 (Browser)',
@@ -884,7 +872,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                                 ),
                                 Expanded(
                                   child: InkWell(
-                                    borderRadius: BorderRadius.circular(8),
+                                    borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                                     onTap: () =>
                                         setState(() => _dropboxAuthMode = 1),
                                     child: AnimatedContainer(
@@ -894,9 +882,9 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                                       alignment: Alignment.center,
                                       decoration: BoxDecoration(
                                         color: _dropboxAuthMode == 1
-                                            ? const Color(0xFF0061FF)
+                                            ? KeyNestTokens.dropbox
                                             : Colors.transparent,
-                                        borderRadius: BorderRadius.circular(7),
+                                        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                                       ),
                                       child: Text(
                                         'Access Token',
@@ -931,7 +919,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                                   padding: const EdgeInsets.all(12),
                                   decoration: BoxDecoration(
                                     color: Colors.amber.withValues(alpha: 0.12),
-                                    borderRadius: BorderRadius.circular(10),
+                                    borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                                     border: Border.all(
                                       color: Colors.amber.withValues(
                                         alpha: 0.3,
@@ -968,14 +956,10 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                                 Container(
                                   padding: const EdgeInsets.all(16),
                                   decoration: BoxDecoration(
-                                    color: const Color(
-                                      0xFF0061FF,
-                                    ).withValues(alpha: 0.08),
-                                    borderRadius: BorderRadius.circular(12),
+                                    color: KeyNestTokens.dropbox.withValues(alpha: 0.08),
+                                    borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                                     border: Border.all(
-                                      color: const Color(
-                                        0xFF0061FF,
-                                      ).withValues(alpha: 0.2),
+                                      color: KeyNestTokens.dropbox.withValues(alpha: 0.2),
                                     ),
                                   ),
                                   child: Column(
@@ -986,7 +970,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                                         children: [
                                           Icon(
                                             Icons.shield_outlined,
-                                            color: Color(0xFF0061FF),
+                                            color: KeyNestTokens.dropbox,
                                             size: 20,
                                           ),
                                           SizedBox(width: 8),
@@ -1022,10 +1006,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                                                   width: 16,
                                                   height: 16,
                                                   child:
-                                                      CircularProgressIndicator(
-                                                        strokeWidth: 2,
-                                                        color: Colors.white,
-                                                      ),
+                                                      KeyNestLoader(),
                                                 )
                                               : const Icon(
                                                   Icons.open_in_browser_rounded,
@@ -1035,19 +1016,6 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                                             'Connect with Dropbox',
                                             style: TextStyle(
                                               fontWeight: FontWeight.bold,
-                                            ),
-                                          ),
-                                          style: ElevatedButton.styleFrom(
-                                            backgroundColor: const Color(
-                                              0xFF0061FF,
-                                            ),
-                                            foregroundColor: Colors.white,
-                                            padding: const EdgeInsets.symmetric(
-                                              vertical: 12,
-                                            ),
-                                            shape: RoundedRectangleBorder(
-                                              borderRadius:
-                                                  BorderRadius.circular(10),
                                             ),
                                           ),
                                           onPressed: _isLoading
@@ -1064,14 +1032,10 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                               Container(
                                 padding: const EdgeInsets.all(14),
                                 decoration: BoxDecoration(
-                                  color: const Color(
-                                    0xFF0061FF,
-                                  ).withValues(alpha: 0.08),
-                                  borderRadius: BorderRadius.circular(12),
+                                  color: KeyNestTokens.dropbox.withValues(alpha: 0.08),
+                                  borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                                   border: Border.all(
-                                    color: const Color(
-                                      0xFF0061FF,
-                                    ).withValues(alpha: 0.2),
+                                    color: KeyNestTokens.dropbox.withValues(alpha: 0.2),
                                   ),
                                 ),
                                 child: Column(
@@ -1081,7 +1045,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                                       children: [
                                         Icon(
                                           Icons.check_circle_outline_rounded,
-                                          color: Color(0xFF0061FF),
+                                          color: KeyNestTokens.dropbox,
                                           size: 18,
                                         ),
                                         SizedBox(width: 8),
@@ -1147,7 +1111,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                                       ? KeyNestPalette.surfaceDark
                                       : KeyNestPalette.surfaceLight,
                                   border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(10),
+                                    borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                                     borderSide: BorderSide.none,
                                   ),
                                 ),
@@ -1193,10 +1157,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                                       ? const SizedBox(
                                           width: 16,
                                           height: 16,
-                                          child: CircularProgressIndicator(
-                                            strokeWidth: 2,
-                                            color: Colors.white,
-                                          ),
+                                          child: KeyNestLoader(),
                                         )
                                       : const Icon(
                                           Icons.check_circle_rounded,
@@ -1206,16 +1167,6 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                                     'Complete Connection',
                                     style: TextStyle(
                                       fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: const Color(0xFF0061FF),
-                                    foregroundColor: Colors.white,
-                                    padding: const EdgeInsets.symmetric(
-                                      vertical: 12,
-                                    ),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(10),
                                     ),
                                   ),
                                   onPressed: _isLoading
@@ -1228,17 +1179,15 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                             Container(
                               padding: const EdgeInsets.all(12),
                               decoration: BoxDecoration(
-                                color: const Color(
-                                  0xFF0061FF,
-                                ).withValues(alpha: 0.08),
-                                borderRadius: BorderRadius.circular(10),
+                                color: KeyNestTokens.dropbox.withValues(alpha: 0.08),
+                                borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                               ),
                               child: const Row(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Icon(
                                     Icons.info_outline_rounded,
-                                    color: Color(0xFF0061FF),
+                                    color: KeyNestTokens.dropbox,
                                     size: 18,
                                   ),
                                   SizedBox(width: 10),
@@ -1311,7 +1260,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                                     ? KeyNestPalette.surfaceDark
                                     : KeyNestPalette.surfaceLight,
                                 border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(10),
+                                  borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                                   borderSide: BorderSide.none,
                                 ),
                               ),
@@ -1341,25 +1290,12 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                                     ? const SizedBox(
                                         width: 16,
                                         height: 16,
-                                        child: CircularProgressIndicator(
-                                          strokeWidth: 2,
-                                          color: Colors.white,
-                                        ),
+                                        child: KeyNestLoader(),
                                       )
                                     : const Icon(Icons.check_rounded, size: 18),
                                 label: const Text(
                                   'Connect with Access Token',
                                   style: TextStyle(fontWeight: FontWeight.bold),
-                                ),
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: const Color(0xFF0061FF),
-                                  foregroundColor: Colors.white,
-                                  padding: const EdgeInsets.symmetric(
-                                    vertical: 12,
-                                  ),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
                                 ),
                                 onPressed: _isLoading ? null : _connectDropbox,
                               ),
@@ -1370,14 +1306,10 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                           Container(
                             padding: const EdgeInsets.all(16),
                             decoration: BoxDecoration(
-                              color: const Color(
-                                0xFF1EA362,
-                              ).withValues(alpha: 0.08),
-                              borderRadius: BorderRadius.circular(12),
+                              color: KeyNestTokens.googleDrive.withValues(alpha: 0.08),
+                              borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                               border: Border.all(
-                                color: const Color(
-                                  0xFF1EA362,
-                                ).withValues(alpha: 0.2),
+                                color: KeyNestTokens.googleDrive.withValues(alpha: 0.2),
                               ),
                             ),
                             child: Column(
@@ -1387,7 +1319,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                                   children: [
                                     Icon(
                                       Icons.cloud_sync_rounded,
-                                      color: Color(0xFF1EA362),
+                                      color: KeyNestTokens.googleDrive,
                                       size: 20,
                                     ),
                                     SizedBox(width: 8),
@@ -1421,10 +1353,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                                         ? const SizedBox(
                                             width: 16,
                                             height: 16,
-                                            child: CircularProgressIndicator(
-                                              strokeWidth: 2,
-                                              color: Colors.white,
-                                            ),
+                                            child: KeyNestLoader(),
                                           )
                                         : const Icon(
                                             Icons.login_rounded,
@@ -1434,16 +1363,6 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                                       'Connect Google Drive',
                                       style: TextStyle(
                                         fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                    style: ElevatedButton.styleFrom(
-                                      backgroundColor: const Color(0xFF1EA362),
-                                      foregroundColor: Colors.white,
-                                      padding: const EdgeInsets.symmetric(
-                                        vertical: 12,
-                                      ),
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(10),
                                       ),
                                     ),
                                     onPressed: _isLoading
@@ -1469,21 +1388,6 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                 children: [
                   if (isConnected)
                     ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: isDark
-                            ? KeyNestPalette.primaryDark
-                            : KeyNestPalette.primary,
-                        foregroundColor: isDark
-                            ? KeyNestPalette.onPrimaryDark
-                            : Colors.white,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 24,
-                          vertical: 10,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                      ),
                       onPressed: () => Navigator.of(context).pop(true),
                       child: const Text(
                         'Done',
@@ -1557,7 +1461,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                     ? KeyNestPalette.successDark
                     : KeyNestPalette.success)
                 .withValues(alpha: isDark ? 0.20 : 0.12),
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
             border: Border.all(
               color: (isDark
                       ? KeyNestPalette.successDark
@@ -1689,7 +1593,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
 
         // Card 1: Per-vault synchronization controls
         InkWell(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
           onTap: () async {
             await Navigator.of(context).push(
               KeyNestCloudManagementScreen.route(provider),
@@ -1705,7 +1609,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
               color: isDark
                   ? KeyNestPalette.surfaceDark
                   : KeyNestPalette.surfaceLight,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
               border: Border.all(
                 color: isDark
                     ? KeyNestPalette.cardBorderDark
@@ -1718,7 +1622,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
                     color: KeyNestPalette.accent.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                   ),
                   child: const Icon(
                     Icons.sync_alt_rounded,
@@ -1759,7 +1663,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
 
         // Card 2: Browse and Import Cloud Vaults
         InkWell(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
           onTap: () => _browseVaults(provider),
           child: Container(
             padding: const EdgeInsets.all(14),
@@ -1767,7 +1671,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
               color: isDark
                   ? KeyNestPalette.surfaceDark
                   : KeyNestPalette.surfaceLight,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
               border: Border.all(
                 color: isDark
                     ? KeyNestPalette.cardBorderDark
@@ -1779,12 +1683,12 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF0061FF).withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(8),
+                    color: KeyNestTokens.dropbox.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                   ),
                   child: const Icon(
                     Icons.cloud_download_rounded,
-                    color: Color(0xFF0061FF),
+                    color: KeyNestTokens.dropbox,
                     size: 20,
                   ),
                 ),

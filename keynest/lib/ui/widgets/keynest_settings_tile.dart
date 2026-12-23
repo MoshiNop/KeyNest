@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:keynest/theme.dart';
-import 'package:keynest/ui/design_system/design_tokens.dart';
-import 'package:keynest/ui/design_system/field_group.dart';
+import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/utils/platform.dart';
 
 class KeyNestSettingsGroup extends StatelessWidget {
@@ -11,6 +10,7 @@ class KeyNestSettingsGroup extends StatelessWidget {
     this.header,
     this.headerIcon,
     this.subHeader,
+    this.hue = KeyNestHue.indigo,
     required this.children,
     this.margin = const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
   });
@@ -19,6 +19,8 @@ class KeyNestSettingsGroup extends StatelessWidget {
   /// Kept for callers; headings are text only.
   final dynamic headerIcon;
   final String? subHeader;
+  /// Color of the icons of the tiles in this group.
+  final KeyNestHue hue;
   final List<Widget> children;
   final EdgeInsetsGeometry margin;
 
@@ -43,11 +45,27 @@ class KeyNestSettingsGroup extends StatelessWidget {
                 ),
               ),
             ),
-          KeyNestFieldGroup(margin: EdgeInsets.zero, children: children),
+          _GroupHue(
+            hue: hue,
+            child: KeyNestFieldGroup(margin: EdgeInsets.zero, children: children),
+          ),
         ],
       ),
     );
   }
+}
+
+class _GroupHue extends InheritedWidget {
+  const _GroupHue({required this.hue, required super.child});
+
+  final KeyNestHue hue;
+
+  static KeyNestHue of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_GroupHue>()?.hue ??
+      KeyNestHue.indigo;
+
+  @override
+  bool updateShouldNotify(_GroupHue oldWidget) => oldWidget.hue != hue;
 }
 
 class KeyNestSettingsTile extends StatelessWidget {
@@ -81,7 +99,8 @@ class KeyNestSettingsTile extends StatelessWidget {
 
     final isDesktop = KeyNestPlatform.isDesktopOrWeb;
     final iconSize = isDesktop ? 18.0 : 21.0;
-    final effectiveColor = iconColor ?? KeyNestTokens.textSecondaryFor(isDark);
+    final hue = _GroupHue.of(context);
+    final effectiveColor = iconColor ?? hue.content(isDark);
     Widget iconWidget;
     if (icon is Widget) {
       iconWidget = icon as Widget;
@@ -104,12 +123,18 @@ class KeyNestSettingsTile extends StatelessWidget {
           ),
           child: Row(
             children: [
-              SizedBox(
-                width: 24,
-                height: 24,
-                child: Center(
-                  child: iconWidget,
+              Container(
+                width: isDesktop ? 34 : 40,
+                height: isDesktop ? 34 : 40,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color:
+                      iconBgColor ??
+                      iconColor?.withValues(alpha: 0.14) ??
+                      hue.container(isDark),
+                  borderRadius: BorderRadius.circular(isDesktop ? 11 : 13),
                 ),
+                child: iconWidget,
               ),
               const SizedBox(width: 14),
               // Title & Subtitle
@@ -143,7 +168,7 @@ class KeyNestSettingsTile extends StatelessWidget {
                               ),
                               decoration: BoxDecoration(
                                 color: KeyNestPalette.warning,
-                                borderRadius: BorderRadius.circular(12),
+                                borderRadius: BorderRadius.circular(KeyNestTokens.radiusPill),
                               ),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,

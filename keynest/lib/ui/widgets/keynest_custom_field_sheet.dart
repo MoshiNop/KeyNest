@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:kdbx/kdbx.dart';
 import 'package:keynest/theme.dart';
+import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/ui/screens/barcodescan_screen.dart';
 import 'package:keynest/ui/widgets/keynest_dispose_scope.dart';
 import 'package:keynest/utils/dialog_utils.dart';
@@ -94,7 +95,7 @@ class KeyNestCustomFieldSheet extends StatelessWidget {
         barrierDismissible: true,
         builder: (context) => Dialog(
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
           ),
           clipBehavior: Clip.antiAlias,
           insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
@@ -479,7 +480,7 @@ class KeyNestCustomFieldSheet extends StatelessWidget {
               return AlertDialog(
                 clipBehavior: Clip.antiAlias,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
                 ),
                 insetPadding: KeyNestDialogDefaults.insetPadding,
                 actionsOverflowDirection: VerticalDirection.down,
@@ -525,7 +526,7 @@ class KeyNestCustomFieldSheet extends StatelessWidget {
                             color: isDark
                                 ? KeyNestPalette.surfaceDark
                                 : KeyNestPalette.surfaceLight,
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                             border: Border.all(
                               color: isDark
                                   ? KeyNestPalette.cardBorderDark
@@ -580,7 +581,7 @@ class KeyNestCustomFieldSheet extends StatelessWidget {
                               });
                             }
                           },
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                           child: InputDecorator(
                             decoration: const InputDecoration(
                               labelText: 'Date Value',
@@ -699,14 +700,6 @@ class KeyNestCustomFieldSheet extends StatelessWidget {
                     child: const Text('Cancel'),
                   ),
                   ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: isDark
-                          ? KeyNestPalette.primaryDark
-                          : KeyNestPalette.primary,
-                      foregroundColor: isDark
-                          ? KeyNestPalette.onPrimaryDark
-                          : Colors.white,
-                    ),
                     onPressed: () {
                       final rawKeyName = nameController.text.trim();
                       final keyName = isAuth
@@ -777,7 +770,7 @@ class KeyNestCustomFieldSheet extends StatelessWidget {
       decoration: BoxDecoration(
         color: bg,
         borderRadius: isDialog
-            ? BorderRadius.circular(16)
+            ? BorderRadius.circular(KeyNestTokens.radiusCard)
             : const BorderRadius.vertical(
                 top: Radius.circular(KeyNestShapes.radiusSheet),
               ),
@@ -847,7 +840,7 @@ class KeyNestCustomFieldSheet extends StatelessWidget {
                     color: isDark
                         ? KeyNestPalette.primaryContainerDark
                         : KeyNestPalette.primaryContainerLight,
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                   ),
                   alignment: Alignment.center,
                   child: Icon(

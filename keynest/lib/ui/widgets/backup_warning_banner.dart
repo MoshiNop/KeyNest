@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:keynest/ui/design_system/design_tokens.dart';
+import 'package:keynest/ui/design_system/design_system.dart';
 
 class BackupBanner extends StatelessWidget {
   const BackupBanner(
@@ -23,21 +23,31 @@ class BackupBanner extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
     return Container(
       margin: const EdgeInsets.fromLTRB(12, 4, 12, 8),
-      padding: const EdgeInsets.fromLTRB(12, 10, 6, 4),
+      padding: const EdgeInsets.fromLTRB(16, 14, 8, 6),
       decoration: BoxDecoration(
-        color: isDark
-            ? KeyNestTokens.darkSurfaceVariant
-            : KeyNestTokens.lightBackground,
-        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
+        color: KeyNestHue.amber.container(isDark),
+        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            bannerText,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: KeyNestTokens.textPrimaryFor(isDark),
-            ),
+          Row(
+            children: [
+              Icon(
+                Icons.cloud_off_rounded,
+                size: 20,
+                color: KeyNestHue.amber.content(isDark),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  bannerText,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: KeyNestHue.amber.content(isDark),
+                  ),
+                ),
+              ),
+            ],
           ),
           OverflowBar(
             alignment: MainAxisAlignment.end,

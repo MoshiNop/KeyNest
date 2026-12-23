@@ -146,9 +146,9 @@ class _KeyNestCloudManagementScreenState
 
     final Color brandColor;
     if (widget.provider is GoogleDriveProvider) {
-      brandColor = const Color(0xFF1EA362);
+      brandColor = KeyNestTokens.googleDrive;
     } else if (widget.provider is DropboxProvider) {
-      brandColor = const Color(0xFF0061FF);
+      brandColor = KeyNestTokens.dropbox;
     } else {
       brandColor = isDark ? KeyNestPalette.primaryDark : KeyNestPalette.primary;
     }
@@ -209,7 +209,7 @@ class _KeyNestCloudManagementScreenState
                             height: 44,
                             decoration: BoxDecoration(
                               color: brandColor.withValues(alpha: 0.15),
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                             ),
                             alignment: Alignment.center,
                             child: widget.provider.displayIcon.iconData.widget(
@@ -246,7 +246,7 @@ class _KeyNestCloudManagementScreenState
                                             .withValues(
                                               alpha: isDark ? 0.22 : 0.15,
                                             ),
-                                        borderRadius: BorderRadius.circular(6),
+                                        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                                       ),
                                       child: Text(
                                         'Connected',
@@ -324,17 +324,6 @@ class _KeyNestCloudManagementScreenState
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: brandColor,
-                              side: BorderSide(color: brandColor),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 14,
-                                vertical: 8,
-                              ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                            ),
                             onPressed: () {
                               Navigator.of(context).push(
                                 KeyNestCloudVaultBrowserScreen.route(
@@ -363,7 +352,7 @@ class _KeyNestCloudManagementScreenState
                                 vertical: 8,
                               ),
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8),
+                                borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                               ),
                             ),
                             onPressed: () async {
@@ -382,10 +371,7 @@ class _KeyNestCloudManagementScreenState
                                       child: const Text('Cancel'),
                                     ),
                                     ElevatedButton(
-                                      style: ElevatedButton.styleFrom(
-                                        backgroundColor: KeyNestTokens.error,
-                                        foregroundColor: Colors.white,
-                                      ),
+                                      style: keyNestDangerButton,
                                       onPressed: () =>
                                           Navigator.of(ctx).pop(true),
                                       child: const Text('Disconnect'),
@@ -418,10 +404,7 @@ class _KeyNestCloudManagementScreenState
                           ? const SizedBox(
                               width: 14,
                               height: 14,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: Colors.white,
-                              ),
+                              child: KeyNestLoader(),
                             )
                           : const Icon(Icons.sync_rounded, size: 16),
                       label: Text(
@@ -429,17 +412,6 @@ class _KeyNestCloudManagementScreenState
                         style: const TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: brandColor,
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 10,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
                         ),
                       ),
                       onPressed: _isSyncing ? null : _handleSyncSelected,
@@ -517,7 +489,7 @@ class _KeyNestCloudManagementScreenState
                                     ? KeyNestPalette.successDark
                                     : KeyNestPalette.success)
                                 .withValues(alpha: isDark ? 0.20 : 0.12),
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                       border: Border.all(
                         color:
                             _syncSummaryMessage!.contains('fail') ||
@@ -556,7 +528,7 @@ class _KeyNestCloudManagementScreenState
                       color: isDark
                           ? KeyNestPalette.surfaceDark
                           : KeyNestPalette.surfaceLight,
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                     ),
                     child: Column(
                       children: [
@@ -644,7 +616,7 @@ class _KeyNestCloudManagementScreenState
             SizedBox(
               width: 12,
               height: 12,
-              child: CircularProgressIndicator(strokeWidth: 1.5),
+              child: KeyNestLoader(),
             ),
             SizedBox(width: 4),
             Text(
@@ -779,7 +751,7 @@ class _KeyNestCloudManagementScreenState
                         ),
                         decoration: BoxDecoration(
                           color: brandColor.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(4),
+                          borderRadius: BorderRadius.circular(KeyNestTokens.radiusPill),
                         ),
                         child: Text(
                           'Cloud Vault',

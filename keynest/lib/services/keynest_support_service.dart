@@ -7,6 +7,7 @@ import 'package:flutter_email_sender/flutter_email_sender.dart';
 import 'package:keynest/bloc/analytics.dart';
 import 'package:keynest/env/_base.dart';
 import 'package:keynest/theme.dart';
+import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/ui/screens/about.dart';
 import 'package:keynest/utils/logging_utils.dart';
 import 'package:keynest/utils/path_utils.dart';
@@ -128,7 +129,7 @@ class KeyNestSupportService {
     await showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard)),
         title: Row(
           children: [
             Icon(
@@ -153,7 +154,7 @@ class KeyNestSupportService {
               decoration: BoxDecoration(
                 color: (isDark ? KeyNestPalette.cardDark : KeyNestPalette.cardLight)
                     .withValues(alpha: 0.9),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                 border: Border.all(
                   color: isDark
                       ? Colors.white.withValues(alpha: 0.1)
@@ -201,12 +202,6 @@ class KeyNestSupportService {
           ElevatedButton.icon(
             icon: const Icon(Icons.copy_rounded, size: 18),
             label: const Text('Copy Address'),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: isDark
-                  ? KeyNestPalette.primaryDark
-                  : KeyNestPalette.primary,
-              foregroundColor: isDark ? KeyNestPalette.onPrimaryDark : Colors.white,
-            ),
             onPressed: () {
               Clipboard.setData(const ClipboardData(text: supportEmail));
               Navigator.of(ctx).pop();
@@ -434,7 +429,7 @@ class KeyNestSupportService {
     await showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard)),
         title: Row(
           children: [
             Icon(
@@ -474,7 +469,7 @@ class KeyNestSupportService {
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
                   color: (isDark ? Colors.black26 : Colors.grey.shade100),
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                   border: Border.all(
                     color: isDark ? Colors.white12 : Colors.black12,
                   ),
@@ -515,12 +510,6 @@ class KeyNestSupportService {
           ElevatedButton.icon(
             icon: const Icon(Icons.mail_outline_rounded, size: 16),
             label: const Text('Send via Email'),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: isDark
-                  ? KeyNestPalette.primaryDark
-                  : KeyNestPalette.primary,
-              foregroundColor: isDark ? KeyNestPalette.onPrimaryDark : Colors.white,
-            ),
             onPressed: () async {
               Navigator.of(ctx).pop();
               final mailUri = Uri(

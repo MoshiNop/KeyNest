@@ -6,6 +6,7 @@ import 'package:keynest/bloc/kdbx_bloc.dart';
 import 'package:keynest/services/keynest_import_export_service.dart';
 import 'package:keynest/services/keynest_preferences_service.dart';
 import 'package:keynest/theme.dart';
+import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/ui/screens/master_password_change.dart';
 import 'package:keynest/ui/widgets/keynest_key_file_creation_section.dart';
 import 'package:keynest/utils/item_type_helper.dart';
@@ -69,7 +70,7 @@ class KeyNestExportOptionsSheet extends StatefulWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 520, maxHeight: 640),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
               child: KeyNestExportOptionsSheet(
                 kdbxBloc: kdbxBloc,
                 format: format,
@@ -473,7 +474,7 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
                           color: KeyNestPalette.error.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                           border: Border.all(
                             color: KeyNestPalette.error.withValues(alpha: 0.3),
                           ),
@@ -512,7 +513,7 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
                         padding: const EdgeInsets.only(bottom: 6),
                         child: InkWell(
                           onTap: () => _onVaultChanged(null),
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                           child: Container(
                             padding: const EdgeInsets.symmetric(
                               horizontal: 14,
@@ -527,7 +528,7 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
                                   : (isDark
                                         ? KeyNestPalette.surfaceContainerDark
                                         : KeyNestPalette.surfaceContainerLight),
-                              borderRadius: BorderRadius.circular(10),
+                              borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                               border: Border.all(
                                 color: _selectedFile == null
                                     ? (isDark
@@ -583,7 +584,7 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
                           padding: const EdgeInsets.only(bottom: 6),
                           child: InkWell(
                             onTap: () => _onVaultChanged(f),
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                             child: Container(
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 14,
@@ -601,7 +602,7 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
                                           ? KeyNestPalette.surfaceContainerDark
                                           : KeyNestPalette
                                                 .surfaceContainerLight),
-                                borderRadius: BorderRadius.circular(10),
+                                borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                                 border: Border.all(
                                   color: isSelected
                                       ? (isDark
@@ -696,7 +697,7 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
                           color: isDark
                               ? KeyNestPalette.surfaceContainerDark
                               : KeyNestPalette.surfaceContainerLight,
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                         ),
                         child: DropdownButtonHideUnderline(
                           child: DropdownButton<KdbxGroup>(
@@ -796,7 +797,7 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
                               ? KeyNestPalette.surfaceContainerDark
                               : KeyNestPalette.surfaceContainerLight,
                           border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                             borderSide: BorderSide.none,
                           ),
                         ),
@@ -810,7 +811,7 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
                           color: isDark
                               ? KeyNestPalette.surfaceContainerDark
                               : KeyNestPalette.surfaceContainerLight,
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                         ),
                         child: filteredEntries.isEmpty
                             ? const Center(
@@ -863,7 +864,7 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
                                       width: 2.0,
                                     ),
                                     shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(4),
+                                      borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                                     ),
                                     title: Text(
                                       title,
@@ -910,7 +911,7 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
                         decoration: BoxDecoration(
                           color: KeyNestPalette.warningColorFor(isDark)
                               .withValues(alpha: isDark ? 0.18 : 0.12),
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                           border: Border.all(
                             color: KeyNestPalette.warningColorFor(isDark)
                                 .withValues(alpha: isDark ? 0.45 : 0.35),
@@ -996,7 +997,7 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
                                 ? KeyNestPalette.surfaceContainerDark
                                 : KeyNestPalette.surfaceContainerLight,
                             border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(10),
+                              borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                               borderSide: BorderSide.none,
                             ),
                           ),
@@ -1051,7 +1052,7 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
                               ? KeyNestPalette.surfaceContainerDark
                               : KeyNestPalette.surfaceContainerLight,
                           border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                             borderSide: BorderSide.none,
                           ),
                         ),
@@ -1088,7 +1089,7 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
                               ? KeyNestPalette.surfaceContainerDark
                               : KeyNestPalette.surfaceContainerLight,
                           border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                             borderSide: BorderSide.none,
                           ),
                         ),
@@ -1101,7 +1102,7 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
                           color: isDark
                               ? KeyNestPalette.surfaceContainerDark
                               : KeyNestPalette.surfaceContainerLight,
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                         ),
                         child: KeyNestKeyFileCreationSection(
                           controller: _keyFileController,
@@ -1131,12 +1132,6 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
                     Expanded(
                       child: OutlinedButton(
                         onPressed: () => Navigator.of(context).pop(),
-                        style: OutlinedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                        ),
                         child: const Text('Cancel'),
                       ),
                     ),
@@ -1161,7 +1156,7 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
                                     : Colors.white),
                           padding: const EdgeInsets.symmetric(vertical: 14),
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                           ),
                         ),
                         child: Text(
@@ -1216,7 +1211,7 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
 
     return InkWell(
       onTap: () => setState(() => _scope = scope),
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
         decoration: BoxDecoration(
@@ -1226,7 +1221,7 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
               : (isDark
                     ? KeyNestPalette.surfaceContainerDark
                     : KeyNestPalette.surfaceContainerLight),
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
           border: Border.all(
             color: isSelected
                 ? (isDark ? KeyNestPalette.primaryDark : KeyNestPalette.primary)

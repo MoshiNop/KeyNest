@@ -1512,9 +1512,9 @@ class _ToolbarTextButton extends StatelessWidget {
       message: tooltip,
       child: Material(
         color: isActive ? KeyNestTokens.selection(isDark) : Colors.transparent,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
         child: InkWell(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
           onTap: onTap,
           child: Container(
             height: 34,

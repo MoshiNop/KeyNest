@@ -439,7 +439,7 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
               final isDark = Theme.of(dialogCtx).brightness == Brightness.dark;
               return AlertDialog(
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
                 ),
                 title: Text(
                   title,
@@ -479,7 +479,7 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
                           color: isDark
                               ? KeyNestPalette.surfaceDark
                               : Colors.grey.shade100,
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                           border: Border.all(
                             color: isDark
                                 ? Colors.white12
@@ -629,17 +629,6 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
                     child: const Text('Cancel'),
                   ),
                   ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: isDark
-                          ? KeyNestPalette.primaryDark
-                          : KeyNestPalette.primary,
-                      foregroundColor: isDark
-                          ? KeyNestPalette.onPrimaryDark
-                          : Colors.white,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
                     onPressed: () {
                       if (controller.text.isEmpty && selectedKeyBytes == null) {
                         return;
@@ -687,7 +676,7 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
                     : KeyNestPalette.success),
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
           ),
         ),
       );
@@ -809,7 +798,7 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    CircularProgressIndicator(color: accentColor),
+                    KeyNestLoader(),
                     const SizedBox(height: 16),
                     Text(
                       _statusMessage ?? 'Processing...',
@@ -843,7 +832,11 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
       padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
       child: Row(
         children: [
-          Icon(icon, color: iconColor, size: 20),
+          KeyNestCompactIconTile(
+            icon: icon,
+            tint: iconColor,
+            containerColor: iconColor.withValues(alpha: 0.14),
+          ),
           const SizedBox(width: 14),
           Expanded(
             child: Column(

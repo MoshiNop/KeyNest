@@ -159,6 +159,11 @@ class KeyNestTokens {
   static const Color hoverDark = Color(0x0FFFFFFF);
   static const Color favorite = Color(0xFFE0A100);
 
+  /// Brand colors, only for the icon of the service itself.
+  static const Color googleDrive = Color(0xFF1EA362);
+  static const Color dropbox = Color(0xFF2F7BFF);
+  static const Color webDav = Color(0xFF1290D9);
+
   static Color sidebar(bool isDark) => isDark ? sidebarDark : sidebarLight;
   static Color listPane(bool isDark) => isDark ? listPaneDark : listPaneLight;
   static Color hover(bool isDark) => isDark ? hoverDark : hoverLight;

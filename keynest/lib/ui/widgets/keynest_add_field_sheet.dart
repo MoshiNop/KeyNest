@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:kdbx/kdbx.dart';
 import 'package:keynest/theme.dart';
+import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/ui/design_system/design_tokens.dart';
 import 'package:keynest/ui/widgets/keynest_custom_field_sheet.dart';
 import 'package:keynest/ui/widgets/keynest_dispose_scope.dart';
@@ -58,7 +59,7 @@ class KeyNestAddFieldSheet extends StatelessWidget {
         barrierDismissible: true,
         builder: (context) => Dialog(
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
           ),
           clipBehavior: Clip.antiAlias,
           insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
@@ -224,7 +225,7 @@ class KeyNestAddFieldSheet extends StatelessWidget {
       decoration: BoxDecoration(
         color: bg,
         borderRadius: isDialog
-            ? BorderRadius.circular(16)
+            ? BorderRadius.circular(KeyNestTokens.radiusCard)
             : const BorderRadius.vertical(
                 top: Radius.circular(KeyNestShapes.radiusSheet),
               ),
@@ -270,7 +271,7 @@ class KeyNestAddFieldSheet extends StatelessWidget {
                                   ? KeyNestPalette.primaryDark
                                   : KeyNestPalette.primary)
                               .withValues(alpha: isDark ? 0.20 : 0.12),
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                     ),
                     child: Icon(
                       Icons.playlist_add_rounded,
@@ -447,7 +448,7 @@ class KeyNestAddFieldSheet extends StatelessWidget {
                         ? KeyNestPalette.surfaceDark
                         : KeyNestPalette.surfaceLight,
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                       borderSide: BorderSide.none,
                     ),
                   ),
@@ -466,20 +467,6 @@ class KeyNestAddFieldSheet extends StatelessWidget {
                     child: const Text('Cancel'),
                   ),
                   ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: isDark
-                          ? KeyNestPalette.primaryDark
-                          : KeyNestPalette.primary,
-                      foregroundColor: isDark
-                          ? KeyNestPalette.onPrimaryDark
-                          : Colors.white,
-                      disabledBackgroundColor: isDark
-                          ? Colors.white12
-                          : Colors.black12,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                    ),
                     onPressed: isValid
                         ? () =>
                               Navigator.of(dialogCtx).pop(controller.text.trim())
@@ -551,7 +538,7 @@ class KeyNestAddFieldSheet extends StatelessWidget {
                               ? KeyNestPalette.surfaceDark
                               : KeyNestPalette.surfaceLight,
                           border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                             borderSide: BorderSide.none,
                           ),
                         ),
@@ -567,7 +554,7 @@ class KeyNestAddFieldSheet extends StatelessWidget {
                           color: isDark
                               ? KeyNestPalette.surfaceDark
                               : KeyNestPalette.surfaceLight,
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                           border: Border.all(
                             color: isDark
                                 ? KeyNestPalette.cardBorderDark
@@ -612,20 +599,6 @@ class KeyNestAddFieldSheet extends StatelessWidget {
                     child: const Text('Cancel'),
                   ),
                   ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: isDark
-                          ? KeyNestPalette.primaryDark
-                          : KeyNestPalette.primary,
-                      foregroundColor: isDark
-                          ? KeyNestPalette.onPrimaryDark
-                          : Colors.white,
-                      disabledBackgroundColor: isDark
-                          ? Colors.white12
-                          : Colors.black12,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                    ),
                     onPressed: isValid
                         ? () => Navigator.of(dialogCtx).pop(
                             (controller.text.trim(), isTrue),
@@ -700,7 +673,7 @@ class KeyNestAddFieldSheet extends StatelessWidget {
                               ? KeyNestPalette.surfaceDark
                               : KeyNestPalette.surfaceLight,
                           border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                             borderSide: BorderSide(
                               color: isDark
                                   ? KeyNestPalette.entryBorderDark
@@ -728,7 +701,7 @@ class KeyNestAddFieldSheet extends StatelessWidget {
                             });
                           }
                         },
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                         child: InputDecorator(
                           decoration: InputDecoration(
                             labelText: 'Select Date',
@@ -737,7 +710,7 @@ class KeyNestAddFieldSheet extends StatelessWidget {
                                 ? KeyNestPalette.surfaceDark
                                 : KeyNestPalette.surfaceLight,
                             border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(10),
+                              borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                             ),
                             suffixIcon: const Icon(
                               Icons.calendar_today_rounded,
@@ -765,17 +738,6 @@ class KeyNestAddFieldSheet extends StatelessWidget {
                     child: const Text('Cancel'),
                   ),
                   ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: isDark
-                          ? KeyNestPalette.primaryDark
-                          : KeyNestPalette.primary,
-                      foregroundColor: isDark
-                          ? KeyNestPalette.onPrimaryDark
-                          : Colors.white,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                    ),
                     onPressed: isValid
                         ? () => Navigator.of(dialogCtx).pop(
                             (controller.text.trim(), dateController.text.trim()),

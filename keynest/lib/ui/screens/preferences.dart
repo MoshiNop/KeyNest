@@ -230,7 +230,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
                                       ? KeyNestPalette.primaryDark
                                       : KeyNestPalette.primary)
                                   .withValues(alpha: isDark ? 0.20 : 0.15),
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                         ),
                         alignment: Alignment.center,
                         child: Icon(
@@ -286,18 +286,6 @@ class _PreferencesBodyState extends State<PreferencesBody>
                       const SizedBox(width: 8),
                       if (_autofillStatus == AutofillServiceStatus.enabled)
                         OutlinedButton.icon(
-                          style: OutlinedButton.styleFrom(
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(16),
-                            ),
-                            side: BorderSide(
-                              color:
-                                  (isDark
-                                          ? KeyNestTokens.primaryAccent
-                                          : KeyNestPalette.primary)
-                                      .withValues(alpha: 0.5),
-                            ),
-                          ),
                           icon: Icon(
                             Icons.check_circle_rounded,
                             color: isDark
@@ -336,21 +324,6 @@ class _PreferencesBodyState extends State<PreferencesBody>
                       else if (_autofillStatus ==
                           AutofillServiceStatus.disabled)
                         ElevatedButton.icon(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: isDark
-                                ? KeyNestPalette.primaryDark
-                                : KeyNestPalette.primary,
-                            foregroundColor: isDark
-                                ? KeyNestPalette.onPrimaryDark
-                                : Colors.white,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(16),
-                            ),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 18,
-                              vertical: 10,
-                            ),
-                          ),
                           icon: const Icon(Icons.touch_app_rounded, size: 18),
                           label: const Text(
                             'Turn on Autofill',
@@ -517,6 +490,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
         // Vault & Storage Settings
         KeyNestSettingsGroup(
           header: 'Vault & Storage',
+          hue: KeyNestHue.teal,
           headerIcon: Icons.folder_open_outlined,
           children: [
             KeyNestSettingsTile(
@@ -534,6 +508,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
         // Dedicated Vault Merge Settings
         KeyNestSettingsGroup(
           header: 'Vault Merge',
+          hue: KeyNestHue.teal,
           headerIcon: Icons.merge_type_rounded,
           children: [
             KeyNestSettingsTile(
@@ -551,6 +526,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
         // Cloud Storage Services
         KeyNestSettingsGroup(
           header: 'Your Own Cloud',
+          hue: KeyNestHue.green,
           headerIcon: Icons.cloud_outlined,
           children: [
             _buildCloudProviderTile(
@@ -624,28 +600,14 @@ class _PreferencesBodyState extends State<PreferencesBody>
                   ? SizedBox(
                       width: 20,
                       height: 20,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        valueColor: AlwaysStoppedAnimation<Color>(
-                          isDark
-                              ? KeyNestPalette.primaryDark
-                              : KeyNestPalette.primary,
-                        ),
-                      ),
+                      child: KeyNestLoader(),
                     )
                   : Icons.sync_rounded,
               trailing: _isSyncingVaults
                   ? SizedBox(
                       width: 18,
                       height: 18,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        valueColor: AlwaysStoppedAnimation<Color>(
-                          isDark
-                              ? KeyNestPalette.primaryDark
-                              : KeyNestPalette.primary,
-                        ),
-                      ),
+                      child: KeyNestLoader(),
                     )
                   : null,
               onTap: _isSyncingVaults ? null : _syncOpenVaults,
@@ -656,6 +618,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
         // Security & Auto-Lock Settings
         KeyNestSettingsGroup(
           header: 'Security & Auto-Lock',
+          hue: KeyNestHue.indigo,
           headerIcon: Icons.lock_clock_outlined,
           children: [
             Builder(
@@ -682,6 +645,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
         // Data Management
         KeyNestSettingsGroup(
           header: 'Data',
+          hue: KeyNestHue.amber,
           headerIcon: Icons.dns_outlined,
           children: [
             KeyNestSettingsTile(
@@ -736,6 +700,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
         // Tools
         KeyNestSettingsGroup(
           header: 'Tools',
+          hue: KeyNestHue.coral,
           headerIcon: Icons.build_circle_outlined,
           children: [
             KeyNestSettingsTile(
@@ -774,6 +739,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
         // Appearance Settings
         KeyNestSettingsGroup(
           header: 'Appearance',
+          hue: KeyNestHue.orchid,
           headerIcon: Icons.palette_outlined,
           children: [
             KeyNestSettingsTile(
@@ -855,6 +821,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
         // About KeyNest
         KeyNestSettingsGroup(
           header: 'About',
+          hue: KeyNestHue.neutral,
           headerIcon: Icons.info_outline_rounded,
           children: [
             KeyNestSettingsTile(
@@ -928,12 +895,12 @@ class _PreferencesBodyState extends State<PreferencesBody>
                           width: 32,
                           height: 32,
                           decoration: BoxDecoration(
-                            color: const Color(0xFFF59E0B).withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(8),
+                            color: KeyNestPalette.warningColorFor(isDark).withValues(alpha: 0.15),
+                            borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.timer_outlined,
-                            color: Color(0xFFF59E0B),
+                            color: KeyNestPalette.warningColorFor(isDark),
                             size: 18,
                           ),
                         ),
@@ -1082,11 +1049,11 @@ class _PreferencesBodyState extends State<PreferencesBody>
                               color: const Color(
                                 0xFFF59E0B,
                               ).withValues(alpha: 0.15),
-                              borderRadius: BorderRadius.circular(10),
+                              borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                             ),
-                            child: const Icon(
+                            child: Icon(
                               Icons.timer_outlined,
-                              color: Color(0xFFF59E0B),
+                              color: KeyNestPalette.warningColorFor(isDark),
                               size: 20,
                             ),
                           ),
@@ -1220,12 +1187,12 @@ class _PreferencesBodyState extends State<PreferencesBody>
                           width: 32,
                           height: 32,
                           decoration: BoxDecoration(
-                            color: const Color(0xFF10B981).withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(8),
+                            color: KeyNestPalette.successColorFor(isDark).withValues(alpha: 0.15),
+                            borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.content_paste_off_rounded,
-                            color: Color(0xFF10B981),
+                            color: KeyNestPalette.successColorFor(isDark),
                             size: 18,
                           ),
                         ),
@@ -1374,11 +1341,11 @@ class _PreferencesBodyState extends State<PreferencesBody>
                               color: const Color(
                                 0xFF10B981,
                               ).withValues(alpha: 0.15),
-                              borderRadius: BorderRadius.circular(10),
+                              borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                             ),
-                            child: const Icon(
+                            child: Icon(
                               Icons.content_paste_off_rounded,
-                              color: Color(0xFF10B981),
+                              color: KeyNestPalette.successColorFor(isDark),
                               size: 20,
                             ),
                           ),
@@ -1518,7 +1485,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
                         ? KeyNestPalette.successDark
                         : KeyNestPalette.success)
                     .withValues(alpha: isDark ? 0.20 : 0.15),
-                borderRadius: BorderRadius.circular(6),
+                borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -1664,36 +1631,17 @@ class _PreferencesBodyState extends State<PreferencesBody>
           ? const SizedBox(
               width: 20,
               height: 20,
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
-                valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF1EA362)),
-              ),
+              child: KeyNestLoader(),
             )
           : Icons.cloud_sync_rounded,
-      iconColor: const Color(0xFF1EA362),
+      iconColor: KeyNestTokens.googleDrive,
       trailing: _isSyncingGoogleDrive
           ? const SizedBox(
               width: 18,
               height: 18,
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
-                valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF1EA362)),
-              ),
+              child: KeyNestLoader(),
             )
           : ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF1EA362),
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 6,
-                ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                minimumSize: Size.zero,
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              ),
               onPressed: () => _syncGoogleDrive(google),
               child: const Text(
                 'Sync Now',
@@ -1709,7 +1657,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
       title: 'Restore from Google Drive Backup',
       subtitle: 'View and restore from the last 5 automatic pre-sync backups',
       icon: Icons.history_rounded,
-      iconColor: const Color(0xFF1EA362),
+      iconColor: KeyNestTokens.googleDrive,
       onTap: () => _showGoogleDriveBackupsSheet(context, google),
     );
   }
@@ -1957,36 +1905,17 @@ class _PreferencesBodyState extends State<PreferencesBody>
           ? const SizedBox(
               width: 20,
               height: 20,
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
-                valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF0061FF)),
-              ),
+              child: KeyNestLoader(),
             )
           : Icons.cloud_sync_rounded,
-      iconColor: const Color(0xFF0061FF),
+      iconColor: KeyNestTokens.dropbox,
       trailing: _isSyncingDropbox
           ? const SizedBox(
               width: 18,
               height: 18,
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
-                valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF0061FF)),
-              ),
+              child: KeyNestLoader(),
             )
           : ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF0061FF),
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 6,
-                ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                minimumSize: Size.zero,
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              ),
               onPressed: () => _syncDropbox(dropbox),
               child: const Text(
                 'Sync Now',
@@ -2002,7 +1931,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
       title: 'Restore from Dropbox Backup',
       subtitle: 'View and restore from the last 5 automatic pre-sync backups',
       icon: Icons.history_rounded,
-      iconColor: const Color(0xFF0061FF),
+      iconColor: KeyNestTokens.dropbox,
       onTap: () => _showDropboxBackupsSheet(context, dropbox),
     );
   }
@@ -2272,7 +2201,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
                                   ? KeyNestPalette.primaryDark
                                   : KeyNestPalette.primary)
                               .withValues(alpha: isDark ? 0.20 : 0.15),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                     ),
                     child: Icon(
                       Icons.troubleshoot_rounded,
@@ -2380,18 +2309,6 @@ class _PreferencesBodyState extends State<PreferencesBody>
                   },
                   icon: const Icon(Icons.settings_rounded, size: 18),
                   label: const Text('Open System Autofill Settings'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: isDark
-                        ? KeyNestPalette.primaryDark
-                        : KeyNestPalette.primary,
-                    foregroundColor: isDark
-                        ? KeyNestPalette.onPrimaryDark
-                        : Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                  ),
                 ),
               ),
             ],

@@ -892,12 +892,6 @@ class _MasterPasswordChangeScreenState
                               onPressed: _pickNewKeyFile,
                               icon: const Icon(Icons.add, size: 16),
                               label: const Text('Add Key File'),
-                              style: OutlinedButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 12,
-                                  vertical: 8,
-                                ),
-                              ),
                             ),
                           ],
                         ),
@@ -959,12 +953,7 @@ class _MasterPasswordChangeScreenState
                       ? SizedBox(
                           height: 20,
                           width: 20,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2.5,
-                            valueColor: AlwaysStoppedAnimation<Color>(
-                              isDark ? KeyNestPalette.onPrimaryDark : Colors.white,
-                            ),
-                          ),
+                          child: KeyNestLoader(),
                         )
                       : const Text('Update Master Password'),
                 ),
@@ -1012,7 +1001,7 @@ class _MasterPasswordChangeScreenState
                             ? KeyNestPalette.primaryDark
                             : KeyNestPalette.primary)
                         .withValues(alpha: isDark ? 0.20 : 0.15),
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
               ),
               child: Icon(
                 Icons.folder_special_rounded,
@@ -1052,7 +1041,7 @@ class _MasterPasswordChangeScreenState
                 color: KeyNestPalette.successColorFor(
                   isDark,
                 ).withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(KeyNestTokens.radiusPill),
               ),
               child: Text(
                 'Active',
@@ -1102,7 +1091,7 @@ class _MasterPasswordChangeScreenState
                                   ? KeyNestPalette.primaryDark
                                   : KeyNestPalette.primary)
                               .withValues(alpha: isDark ? 0.20 : 0.15),
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                     ),
                     child: Icon(
                       Icons.folder_special_rounded,
@@ -1207,21 +1196,6 @@ class _MasterPasswordChangeScreenState
                 style: TextStyle(
                   color: isDark ? KeyNestPalette.onPrimaryDark : Colors.white,
                   fontWeight: FontWeight.bold,
-                ),
-              ),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: isDark
-                    ? KeyNestPalette.primaryDark
-                    : KeyNestPalette.primary,
-                foregroundColor: isDark
-                    ? KeyNestPalette.onPrimaryDark
-                    : Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
-                ),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 24,
-                  vertical: 12,
                 ),
               ),
             ),

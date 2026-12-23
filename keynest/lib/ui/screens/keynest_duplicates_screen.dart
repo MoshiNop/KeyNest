@@ -121,7 +121,7 @@ class _KeyNestDuplicatesScreenState extends State<KeyNestDuplicatesScreen> {
                     : KeyNestPalette.success),
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
           ),
         ),
       );
@@ -464,7 +464,7 @@ class _KeyNestDuplicatesScreenState extends State<KeyNestDuplicatesScreen> {
                                   ? KeyNestPalette.primaryDark
                                   : KeyNestPalette.primary)
                               .withValues(alpha: isDark ? 0.20 : 0.12),
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                     ),
                     child: Text(
                       '${selectedEntries.length} selected',
@@ -484,14 +484,7 @@ class _KeyNestDuplicatesScreenState extends State<KeyNestDuplicatesScreen> {
                   ),
                   const Spacer(),
                   FilledButton.icon(
-                    style: FilledButton.styleFrom(
-                      backgroundColor: KeyNestPalette.error,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 12,
-                      ),
-                    ),
+                    style: keyNestDangerButton,
                     icon: const Icon(Icons.delete_outline_rounded, size: 18),
                     label: Text('Delete Selected (${selectedEntries.length})'),
                     onPressed: () => _deleteDuplicatesBatch(
@@ -507,22 +500,14 @@ class _KeyNestDuplicatesScreenState extends State<KeyNestDuplicatesScreen> {
           : null,
       body: _isLoading
           ? Center(
-              child: CircularProgressIndicator(
-                color: isDark
-                    ? KeyNestPalette.primaryDark
-                    : KeyNestPalette.primary,
-              ),
+              child: KeyNestLoader(),
             )
           : _isScanning && _clusters.isEmpty
           ? Center(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  CircularProgressIndicator(
-                    color: isDark
-                        ? KeyNestPalette.primaryDark
-                        : KeyNestPalette.primary,
-                  ),
+                  KeyNestLoader(),
                   const SizedBox(height: 16),
                   Text(
                     _scanProgress > 0
@@ -564,7 +549,7 @@ class _KeyNestDuplicatesScreenState extends State<KeyNestDuplicatesScreen> {
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
                           color: KeyNestPalette.warning.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
                           border: Border.all(
                             color: KeyNestPalette.warning.withValues(
                               alpha: 0.3,
@@ -616,14 +601,7 @@ class _KeyNestDuplicatesScreenState extends State<KeyNestDuplicatesScreen> {
                               runSpacing: 8,
                               children: [
                                 FilledButton.icon(
-                                  style: FilledButton.styleFrom(
-                                    backgroundColor: KeyNestPalette.error,
-                                    foregroundColor: Colors.white,
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 14,
-                                      vertical: 10,
-                                    ),
-                                  ),
+                                  style: keyNestDangerButton,
                                   icon: const Icon(
                                     Icons.delete_sweep_rounded,
                                     size: 18,
@@ -732,7 +710,7 @@ class _KeyNestDuplicatesScreenState extends State<KeyNestDuplicatesScreen> {
                         ),
                         decoration: BoxDecoration(
                           color: KeyNestPalette.warning.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(KeyNestTokens.radiusPill),
                         ),
                         child: Text(
                           cluster.reason,
@@ -796,7 +774,7 @@ class _KeyNestDuplicatesScreenState extends State<KeyNestDuplicatesScreen> {
                         ),
                         decoration: BoxDecoration(
                           color: KeyNestPalette.warning.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(KeyNestTokens.radiusPill),
                         ),
                         child: Text(
                           cluster.reason,
@@ -851,7 +829,7 @@ class _KeyNestDuplicatesScreenState extends State<KeyNestDuplicatesScreen> {
                 color: isDark
                     ? KeyNestPalette.surfaceContainerDark
                     : KeyNestPalette.bgLight,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                 border: Border.all(
                   color: isDark
                       ? KeyNestPalette.entryBorderDark
@@ -899,7 +877,7 @@ class _KeyNestDuplicatesScreenState extends State<KeyNestDuplicatesScreen> {
                                         .withValues(
                                           alpha: isDark ? 0.20 : 0.12,
                                         ),
-                                borderRadius: BorderRadius.circular(4),
+                                borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                               ),
                               child: Text(
                                 'Primary (Kept)',
@@ -970,7 +948,7 @@ class _KeyNestDuplicatesScreenState extends State<KeyNestDuplicatesScreen> {
                                 : KeyNestPalette.primary)
                             .withValues(alpha: isDark ? 0.20 : 0.08)
                       : (isDark ? KeyNestPalette.surfaceDark : Colors.white),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                   border: Border.all(
                     color: isSelected
                         ? (isDark
@@ -989,7 +967,7 @@ class _KeyNestDuplicatesScreenState extends State<KeyNestDuplicatesScreen> {
                           ? KeyNestPalette.primaryDark
                           : KeyNestPalette.primary,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(4),
+                        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                       ),
                       onChanged: (checked) {
                         setState(() {

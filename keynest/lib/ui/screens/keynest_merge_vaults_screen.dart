@@ -91,11 +91,7 @@ class _KeyNestMergeVaultsScreenState extends State<KeyNestMergeVaultsScreen> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  CircularProgressIndicator(
-                    color: isDark
-                        ? KeyNestPalette.primaryDark
-                        : KeyNestPalette.primary,
-                  ),
+                  KeyNestLoader(),
                   SizedBox(height: 16),
                   Text(
                     'Merging vaults...',
@@ -631,14 +627,6 @@ class _KeyNestMergeVaultsScreenState extends State<KeyNestMergeVaultsScreen> {
               child: const Text('Cancel'),
             ),
             ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: isDarkDialog
-                    ? KeyNestPalette.primaryDark
-                    : KeyNestPalette.primary,
-                foregroundColor: isDarkDialog
-                    ? KeyNestPalette.onPrimaryDark
-                    : Colors.white,
-              ),
               onPressed: () => Navigator.of(ctx).pop(true),
               child: Text(
                 'Merge Now',

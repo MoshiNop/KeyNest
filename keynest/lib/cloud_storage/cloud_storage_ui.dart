@@ -8,6 +8,7 @@ import 'package:keynest/cloud_storage/cloud_storage_provider.dart';
 import 'package:keynest/cloud_storage/cloud_storage_ui_auth.dart';
 import 'package:keynest/env/_base.dart';
 import 'package:keynest/l10n-generated/app_localizations.dart';
+import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/ui/screens/create_file.dart';
 import 'package:keynest/ui/screens/select_file_screen.dart';
 import 'package:keynest/ui/widgets/link_button.dart';
@@ -225,7 +226,7 @@ class _CloudStorageSearchState extends State<CloudStorageSearch>
               ),
             ),
             task != null
-                ? const CircularProgressIndicator()
+                ? const KeyNestLoader()
                 : _searchError != null
                 ? Padding(
                     padding: const EdgeInsets.all(16.0),

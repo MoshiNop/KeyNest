@@ -8,8 +8,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:kdbx/kdbx.dart';
 import 'package:keynest/l10n-generated/app_localizations.dart';
-import 'package:keynest/ui/design_system/design_tokens.dart';
-import 'package:keynest/ui/design_system/list_row.dart';
+import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/ui/widgets/centered_icon.dart';
 import 'package:keynest/utils/constants.dart';
 import 'package:keynest/utils/dialog_utils.dart';
@@ -312,7 +311,7 @@ class IconSelectorFormField extends StatelessWidget {
         return Tooltip(
           message: 'Change icon',
           child: InkWell(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
             onTap: () async {
               final newIcon = await IconSelectorDialog.show(
                 context,

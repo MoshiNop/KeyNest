@@ -8,6 +8,7 @@ import 'package:keynest/bloc/kdbx_bloc.dart';
 import 'package:keynest/services/keynest_preferences_service.dart';
 import 'package:keynest/services/security_service.dart';
 import 'package:keynest/theme.dart';
+import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/ui/widgets/keynest_card.dart';
 import 'package:keynest/utils/item_type_helper.dart';
 import 'package:provider/provider.dart';
@@ -114,7 +115,7 @@ class _KeyNestPasswordHistorySheetState
                                         ? KeyNestPalette.primaryDark
                                         : KeyNestPalette.primary)
                                     .withValues(alpha: isDark ? 0.20 : 0.15),
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                           ),
                           child: Icon(
                             Icons.history_rounded,
@@ -243,9 +244,7 @@ class _KeyNestPasswordHistorySheetState
                                               : Colors.black.withValues(
                                                   alpha: 0.05,
                                                 ),
-                                          borderRadius: BorderRadius.circular(
-                                            6,
-                                          ),
+                                          borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                                         ),
                                         child: Text(
                                           'v${historyList.length - index}',
@@ -332,9 +331,7 @@ class _KeyNestPasswordHistorySheetState
                                         ),
                                         minimumSize: Size.zero,
                                         shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(
-                                            10,
-                                          ),
+                                          borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                                         ),
                                       ),
                                       icon: const Icon(
@@ -383,14 +380,6 @@ class _KeyNestPasswordHistorySheetState
             child: const Text('Cancel'),
           ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Theme.of(context).brightness == Brightness.dark
-                  ? KeyNestPalette.primaryDark
-                  : KeyNestPalette.primary,
-              foregroundColor: Theme.of(context).brightness == Brightness.dark
-                  ? KeyNestPalette.onPrimaryDark
-                  : Colors.white,
-            ),
             onPressed: () => Navigator.of(context).pop(true),
             child: const Text('Restore'),
           ),

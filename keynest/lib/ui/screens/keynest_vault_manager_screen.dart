@@ -112,11 +112,7 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
       ),
       body: _isProcessing
           ? Center(
-              child: CircularProgressIndicator(
-                color: isDark
-                    ? KeyNestPalette.primaryDark
-                    : KeyNestPalette.primary,
-              ),
+              child: KeyNestLoader(),
             )
           : openedFiles.isEmpty
           ? _buildEmptyState(context, isDark)
@@ -278,10 +274,10 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                 ),
                 child: Row(
                   children: [
-                    Icon(
-                      Icons.inventory_2_outlined,
-                      size: 20,
-                      color: vaultColor,
+                    KeyNestCompactIconTile(
+                      icon: Icons.inventory_2_outlined,
+                      tint: vaultColor,
+                      containerColor: vaultColor.withValues(alpha: 0.14),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -832,7 +828,7 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                 color: Theme.of(ctx).brightness == Brightness.dark
                     ? KeyNestTokens.surfaceContainerDark
                     : KeyNestTokens.surfaceLight,
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                 border: Border.all(
                   color: Theme.of(ctx).brightness == Brightness.dark
                       ? KeyNestTokens.borderDark
@@ -1270,13 +1266,7 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
             child: const Text('Cancel'),
           ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: KeyNestTokens.error,
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
-              ),
-            ),
+            style: keyNestDangerButton,
             onPressed: () => Navigator.of(ctx).pop(true),
             child: const Text('Close Vault'),
           ),
@@ -1396,13 +1386,7 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
             child: const Text('Cancel'),
           ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: KeyNestTokens.error,
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
-              ),
-            ),
+            style: keyNestDangerButton,
             onPressed: () => Navigator.of(ctx).pop(true),
             child: const Text('Disconnect Vault'),
           ),
@@ -1555,17 +1539,6 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
               child: const Text('Cancel'),
             ),
             ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Theme.of(ctx).brightness == Brightness.dark
-                    ? KeyNestPalette.primaryDark
-                    : KeyNestTokens.primary,
-                foregroundColor: Theme.of(ctx).brightness == Brightness.dark
-                    ? KeyNestPalette.onPrimaryDark
-                    : Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
-                ),
-              ),
               onPressed: () {
                 final val = textController.text.trim();
                 if (val.isNotEmpty) Navigator.of(ctx).pop(val);
@@ -1633,17 +1606,6 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
               child: const Text('Cancel'),
             ),
             ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Theme.of(ctx).brightness == Brightness.dark
-                    ? KeyNestPalette.primaryDark
-                    : KeyNestTokens.primary,
-                foregroundColor: Theme.of(ctx).brightness == Brightness.dark
-                    ? KeyNestPalette.onPrimaryDark
-                    : Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
-                ),
-              ),
               onPressed: () {
                 final val = textController.text.trim();
                 if (val.isNotEmpty) Navigator.of(ctx).pop(val);
@@ -1775,13 +1737,7 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
             child: const Text('Cancel'),
           ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: KeyNestTokens.error,
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
-              ),
-            ),
+            style: keyNestDangerButton,
             onPressed: () => Navigator.of(ctx).pop(true),
             child: const Text('Delete'),
           ),
@@ -1856,13 +1812,7 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
             child: const Text('Cancel'),
           ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: KeyNestTokens.error,
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
-              ),
-            ),
+            style: keyNestDangerButton,
             onPressed: () => Navigator.of(ctx).pop(true),
             child: const Text('Delete Permanently'),
           ),
@@ -1966,13 +1916,7 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
             child: const Text('Cancel'),
           ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: KeyNestTokens.error,
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
-              ),
-            ),
+            style: keyNestDangerButton,
             onPressed: () => Navigator.of(ctx).pop(true),
             child: const Text('Empty Trash'),
           ),
@@ -2622,19 +2566,6 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                   child: const Text('Cancel'),
                 ),
                 ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Theme.of(ctx).brightness == Brightness.dark
-                        ? KeyNestPalette.primaryDark
-                        : KeyNestTokens.primary,
-                    foregroundColor: Theme.of(ctx).brightness == Brightness.dark
-                        ? KeyNestPalette.onPrimaryDark
-                        : Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(
-                        KeyNestTokens.radiusCard,
-                      ),
-                    ),
-                  ),
                   onPressed: () async {
                     if (!formKey.currentState!.validate()) {
                       return;

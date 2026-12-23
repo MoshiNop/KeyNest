@@ -238,7 +238,7 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
                     : KeyNestPalette.success),
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
           ),
         ),
       );
@@ -337,11 +337,7 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    CircularProgressIndicator(
-                      color: isDark
-                          ? KeyNestPalette.primaryDark
-                          : KeyNestPalette.primary,
-                    ),
+                    KeyNestLoader(),
                     const SizedBox(height: 16),
                     const Text(
                       'Importing and encrypting entries...',
@@ -412,19 +408,6 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
             ),
           ),
           OutlinedButton(
-            style: OutlinedButton.styleFrom(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
-              ),
-              side: BorderSide(
-                color:
-                    (isDark
-                            ? KeyNestPalette.primaryDark
-                            : KeyNestPalette.primary)
-                        .withValues(alpha: 0.4),
-              ),
-            ),
             onPressed: _isImporting ? null : _changeDestination,
             child: const Text('Change', style: TextStyle(fontSize: 12)),
           ),
@@ -461,7 +444,7 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
             color: KeyNestPalette.info.withValues(alpha: 0.12),
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
             border: Border.all(
               color: KeyNestPalette.info.withValues(alpha: 0.25),
             ),
@@ -544,7 +527,7 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
                 color: isDark
                     ? KeyNestPalette.surfaceDark
                     : KeyNestPalette.surfaceLight,
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                 border: Border.all(
                   color: (isDark ? Colors.white : Colors.black).withValues(
                     alpha: 0.08,
@@ -575,7 +558,7 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
                     ),
                     decoration: BoxDecoration(
                       color: badgeBg,
-                      borderRadius: BorderRadius.circular(4),
+                      borderRadius: BorderRadius.circular(KeyNestTokens.radiusPill),
                     ),
                     child: Text(
                       m.effectiveDestinationLabel,
@@ -625,7 +608,7 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
             color: KeyNestPalette.info.withValues(alpha: 0.12),
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
             border: Border.all(
               color: KeyNestPalette.info.withValues(alpha: 0.25),
             ),
@@ -666,7 +649,7 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
             decoration: BoxDecoration(
               color: KeyNestPalette.warningColorFor(isDark)
                   .withValues(alpha: isDark ? 0.18 : 0.12),
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
               border: Border.all(
                 color: KeyNestPalette.warningColorFor(isDark)
                     .withValues(alpha: isDark ? 0.45 : 0.3),
@@ -748,7 +731,7 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
                   color: (isDark ? Colors.white : Colors.black).withValues(
                     alpha: 0.08,
                   ),
-                  borderRadius: BorderRadius.circular(4),
+                  borderRadius: BorderRadius.circular(KeyNestTokens.radiusPill),
                 ),
                 child: Text(
                   'Col ${index + 1}',
@@ -808,7 +791,7 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
                     color: isDark
                         ? KeyNestPalette.surfaceDark
                         : KeyNestPalette.surfaceLight,
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                     border: Border.all(
                       color: (isDark ? Colors.white : Colors.black).withValues(
                         alpha: 0.12,
@@ -856,7 +839,7 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
                 ),
                 isDense: true,
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                 ),
                 suffixIcon: Icon(
                   Icons.edit,
@@ -997,7 +980,7 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
                 vertical: 8,
               ),
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
               ),
             ),
             dropdownColor: isDark
@@ -1090,7 +1073,7 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
                         ? KeyNestPalette.successDark
                         : KeyNestPalette.success)
                     .withValues(alpha: isDark ? 0.20 : 0.15),
-                borderRadius: BorderRadius.circular(6),
+                borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
               ),
               child: Text(
                 '$readyCount Valid Records (Sample)',
@@ -1109,7 +1092,7 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
                 decoration: BoxDecoration(
                   color: KeyNestPalette.warningColorFor(isDark)
                       .withValues(alpha: isDark ? 0.20 : 0.15),
-                  borderRadius: BorderRadius.circular(6),
+                  borderRadius: BorderRadius.circular(KeyNestTokens.radiusPill),
                 ),
                 child: Text(
                   '$issueCount Issues Found',
@@ -1154,7 +1137,7 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
                       color: (isDark ? Colors.white : Colors.black).withValues(
                         alpha: 0.08,
                       ),
-                      borderRadius: BorderRadius.circular(4),
+                      borderRadius: BorderRadius.circular(KeyNestTokens.radiusPill),
                     ),
                     child: Text(
                       'Row #${preview.rowIndex}',
@@ -1189,7 +1172,7 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
                                 : KeyNestPalette.success)
                             .withValues(alpha: isDark ? 0.20 : 0.15)
                       : KeyNestPalette.error.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(4),
+                  borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                 ),
                 child: Text(
                   preview.isValid ? 'Valid' : 'Invalid',
@@ -1280,7 +1263,7 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: KeyNestPalette.error.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
         border: Border.all(
           color: KeyNestPalette.error.withValues(alpha: 0.3),
         ),
@@ -1353,12 +1336,6 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
           children: [
             Expanded(
               child: OutlinedButton(
-                style: OutlinedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                ),
                 onPressed: _isImporting
                     ? null
                     : () => Navigator.of(context).pop(),
@@ -1369,24 +1346,12 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
             Expanded(
               flex: 2,
               child: ElevatedButton.icon(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: isDark
-                      ? KeyNestPalette.primaryDark
-                      : KeyNestPalette.primary,
-                  foregroundColor: isDark
-                      ? KeyNestPalette.onPrimaryDark
-                      : Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                ),
                 onPressed: canImport ? _executeImport : null,
                 icon: _isImporting
                     ? const SizedBox(
                         width: 16,
                         height: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2),
+                        child: KeyNestLoader(),
                       )
                     : const Icon(Icons.file_download_done_rounded, size: 18),
                 label: Text(

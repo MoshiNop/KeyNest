@@ -2128,7 +2128,7 @@ class _EntryFieldState extends State<EntryField>
                       ),
                       secondChild: const Padding(
                         padding: EdgeInsets.all(8.0),
-                        child: CircularProgressIndicator(),
+                        child: KeyNestLoader(),
                       ),
                       crossFadeState: task == null
                           ? CrossFadeState.showFirst
@@ -2491,7 +2491,7 @@ class _EntryFieldState extends State<EntryField>
             widget.onChangedMetadata();
           }
         },
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
         child: InputDecorator(
           decoration: const InputDecoration(
             border: OutlineInputBorder(),
@@ -2546,7 +2546,7 @@ class _EntryFieldState extends State<EntryField>
                               : KeyNestPalette.primary)
                           : (isDark ? Colors.white12 : Colors.black12))
                       .withValues(alpha: isTrue ? (isDark ? 0.25 : 0.15) : 1.0),
-                  borderRadius: BorderRadius.circular(6),
+                  borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                 ),
                 child: Text(
                   isTrue ? 'ON' : 'OFF',

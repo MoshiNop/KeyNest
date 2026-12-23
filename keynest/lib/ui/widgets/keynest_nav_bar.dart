@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:keynest/ui/design_system/design_tokens.dart';
-import 'package:keynest/ui/design_system/motion.dart';
-import 'package:keynest/ui/design_system/shapes.dart';
+import 'package:keynest/ui/design_system/design_system.dart';
 
 /// Bottom navigation for phones and narrow desktop windows. One pill marks the
 /// current tab and springs over to the next.
@@ -73,7 +71,7 @@ class KeyNestBottomNav extends StatelessWidget {
                             height: _pillHeight,
                             decoration: BoxDecoration(
                               color: hue.container(isDark),
-                              borderRadius: BorderRadius.circular(16),
+                              borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
                             ),
                           ),
                         ),

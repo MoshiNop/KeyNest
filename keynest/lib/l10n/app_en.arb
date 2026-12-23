@@ -182,7 +182,7 @@
   },
   "preferenceAutoFillDescription": "Only supported on Android Oreo (8.0) or later.",
   "@preferenceAutoFillDescription": {},
-  "preferenceTitle": "Preferences",
+  "preferenceTitle": "Settings",
   "@preferenceTitle": {},
   "preferenceEnableSystemWideShortcuts": "Enable system wide shortcuts",
   "@preferenceEnableSystemWideShortcuts": {
@@ -262,7 +262,7 @@
   },
   "menuItemGeneratePassword": "Generate Password",
   "@menuItemGeneratePassword": {},
-  "menuItemPreferences": "Preferences",
+  "menuItemPreferences": "Settings",
   "@menuItemPreferences": {},
   "menuItemOpenAnotherFile": "Open another File",
   "@menuItemOpenAnotherFile": {},

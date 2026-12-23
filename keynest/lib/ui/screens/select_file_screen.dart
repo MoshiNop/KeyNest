@@ -156,8 +156,8 @@ class ProgressOverlay extends StatelessWidget {
                           color: theme.cardColor.withAlpha(
                             250,
                           ),
-                          borderRadius: const BorderRadius.all(
-                            Radius.circular(8),
+                          borderRadius: BorderRadius.circular(
+                            KeyNestTokens.radiusDialog,
                           ),
                         ),
                         padding: const EdgeInsets.all(32),
@@ -171,7 +171,7 @@ class ProgressOverlay extends StatelessWidget {
                             return Column(
                               mainAxisSize: MainAxisSize.min,
                               children: <Widget>[
-                                const CircularProgressIndicator(),
+                                const KeyNestLoader(),
                                 ...?(value.progressLabel == null
                                     ? null
                                     : [
@@ -1401,7 +1401,7 @@ class _CredentialsScreenState extends State<CredentialsScreen> {
                       margin: const EdgeInsets.only(bottom: 8),
                       decoration: BoxDecoration(
                         color: Colors.amber.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                         border: Border.all(
                           color: Colors.amber.withValues(alpha: 0.3),
                         ),

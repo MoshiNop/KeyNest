@@ -8,6 +8,7 @@ import 'package:keynest/bloc/kdbx_bloc.dart';
 import 'package:keynest/l10n-generated/app_localizations.dart';
 import 'package:keynest/services/keynest_support_service.dart';
 import 'package:keynest/theme.dart';
+import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/ui/screens/keynest_duplicates_screen.dart';
 import 'package:keynest/ui/screens/keynest_import_export.dart';
 import 'package:keynest/ui/screens/keynest_vault_health_screen.dart';
@@ -40,7 +41,7 @@ class AppBarMenu {
       builder: (ctx) {
         return AlertDialog(
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
           ),
           title: const Text('Theme Selection'),
           content: Column(
@@ -48,7 +49,7 @@ class AppBarMenu {
             children: [
               ListTile(
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                 ),
                 leading: const Icon(Icons.brightness_auto_rounded),
                 title: const Text('System Default'),
@@ -65,7 +66,7 @@ class AppBarMenu {
               ),
               ListTile(
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                 ),
                 leading: const Icon(Icons.light_mode_rounded),
                 title: const Text('Light Theme'),
@@ -84,7 +85,7 @@ class AppBarMenu {
               ),
               ListTile(
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                 ),
                 leading: const Icon(Icons.dark_mode_rounded),
                 title: const Text('Dark Theme'),

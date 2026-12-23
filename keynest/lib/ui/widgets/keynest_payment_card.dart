@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/ui/widgets/keynest_search_highlight.dart';
 
 enum CardFinish { matte, metal, plastic }
@@ -279,33 +280,28 @@ class KeyNestPaymentCardView extends StatelessWidget {
           height: height,
           decoration: BoxDecoration(
           gradient: _buildGradient(),
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.circular(KeyNestTokens.radiusPane),
           boxShadow: [
             BoxShadow(
-              color: cardColor.withValues(alpha: 0.4),
-              blurRadius: 20,
-              offset: const Offset(0, 10),
+              color: cardColor.withValues(alpha: 0.28),
+              blurRadius: 24,
+              offset: const Offset(0, 12),
             ),
           ],
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.circular(KeyNestTokens.radiusPane),
           child: Stack(
             children: [
-              if (finish == CardFinish.plastic) ...[
-                Positioned(
-                  top: -60,
-                  right: -60,
-                  child: Container(
-                    width: 200,
-                    height: 200,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: Colors.white.withValues(alpha: 0.08),
+              Positioned.fill(
+                child: CustomPaint(
+                  painter: _CardArtPainter(
+                    _foreground.withValues(
+                      alpha: finish == CardFinish.plastic ? 0.11 : 0.07,
                     ),
                   ),
                 ),
-              ],
+              ),
               Padding(
                 padding: const EdgeInsets.all(22),
                 child: Column(
@@ -317,20 +313,9 @@ class KeyNestPaymentCardView extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         // Chip
-                        Container(
-                          width: 44,
-                          height: 32,
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFEAB308),
-                            borderRadius: BorderRadius.circular(6),
-                            border: Border.all(
-                              color: const Color(0xFFCA8A04),
-                              width: 1,
-                            ),
-                          ),
-                          child: CustomPaint(
-                            painter: _ChipLinesPainter(),
-                          ),
+                        CustomPaint(
+                          size: const Size(46, 34),
+                          painter: _ChipPainter(),
                         ),
                         Row(
                           mainAxisSize: MainAxisSize.min,
@@ -457,29 +442,58 @@ class KeyNestPaymentCardView extends StatelessWidget {
   }
 }
 
-class _ChipLinesPainter extends CustomPainter {
+/// Two large waved shapes that run off the edge of the card.
+class _CardArtPainter extends CustomPainter {
+  const _CardArtPainter(this.color);
+
+  final Color color;
+
   @override
   void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = const Color(0xFFB45309).withValues(alpha: 0.6)
-      ..strokeWidth = 1.0
-      ..style = PaintingStyle.stroke;
+    final paint = Paint()..color = color;
+    void shape(Offset center, double radius, int lobes) => canvas.drawPath(
+      KeyNestCookieBorder.unitPath(lobes, 0.08, 0.2).transform(
+        (Matrix4.translationValues(center.dx, center.dy, 0)
+              ..scaleByDouble(radius, radius, 1, 1))
+            .storage,
+      ),
+      paint,
+    );
+    shape(Offset(size.width * 0.96, size.height * 0.1), 118, 9);
+    shape(Offset(size.width * 0.72, size.height * 1.12), 92, 7);
+  }
 
-    canvas.drawLine(
-      Offset(0, size.height * 0.5),
-      Offset(size.width, size.height * 0.5),
-      paint,
+  @override
+  bool shouldRepaint(_CardArtPainter oldDelegate) => oldDelegate.color != color;
+}
+
+class _ChipPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(rect, const Radius.circular(9)),
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFFF8E7B4), Color(0xFFCFA74E)],
+        ).createShader(rect),
     );
-    canvas.drawLine(
-      Offset(size.width * 0.33, 0),
-      Offset(size.width * 0.33, size.height),
-      paint,
+    final line = Paint()
+      ..color = const Color(0xFF7A5510).withValues(alpha: 0.55)
+      ..strokeWidth = 1.2
+      ..style = PaintingStyle.stroke;
+    final core = RRect.fromRectAndRadius(
+      Rect.fromCenter(center: rect.center, width: 15, height: 17),
+      const Radius.circular(5),
     );
-    canvas.drawLine(
-      Offset(size.width * 0.66, 0),
-      Offset(size.width * 0.66, size.height),
-      paint,
-    );
+    canvas.drawRRect(core, line);
+    for (final y in [size.height * 0.34, size.height * 0.66]) {
+      canvas
+        ..drawLine(Offset(0, y), Offset(core.left, y), line)
+        ..drawLine(Offset(core.right, y), Offset(size.width, y), line);
+    }
   }
 
   @override

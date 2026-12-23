@@ -538,7 +538,7 @@ class _KeyNestManageCategoriesScreenState
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard)),
         title: Text('Delete "${category.name}"?'),
         content: count > 0
             ? Text(
@@ -552,10 +552,7 @@ class _KeyNestManageCategoriesScreenState
             child: const Text('Cancel'),
           ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: KeyNestPalette.error,
-              foregroundColor: Colors.white,
-            ),
+            style: keyNestDangerButton,
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(count > 0 ? 'Move & Delete' : 'Delete'),
           ),
@@ -1708,7 +1705,7 @@ class _KeyNestReceiveItemSheetState extends State<KeyNestReceiveItemSheet> {
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
                   color: Colors.red.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                   border: Border.all(color: Colors.red.withValues(alpha: 0.4)),
                 ),
                 child: Text(
@@ -1723,18 +1720,6 @@ class _KeyNestReceiveItemSheetState extends State<KeyNestReceiveItemSheet> {
             ],
             const SizedBox(height: 20),
             ElevatedButton.icon(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: isDark
-                    ? KeyNestPalette.primaryDark
-                    : KeyNestPalette.primary,
-                foregroundColor: isDark
-                    ? KeyNestPalette.onPrimaryDark
-                    : Colors.white,
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
-              ),
               icon: const Icon(Icons.qr_code_scanner_rounded),
               label: const Text(
                 'Scan QR Code',
@@ -1774,7 +1759,7 @@ class _KeyNestReceiveItemSheetState extends State<KeyNestReceiveItemSheet> {
                   ? const SizedBox(
                       width: 18,
                       height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
+                      child: KeyNestLoader(),
                     )
                   : const Text('Import Code'),
             ),
@@ -1815,7 +1800,11 @@ class _DataRow extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 9, 8, 9),
         child: Row(
           children: [
-            Icon(icon, size: 20, color: iconColor ?? secondary),
+            KeyNestCompactIconTile(
+              icon: icon,
+              tint: iconColor ?? secondary,
+              containerColor: (iconColor ?? secondary).withValues(alpha: 0.14),
+            ),
             const SizedBox(width: 14),
             Expanded(
               child: Column(

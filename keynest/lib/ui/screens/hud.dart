@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:keynest/theme.dart';
+import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 class FullScreenHud extends StatelessWidget {
@@ -11,7 +12,7 @@ class FullScreenHud extends StatelessWidget {
   Widget build(BuildContext context) {
     return Dialog(
       backgroundColor: Colors.black45,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard)),
       child: GestureDetector(
         onTap: () {
           Navigator.of(context).pop();

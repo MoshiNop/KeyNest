@@ -74,7 +74,7 @@ class _LocationButton extends StatelessWidget {
     return Tooltip(
       message: 'Move to another folder',
       child: InkWell(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
         onTap: onPressed,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
@@ -184,28 +184,77 @@ class KeyNestDetailHeader extends StatelessWidget {
           ),
           if (actions.isNotEmpty) ...[
             const SizedBox(height: 20),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final action in actions)
-                  FilledButton.tonalIcon(
-                    onPressed: action.onPressed,
-                    icon: Icon(action.icon, size: 18),
-                    label: Text(action.label),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: action.isPrimary
-                          ? KeyNestTokens.primaryColorFor(isDark)
-                          : KeyNestTokens.selection(isDark),
-                      foregroundColor: action.isPrimary
-                          ? theme.colorScheme.onPrimary
-                          : KeyNestTokens.onSelection(isDark),
-                      padding: const EdgeInsets.fromLTRB(16, 0, 20, 0),
-                    ),
-                  ),
-              ],
+            LayoutBuilder(
+              builder: (context, constraints) {
+                // Side by side with the label below the icon where the labels
+                // would not fit on one line.
+                final isNarrow =
+                    constraints.maxWidth <
+                    MediaQuery.textScalerOf(context).scale(148) *
+                        actions.length;
+                return Row(
+                  children: [
+                    for (final (i, action) in actions.indexed) ...[
+                      if (i > 0) const SizedBox(width: 8),
+                      if (isNarrow)
+                        Expanded(child: _button(context, action, true))
+                      else
+                        _button(context, action, false),
+                    ],
+                  ],
+                );
+              },
             ),
           ],
+        ],
+      ),
+    );
+  }
+
+  Widget _button(
+    BuildContext context,
+    KeyNestQuickAction action,
+    bool isStacked,
+  ) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final style = FilledButton.styleFrom(
+      backgroundColor: action.isPrimary
+          ? KeyNestTokens.primaryColorFor(isDark)
+          : KeyNestTokens.selection(isDark),
+      foregroundColor: action.isPrimary
+          ? theme.colorScheme.onPrimary
+          : KeyNestTokens.onSelection(isDark),
+      padding: isStacked
+          ? const EdgeInsets.symmetric(horizontal: 6, vertical: 12)
+          : const EdgeInsets.fromLTRB(16, 0, 20, 0),
+    );
+    if (!isStacked) {
+      return FilledButton.tonalIcon(
+        onPressed: action.onPressed,
+        icon: Icon(action.icon, size: 18),
+        label: Text(action.label),
+        style: style,
+      );
+    }
+    return FilledButton.tonal(
+      onPressed: action.onPressed,
+      style: style.copyWith(
+        shape: WidgetStatePropertyAll(
+          RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
+          ),
+        ),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(action.icon, size: 22),
+          const SizedBox(height: 6),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(action.label, maxLines: 1),
+          ),
         ],
       ),
     );
@@ -464,7 +513,7 @@ class KeyNestTagsRow extends StatelessWidget {
                   color: isDark
                       ? KeyNestTokens.darkSurfaceVariant
                       : KeyNestTokens.lightSurfaceVariant,
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                 ),
                 child: Text(tag, style: theme.textTheme.labelMedium),
               ),

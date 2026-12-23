@@ -672,11 +672,7 @@ class _CreateFileState extends State<CreateFile> with FutureTaskStateMixin {
                   Align(
                     alignment: Alignment.centerRight,
                     child: task != null
-                        ? CircularProgressIndicator(
-                            color: isDark
-                                ? KeyNestPalette.primaryDark
-                                : KeyNestTokens.primary,
-                          )
+                        ? KeyNestLoader()
                         : PrimaryButton(
                             onPressed: _submitCallback(),
                             child: Text(loc.createDatabaseAction),

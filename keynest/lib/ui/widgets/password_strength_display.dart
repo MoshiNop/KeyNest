@@ -1,92 +1,65 @@
 import 'package:flutter/material.dart';
 import 'package:keynest/l10n-generated/app_localizations.dart';
+import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/utils/extension_methods.dart';
 import 'package:zxcvbn/zxcvbn.dart';
 
-class PasswordStrengthDisplay extends ImplicitlyAnimatedWidget {
-  const PasswordStrengthDisplay({super.key, this.strength})
-    : super(duration: const Duration(milliseconds: 500));
+/// Five steps that fill up with the strength of a password, and in words what
+/// makes it weak.
+class PasswordStrengthDisplay extends StatelessWidget {
+  const PasswordStrengthDisplay({super.key, this.strength});
 
   final Result? strength;
 
   @override
-  _PasswordStrengthDisplayState createState() =>
-      _PasswordStrengthDisplayState();
-}
-
-class _PasswordStrengthDisplayState
-    extends AnimatedWidgetBaseState<PasswordStrengthDisplay> {
-  static const _strengthColors = [
-    Color(0xFFD64545),
-    Color(0xFFD64545),
-    Color(0xFFD98A1F),
-    Color(0xFF5B9A3C),
-    Color(0xFF2E8B57),
-  ];
-
-  Tween<double?>? _scoreTween;
-  ColorTween? _colorTween;
-  ColorTween? _backgroundColorTween;
-
-  @override
-  void forEachTween(visitor) {
-    _scoreTween =
-        visitor(
-              _scoreTween,
-              widget.strength?.score?.let((val) => val + 1) ?? 0.0,
-              (dynamic value) => Tween<double>(begin: value as double?),
-            )
-            as Tween<double?>?;
-    _colorTween =
-        visitor(
-              _colorTween,
-              _strengthColors[widget.strength?.score?.toInt() ?? 0],
-              (dynamic value) => ColorTween(begin: value as Color?),
-            )
-            as ColorTween?;
-    _backgroundColorTween =
-        visitor(
-              _backgroundColorTween,
-              Colors.grey.withValues(alpha: 0.25),
-              (dynamic value) => ColorTween(begin: value as Color?),
-            )
-            as ColorTween?;
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final strength = widget.strength;
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     final loc = AppLocalizations.of(context);
-    final feedback = strength?.feedback.warning.takeUnlessBlank();
     final score = strength?.score;
-    final scoreText = score != null ? loc.passwordScore(score) : '';
-    final displayText = feedback != null && feedback.isNotEmpty
-        ? (scoreText.isNotEmpty ? '$scoreText • $feedback' : feedback)
-        : scoreText;
+    final feedback = strength?.feedback.warning.takeUnlessBlank();
+    final steps = score == null ? 0 : score.toInt() + 1;
+    final color = switch (steps) {
+      <= 2 => KeyNestTokens.errorColorFor(isDark),
+      3 => KeyNestTokens.warningColorFor(isDark),
+      _ => KeyNestTokens.successColorFor(isDark),
+    };
+    final text = [
+      if (score != null) loc.passwordScore(score),
+      ?feedback,
+    ].join(' • ');
 
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(4),
-          child: LinearProgressIndicator(
-            minHeight: 4,
-            value: (_scoreTween?.evaluate(animation) ?? 0.0) / 5.0,
-            valueColor: AlwaysStoppedAnimation(
-              _colorTween?.evaluate(animation) ?? Colors.grey,
-            ),
-            backgroundColor:
-                _backgroundColorTween?.evaluate(animation) ??
-                Colors.grey.withValues(alpha: 0.3),
-          ),
+        Row(
+          children: [
+            for (var i = 0; i < 5; i++) ...[
+              if (i > 0) const SizedBox(width: 4),
+              Expanded(
+                child: AnimatedContainer(
+                  duration: KeyNestMotion.reduced(context)
+                      ? Duration.zero
+                      : Duration(milliseconds: 180 + 60 * i),
+                  height: 6,
+                  decoration: BoxDecoration(
+                    color: i < steps
+                        ? color
+                        : KeyNestTokens.textTertiaryFor(
+                            isDark,
+                          ).withValues(alpha: 0.22),
+                    borderRadius: BorderRadius.circular(3),
+                  ),
+                ),
+              ),
+            ],
+          ],
         ),
-        if (displayText.isNotEmpty) ...[
-          const SizedBox(height: 4),
+        if (text.isNotEmpty) ...[
+          const SizedBox(height: 6),
           Text(
-            displayText,
-            textAlign: TextAlign.right,
+            text,
             overflow: TextOverflow.ellipsis,
             maxLines: 1,
             style: theme.textTheme.bodySmall,

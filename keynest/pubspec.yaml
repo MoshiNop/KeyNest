@@ -134,6 +134,8 @@ dependencies:
       # Commit of the `remove-web` branch, pinned so upgrades cannot drift.
       ref: 88f345568ca2ffc0cbad7ec474d82874a4da2933
 
+  google_sign_in_platform_interface: any
+  convert: any
 dev_dependencies:
   integration_test:
     sdk: flutter

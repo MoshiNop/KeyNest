@@ -420,27 +420,66 @@ class OptionToggleTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final enabled = onChanged != null;
-    return InkWell(
-      onTap: enabled ? () => onChanged!(!value) : null,
-      borderRadius: BorderRadius.circular(8),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4.0, vertical: 2.0),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Checkbox(
-              value: value,
-              onChanged: enabled ? (value) => onChanged!(value!) : null,
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final content = value
+        ? KeyNestTokens.onSelection(isDark)
+        : KeyNestTokens.textSecondaryFor(isDark);
+    final radius = BorderRadius.circular(
+      value ? KeyNestTokens.radiusCard : KeyNestTokens.radiusCompact,
+    );
+    return Padding(
+      padding: const EdgeInsets.all(4),
+      child: Semantics(
+        checked: value,
+        enabled: enabled,
+        child: Opacity(
+          opacity: enabled ? 1 : 0.5,
+          child: AnimatedContainer(
+            duration: KeyNestMotion.duration(
+              context,
+              KeyNestMotion.spatialFast,
             ),
-            Expanded(
-              child: Text(
-                label,
-                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                  color: enabled ? null : Theme.of(context).disabledColor,
+            curve: Curves.easeOutCubic,
+            constraints: const BoxConstraints(minHeight: 48),
+            decoration: BoxDecoration(
+              color: value
+                  ? KeyNestTokens.selection(isDark)
+                  : KeyNestTokens.segment(isDark),
+              borderRadius: radius,
+            ),
+            child: Material(
+              type: MaterialType.transparency,
+              child: InkWell(
+                onTap: enabled ? () => onChanged!(!value) : null,
+                borderRadius: radius,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 10,
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        value ? Icons.check_circle_rounded : Icons.circle_outlined,
+                        size: 20,
+                        color: content,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          label,
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            color: content,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
-          ],
+          ),
         ),
       ),
     );

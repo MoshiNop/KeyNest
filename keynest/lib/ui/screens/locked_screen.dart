@@ -215,26 +215,18 @@ class _LockedScreenState extends State<LockedScreen> {
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           const SizedBox(height: 32),
-                          SizedBox(
-                            height: 56,
-                            child: Center(
-                              child: _isUnlocking
-                                  ? const SizedBox(
-                                      width: 28,
-                                      height: 28,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2.5,
-                                      ),
-                                    )
-                                  : Image.asset(
-                                      'assets/images/logo_icon.png',
-                                      width: 52,
-                                      height: 52,
-                                      filterQuality: FilterQuality.medium,
-                                    ),
-                            ),
+                          KeyNestShapeIcon(
+                            size: 112,
+                            lobes: 9,
+                            child: _isUnlocking
+                                ? const KeyNestLoader(size: 48)
+                                : Icon(
+                                    Icons.lock_rounded,
+                                    size: 48,
+                                    color: KeyNestHue.indigo.content(isDark),
+                                  ),
                           ),
-                          const SizedBox(height: 16),
+                          const SizedBox(height: 28),
                           Text(
                             'KeyNest is locked',
                             style: theme.textTheme.headlineSmall,

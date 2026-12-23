@@ -9,6 +9,7 @@ import 'package:kdbx/src/kdbx_entry.dart';
 import 'package:keynest/bloc/kdbx_bloc.dart';
 import 'package:keynest/services/keynest_preferences_service.dart';
 import 'package:keynest/theme.dart';
+import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/ui/widgets/keynest_destination_picker.dart';
 import 'package:logging/logging.dart';
 
@@ -423,7 +424,7 @@ class _KeyNestAutofillSaveDialogState extends State<KeyNestAutofillSaveDialog> {
     final hasCandidates = _candidates.isNotEmpty;
 
     return Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard)),
       backgroundColor: isDark
           ? KeyNestPalette.cardDark
           : KeyNestPalette.cardLight,
@@ -445,7 +446,7 @@ class _KeyNestAutofillSaveDialogState extends State<KeyNestAutofillSaveDialog> {
                       color: KeyNestPalette.primaryColorFor(
                         isDark,
                       ).withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                     ),
                     child: Icon(
                       _saveMode == SaveMode.updateExisting
@@ -501,7 +502,7 @@ class _KeyNestAutofillSaveDialogState extends State<KeyNestAutofillSaveDialog> {
                     color: isDark
                         ? KeyNestPalette.surfaceContainerDark
                         : KeyNestPalette.surfaceLight,
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                     border: Border.all(
                       color: isDark
                           ? KeyNestPalette.entryBorderDark
@@ -581,7 +582,7 @@ class _KeyNestAutofillSaveDialogState extends State<KeyNestAutofillSaveDialog> {
                             _selectedCandidate = candidate;
                           });
                         },
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                         child: Container(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 14,
@@ -599,7 +600,7 @@ class _KeyNestAutofillSaveDialogState extends State<KeyNestAutofillSaveDialog> {
                                 : (isDark
                                       ? KeyNestPalette.surfaceContainerDark
                                       : KeyNestPalette.surfaceLight),
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                             border: Border.all(
                               color: isSelected
                                   ? (isDark
@@ -656,7 +657,7 @@ class _KeyNestAutofillSaveDialogState extends State<KeyNestAutofillSaveDialog> {
                                               color: KeyNestPalette.accent
                                                   .withValues(alpha: 0.2),
                                               borderRadius:
-                                                  BorderRadius.circular(6),
+                                                  BorderRadius.circular(KeyNestTokens.radiusCompact),
                                             ),
                                             child: Text(
                                               'Match',
@@ -716,7 +717,7 @@ class _KeyNestAutofillSaveDialogState extends State<KeyNestAutofillSaveDialog> {
                     labelText: 'New Password',
                     isDense: true,
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                     ),
                     suffixIcon: IconButton(
                       tooltip: _obscurePassword ? 'Show password' : 'Hide password',
@@ -742,7 +743,7 @@ class _KeyNestAutofillSaveDialogState extends State<KeyNestAutofillSaveDialog> {
                     labelText: 'Title / Service',
                     isDense: true,
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                     ),
                   ),
                 ),
@@ -754,7 +755,7 @@ class _KeyNestAutofillSaveDialogState extends State<KeyNestAutofillSaveDialog> {
                     labelText: 'Username or Email',
                     isDense: true,
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                     ),
                   ),
                 ),
@@ -769,7 +770,7 @@ class _KeyNestAutofillSaveDialogState extends State<KeyNestAutofillSaveDialog> {
                     labelText: 'Password',
                     isDense: true,
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                     ),
                     suffixIcon: IconButton(
                       tooltip: _obscurePassword ? 'Show password' : 'Hide password',
@@ -800,7 +801,7 @@ class _KeyNestAutofillSaveDialogState extends State<KeyNestAutofillSaveDialog> {
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
                     color: Colors.red.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                     border: Border.all(
                       color: Colors.red.withValues(alpha: 0.4),
                     ),
@@ -840,33 +841,11 @@ class _KeyNestAutofillSaveDialogState extends State<KeyNestAutofillSaveDialog> {
                   const SizedBox(width: 8),
                   ElevatedButton(
                     onPressed: _isSaving ? null : _handleSave,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: isDark
-                          ? KeyNestPalette.primaryDark
-                          : (_saveMode == SaveMode.updateExisting
-                                ? KeyNestPalette.accent
-                                : KeyNestPalette.primary),
-                      foregroundColor: isDark
-                          ? KeyNestPalette.onPrimaryDark
-                          : Colors.white,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 18,
-                        vertical: 12,
-                      ),
-                    ),
                     child: _isSaving
                         ? SizedBox(
                             width: 18,
                             height: 18,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: isDark
-                                  ? KeyNestPalette.onPrimaryDark
-                                  : Colors.white,
-                            ),
+                            child: KeyNestLoader(),
                           )
                         : Text(
                             _saveMode == SaveMode.updateExisting
@@ -894,14 +873,14 @@ class _KeyNestAutofillSaveDialogState extends State<KeyNestAutofillSaveDialog> {
   }) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 10),
         decoration: BoxDecoration(
           color: isSelected
               ? (isDark ? KeyNestPalette.cardDark : Colors.white)
               : Colors.transparent,
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
           boxShadow: isSelected
               ? [
                   BoxShadow(
@@ -949,7 +928,7 @@ class _KeyNestAutofillSaveDialogState extends State<KeyNestAutofillSaveDialog> {
                 padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                 decoration: BoxDecoration(
                   color: KeyNestPalette.accent.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(KeyNestTokens.radiusPill),
                 ),
                 child: Text(
                   countBadge,
@@ -980,14 +959,14 @@ class _KeyNestAutofillSaveDialogState extends State<KeyNestAutofillSaveDialog> {
 
     return InkWell(
       onTap: _pickDestination,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
           color: isDark
               ? KeyNestPalette.surfaceContainerDark
               : KeyNestPalette.surfaceLight,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
           border: Border.all(
             color: isDark
                 ? KeyNestPalette.entryBorderDark

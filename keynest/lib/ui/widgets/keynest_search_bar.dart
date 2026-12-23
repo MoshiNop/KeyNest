@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:keynest/theme.dart';
+import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/ui/design_system/design_tokens.dart';
 
 class KeyNestSearchBar extends StatelessWidget {
@@ -174,15 +175,15 @@ class _ActionSquareButton extends StatelessWidget {
       message: tooltip,
       child: Material(
         color: bg,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
         child: InkWell(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
           onTap: onPressed,
           child: Container(
             width: 52,
             height: 52,
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
             ),
             alignment: Alignment.center,
             child: Icon(

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:kdbx/kdbx.dart';
 import 'package:keynest/theme.dart';
+import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/utils/duplicate_detector.dart';
 
 enum DuplicateResolutionAction {
@@ -86,7 +87,7 @@ class KeyNestDuplicateWarningSheet extends StatelessWidget {
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
                   color: KeyNestPalette.warning.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                 ),
                 child: const Icon(
                   Icons.copy_all_rounded,
@@ -127,7 +128,7 @@ class KeyNestDuplicateWarningSheet extends StatelessWidget {
               color: isDark
                   ? KeyNestPalette.surfaceContainerDark
                   : KeyNestPalette.bgLight,
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
               border: Border.all(
                 color: isDark
                     ? KeyNestPalette.entryBorderDark
@@ -177,7 +178,7 @@ class KeyNestDuplicateWarningSheet extends StatelessWidget {
                   ),
                   decoration: BoxDecoration(
                     color: KeyNestPalette.warning.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(6),
+                    borderRadius: BorderRadius.circular(KeyNestTokens.radiusPill),
                   ),
                   child: Text(
                     match.description,
@@ -195,16 +196,6 @@ class KeyNestDuplicateWarningSheet extends StatelessWidget {
 
           // Actions
           ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: isDark
-                  ? KeyNestPalette.primaryDark
-                  : KeyNestPalette.primary,
-              foregroundColor: isDark ? KeyNestPalette.onPrimaryDark : Colors.white,
-              padding: const EdgeInsets.symmetric(vertical: 14),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
             onPressed: () => Navigator.of(
               context,
             ).pop(DuplicateResolutionAction.openExisting),
@@ -215,18 +206,6 @@ class KeyNestDuplicateWarningSheet extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           OutlinedButton(
-            style: OutlinedButton.styleFrom(
-              foregroundColor: textPrimary,
-              side: BorderSide(
-                color: isDark
-                    ? KeyNestPalette.entryBorderDark
-                    : KeyNestPalette.entryBorderLight,
-              ),
-              padding: const EdgeInsets.symmetric(vertical: 14),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
             onPressed: () =>
                 Navigator.of(context).pop(DuplicateResolutionAction.saveAnyway),
             child: const Text(

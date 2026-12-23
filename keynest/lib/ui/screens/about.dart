@@ -113,10 +113,7 @@ class _AboutScreenState extends State<AboutScreen> {
                 ? SizedBox(
                     width: 18,
                     height: 18,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      valueColor: AlwaysStoppedAnimation<Color>(accentColor),
-                    ),
+                    child: KeyNestLoader(),
                   )
                 : const Icon(Icons.refresh_rounded),
             tooltip: 'Refresh Repository Info',
@@ -269,7 +266,7 @@ class _AboutScreenState extends State<AboutScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
         color: (isDark ? const Color(0xFF262015) : const Color(0xFFFFF9E6)),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
         border: Border.all(
           color: (isDark ? Colors.amber.shade700 : Colors.amber.shade400).withValues(alpha: 0.35),
         ),
@@ -370,7 +367,7 @@ class _AboutScreenState extends State<AboutScreen> {
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                     decoration: BoxDecoration(
                       color: KeyNestTokens.hover(isDark),
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(KeyNestTokens.radiusPill),
                     ),
                     child: Text(
                       release.tagName,
@@ -404,15 +401,6 @@ class _AboutScreenState extends State<AboutScreen> {
                   OutlinedButton.icon(
                     icon: const Icon(Icons.open_in_new_rounded, size: 16),
                     label: const Text('Release Notes'),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: KeyNestPalette.primaryColorFor(isDark),
-                      side: BorderSide(
-                        color: isDark ? Colors.white24 : Colors.black12,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                    ),
                     onPressed: () => _safeLaunchUrl(release.htmlUrl),
                   ),
                   if (release.apkDownloadUrl != null) ...[
@@ -420,13 +408,6 @@ class _AboutScreenState extends State<AboutScreen> {
                     ElevatedButton.icon(
                       icon: const Icon(Icons.download_rounded, size: 16),
                       label: const Text('APK Asset'),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: KeyNestPalette.primaryColorFor(isDark),
-                        foregroundColor: isDark ? KeyNestPalette.onPrimaryDark : Colors.white,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                      ),
                       onPressed: () => _safeLaunchUrl(release.apkDownloadUrl!),
                     ),
                   ],
@@ -538,18 +519,12 @@ class _AboutScreenState extends State<AboutScreen> {
   }
 
   Widget _buildLoadingState(bool isDark) {
-    final accentColor = isDark
-        ? KeyNestPalette.primaryDark
-        : KeyNestPalette.primary;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 40),
       child: Center(
         child: Column(
           children: [
-            CircularProgressIndicator(
-              valueColor: AlwaysStoppedAnimation<Color>(accentColor),
-              strokeWidth: 2.5,
-            ),
+            KeyNestLoader(),
             const SizedBox(height: 16),
             Text(
               'Loading KeyNest project data from GitHub...',

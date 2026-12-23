@@ -10,8 +10,7 @@ import 'package:keynest/services/keynest_dynamic_icon_service.dart';
 import 'package:keynest/services/keynest_pending_login_memory.dart';
 import 'package:keynest/services/keynest_preferences_service.dart';
 import 'package:keynest/theme.dart';
-import 'package:keynest/ui/design_system/animations.dart';
-import 'package:keynest/ui/design_system/design_tokens.dart';
+import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/ui/screens/locked_screen.dart';
 import 'package:keynest/ui/screens/password_generator.dart';
 import 'package:keynest/ui/screens/select_file_screen.dart';
@@ -826,7 +825,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                         color: isDark
                             ? KeyNestPalette.cardDark
                             : KeyNestPalette.cardLight,
-                        borderRadius: BorderRadius.circular(24),
+                        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
                         boxShadow: [
                           BoxShadow(
                             color: Colors.black.withValues(
@@ -898,7 +897,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                                                           alpha: 0.12,
                                                         ),
                                                 borderRadius:
-                                                    BorderRadius.circular(12),
+                                                    BorderRadius.circular(KeyNestTokens.radiusCompact),
                                               ),
                                               child: Icon(
                                                 Icons.key_rounded,
@@ -954,9 +953,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                                                                     alpha: 0.12,
                                                                   ),
                                                           borderRadius:
-                                                              BorderRadius.circular(
-                                                                6,
-                                                              ),
+                                                              BorderRadius.circular(KeyNestTokens.radiusCompact),
                                                         ),
                                                         child: Text(
                                                           'KeyNest',
@@ -1051,9 +1048,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                                           decoration: BoxDecoration(
                                             color: KeyNestPalette.warning
                                                 .withValues(alpha: 0.12),
-                                            borderRadius: BorderRadius.circular(
-                                              10,
-                                            ),
+                                            borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                                             border: Border.all(
                                               color: KeyNestPalette.warning
                                                   .withValues(alpha: 0.3),
@@ -1123,7 +1118,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                                                 ),
                                             border: OutlineInputBorder(
                                               borderRadius:
-                                                  BorderRadius.circular(14),
+                                                  BorderRadius.circular(KeyNestTokens.radiusCompact),
                                               borderSide: BorderSide(
                                                 color: isDark
                                                     ? KeyNestPalette
@@ -1178,9 +1173,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                                                           ? 0.16
                                                           : 0.08,
                                                     ),
-                                            borderRadius: BorderRadius.circular(
-                                              10,
-                                            ),
+                                            borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                                           ),
                                           child: Row(
                                             children: [
@@ -1220,7 +1213,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                                                 child: Padding(
                                                   padding: EdgeInsets.all(32),
                                                   child:
-                                                      CircularProgressIndicator(),
+                                                      KeyNestLoader(),
                                                 ),
                                               )
                                             : openedFiles.isEmpty
@@ -1310,9 +1303,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                                                     onTap: () =>
                                                         _fillEntry(entry),
                                                     borderRadius:
-                                                        BorderRadius.circular(
-                                                          16,
-                                                        ),
+                                                        BorderRadius.circular(KeyNestTokens.radiusCard),
                                                     child: Container(
                                                       padding:
                                                           const EdgeInsets.all(
@@ -1321,9 +1312,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                                                       decoration: BoxDecoration(
                                                         color: cardBg,
                                                         borderRadius:
-                                                            BorderRadius.circular(
-                                                              16,
-                                                            ),
+                                                            BorderRadius.circular(KeyNestTokens.radiusCard),
                                                         border: Border.all(
                                                           color: cardBorder,
                                                         ),
@@ -1383,9 +1372,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                                                                                 alpha: 0.15,
                                                                               ),
                                                                           borderRadius:
-                                                                              BorderRadius.circular(
-                                                                                6,
-                                                                              ),
+                                                                              BorderRadius.circular(KeyNestTokens.radiusCompact),
                                                                         ),
                                                                         child: Text(
                                                                           _qualityLabel(
@@ -1504,30 +1491,6 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                                                 size: 16,
                                               ),
                                               label: const Text('New Login'),
-                                              style: FilledButton.styleFrom(
-                                                backgroundColor: isDark
-                                                    ? KeyNestPalette.primaryDark
-                                                    : KeyNestPalette.primary,
-                                                foregroundColor: isDark
-                                                    ? KeyNestPalette.onPrimaryDark
-                                                    : Colors.white,
-                                                shape: RoundedRectangleBorder(
-                                                  borderRadius:
-                                                      BorderRadius.circular(
-                                                        KeyNestShapes
-                                                            .radiusPill,
-                                                      ),
-                                                ),
-                                                padding:
-                                                    const EdgeInsets.symmetric(
-                                                      horizontal: 16,
-                                                      vertical: 10,
-                                                    ),
-                                                textStyle: const TextStyle(
-                                                  fontWeight: FontWeight.w600,
-                                                  fontSize: 13,
-                                                ),
-                                              ),
                                               onPressed: openedFiles.isEmpty
                                                   ? null
                                                   : _startNewLoginFlow,
@@ -1539,33 +1502,6 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                                                 size: 16,
                                               ),
                                               label: const Text('Generate'),
-                                              style: OutlinedButton.styleFrom(
-                                                side: BorderSide(
-                                                  color: isDark
-                                                      ? Colors.white.withValues(
-                                                          alpha: 0.15,
-                                                        )
-                                                      : Colors.black.withValues(
-                                                          alpha: 0.12,
-                                                        ),
-                                                ),
-                                                shape: RoundedRectangleBorder(
-                                                  borderRadius:
-                                                      BorderRadius.circular(
-                                                        KeyNestShapes
-                                                            .radiusPill,
-                                                      ),
-                                                ),
-                                                padding:
-                                                    const EdgeInsets.symmetric(
-                                                      horizontal: 14,
-                                                      vertical: 10,
-                                                    ),
-                                                textStyle: const TextStyle(
-                                                  fontWeight: FontWeight.w500,
-                                                  fontSize: 13,
-                                                ),
-                                              ),
                                               onPressed: () async {
                                                 final generated =
                                                     await Navigator.of(
@@ -1819,7 +1755,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
           color: isDark
               ? KeyNestPalette.surfaceDark
               : KeyNestPalette.surfaceLight,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(KeyNestTokens.radiusPill),
           border: Border.all(
             color: isDark
                 ? KeyNestPalette.entryBorderDark
@@ -1867,7 +1803,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(9),
+        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 150),
           alignment: Alignment.center,
@@ -1877,7 +1813,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                       ? KeyNestPalette.primaryDark.withValues(alpha: 0.22)
                       : KeyNestPalette.primary.withValues(alpha: 0.12))
                 : Colors.transparent,
-            borderRadius: BorderRadius.circular(9),
+            borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
             border: Border.all(
               color: isSelected
                   ? (isDark
@@ -1961,7 +1897,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                     ? KeyNestPalette.cardDark
                     : KeyNestPalette.cardLight,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                 ),
                 onSelected: (file) {
                   setState(() {
@@ -2059,7 +1995,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                         : (isDark
                               ? KeyNestPalette.surfaceDark
                               : KeyNestPalette.surfaceLight),
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                     border: Border.all(
                       color: _selectedNavVault != null
                           ? (isDark
@@ -2131,7 +2067,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                     ? KeyNestPalette.cardDark
                     : KeyNestPalette.cardLight,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                 ),
                 onSelected: (group) {
                   setState(() {
@@ -2206,7 +2142,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                         : (isDark
                               ? KeyNestPalette.surfaceDark
                               : KeyNestPalette.surfaceLight),
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                     border: Border.all(
                       color: _selectedNavGroup != null
                           ? KeyNestPalette.accent.withValues(alpha: 0.4)
@@ -2369,7 +2305,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
 
     if (cachedBytes != null && cachedBytes.isNotEmpty) {
       return ClipRRect(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
         child: Image.memory(
           cachedBytes,
           width: 40,
@@ -2432,7 +2368,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
         color: isDark
             ? KeyNestPalette.surfaceDark.withValues(alpha: 0.5)
             : KeyNestPalette.surfaceLight.withValues(alpha: 0.7),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
         border: Border.all(
           color: isDark
               ? KeyNestPalette.entryBorderDark
@@ -2510,12 +2446,12 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                 });
               }
             },
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
               decoration: BoxDecoration(
                 color: isDark ? KeyNestPalette.bgDark : KeyNestPalette.bgLight,
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                 border: Border.all(
                   color:
                       (isDark
@@ -2609,7 +2545,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                   vertical: 10,
                 ),
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                 ),
               ),
               items: openedFiles.map((file) {
@@ -2656,7 +2592,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                 vertical: 10,
               ),
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
               ),
             ),
             isExpanded: true,
@@ -2880,7 +2816,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                       ),
                       decoration: BoxDecoration(
                         color: KeyNestPalette.error.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                         border: Border.all(
                           color: KeyNestPalette.error.withValues(alpha: 0.3),
                         ),
@@ -2949,7 +2885,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                         vertical: 12,
                       ),
                       border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                         borderSide: BorderSide(
                           color: isDark
                               ? KeyNestTokens.darkOutlineVariant.withValues(
@@ -2959,7 +2895,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                         ),
                       ),
                       enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                         borderSide: BorderSide(
                           color: isDark
                               ? KeyNestTokens.darkOutlineVariant.withValues(
@@ -2969,7 +2905,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                         ),
                       ),
                       focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                         borderSide: BorderSide(
                           color: isDark
                               ? KeyNestPalette.primaryDark
@@ -3018,7 +2954,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                         vertical: 12,
                       ),
                       border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                         borderSide: BorderSide(
                           color: isDark
                               ? KeyNestTokens.darkOutlineVariant.withValues(
@@ -3028,7 +2964,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                         ),
                       ),
                       enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                         borderSide: BorderSide(
                           color: isDark
                               ? KeyNestTokens.darkOutlineVariant.withValues(
@@ -3038,7 +2974,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                         ),
                       ),
                       focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                         borderSide: BorderSide(
                           color: isDark
                               ? KeyNestPalette.primaryDark
@@ -3087,7 +3023,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                         vertical: 12,
                       ),
                       border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                         borderSide: BorderSide(
                           color: isDark
                               ? KeyNestTokens.darkOutlineVariant.withValues(
@@ -3097,7 +3033,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                         ),
                       ),
                       enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                         borderSide: BorderSide(
                           color: isDark
                               ? KeyNestTokens.darkOutlineVariant.withValues(
@@ -3107,7 +3043,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                         ),
                       ),
                       focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                         borderSide: BorderSide(
                           color: isDark
                               ? KeyNestPalette.primaryDark
@@ -3131,7 +3067,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                         return ActionChip(
                           visualDensity: VisualDensity.compact,
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8),
+                            borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                           ),
                           side: BorderSide(
                             color: isDark
@@ -3248,7 +3184,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                         vertical: 12,
                       ),
                       border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                         borderSide: BorderSide(
                           color: isDark
                               ? KeyNestTokens.darkOutlineVariant.withValues(
@@ -3258,7 +3194,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                         ),
                       ),
                       enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                         borderSide: BorderSide(
                           color: isDark
                               ? KeyNestTokens.darkOutlineVariant.withValues(
@@ -3268,7 +3204,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                         ),
                       ),
                       focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                         borderSide: BorderSide(
                           color: isDark
                               ? KeyNestPalette.primaryDark
@@ -3313,37 +3249,11 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                     ? SizedBox(
                         width: 16,
                         height: 16,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: isDark
-                              ? KeyNestPalette.onPrimaryDark
-                              : Colors.white,
-                        ),
+                        child: KeyNestLoader(),
                       )
                     : const Icon(Icons.check_rounded, size: 18),
                 label: Text(
                   _isSavingNewLogin ? 'Saving...' : 'Save & Autofill',
-                ),
-                style: FilledButton.styleFrom(
-                  backgroundColor: isDark
-                      ? KeyNestPalette.primaryDark
-                      : KeyNestPalette.primary,
-                  foregroundColor: isDark
-                      ? KeyNestPalette.onPrimaryDark
-                      : Colors.white,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 22,
-                    vertical: 12,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(
-                      KeyNestShapes.radiusPill,
-                    ),
-                  ),
-                  textStyle: const TextStyle(
-                    fontWeight: FontWeight.w600,
-                    fontSize: 13.5,
-                  ),
                 ),
                 onPressed: _isSavingNewLogin ? null : _saveAndAutofillNewLogin,
               ),
@@ -3394,16 +3304,6 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
           ElevatedButton.icon(
             icon: const Icon(Icons.lock_open_rounded, size: 18),
             label: const Text('Unlock KeyNest'),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: isDark
-                  ? KeyNestPalette.primaryDark
-                  : KeyNestPalette.primary,
-              foregroundColor: isDark ? KeyNestPalette.onPrimaryDark : Colors.white,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-            ),
             onPressed: () {
               // Fills the waiting form once unlocked.
               Navigator.of(context).pushReplacement(
@@ -3473,21 +3373,6 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                 targetTitle != 'KeyNest Autofill'
                     ? 'New Login for $targetTitle'
                     : 'New Login',
-              ),
-              style: FilledButton.styleFrom(
-                backgroundColor: isDark
-                    ? KeyNestPalette.primaryDark
-                    : KeyNestPalette.primary,
-                foregroundColor: isDark
-                    ? KeyNestPalette.onPrimaryDark
-                    : Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 20,
-                  vertical: 10,
-                ),
               ),
               onPressed: _startNewLoginFlow,
             ),

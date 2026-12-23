@@ -499,7 +499,7 @@ class _CategoryBottomSheetState extends State<_CategoryBottomSheet> {
       decoration: BoxDecoration(
         color: bg,
         borderRadius: widget.isDialog
-            ? BorderRadius.circular(16)
+            ? BorderRadius.circular(KeyNestTokens.radiusCard)
             : const BorderRadius.vertical(
                 top: Radius.circular(KeyNestShapes.radiusSheet),
               ),
@@ -687,7 +687,7 @@ class _CategoryRadioTile extends StatelessWidget {
             height: 32,
             decoration: BoxDecoration(
               color: color.withValues(alpha: 0.15),
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
             ),
             alignment: Alignment.center,
             child: Icon(icon, size: 18, color: color),
@@ -752,7 +752,7 @@ class _CategoryEditorDialogState extends State<_CategoryEditorDialog> {
     final isEditing = widget.existing != null;
 
     return Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard)),
       backgroundColor: isDark ? KeyNestPalette.surfaceDark : Colors.white,
       insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
       child: ConstrainedBox(
@@ -800,7 +800,7 @@ class _CategoryEditorDialogState extends State<_CategoryEditorDialog> {
                   color: isDark
                       ? KeyNestPalette.bgDark
                       : KeyNestPalette.bgLight,
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
                   border: Border.all(
                     color: isDark
                         ? KeyNestPalette.cardBorderDark
@@ -814,7 +814,7 @@ class _CategoryEditorDialogState extends State<_CategoryEditorDialog> {
                       height: 44,
                       decoration: BoxDecoration(
                         color: _selectedColor.withValues(alpha: 0.18),
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                       ),
                       alignment: Alignment.center,
                       child: Icon(
@@ -879,7 +879,7 @@ class _CategoryEditorDialogState extends State<_CategoryEditorDialog> {
                   hintText: 'e.g., Gaming, Crypto, Taxes',
                   prefixIcon: const Icon(Icons.label_rounded),
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                   ),
                 ),
               ),
@@ -968,7 +968,7 @@ class _CategoryEditorDialogState extends State<_CategoryEditorDialog> {
                               : (isDark
                                     ? KeyNestPalette.surfaceDark
                                     : KeyNestPalette.surfaceLight),
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                           border: Border.all(
                             color: isSelected
                                 ? _selectedColor
@@ -1001,21 +1001,6 @@ class _CategoryEditorDialogState extends State<_CategoryEditorDialog> {
                   ),
                   const SizedBox(width: 8),
                   ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: isDark
-                          ? KeyNestPalette.primaryDark
-                          : KeyNestPalette.primary,
-                      foregroundColor: isDark
-                          ? KeyNestPalette.onPrimaryDark
-                          : Colors.white,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 20,
-                        vertical: 12,
-                      ),
-                    ),
                     onPressed: () {
                       final name = _nameController.text.trim();
                       if (name.isEmpty ||

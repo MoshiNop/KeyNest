@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:keynest/services/key_file_store.dart';
 import 'package:keynest/theme.dart';
+import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/ui/design_system/design_tokens.dart';
 import 'package:keynest/ui/widgets/keynest_desktop_key_file_dialog.dart';
 import 'package:keynest/utils/dialog_utils.dart';
@@ -397,7 +398,7 @@ class KeyNestKeyFileCreationSection extends StatelessWidget {
                     color: isDark
                         ? Colors.white.withValues(alpha: 0.04)
                         : Colors.black.withValues(alpha: 0.03),
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                     border: Border.all(
                       color: isDark ? Colors.white12 : Colors.grey.shade300,
                     ),
@@ -452,7 +453,7 @@ class KeyNestKeyFileCreationSection extends StatelessWidget {
                               vertical: 9,
                             ),
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8),
+                              borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                             ),
                           ),
                         ),
@@ -479,7 +480,7 @@ class KeyNestKeyFileCreationSection extends StatelessWidget {
         color: isDark
             ? KeyNestPalette.primaryDark.withValues(alpha: 0.12)
             : KeyNestTokens.primary.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
         border: Border.all(
           color: (isDark ? KeyNestPalette.primaryDark : KeyNestTokens.primary)
               .withValues(alpha: 0.3),
@@ -548,7 +549,7 @@ class KeyNestKeyFileCreationSection extends StatelessWidget {
                 minimumSize: Size.zero,
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(6),
+                  borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                 ),
               ),
             ),
@@ -571,7 +572,7 @@ class KeyNestKeyFileCreationSection extends StatelessWidget {
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         color: Colors.amber.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
         border: Border.all(
           color: Colors.amber.withValues(alpha: 0.3),
         ),
@@ -676,7 +677,7 @@ class KeyNestKeyFileCreationSection extends StatelessWidget {
                 builder: (context, constraints) {
                   final isNarrow = constraints.maxWidth < 280;
                   final generateWidget = InkWell(
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                     onTap: () =>
                         controller.option = KeyNestKeyFileOption.generate,
                     child: Container(
@@ -695,7 +696,7 @@ class KeyNestKeyFileCreationSection extends StatelessWidget {
                                       alpha: 0.08,
                                     ))
                             : Colors.transparent,
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                         border: Border.all(
                           color:
                               controller.option == KeyNestKeyFileOption.generate
@@ -738,7 +739,7 @@ class KeyNestKeyFileCreationSection extends StatelessWidget {
                   );
 
                   final existingWidget = InkWell(
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                     onTap: () =>
                         controller.option = KeyNestKeyFileOption.existing,
                     child: Container(
@@ -757,7 +758,7 @@ class KeyNestKeyFileCreationSection extends StatelessWidget {
                                       alpha: 0.08,
                                     ))
                             : Colors.transparent,
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                         border: Border.all(
                           color:
                               controller.option == KeyNestKeyFileOption.existing
@@ -829,15 +830,6 @@ class KeyNestKeyFileCreationSection extends StatelessWidget {
                     ),
                     icon: const Icon(Icons.download_rounded, size: 16),
                     label: const Text('Save & Generate Key File (*.keyx)'),
-                    style: OutlinedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(
-                        vertical: 10,
-                        horizontal: 14,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                    ),
                   ),
                 ] else ...[
                   _buildAttachedKeyFileTile(
@@ -853,15 +845,6 @@ class KeyNestKeyFileCreationSection extends StatelessWidget {
                         controller.pickExistingKeyFile(context: context),
                     icon: const Icon(Icons.folder_open_rounded, size: 16),
                     label: const Text('Select Existing Key File'),
-                    style: OutlinedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(
-                        vertical: 10,
-                        horizontal: 14,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                    ),
                   ),
                 ] else ...[
                   _buildAttachedKeyFileTile(
@@ -877,7 +860,7 @@ class KeyNestKeyFileCreationSection extends StatelessWidget {
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
                   color: Colors.amber.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                   border: Border.all(
                     color: Colors.amber.withValues(alpha: 0.3),
                   ),
@@ -940,7 +923,7 @@ class KeyNestKeyFileCreationSection extends StatelessWidget {
         color: isDark
             ? KeyNestPalette.primaryDark.withValues(alpha: 0.12)
             : KeyNestTokens.primary.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
         border: Border.all(
           color: (isDark ? KeyNestPalette.primaryDark : KeyNestTokens.primary)
               .withValues(alpha: 0.3),

@@ -482,7 +482,7 @@ class _CardsTabState extends State<CardsTab> with WidgetsBindingObserver {
                                 padding: const EdgeInsets.all(4),
                                 decoration: isSelected
                                     ? BoxDecoration(
-                                        borderRadius: BorderRadius.circular(18),
+                                        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
                                         border: Border.all(
                                           color: isDark
                                               ? KeyNestPalette.primaryDark
@@ -576,7 +576,7 @@ class _MiniCard extends StatelessWidget {
       padding: const EdgeInsets.all(6),
       decoration: BoxDecoration(
         color: color,
-        borderRadius: BorderRadius.circular(7),
+        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
       ),
       child: Container(
         width: 11,

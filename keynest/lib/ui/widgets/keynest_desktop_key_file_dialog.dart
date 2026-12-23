@@ -4,6 +4,7 @@ import 'package:file_selector/file_selector.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:keynest/theme.dart';
+import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/ui/widgets/keynest_key_file_creation_section.dart';
 import 'package:keynest/utils/key_file_handler.dart';
 import 'package:keynest/utils/platform.dart';
@@ -58,7 +59,7 @@ Future<T?> _showCenteredDesktopKeyFileDialog<T>({
                 color: isDark
                     ? KeyNestPalette.surfaceDark
                     : KeyNestPalette.surfaceLight,
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
                 border: Border.all(
                   color: isDark
                       ? KeyNestPalette.cardBorderDark
@@ -262,7 +263,7 @@ class _DesktopKeyFileSelectionContentState
                       decoration: BoxDecoration(
                         color: (isDark ? KeyNestPalette.primaryDark : KeyNestPalette.primary)
                             .withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                       ),
                       child: Icon(
                         Icons.vpn_key_rounded,
@@ -317,7 +318,7 @@ class _DesktopKeyFileSelectionContentState
               margin: const EdgeInsets.only(bottom: 12),
               decoration: BoxDecoration(
                 color: Colors.red.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                 border: Border.all(color: Colors.red.withValues(alpha: 0.3)),
               ),
               child: Row(
@@ -342,7 +343,7 @@ class _DesktopKeyFileSelectionContentState
               decoration: BoxDecoration(
                 color: (isDark ? KeyNestPalette.primaryDark : KeyNestPalette.primary)
                     .withValues(alpha: 0.10),
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                 border: Border.all(
                   color: (isDark ? KeyNestPalette.primaryDark : KeyNestPalette.primary)
                       .withValues(alpha: 0.35),
@@ -401,7 +402,7 @@ class _DesktopKeyFileSelectionContentState
                 color: isDark
                     ? Colors.white.withValues(alpha: 0.04)
                     : Colors.black.withValues(alpha: 0.03),
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                 border: Border.all(
                   color: isDark
                       ? Colors.white.withValues(alpha: 0.08)
@@ -439,14 +440,10 @@ class _DesktopKeyFileSelectionContentState
                 ? const SizedBox(
                     width: 14,
                     height: 14,
-                    child: CircularProgressIndicator(strokeWidth: 2),
+                    child: KeyNestLoader(),
                   )
                 : const Icon(Icons.file_upload_outlined, size: 16),
             label: Text(hasFile ? 'Change Key File...' : 'Browse Key File...'),
-            style: OutlinedButton.styleFrom(
-              padding: const EdgeInsets.symmetric(vertical: 11),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-            ),
           ),
           const SizedBox(height: 14),
 
@@ -462,7 +459,7 @@ class _DesktopKeyFileSelectionContentState
               ElevatedButton(
                 onPressed: _apply,
                 style: ElevatedButton.styleFrom(
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact)),
                   padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
                 ),
                 child: const Text('Apply'),
@@ -529,7 +526,7 @@ class _DesktopKeyFileCreationContent extends StatelessWidget {
                                     ? KeyNestPalette.primaryDark
                                     : KeyNestPalette.primary)
                                 .withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(8),
+                            borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                           ),
                           child: Icon(
                             Icons.vpn_key_rounded,
@@ -584,7 +581,7 @@ class _DesktopKeyFileCreationContent extends StatelessWidget {
                 children: [
                   Expanded(
                     child: InkWell(
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                       onTap: () =>
                           controller.option = KeyNestKeyFileOption.generate,
                       child: Container(
@@ -601,7 +598,7 @@ class _DesktopKeyFileCreationContent extends StatelessWidget {
                                   : KeyNestPalette.primary
                                       .withValues(alpha: 0.10))
                               : Colors.transparent,
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                           border: Border.all(
                             color: controller.option ==
                                     KeyNestKeyFileOption.generate
@@ -651,7 +648,7 @@ class _DesktopKeyFileCreationContent extends StatelessWidget {
                   const SizedBox(width: 8),
                   Expanded(
                     child: InkWell(
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                       onTap: () =>
                           controller.option = KeyNestKeyFileOption.existing,
                       child: Container(
@@ -668,7 +665,7 @@ class _DesktopKeyFileCreationContent extends StatelessWidget {
                                   : KeyNestPalette.primary
                                       .withValues(alpha: 0.10))
                               : Colors.transparent,
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                           border: Border.all(
                             color: controller.option ==
                                     KeyNestKeyFileOption.existing
@@ -728,15 +725,6 @@ class _DesktopKeyFileCreationContent extends StatelessWidget {
                     ),
                     icon: const Icon(Icons.download_rounded, size: 16),
                     label: const Text('Save & Generate Key File (*.keyx)'),
-                    style: OutlinedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(
-                        vertical: 11,
-                        horizontal: 14,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                    ),
                   ),
                 ] else ...[
                   _buildAttachedCard(
@@ -752,15 +740,6 @@ class _DesktopKeyFileCreationContent extends StatelessWidget {
                         controller.pickExistingKeyFile(context: context),
                     icon: const Icon(Icons.folder_open_rounded, size: 16),
                     label: const Text('Browse Existing Key File...'),
-                    style: OutlinedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(
-                        vertical: 11,
-                        horizontal: 14,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                    ),
                   ),
                 ] else ...[
                   _buildAttachedCard(
@@ -777,7 +756,7 @@ class _DesktopKeyFileCreationContent extends StatelessWidget {
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
                   color: Colors.amber.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                   border: Border.all(
                     color: Colors.amber.withValues(alpha: 0.3),
                   ),
@@ -837,7 +816,7 @@ class _DesktopKeyFileCreationContent extends StatelessWidget {
                     onPressed: () => Navigator.of(context).pop(),
                     style: ElevatedButton.styleFrom(
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                       ),
                       padding: const EdgeInsets.symmetric(
                         horizontal: 20,
@@ -865,7 +844,7 @@ class _DesktopKeyFileCreationContent extends StatelessWidget {
       decoration: BoxDecoration(
         color: (isDark ? KeyNestPalette.primaryDark : KeyNestPalette.primary)
             .withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
         border: Border.all(
           color: (isDark ? KeyNestPalette.primaryDark : KeyNestPalette.primary)
               .withValues(alpha: 0.35),

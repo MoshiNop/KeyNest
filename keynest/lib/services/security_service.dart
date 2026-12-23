@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:keynest/bloc/kdbx_bloc.dart';
 import 'package:keynest/cloud_storage/keynest_cloud_sync_manager.dart';
 import 'package:keynest/services/keynest_pending_login_memory.dart';
+import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/ui/design_system/design_tokens.dart';
 import 'package:keynest/ui/screens/locked_screen.dart';
 import 'package:keynest/utils/path_utils.dart';
@@ -156,7 +157,7 @@ class KeyNestClipboard {
           ),
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
           ),
         ),
       );
@@ -238,7 +239,7 @@ class KeyNestClipboard {
           duration: const Duration(seconds: 2),
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
           ),
         ),
       );

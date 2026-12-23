@@ -357,7 +357,7 @@ class _AddTwoFactorScreenState extends State<AddTwoFactorScreen> {
                 ? const SizedBox(
                     width: 18,
                     height: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2),
+                    child: KeyNestLoader(),
                   )
                 : Text(
                     'Save',

@@ -8,7 +8,6 @@ import 'package:keynest/services/security_service.dart';
 import 'package:keynest/theme.dart';
 import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/utils/entry_totp_helper.dart';
-import 'package:percent_indicator/percent_indicator.dart';
 
 /// Interactive, live-updating TOTP authenticator tile for entry view mode across
 /// Logins, Cards, and Notes. Displays generated time-based codes, a countdown badge,
@@ -206,13 +205,13 @@ class _KeyNestTotpTileState extends State<KeyNestTotpTile>
                   ),
                 ),
                 const SizedBox(width: 6),
-                CircularPercentIndicator(
-                  radius: 8,
-                  lineWidth: 2,
-                  percent: (_remaining / _period).clamp(0.0, 1.0),
-                  progressColor: accent,
-                  backgroundColor: KeyNestTokens.hairline(isDark),
-                  circularStrokeCap: CircularStrokeCap.round,
+                KeyNestWavyRing(
+                  value: _remaining / _period,
+                  color: accent,
+                  trackColor: KeyNestTokens.selection(isDark),
+                  size: 24,
+                  strokeWidth: 3,
+                  waves: 8,
                 ),
               ],
             ),

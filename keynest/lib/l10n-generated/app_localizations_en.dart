@@ -171,7 +171,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Only supported on Android Oreo (8.0) or later.';
 
   @override
-  String get preferenceTitle => 'Preferences';
+  String get preferenceTitle => 'Settings';
 
   @override
   String get preferenceEnableSystemWideShortcuts =>
@@ -239,7 +239,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get menuItemGeneratePassword => 'Generate Password';
 
   @override
-  String get menuItemPreferences => 'Preferences';
+  String get menuItemPreferences => 'Settings';
 
   @override
   String get menuItemOpenAnotherFile => 'Open another File';
