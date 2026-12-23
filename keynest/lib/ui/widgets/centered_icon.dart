@@ -17,6 +17,7 @@ class CenteredIcon extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       String.fromCharCode(icon.codePoint),
+      textScaler: TextScaler.noScaling,
       style: TextStyle(
         inherit: false,
         fontSize: size,

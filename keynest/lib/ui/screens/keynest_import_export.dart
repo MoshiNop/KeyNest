@@ -13,6 +13,7 @@ import 'package:keynest/ui/widgets/keynest_card.dart';
 import 'package:keynest/ui/widgets/keynest_desktop_key_file_dialog.dart';
 import 'package:keynest/ui/widgets/keynest_destination_picker.dart';
 import 'package:keynest/ui/widgets/keynest_export_options_sheet.dart';
+import 'package:keynest/ui/widgets/keynest_form_rows.dart';
 import 'package:keynest/ui/widgets/password_input_field.dart';
 import 'package:keynest/utils/dialog_utils.dart';
 import 'package:keynest/utils/item_type_helper.dart';
@@ -438,16 +439,7 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
             builder: (dialogCtx, setDialogState) {
               final isDark = Theme.of(dialogCtx).brightness == Brightness.dark;
               return AlertDialog(
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
-                ),
-                title: Text(
-                  title,
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
+                title: Text(title),
                 content: ConstrainedBox(
                   constraints: BoxConstraints(
                     maxWidth: KeyNestPlatform.isDesktopOrWeb
@@ -460,7 +452,6 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
                     children: [
                       const Text(
                         'Enter master password and/or select key file:',
-                        style: TextStyle(fontSize: 13),
                       ),
                       const SizedBox(height: 16),
                       PasswordInputField(
@@ -471,45 +462,46 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
                       const SizedBox(height: 12),
                       // Key file row
                       Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 8,
-                        ),
+                        padding: const EdgeInsets.fromLTRB(14, 6, 8, 6),
                         decoration: BoxDecoration(
-                          color: isDark
-                              ? KeyNestPalette.surfaceDark
-                              : Colors.grey.shade100,
-                          borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                          border: Border.all(
-                            color: Theme.of(context).colorScheme.outlineVariant,
+                          color: KeyNestTokens.hover(isDark),
+                          borderRadius: BorderRadius.circular(
+                            KeyNestTokens.radiusCompact,
                           ),
                         ),
                         child: Row(
                           children: [
                             Icon(
                               KeyNestSymbols.key,
-                              size: 18,
-                              color: isDark
-                                  ? KeyNestPalette.primaryDark
-                                  : KeyNestPalette.primary,
+                              size: 20,
+                              color: selectedKeyBytes == null
+                                  ? KeyNestTokens.textSecondaryFor(isDark)
+                                  : KeyNestTokens.primaryColorFor(isDark),
                             ),
-                            const SizedBox(width: 8),
+                            const SizedBox(width: 12),
                             Expanded(
                               child: Text(
                                 selectedKeyBytes == null
                                     ? 'No Key File Selected'
                                     : (selectedKeyName ?? 'Key File Selected'),
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w500,
-                                ),
+                                style: Theme.of(dialogCtx).textTheme.titleSmall
+                                    ?.copyWith(
+                                      color: selectedKeyBytes == null
+                                          ? KeyNestTokens.textSecondaryFor(
+                                              isDark,
+                                            )
+                                          : null,
+                                    ),
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ),
                             if (selectedKeyBytes != null)
                               IconButton(
                                 tooltip: 'Remove key file',
-                                icon: const Icon(KeyNestSymbols.close, size: 16),
+                                icon: const Icon(
+                                  KeyNestSymbols.close,
+                                  size: 18,
+                                ),
                                 onPressed: () => setDialogState(() {
                                   selectedKeyBytes = null;
                                   selectedKeyName = null;
@@ -609,10 +601,7 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
                                       }
                                     } catch (_) {}
                                   },
-                                  child: const Text(
-                                    'Browse',
-                                    style: TextStyle(fontSize: 12),
-                                  ),
+                                  child: const Text('Browse'),
                                 ),
                               ),
                           ],
@@ -636,13 +625,7 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
                         keyFileBytes: selectedKeyBytes,
                       ));
                     },
-                    child: Text(
-                      'Unlock & Merge',
-                      style: TextStyle(
-                        color: isDark ? KeyNestPalette.onPrimaryDark : Colors.white,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
+                    child: const Text('Unlock & Merge'),
                   ),
                 ],
               );
@@ -657,27 +640,9 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
   }
 
   void _showSnack(String text, {bool isError = false}) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     ScaffoldMessenger.of(context)
       ..clearSnackBars()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(
-            text,
-            style: const TextStyle(color: Colors.white),
-          ),
-          duration: const Duration(milliseconds: 1800),
-          backgroundColor: isError
-              ? (isDark ? KeyNestPalette.errorContainerDark : KeyNestPalette.error)
-              : (isDark
-                    ? KeyNestPalette.successContainerDark
-                    : KeyNestPalette.success),
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-          ),
-        ),
-      );
+      ..showSnackBar(keyNestStatusSnackBar(text, isError: isError));
   }
 
   @override
@@ -706,44 +671,46 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
       body: Stack(
         children: [
           ListView(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
             children: [
               // SECTION: EXPORT
               KeyNestFieldGroup(
                 title: 'Export',
-                margin: const EdgeInsets.only(bottom: 20),
+                margin: const EdgeInsets.only(bottom: 24),
                 children: [
-              _buildTile(
-                icon: KeyNestSymbols.shield,
-                iconColor: accentColor,
-                title: 'Export KeePass (.kdbx)',
-                badge: 'ENCRYPTED',
-                badgeColor: accentColor,
-                subtitle: 'A KDBX 4.0 copy protected by a master password. The safe choice for backups.',
-                actionLabel: 'Export KDBX',
-                onAction: _exportKdbx,
-              ),
-              _buildTile(
-                icon: KeyNestSymbols.tableChart,
-                iconColor: accentColor,
-                title: 'Export CSV Spreadsheet',
-                badge: 'UNENCRYPTED',
-                badgeColor: KeyNestPalette.warningColorFor(isDark),
-                subtitle: 'Titles, logins, passwords, URLs and TOTP secrets as plain text.',
-                actionLabel: 'Export CSV',
-                onAction: _exportCsv,
-              ),
-              _buildTile(
-                icon: KeyNestSymbols.code,
-                iconColor: accentColor,
-                title: 'Export JSON Document',
-                badge: 'UNENCRYPTED',
-                badgeColor: KeyNestPalette.warningColorFor(isDark),
-                subtitle: 'All entry fields and custom attributes as plain text.',
-                actionLabel: 'Export JSON',
-                onAction: _exportJson,
-              ),
-
+                  _buildTile(
+                    icon: KeyNestSymbols.shield,
+                    iconColor: accentColor,
+                    title: 'Export KeePass (.kdbx)',
+                    badge: 'ENCRYPTED',
+                    badgeColor: accentColor,
+                    subtitle:
+                        'A KDBX 4.0 copy protected by a master password. The safe choice for backups.',
+                    actionLabel: 'Export KDBX',
+                    onAction: _exportKdbx,
+                  ),
+                  _buildTile(
+                    icon: KeyNestSymbols.tableChart,
+                    iconColor: accentColor,
+                    title: 'Export CSV Spreadsheet',
+                    badge: 'UNENCRYPTED',
+                    badgeColor: KeyNestPalette.warningColorFor(isDark),
+                    subtitle:
+                        'Titles, logins, passwords, URLs and TOTP secrets as plain text.',
+                    actionLabel: 'Export CSV',
+                    onAction: _exportCsv,
+                  ),
+                  _buildTile(
+                    icon: KeyNestSymbols.code,
+                    iconColor: accentColor,
+                    title: 'Export JSON Document',
+                    badge: 'UNENCRYPTED',
+                    badgeColor: KeyNestPalette.warningColorFor(isDark),
+                    subtitle:
+                        'All entry fields and custom attributes as plain text.',
+                    actionLabel: 'Export JSON',
+                    onAction: _exportJson,
+                  ),
                 ],
               ),
 
@@ -752,35 +719,37 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
                 title: 'Import',
                 margin: EdgeInsets.zero,
                 children: [
-              _buildTile(
-                icon: KeyNestSymbols.folderZip,
-                iconColor: accentColor,
-                title: 'KeePass Database (.kdbx)',
-                subtitle: 'Merge entries from another KeePass 3.x / 4.x vault into your current database.',
-                actionLabel: 'Select .kdbx',
-                onAction: _importKdbx,
-              ),
-              _buildTile(
-                icon: KeyNestSymbols.tableChart,
-                iconColor: accentColor,
-                title: 'CSV Spreadsheet (.csv)',
-                badge: 'UNIFIED IMPORT',
-                badgeColor: KeyNestPalette.successColorFor(isDark),
-                subtitle: 'Import credentials from Bitwarden, LastPass, or any CSV with Quick Import or Custom Field Mapping.',
-                actionLabel: 'Import CSV',
-                onAction: _startUnifiedCsvImport,
-              ),
-              _buildTile(
-                icon: KeyNestSymbols.code,
-                iconColor: accentColor,
-                title: 'JSON Document',
-                subtitle: 'Import credentials from KeyNest or Bitwarden JSON export files.',
-                actionLabel: 'Import JSON',
-                onAction: _importJson,
-              ),
+                  _buildTile(
+                    icon: KeyNestSymbols.folderZip,
+                    iconColor: accentColor,
+                    title: 'KeePass Database (.kdbx)',
+                    subtitle:
+                        'Merge entries from another KeePass 3.x / 4.x vault into your current database.',
+                    actionLabel: 'Select .kdbx',
+                    onAction: _importKdbx,
+                  ),
+                  _buildTile(
+                    icon: KeyNestSymbols.tableChart,
+                    iconColor: accentColor,
+                    title: 'CSV Spreadsheet (.csv)',
+                    badge: 'UNIFIED IMPORT',
+                    badgeColor: KeyNestPalette.successColorFor(isDark),
+                    subtitle:
+                        'Import credentials from Bitwarden, LastPass, or any CSV with Quick Import or Custom Field Mapping.',
+                    actionLabel: 'Import CSV',
+                    onAction: _startUnifiedCsvImport,
+                  ),
+                  _buildTile(
+                    icon: KeyNestSymbols.code,
+                    iconColor: accentColor,
+                    title: 'JSON Document',
+                    subtitle:
+                        'Import credentials from KeyNest or Bitwarden JSON export files.',
+                    actionLabel: 'Import JSON',
+                    onAction: _importJson,
+                  ),
                 ],
               ),
-              const SizedBox(height: 16),
             ],
           ),
 
@@ -789,21 +758,16 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
               color: Colors.black45,
               alignment: Alignment.center,
               child: KeyNestCard(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 24,
-                  vertical: 20,
-                ),
+                margin: const EdgeInsets.all(24),
+                padding: const EdgeInsets.all(28),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    KeyNestLoader(),
-                    const SizedBox(height: 16),
+                    const KeyNestLoader(),
+                    const SizedBox(height: 20),
                     Text(
                       _statusMessage ?? 'Processing...',
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w600,
-                        fontSize: 15,
-                      ),
+                      style: theme.textTheme.titleSmall,
                     ),
                   ],
                 ),
@@ -826,54 +790,77 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
   }) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
-      child: Row(
-        children: [
-          KeyNestCompactIconTile(
-            icon: icon,
-            tint: iconColor,
-            containerColor: iconColor.withValues(alpha: 0.14),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 2,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    Text(title, style: theme.textTheme.titleSmall),
-                    if (badge != null)
-                      Text(
-                        badge,
-                        style: TextStyle(
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.w600,
-                          color: badgeColor,
-                        ),
-                      ),
-                  ],
+    final text = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Wrap(
+          spacing: 8,
+          runSpacing: 2,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Text(title, style: theme.textTheme.titleSmall),
+            if (badge != null)
+              Text(
+                badge,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  letterSpacing: 0.4,
+                  color: badgeColor,
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  subtitle,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: KeyNestTokens.textSecondaryFor(isDark),
-                  ),
-                ),
-              ],
-            ),
+              ),
+          ],
+        ),
+        const SizedBox(height: 2),
+        Text(
+          subtitle,
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: KeyNestTokens.textSecondaryFor(isDark),
           ),
-          const SizedBox(width: 12),
-          OutlinedButton(
-            onPressed: _isLoading ? null : onAction,
-            child: Text(actionLabel),
-          ),
-        ],
+        ),
+      ],
+    );
+    final action = FilledButton(
+      onPressed: _isLoading ? null : onAction,
+      style: FilledButton.styleFrom(
+        backgroundColor: KeyNestTokens.hover(isDark),
+        foregroundColor: KeyNestTokens.textPrimaryFor(isDark),
+        // Six of them on one page: small to look at, not to touch.
+        minimumSize: const Size(64, 40),
+        padding: const EdgeInsets.symmetric(horizontal: 18),
+        tapTargetSize: MaterialTapTargetSize.padded,
       ),
+      child: Text(actionLabel),
+    );
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // The button moves below before it squeezes the text into a column.
+        final isNarrow =
+            constraints.maxWidth < MediaQuery.textScalerOf(context).scale(440);
+        return Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            crossAxisAlignment: isNarrow
+                ? CrossAxisAlignment.start
+                : CrossAxisAlignment.center,
+            children: [
+              KeyNestCompactIconTile(
+                icon: icon,
+                tint: iconColor,
+                containerColor: iconColor.withValues(alpha: 0.12),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: isNarrow
+                    ? Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [text, const SizedBox(height: 8), action],
+                      )
+                    : text,
+              ),
+              if (!isNarrow) ...[const SizedBox(width: 16), action],
+            ],
+          ),
+        );
+      },
     );
   }
 }

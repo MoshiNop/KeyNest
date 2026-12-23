@@ -42,14 +42,14 @@ class PasswordStrengthDisplay extends StatelessWidget {
                   duration: KeyNestMotion.reduced(context)
                       ? Duration.zero
                       : Duration(milliseconds: 180 + 60 * i),
-                  height: 6,
+                  height: 4,
                   decoration: BoxDecoration(
                     color: i < steps
                         ? color
                         : KeyNestTokens.textTertiaryFor(
                             isDark,
-                          ).withValues(alpha: 0.22),
-                    borderRadius: BorderRadius.circular(3),
+                          ).withValues(alpha: 0.24),
+                    borderRadius: BorderRadius.circular(2),
                   ),
                 ),
               ),
@@ -57,12 +57,14 @@ class PasswordStrengthDisplay extends StatelessWidget {
           ],
         ),
         if (text.isNotEmpty) ...[
-          const SizedBox(height: 6),
+          const SizedBox(height: 8),
           Text(
             text,
             overflow: TextOverflow.ellipsis,
-            maxLines: 1,
-            style: theme.textTheme.bodySmall,
+            maxLines: 2,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: KeyNestTokens.textSecondaryFor(isDark),
+            ),
           ),
         ],
       ],

@@ -52,7 +52,15 @@ class _SaveFileAsState extends State<SaveFileAs> with FutureTaskStateMixin {
   Widget build(BuildContext context) {
     final kdbxBloc = context.watch<KdbxBloc>();
     return ListTile(
-      leading: widget.icon ?? widget.cs!.displayIcon.iconData.widget(),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+      // Logos differ in width; the titles still begin on one line.
+      leading: SizedBox(
+        width: 24,
+        child: Center(
+          child:
+              widget.icon ?? widget.cs!.displayIcon.iconData.widget(size: 18),
+        ),
+      ),
       title: Text(widget.title),
       subtitle: Text(widget.subtitle ?? widget.cs!.displayName),
       onTap: () async {

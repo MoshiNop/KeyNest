@@ -5,9 +5,9 @@ import 'package:kdbx/kdbx.dart';
 import 'package:keynest/bloc/kdbx_bloc.dart';
 import 'package:keynest/services/keynest_import_export_service.dart';
 import 'package:keynest/services/keynest_preferences_service.dart';
-import 'package:keynest/theme.dart';
 import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/ui/screens/master_password_change.dart';
+import 'package:keynest/ui/widgets/keynest_form_rows.dart';
 import 'package:keynest/ui/widgets/keynest_key_file_creation_section.dart';
 import 'package:keynest/utils/item_type_helper.dart';
 import 'package:keynest/utils/platform.dart';
@@ -65,17 +65,14 @@ class KeyNestExportOptionsSheet extends StatefulWidget {
       return showDialog<KeyNestExportConfig>(
         context: context,
         builder: (ctx) => Dialog(
-          backgroundColor: Colors.transparent,
-          insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+          insetPadding: const EdgeInsets.all(24),
+          clipBehavior: Clip.antiAlias,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 520, maxHeight: 640),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
-              child: KeyNestExportOptionsSheet(
-                kdbxBloc: kdbxBloc,
-                format: format,
-                initialFile: targetFile,
-              ),
+            constraints: const BoxConstraints(maxWidth: 520, maxHeight: 680),
+            child: KeyNestExportOptionsSheet(
+              kdbxBloc: kdbxBloc,
+              format: format,
+              initialFile: targetFile,
             ),
           ),
         ),
@@ -85,7 +82,7 @@ class KeyNestExportOptionsSheet extends StatefulWidget {
     return showModalBottomSheet<KeyNestExportConfig>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.transparent,
+      clipBehavior: Clip.antiAlias,
       builder: (ctx) => KeyNestExportOptionsSheet(
         kdbxBloc: kdbxBloc,
         format: format,
@@ -150,12 +147,14 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
           .rootGroup;
 
   /// The vault the export is taken from. Its master password is asked for.
-  KdbxFile get _targetVault => switch (_scope) {
-    KeyNestExportScope.entireVault => _selectedFile,
-    KeyNestExportScope.folder => _effectiveFolder?.file,
-    KeyNestExportScope.selectedEntries =>
-      _selectedEntries.values.firstOrNull?.file ?? _selectedFile,
-  } ?? widget.initialFile;
+  KdbxFile get _targetVault =>
+      switch (_scope) {
+        KeyNestExportScope.entireVault => _selectedFile,
+        KeyNestExportScope.folder => _effectiveFolder?.file,
+        KeyNestExportScope.selectedEntries =>
+          _selectedEntries.values.firstOrNull?.file ?? _selectedFile,
+      } ??
+      widget.initialFile;
 
   void _onVaultChanged(KdbxFile? file) {
     setState(() {
@@ -370,17 +369,12 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
                 vaultName.toLowerCase().contains(_searchQuery.toLowerCase());
           }).toList();
 
-    return Container(
+    final isDesktop = KeyNestPlatform.isDesktopOrWeb;
+    const gap = SizedBox(height: 24);
+
+    return ConstrainedBox(
       constraints: BoxConstraints(
         maxHeight: MediaQuery.of(context).size.height * 0.90,
-      ),
-      decoration: BoxDecoration(
-        color: isDark
-            ? KeyNestPalette.surfaceDark
-            : KeyNestPalette.surfaceLight,
-        borderRadius: const BorderRadius.vertical(
-          top: Radius.circular(KeyNestShapes.radiusSheet),
-        ),
       ),
       child: SafeArea(
         top: false,
@@ -392,790 +386,83 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Drag Handle
-              Center(
-                child: Container(
-                  margin: const EdgeInsets.only(top: 12, bottom: 8),
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.outlineVariant,
-                    borderRadius: BorderRadius.circular(2),
+              if (!isDesktop)
+                Center(
+                  child: Container(
+                    margin: const EdgeInsets.only(top: 12),
+                    width: 32,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.outlineVariant,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
                   ),
                 ),
-              ),
-
-              // Sheet Header
               Padding(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
-                child: Row(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.only(right: 14),
-                      child: Icon(
-                        widget.format == KeyNestExportFormat.kdbx
-                            ? KeyNestSymbols.shield
-                            : widget.format == KeyNestExportFormat.csv
-                            ? KeyNestSymbols.tableChart
-                            : KeyNestSymbols.code,
-                        color: isDark
-                            ? KeyNestPalette.primaryDark
-                            : KeyNestPalette.primary,
-                        size: 26,
-                      ),
-                    ),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            widget.format == KeyNestExportFormat.kdbx
-                                ? 'Export KeePass (.kdbx)'
-                                : widget.format == KeyNestExportFormat.csv
-                                ? 'Export CSV Spreadsheet'
-                                : 'Export JSON Document',
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          Text(
-                            'Configure scope, items, and export security',
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: isDark
-                                  ? KeyNestPalette.textSecondaryDark
-                                  : KeyNestPalette.textSecondaryLight,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    IconButton(
-                      tooltip: 'Close',
-                      icon: const Icon(KeyNestSymbols.close),
-                      onPressed: () => Navigator.of(context).pop(),
-                    ),
-                  ],
+                padding: const EdgeInsets.fromLTRB(20, 20, 12, 16),
+                child: KeyNestDialogHeader(
+                  icon: switch (widget.format) {
+                    KeyNestExportFormat.kdbx => KeyNestSymbols.shield,
+                    KeyNestExportFormat.csv => KeyNestSymbols.tableChart,
+                    KeyNestExportFormat.json => KeyNestSymbols.code,
+                  },
+                  shape: KeyNestShape.squircle,
+                  title: switch (widget.format) {
+                    KeyNestExportFormat.kdbx => 'Export KeePass (.kdbx)',
+                    KeyNestExportFormat.csv => 'Export CSV Spreadsheet',
+                    KeyNestExportFormat.json => 'Export JSON Document',
+                  },
+                  subtitle: 'Configure scope, items, and export security',
+                  onClose: () => Navigator.of(context).pop(),
                 ),
               ),
-              const Divider(height: 1),
 
               // Scrollable Body
               Flexible(
                 child: ListView(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 20,
-                    vertical: 16,
-                  ),
+                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
                   shrinkWrap: true,
                   children: [
-                    // Error Message Banner (if any)
                     if (_errorMessage != null) ...[
-                      Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: Theme.of(context).colorScheme.error.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                          border: Border.all(
-                            color: Theme.of(context).colorScheme.error.withValues(alpha: 0.3),
-                          ),
-                        ),
-                        child: Row(
-                          children: [
-                            Icon(
-                              KeyNestSymbols.error,
-                              color: Theme.of(context).colorScheme.error,
-                              size: 20,
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Text(
-                                _errorMessage!,
-                                style: TextStyle(
-                                  color: Theme.of(context).colorScheme.error,
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
+                      KeyNestNotice(
+                        message: _errorMessage!,
+                        tone: KeyNestSemanticTone.error,
+                        isOnPane: true,
                       ),
-                      const SizedBox(height: 16),
+                      gap,
                     ],
-
-                    // Multi-vault selection (if more than 1 open vault)
                     if (openedFiles.length > 1) ...[
-                      _buildSectionTitle('Vault'),
-                      const SizedBox(height: 8),
-
-                      // "All Open Vaults" option
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 6),
-                        child: InkWell(
-                          onTap: () => _onVaultChanged(null),
-                          borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 14,
-                              vertical: 10,
-                            ),
-                            decoration: BoxDecoration(
-                              color: _selectedFile == null
-                                  ? (isDark
-                                            ? KeyNestPalette.primaryDark
-                                            : KeyNestPalette.primary)
-                                        .withValues(alpha: isDark ? 0.20 : 0.12)
-                                  : (isDark
-                                        ? KeyNestPalette.surfaceContainerDark
-                                        : KeyNestPalette.surfaceContainerLight),
-                              borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                              border: Border.all(
-                                color: _selectedFile == null
-                                    ? (isDark
-                                          ? KeyNestPalette.primaryDark
-                                          : KeyNestPalette.primary)
-                                    : Colors.transparent,
-                              ),
-                            ),
-                            child: Row(
-                              children: [
-                                Icon(
-                                  KeyNestSymbols.allInclusive,
-                                  size: 18,
-                                  color: isDark
-                                      ? KeyNestPalette.primaryDark
-                                      : KeyNestPalette.primary,
-                                ),
-                                const SizedBox(width: 10),
-                                Expanded(
-                                  child: Text(
-                                    'All Open Vaults (${openedFiles.length} vaults${_selectedEntries.isNotEmpty ? ' • ${_selectedEntries.length} selected' : ''})',
-                                    style: TextStyle(
-                                      fontWeight: _selectedFile == null
-                                          ? FontWeight.bold
-                                          : FontWeight.normal,
-                                    ),
-                                  ),
-                                ),
-                                if (_selectedFile == null)
-                                  Icon(
-                                    KeyNestSymbols.checkCircleFilled,
-                                    color: isDark
-                                        ? KeyNestPalette.primaryDark
-                                        : KeyNestPalette.primary,
-                                    size: 18,
-                                  ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-
-                      ...openedFiles.map((f) {
-                        final isSelected = f == _selectedFile;
-                        final name = KeyNestVaultScope.cleanVaultName(
-                          widget.kdbxBloc,
-                          f,
-                        );
-                        final vaultSelectedCount = _selectedEntries.values
-                            .where((e) => e.file == f)
-                            .length;
-                        return Padding(
-                          padding: const EdgeInsets.only(bottom: 6),
-                          child: InkWell(
-                            onTap: () => _onVaultChanged(f),
-                            borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 14,
-                                vertical: 10,
-                              ),
-                              decoration: BoxDecoration(
-                                color: isSelected
-                                    ? (isDark
-                                              ? KeyNestPalette.primaryDark
-                                              : KeyNestPalette.primary)
-                                          .withValues(
-                                            alpha: isDark ? 0.20 : 0.12,
-                                          )
-                                    : (isDark
-                                          ? KeyNestPalette.surfaceContainerDark
-                                          : KeyNestPalette
-                                                .surfaceContainerLight),
-                                borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                                border: Border.all(
-                                  color: isSelected
-                                      ? (isDark
-                                            ? KeyNestPalette.primaryDark
-                                            : KeyNestPalette.primary)
-                                      : Colors.transparent,
-                                ),
-                              ),
-                              child: Row(
-                                children: [
-                                  Icon(
-                                    KeyNestSymbols.lock,
-                                    size: 18,
-                                    color: isDark
-                                        ? KeyNestPalette.primaryDark
-                                        : KeyNestPalette.primary,
-                                  ),
-                                  const SizedBox(width: 10),
-                                  Expanded(
-                                    child: Text(
-                                      vaultSelectedCount > 0
-                                          ? '$name ($vaultSelectedCount selected)'
-                                          : name,
-                                      style: TextStyle(
-                                        fontWeight: isSelected
-                                            ? FontWeight.bold
-                                            : FontWeight.normal,
-                                      ),
-                                    ),
-                                  ),
-                                  if (isSelected)
-                                    Icon(
-                                      KeyNestSymbols.checkCircleFilled,
-                                      color: isDark
-                                          ? KeyNestPalette.primaryDark
-                                          : KeyNestPalette.primary,
-                                      size: 18,
-                                    ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        );
-                      }),
-                      const SizedBox(height: 16),
+                      _buildVaultChoice(openedFiles),
+                      gap,
                     ],
-
-                    // Export Scope Selection
-                    _buildSectionTitle('What to export'),
-                    const SizedBox(height: 8),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _buildScopeOption(
-                            scope: KeyNestExportScope.entireVault,
-                            title: _selectedFile == null
-                                ? 'All Vaults'
-                                : 'Entire Vault',
-                            subtitle: '${allEntries.length} items',
-                            icon: KeyNestSymbols.allInbox,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: _buildScopeOption(
-                            scope: KeyNestExportScope.folder,
-                            title: 'Folder',
-                            subtitle: 'Folder & subfolders',
-                            icon: KeyNestSymbols.folder,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: _buildScopeOption(
-                            scope: KeyNestExportScope.selectedEntries,
-                            title: 'Selected',
-                            subtitle: '${_selectedEntries.length} chosen',
-                            icon: KeyNestSymbols.checklist,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-
-                    // Scope: Specific Folder Options
+                    _buildScopeChoice(allEntries.length),
+                    gap,
                     if (_scope == KeyNestExportScope.folder) ...[
-                      _buildSectionTitle('Folder'),
-                      const SizedBox(height: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                        decoration: BoxDecoration(
-                          color: isDark
-                              ? KeyNestPalette.surfaceContainerDark
-                              : KeyNestPalette.surfaceContainerLight,
-                          borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                        ),
-                        child: DropdownButtonHideUnderline(
-                          child: DropdownButton<KdbxGroup>(
-                            isExpanded: true,
-                            value: _effectiveFolder,
-                            items: folders.map((folderItem) {
-                              final g = folderItem.group;
-                              final name = g.name.get() ?? 'Root';
-                              final prefix = folderItem.vaultName != null
-                                  ? '[${folderItem.vaultName}] '
-                                  : '';
-                              final indent = '  ' * folderItem.depth;
-                              final count = g
-                                  .getAllEntries()
-                                  .where(
-                                    (e) =>
-                                        !KeyNestItemTypeHelper.isEntryInTrash(
-                                          e,
-                                        ),
-                                  )
-                                  .length;
-                              return DropdownMenuItem<KdbxGroup>(
-                                value: g,
-                                child: Text(
-                                  '$indent📁 $prefix$name ($count items)',
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(fontSize: 14),
-                                ),
-                              );
-                            }).toList(),
-                            onChanged: (newFolder) {
-                              if (newFolder != null) {
-                                setState(() => _selectedFolder = newFolder);
-                              }
-                            },
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 16),
+                      _buildFolderChoice(folders, isDark),
+                      gap,
                     ],
-
-                    // Scope: Selected Entries Options
                     if (_scope == KeyNestExportScope.selectedEntries) ...[
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          _buildSectionTitle('Entries'),
-                          Row(
-                            children: [
-                              TextButton(
-                                onPressed: () {
-                                  setState(() {
-                                    for (final e in allEntries) {
-                                      _selectedEntries[_entryKey(e)] = e;
-                                    }
-                                  });
-                                },
-                                child: const Text(
-                                  'Select All',
-                                  style: TextStyle(fontSize: 12),
-                                ),
-                              ),
-                              TextButton(
-                                onPressed: () {
-                                  setState(() {
-                                    if (_selectedFile != null) {
-                                      _selectedEntries.removeWhere(
-                                        (_, e) => e.file == _selectedFile,
-                                      );
-                                    } else {
-                                      _selectedEntries.clear();
-                                    }
-                                  });
-                                },
-                                child: const Text(
-                                  'Clear',
-                                  style: TextStyle(fontSize: 12),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
+                      _buildEntriesChoice(
+                        allEntries,
+                        filteredEntries,
+                        showsVault: openedFiles.length > 1,
+                        isDark: isDark,
                       ),
-                      TextField(
-                        decoration: InputDecoration(
-                          hintText: 'Search entries...',
-                          prefixIcon: Icon(
-                            KeyNestSymbols.search,
-                            size: 20,
-                            color: isDark
-                                ? KeyNestPalette.primaryDark
-                                : KeyNestPalette.primary,
-                          ),
-                          isDense: true,
-                          filled: true,
-                          fillColor: isDark
-                              ? KeyNestPalette.surfaceContainerDark
-                              : KeyNestPalette.surfaceContainerLight,
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                            borderSide: BorderSide.none,
-                          ),
-                        ),
-                        onChanged: (val) =>
-                            setState(() => _searchQuery = val.trim()),
-                      ),
-                      const SizedBox(height: 8),
-                      Container(
-                        constraints: const BoxConstraints(maxHeight: 180),
-                        decoration: BoxDecoration(
-                          color: isDark
-                              ? KeyNestPalette.surfaceContainerDark
-                              : KeyNestPalette.surfaceContainerLight,
-                          borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                        ),
-                        child: filteredEntries.isEmpty
-                            ? const Center(
-                                child: Padding(
-                                  padding: EdgeInsets.all(16),
-                                  child: Text('No entries found'),
-                                ),
-                              )
-                            : ListView.builder(
-                                shrinkWrap: true,
-                                itemCount: filteredEntries.length,
-                                itemBuilder: (ctx, idx) {
-                                  final entry = filteredEntries[idx];
-                                  final isChecked = _selectedEntries
-                                      .containsKey(_entryKey(entry));
-                                  final title =
-                                      entry
-                                          .getString(KdbxKeyCommon.TITLE)
-                                          ?.getText() ??
-                                      'Untitled';
-                                  final user =
-                                      entry
-                                          .getString(KdbxKeyCommon.USER_NAME)
-                                          ?.getText() ??
-                                      '';
-                                  final vaultName = openedFiles.length > 1
-                                      ? KeyNestVaultScope.cleanVaultName(
-                                          widget.kdbxBloc,
-                                          entry.file,
-                                        )
-                                      : '';
-                                  final subtitle = [
-                                    if (vaultName.isNotEmpty) vaultName,
-                                    if (user.isNotEmpty) user,
-                                  ].join(' • ');
-
-                                  return CheckboxListTile(
-                                    dense: true,
-                                    value: isChecked,
-                                    activeColor: isDark
-                                        ? KeyNestPalette.primaryDark
-                                        : KeyNestPalette.primary,
-                                    checkColor: isDark
-                                        ? KeyNestPalette.onPrimaryDark
-                                        : Colors.white,
-                                    side: BorderSide(
-                                      color: isDark
-                                          ? const Color(0xFF94A3B8)
-                                          : const Color(0xFF73777F),
-                                      width: 2.0,
-                                    ),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                                    ),
-                                    title: Text(
-                                      title,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.w600,
-                                        fontSize: 13,
-                                      ),
-                                    ),
-                                    subtitle: subtitle.isNotEmpty
-                                        ? Text(
-                                            subtitle,
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: const TextStyle(
-                                              fontSize: 11,
-                                            ),
-                                          )
-                                        : null,
-                                    onChanged: (val) {
-                                      setState(() {
-                                        if (val == true) {
-                                          _selectedEntries[_entryKey(entry)] =
-                                              entry;
-                                        } else {
-                                          _selectedEntries.remove(
-                                            _entryKey(entry),
-                                          );
-                                        }
-                                      });
-                                    },
-                                  );
-                                },
-                              ),
-                      ),
-                      const SizedBox(height: 16),
+                      gap,
                     ],
-
-                    // Security Section: CSV/JSON Plaintext Warning
-                    if (widget.format != KeyNestExportFormat.kdbx) ...[
-                      Container(
-                        padding: const EdgeInsets.all(14),
-                        decoration: BoxDecoration(
-                          color: KeyNestPalette.warningColorFor(isDark)
-                              .withValues(alpha: isDark ? 0.18 : 0.12),
-                          borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                          border: Border.all(
-                            color: KeyNestPalette.warningColorFor(isDark)
-                                .withValues(alpha: isDark ? 0.45 : 0.35),
-                          ),
-                        ),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Icon(
-                              KeyNestSymbols.warning,
-                              color: isDark
-                                  ? KeyNestPalette.primaryDark
-                                  : KeyNestPalette.primary,
-                              size: 22,
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    'This file will not be encrypted',
-                                    style: TextStyle(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w600,
-                                      color: KeyNestPalette.warningColorFor(
-                                        isDark,
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    widget.format == KeyNestExportFormat.csv
-                                        ? 'CSV files are completely unencrypted. All usernames, passwords, and 2FA secrets will be stored in plain text readable by any application.'
-                                          : 'JSON exports are stored as unencrypted plain text. Keep this file strictly in secure offline storage.',
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        height: 1.35,
-                                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        _buildSectionTitle('Confirm your master password'),
-                        const SizedBox(height: 6),
-                        TextFormField(
-                          controller: _verifyPasswordController,
-                          obscureText: _obscureVerify,
-                          enableSuggestions: false,
-                          autocorrect: false,
-                          enabled: !_isVerifying,
-                          decoration: InputDecoration(
-                            labelText:
-                                'Master password of "${KeyNestVaultScope.cleanVaultName(widget.kdbxBloc, _targetVault)}"',
-                            prefixIcon: Icon(
-                              KeyNestSymbols.lock,
-                              size: 20,
-                              color: isDark
-                                  ? KeyNestPalette.primaryDark
-                                  : KeyNestPalette.primary,
-                            ),
-                            suffixIcon: IconButton(
-                              tooltip: _obscureVerify ? 'Show password' : 'Hide password',
-                              icon: Icon(
-                                _obscureVerify
-                                    ? KeyNestSymbols.visibility
-                                    : KeyNestSymbols.visibilityOff,
-                                size: 20,
-                              ),
-                              onPressed: () => setState(
-                                () => _obscureVerify = !_obscureVerify,
-                              ),
-                            ),
-                            filled: true,
-                            fillColor: isDark
-                                ? KeyNestPalette.surfaceContainerDark
-                                : KeyNestPalette.surfaceContainerLight,
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                              borderSide: BorderSide.none,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                      ],
-
-                      // Security Section: KDBX Master Password Setup
-                      if (widget.format == KeyNestExportFormat.kdbx) ...[
-                        const Divider(),
-                        const SizedBox(height: 8),
-
-                        _buildSectionTitle('Password for the exported file'),
-                        const SizedBox(height: 4),
-                        Text(
-                          'Create a new master password to encrypt the exported KDBX database. Never reuse credentials blindly.',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: isDark
-                                ? KeyNestPalette.textSecondaryDark
-                                : KeyNestPalette.textSecondaryLight,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        TextFormField(
-                          controller: _newPasswordController,
-                          obscureText: _obscureNew,
-                          enableSuggestions: false,
-                          autocorrect: false,
-                        decoration: InputDecoration(
-                          labelText: 'New Master Password for Export',
-                          prefixIcon: Icon(
-                            KeyNestSymbols.key,
-                            size: 20,
-                            color: isDark
-                                ? KeyNestPalette.primaryDark
-                                : KeyNestPalette.primary,
-                          ),
-                          suffixIcon: IconButton(
-                            tooltip: _obscureNew ? 'Show password' : 'Hide password',
-                            icon: Icon(
-                              _obscureNew
-                                  ? KeyNestSymbols.visibility
-                                  : KeyNestSymbols.visibilityOff,
-                              size: 20,
-                            ),
-                            onPressed: () =>
-                                setState(() => _obscureNew = !_obscureNew),
-                          ),
-                          filled: true,
-                          fillColor: isDark
-                              ? KeyNestPalette.surfaceContainerDark
-                              : KeyNestPalette.surfaceContainerLight,
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                            borderSide: BorderSide.none,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      TextFormField(
-                        controller: _confirmPasswordController,
-                        obscureText: _obscureConfirm,
-                        enableSuggestions: false,
-                        autocorrect: false,
-                        decoration: InputDecoration(
-                          labelText: 'Confirm Export Master Password',
-                          prefixIcon: Icon(
-                            KeyNestSymbols.checkCircle,
-                            size: 20,
-                            color: isDark
-                                ? KeyNestPalette.primaryDark
-                                : KeyNestPalette.primary,
-                          ),
-                          suffixIcon: IconButton(
-                            tooltip: _obscureConfirm ? 'Show password' : 'Hide password',
-                            icon: Icon(
-                              _obscureConfirm
-                                  ? KeyNestSymbols.visibility
-                                  : KeyNestSymbols.visibilityOff,
-                              size: 20,
-                            ),
-                            onPressed: () => setState(
-                              () => _obscureConfirm = !_obscureConfirm,
-                            ),
-                          ),
-                          filled: true,
-                          fillColor: isDark
-                              ? KeyNestPalette.surfaceContainerDark
-                              : KeyNestPalette.surfaceContainerLight,
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                            borderSide: BorderSide.none,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      // Key File Protection for Export
-                      Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: isDark
-                              ? KeyNestPalette.surfaceContainerDark
-                              : KeyNestPalette.surfaceContainerLight,
-                          borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                        ),
-                        child: KeyNestKeyFileCreationSection(
-                          controller: _keyFileController,
-                          getVaultName: () => _selectedFile != null
-                              ? KeyNestVaultScope.cleanVaultName(
-                                  widget.kdbxBloc,
-                                  _selectedFile!,
-                                )
-                              : 'keynest_export',
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                    ],
+                    if (widget.format != KeyNestExportFormat.kdbx)
+                      ..._buildPlaintextSection()
+                    else
+                      ..._buildKdbxSection(isDark),
                   ],
                 ),
               ),
 
               // Bottom Action Buttons
-              const Divider(height: 1),
+              Divider(height: 1, color: KeyNestTokens.hairline(isDark)),
               Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 20,
-                  vertical: 14,
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton(
-                        onPressed: () => Navigator.of(context).pop(),
-                        child: const Text('Cancel'),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: FilledButton(
-                        onPressed: _handleSubmit,
-                        style: FilledButton.styleFrom(
-                          backgroundColor:
-                              widget.format == KeyNestExportFormat.kdbx
-                              ? (isDark
-                                    ? KeyNestPalette.primaryDark
-                                    : KeyNestPalette.primary)
-                              : KeyNestPalette.warningColorFor(isDark),
-                          foregroundColor:
-                              widget.format == KeyNestExportFormat.kdbx
-                              ? (isDark
-                                    ? KeyNestPalette.onPrimaryDark
-                                    : Colors.white)
-                              : (isDark
-                                    ? const Color(0xFF271900)
-                                    : Colors.white),
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                          ),
-                        ),
-                        child: Text(
-                          widget.format == KeyNestExportFormat.kdbx
-                              ? 'Export KDBX'
-                              : widget.format == KeyNestExportFormat.csv
-                              ? 'Export CSV'
-                              : 'Export JSON',
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            color: widget.format == KeyNestExportFormat.kdbx
-                                ? (isDark
-                                      ? KeyNestPalette.onPrimaryDark
-                                      : Colors.white)
-                                : Colors.white,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+                child: _buildActions(isDesktop),
               ),
             ],
           ),
@@ -1184,90 +471,383 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
     );
   }
 
-  Widget _buildSectionTitle(String title) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return Text(
-      title,
-      style: TextStyle(
-        fontSize: 13,
-        fontWeight: FontWeight.w600,
-        color: isDark
-            ? KeyNestPalette.textSecondaryDark
-            : KeyNestPalette.textSecondaryLight,
+  Widget _buildActions(bool isDesktop) {
+    final cancel = TextButton(
+      onPressed: () => Navigator.of(context).pop(),
+      child: const Text('Cancel'),
+    );
+    final export = FilledButton(
+      onPressed: _handleSubmit,
+      child: Text(
+        switch (widget.format) {
+          KeyNestExportFormat.kdbx => 'Export KDBX',
+          KeyNestExportFormat.csv => 'Export CSV',
+          KeyNestExportFormat.json => 'Export JSON',
+        },
       ),
+    );
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.end,
+      children: [
+        if (isDesktop) cancel else Expanded(child: cancel),
+        const SizedBox(width: 8),
+        if (isDesktop) export else Expanded(child: export),
+      ],
     );
   }
 
-  Widget _buildScopeOption({
-    required KeyNestExportScope scope,
-    required String title,
-    required String subtitle,
-    required IconData icon,
-  }) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final isSelected = _scope == scope;
+  Widget _buildVaultChoice(List<KdbxFile> openedFiles) {
+    return KeyNestFieldGroup(
+      title: 'Vault',
+      margin: EdgeInsets.zero,
+      children: [
+        KeyNestChoiceRow(
+          icon: KeyNestSymbols.allInclusive,
+          title:
+              'All Open Vaults (${openedFiles.length} vaults${_selectedEntries.isNotEmpty ? ' • ${_selectedEntries.length} selected' : ''})',
+          isSelected: _selectedFile == null,
+          onTap: () => _onVaultChanged(null),
+        ),
+        ...openedFiles.map((f) {
+          final name = KeyNestVaultScope.cleanVaultName(widget.kdbxBloc, f);
+          final vaultSelectedCount = _selectedEntries.values
+              .where((e) => e.file == f)
+              .length;
+          return KeyNestChoiceRow(
+            icon: KeyNestSymbols.lock,
+            title: vaultSelectedCount > 0
+                ? '$name ($vaultSelectedCount selected)'
+                : name,
+            isSelected: f == _selectedFile,
+            onTap: () => _onVaultChanged(f),
+          );
+        }),
+      ],
+    );
+  }
 
-    return InkWell(
+  Widget _buildScopeChoice(int entryCount) {
+    KeyNestChoiceRow option(
+      KeyNestExportScope scope,
+      String title,
+      String subtitle,
+      IconData icon,
+    ) => KeyNestChoiceRow(
+      icon: icon,
+      title: title,
+      subtitle: subtitle,
+      isSelected: _scope == scope,
       onTap: () => setState(() => _scope = scope),
-      borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? (isDark ? KeyNestPalette.primaryDark : KeyNestPalette.primary)
-                    .withValues(alpha: isDark ? 0.22 : 0.12)
-              : (isDark
-                    ? KeyNestPalette.surfaceContainerDark
-                    : KeyNestPalette.surfaceContainerLight),
-          borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-          border: Border.all(
-            color: isSelected
-                ? (isDark ? KeyNestPalette.primaryDark : KeyNestPalette.primary)
-                : Colors.transparent,
-            width: 1.5,
+    );
+    return KeyNestFieldGroup(
+      title: 'What to export',
+      margin: EdgeInsets.zero,
+      children: [
+        option(
+          KeyNestExportScope.entireVault,
+          _selectedFile == null ? 'All Vaults' : 'Entire Vault',
+          '$entryCount items',
+          KeyNestSymbols.allInbox,
+        ),
+        option(
+          KeyNestExportScope.folder,
+          'Folder',
+          'Folder & subfolders',
+          KeyNestSymbols.folder,
+        ),
+        option(
+          KeyNestExportScope.selectedEntries,
+          'Selected',
+          '${_selectedEntries.length} chosen',
+          KeyNestSymbols.checklist,
+        ),
+      ],
+    );
+  }
+
+  Widget _buildFolderChoice(List<_FolderItem> folders, bool isDark) {
+    final theme = Theme.of(context);
+    return KeyNestFieldGroup(
+      title: 'Folder',
+      margin: EdgeInsets.zero,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 4, 12, 4),
+          child: DropdownButtonHideUnderline(
+            child: DropdownButton<KdbxGroup>(
+              isExpanded: true,
+              value: _effectiveFolder,
+              icon: const Icon(KeyNestSymbols.expandMore, size: 20),
+              borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
+              dropdownColor: theme.popupMenuTheme.color,
+              style: theme.textTheme.titleSmall?.copyWith(
+                color: KeyNestTokens.textPrimaryFor(isDark),
+              ),
+              items: folders.map((folderItem) {
+                final g = folderItem.group;
+                final name = g.name.get() ?? 'Root';
+                final prefix = folderItem.vaultName != null
+                    ? '[${folderItem.vaultName}] '
+                    : '';
+                final count = g
+                    .getAllEntries()
+                    .where((e) => !KeyNestItemTypeHelper.isEntryInTrash(e))
+                    .length;
+                return DropdownMenuItem<KdbxGroup>(
+                  value: g,
+                  child: Row(
+                    children: [
+                      // Deeper folders stay readable on a phone.
+                      SizedBox(width: 12.0 * folderItem.depth.clamp(0, 6)),
+                      Icon(
+                        KeyNestSymbols.folder,
+                        size: 20,
+                        color: KeyNestTokens.textSecondaryFor(isDark),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          '$prefix$name ($count items)',
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              }).toList(),
+              onChanged: (newFolder) {
+                if (newFolder != null) {
+                  setState(() => _selectedFolder = newFolder);
+                }
+              },
+            ),
           ),
         ),
-        child: Column(
-          children: [
-            Icon(
-              icon,
-              size: 22,
-              color: isDark
-                  ? KeyNestPalette.primaryDark
-                  : KeyNestPalette.primary,
-            ),
-            const SizedBox(height: 6),
-            Text(
-              title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
-                color: isSelected
-                    ? (isDark
-                          ? KeyNestPalette.primaryDark
-                          : KeyNestPalette.primary)
-                    : null,
-              ),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              subtitle,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 10,
-                color: isDark
-                    ? KeyNestPalette.textSecondaryDark
-                    : KeyNestPalette.textSecondaryLight,
-              ),
-            ),
-          ],
-        ),
-      ),
+      ],
     );
   }
+
+  Widget _buildEntriesChoice(
+    List<KdbxEntry> allEntries,
+    List<KdbxEntry> filteredEntries, {
+    required bool showsVault,
+    required bool isDark,
+  }) {
+    final theme = Theme.of(context);
+    final secondary = KeyNestTokens.textSecondaryFor(isDark);
+    return KeyNestFieldGroup(
+      title: 'Entries',
+      margin: EdgeInsets.zero,
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextButton(
+            onPressed: () {
+              setState(() {
+                for (final e in allEntries) {
+                  _selectedEntries[_entryKey(e)] = e;
+                }
+              });
+            },
+            child: const Text('Select All'),
+          ),
+          TextButton(
+            onPressed: () {
+              setState(() {
+                if (_selectedFile != null) {
+                  _selectedEntries.removeWhere(
+                    (_, e) => e.file == _selectedFile,
+                  );
+                } else {
+                  _selectedEntries.clear();
+                }
+              });
+            },
+            child: const Text('Clear'),
+          ),
+        ],
+      ),
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          child: Row(
+            children: [
+              Icon(KeyNestSymbols.search, size: 20, color: secondary),
+              const SizedBox(width: 14),
+              Expanded(
+                child: TextField(
+                  decoration: keyNestInlineInput('Search entries...'),
+                  onChanged: (val) => setState(() => _searchQuery = val.trim()),
+                ),
+              ),
+            ],
+          ),
+        ),
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxHeight: 220),
+          child: filteredEntries.isEmpty
+              ? Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Text(
+                    'No entries found',
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: secondary,
+                    ),
+                  ),
+                )
+              : ListView.builder(
+                  shrinkWrap: true,
+                  itemCount: filteredEntries.length,
+                  itemBuilder: (ctx, idx) {
+                    final entry = filteredEntries[idx];
+                    final title =
+                        entry.getString(KdbxKeyCommon.TITLE)?.getText() ??
+                        'Untitled';
+                    final user =
+                        entry.getString(KdbxKeyCommon.USER_NAME)?.getText() ??
+                        '';
+                    final vaultName = showsVault
+                        ? KeyNestVaultScope.cleanVaultName(
+                            widget.kdbxBloc,
+                            entry.file,
+                          )
+                        : '';
+                    final subtitle = [
+                      if (vaultName.isNotEmpty) vaultName,
+                      if (user.isNotEmpty) user,
+                    ].join(' • ');
+
+                    return CheckboxListTile(
+                      dense: true,
+                      contentPadding: const EdgeInsets.only(left: 16, right: 8),
+                      value: _selectedEntries.containsKey(_entryKey(entry)),
+                      title: Text(
+                        title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleSmall,
+                      ),
+                      subtitle: subtitle.isNotEmpty
+                          ? Text(
+                              subtitle,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: secondary,
+                              ),
+                            )
+                          : null,
+                      onChanged: (val) {
+                        setState(() {
+                          if (val == true) {
+                            _selectedEntries[_entryKey(entry)] = entry;
+                          } else {
+                            _selectedEntries.remove(_entryKey(entry));
+                          }
+                        });
+                      },
+                    );
+                  },
+                ),
+        ),
+      ],
+    );
+  }
+
+  /// CSV and JSON: the warning, and the password that authorizes the export.
+  List<Widget> _buildPlaintextSection() => [
+    KeyNestNotice(
+      title: 'This file will not be encrypted',
+      message: widget.format == KeyNestExportFormat.csv
+          ? 'CSV files are completely unencrypted. All usernames, passwords, and 2FA secrets will be stored in plain text readable by any application.'
+          : 'JSON exports are stored as unencrypted plain text. Keep this file strictly in secure offline storage.',
+      tone: KeyNestSemanticTone.warning,
+      isOnPane: true,
+    ),
+    const SizedBox(height: 24),
+    const KeyNestSectionLabel('Confirm your master password'),
+    _buildPasswordField(
+      controller: _verifyPasswordController,
+      label:
+          'Master password of "${KeyNestVaultScope.cleanVaultName(widget.kdbxBloc, _targetVault)}"',
+      icon: KeyNestSymbols.lock,
+      isObscured: _obscureVerify,
+      isEnabled: !_isVerifying,
+      onToggle: () => setState(() => _obscureVerify = !_obscureVerify),
+    ),
+  ];
+
+  /// KDBX: password and key file of the new vault.
+  List<Widget> _buildKdbxSection(bool isDark) => [
+    const KeyNestSectionLabel('Password for the exported file'),
+    Padding(
+      padding: const EdgeInsets.fromLTRB(6, 0, 6, 12),
+      child: Text(
+        'Create a new master password to encrypt the exported KDBX database. Never reuse credentials blindly.',
+        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+          color: KeyNestTokens.textSecondaryFor(isDark),
+        ),
+      ),
+    ),
+    _buildPasswordField(
+      controller: _newPasswordController,
+      label: 'New Master Password for Export',
+      icon: KeyNestSymbols.key,
+      isObscured: _obscureNew,
+      onToggle: () => setState(() => _obscureNew = !_obscureNew),
+    ),
+    const SizedBox(height: 12),
+    _buildPasswordField(
+      controller: _confirmPasswordController,
+      label: 'Confirm Export Master Password',
+      icon: KeyNestSymbols.checkCircle,
+      isObscured: _obscureConfirm,
+      onToggle: () => setState(() => _obscureConfirm = !_obscureConfirm),
+    ),
+    const SizedBox(height: 16),
+    KeyNestFieldGroup(
+      margin: EdgeInsets.zero,
+      children: [
+        KeyNestKeyFileCreationSection(
+          controller: _keyFileController,
+          getVaultName: () => _selectedFile != null
+              ? KeyNestVaultScope.cleanVaultName(
+                  widget.kdbxBloc,
+                  _selectedFile!,
+                )
+              : 'keynest_export',
+        ),
+      ],
+    ),
+  ];
+
+  Widget _buildPasswordField({
+    required TextEditingController controller,
+    required String label,
+    required IconData icon,
+    required bool isObscured,
+    required VoidCallback onToggle,
+    bool isEnabled = true,
+  }) => TextFormField(
+    controller: controller,
+    obscureText: isObscured,
+    enableSuggestions: false,
+    autocorrect: false,
+    enabled: isEnabled,
+    decoration: InputDecoration(
+      labelText: label,
+      prefixIcon: Icon(icon, size: 20),
+      suffixIcon: IconButton(
+        tooltip: isObscured ? 'Show password' : 'Hide password',
+        icon: Icon(
+          isObscured ? KeyNestSymbols.visibility : KeyNestSymbols.visibilityOff,
+          size: 20,
+        ),
+        onPressed: onToggle,
+      ),
+    ),
+  );
 }
 
 class _FolderItem {

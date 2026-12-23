@@ -11,41 +11,47 @@ class FullScreenHud extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Dialog(
-      backgroundColor: Colors.black45,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard)),
+      clipBehavior: Clip.antiAlias,
       child: GestureDetector(
         onTap: () {
           Navigator.of(context).pop();
         },
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(32),
+          padding: const EdgeInsets.all(24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               Text(
                 value,
-                style: const TextStyle(
-                  color: Colors.white,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                   fontFamily: KeyNestTheme.monoFontFamily,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 24,
+                  fontWeight: FontWeight.w500,
+                  letterSpacing: 0.5,
                 ),
               ),
-              const SizedBox(height: 32),
+              const SizedBox(height: 24),
               ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 320),
-                child: AspectRatio(
-                  aspectRatio: 1,
-                  child: QrImageView(
-                    data: value,
-                    backgroundColor: Colors.white,
-                    eyeStyle: const QrEyeStyle(
-                      color: Colors.black,
-                      eyeShape: QrEyeShape.square,
-                    ),
-                    dataModuleStyle: const QrDataModuleStyle(
-                      color: Colors.black,
-                      dataModuleShape: QrDataModuleShape.square,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(
+                    KeyNestTokens.radiusCompact,
+                  ),
+                  child: AspectRatio(
+                    aspectRatio: 1,
+                    child: QrImageView(
+                      data: value,
+                      padding: const EdgeInsets.all(16),
+                      // Scanners need the light margin, in dark mode too.
+                      backgroundColor: Colors.white,
+                      eyeStyle: const QrEyeStyle(
+                        color: Colors.black,
+                        eyeShape: QrEyeShape.square,
+                      ),
+                      dataModuleStyle: const QrDataModuleStyle(
+                        color: Colors.black,
+                        dataModuleShape: QrDataModuleShape.square,
+                      ),
                     ),
                   ),
                 ),

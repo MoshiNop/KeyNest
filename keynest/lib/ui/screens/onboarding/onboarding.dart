@@ -49,24 +49,65 @@ class OnboardingScreen extends StatelessWidget {
               ],
             );
           }
-          return const SafeArea(
-            child: _Centered(
+          if (isDesktop) {
+            return const _Centered(
               maxWidth: 420,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   _Intro(isCentered: true),
-                  SizedBox(height: 32),
+                  SizedBox(height: 40),
                   _Actions(),
                 ],
               ),
-            ),
-          );
+            );
+          }
+          return const _PhonePage();
         },
       ),
     );
   }
+}
+
+/// The introduction in the free space, the choices within reach of the thumb.
+class _PhonePage extends StatelessWidget {
+  const _PhonePage();
+
+  @override
+  Widget build(BuildContext context) => SafeArea(
+    child: LayoutBuilder(
+      builder: (context, constraints) => SingleChildScrollView(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: constraints.maxHeight),
+          child: Center(
+            heightFactor: 1,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: 480,
+                minHeight: constraints.maxHeight,
+              ),
+              child: const Padding(
+                padding: EdgeInsets.fromLTRB(16, 24, 16, 16),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SizedBox.shrink(),
+                    Padding(
+                      padding: EdgeInsets.fromLTRB(16, 0, 16, 32),
+                      child: _Intro(isCentered: true),
+                    ),
+                    _Actions(),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 class _Centered extends StatelessWidget {
@@ -114,34 +155,36 @@ class _Intro extends StatelessWidget {
         KeyNestEntrance(
           child: Image.asset(
             'assets/images/logo_icon.png',
-          width: 88,
-          height: 88,
-          filterQuality: FilterQuality.medium,
+            width: 88,
+            height: 88,
+            filterQuality: FilterQuality.medium,
           ),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 28),
         Text(
           'Welcome to KeyNest',
           textAlign: textAlign,
-          style: theme.textTheme.headlineMedium,
+          style: isCentered
+              ? theme.textTheme.headlineLarge
+              : theme.textTheme.displaySmall,
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 12),
         Text(
           'A local-first password manager for KeePass vaults. Your data stays in a file you control.',
           textAlign: textAlign,
           style: theme.textTheme.bodyLarge?.copyWith(
             color: secondary,
-            height: 1.45,
+            height: 1.5,
           ),
         ),
         if (!isCentered) ...[
-          const SizedBox(height: 28),
+          const SizedBox(height: 32),
           for (final (icon, label) in _facts)
             Padding(
-              padding: const EdgeInsets.only(bottom: 12),
+              padding: const EdgeInsets.only(bottom: 16),
               child: Row(
                 children: [
-                  Icon(icon, size: 18, color: secondary),
+                  Icon(icon, size: 20, color: theme.colorScheme.primary),
                   const SizedBox(width: 12),
                   Flexible(
                     child: Text(label, style: theme.textTheme.bodyMedium),
@@ -178,11 +221,12 @@ class _Actions extends StatelessWidget {
       children: [
         KeyNestFieldGroup(
           title: 'Set up your vault',
-          margin: const EdgeInsets.only(bottom: 12),
+          margin: const EdgeInsets.only(bottom: 16),
           children: [
             KeyNestSettingsTile(
               icon: KeyNestSymbols.add,
-              iconColor: theme.colorScheme.primary,
+              iconColor: theme.colorScheme.onPrimary,
+              iconBgColor: theme.colorScheme.primary,
               title: isDesktop ? 'Create New Vault' : 'Create New File',
               subtitle: isDesktop
                   ? 'A new encrypted database on this computer'
@@ -191,7 +235,6 @@ class _Actions extends StatelessWidget {
             ),
             KeyNestSettingsTile(
               icon: KeyNestSymbols.folderOpen,
-              iconColor: theme.colorScheme.primary,
               title: 'Open Existing Vault',
               subtitle: 'A .kdbx file from this device or cloud storage',
               onTap: () => _openVault(context),
@@ -200,6 +243,7 @@ class _Actions extends StatelessWidget {
         ),
         Text(
           'Works with KeePass, KeePassXC and other KDBX 4.0 apps.',
+          textAlign: TextAlign.center,
           style: theme.textTheme.bodySmall?.copyWith(
             color: KeyNestTokens.textSecondaryFor(
               theme.brightness == Brightness.dark,

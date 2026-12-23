@@ -5,9 +5,9 @@ import 'package:file_selector/file_selector.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:keynest/services/key_file_store.dart';
-import 'package:keynest/theme.dart';
 import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/ui/widgets/keynest_desktop_key_file_dialog.dart';
+import 'package:keynest/ui/widgets/keynest_form_rows.dart';
 import 'package:keynest/utils/dialog_utils.dart';
 import 'package:keynest/utils/key_file_handler.dart';
 import 'package:keynest/utils/platform.dart';
@@ -310,686 +310,228 @@ class KeyNestKeyFileCreationSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDesktop = KeyNestPlatform.isDesktopOrWeb;
+    return AnimatedBuilder(
+      animation: controller,
+      builder: (context, _) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Builder(
+            builder: (switchContext) => KeyNestSwitchRow(
+              icon: KeyNestSymbols.key,
+              title: 'Use key file',
+              subtitle:
+                  'Protect this vault with a key file in addition to the master password.',
+              value: controller.useKeyFile,
+              onChanged: (val) {
+                controller.useKeyFile = val;
+                if (isDesktop && val && controller.keyFileBytes == null) {
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    if (switchContext.mounted) {
+                      _configure(switchContext);
+                    }
+                  });
+                }
+              },
+            ),
+          ),
+          if (controller.useKeyFile) ...[
+            if (isDesktop)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                child: _buildDesktopFile(),
+              )
+            else
+              ..._buildMobileOptions(context),
+            const Padding(
+              padding: EdgeInsets.fromLTRB(16, 12, 16, 16),
+              child: KeyNestNotice(
+                title: 'Important Security Notice',
+                message:
+                    'Both your master password and this key file are required to unlock your vault. Keep the key file separate from your vault. If you lose this key file, your vault cannot be recovered.',
+                tone: KeyNestSemanticTone.warning,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Future<void> _configure(BuildContext anchorContext) =>
+      showDesktopKeyFileCreationPopover(
+        anchorContext: anchorContext,
+        controller: controller,
+        getVaultName: getVaultName,
+      );
+
+  Widget _buildDesktopFile() {
+    if (controller.keyFileBytes == null) {
+      return KeyNestNotice(
+        icon: KeyNestSymbols.key,
+        title: 'Key file not yet configured',
+        message: 'Generate a new .keyx file or select an existing one.',
+        trailing: Builder(
+          builder: (btnContext) => OutlinedButton.icon(
+            onPressed: () => _configure(btnContext),
+            icon: const Icon(KeyNestSymbols.tune, size: 18),
+            label: const Text('Configure...'),
+          ),
+        ),
+      );
+    }
+    return KeyNestKeyFileTile(
+      name: controller.keyFileName ?? 'keyfile',
+      format: controller.keyFileResult?.displayName ?? 'Key File Attached',
+      path: controller.keyFilePath,
+      actions: [
+        Builder(
+          builder: (btnContext) => TextButton(
+            onPressed: () => _configure(btnContext),
+            child: const Text('Change'),
+          ),
+        ),
+        KeyNestRowAction(
+          icon: KeyNestSymbols.close,
+          onPressed: controller.clear,
+          tooltip: 'Remove key file',
+        ),
+      ],
+    );
+  }
+
+  List<Widget> _buildMobileOptions(BuildContext context) {
+    final isGenerate = controller.option == KeyNestKeyFileOption.generate;
+    return [
+      KeyNestChoiceRow(
+        title: 'Generate new key file',
+        isSelected: isGenerate,
+        onTap: () => controller.option = KeyNestKeyFileOption.generate,
+      ),
+      KeyNestChoiceRow(
+        title: 'Use existing key file',
+        isSelected: !isGenerate,
+        onTap: () => controller.option = KeyNestKeyFileOption.existing,
+      ),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+        child: controller.keyFileBytes != null
+            ? KeyNestKeyFileTile(
+                name: controller.keyFileName ?? 'keyfile',
+                format:
+                    controller.keyFileResult?.displayName ??
+                    'Key File Attached',
+                path: controller.keyFilePath,
+                actions: [
+                  if (isGenerate)
+                    TextButton(
+                      onPressed: () => controller.generateAndSaveKeyFile(
+                        context: context,
+                        defaultBaseName: getVaultName(),
+                      ),
+                      child: const Text('Re-save'),
+                    ),
+                  KeyNestRowAction(
+                    icon: KeyNestSymbols.close,
+                    onPressed: controller.clear,
+                    tooltip: 'Remove key file',
+                  ),
+                ],
+              )
+            : isGenerate
+            ? OutlinedButton.icon(
+                onPressed: () => controller.generateAndSaveKeyFile(
+                  context: context,
+                  defaultBaseName: getVaultName(),
+                ),
+                icon: const Icon(KeyNestSymbols.download, size: 20),
+                label: const Text('Save & Generate Key File (*.keyx)'),
+              )
+            : OutlinedButton.icon(
+                onPressed: () =>
+                    controller.pickExistingKeyFile(context: context),
+                icon: const Icon(KeyNestSymbols.folderOpen, size: 20),
+                label: const Text('Select Existing Key File'),
+              ),
+      ),
+    ];
+  }
+}
+
+/// The chosen key file: its name, format, place and what can be done with it.
+class KeyNestKeyFileTile extends StatelessWidget {
+  const KeyNestKeyFileTile({
+    super.key,
+    required this.name,
+    this.format,
+    this.path,
+    this.isAttached = true,
+    this.actions = const [],
+  });
+
+  final String name;
+  final String? format;
+  final String? path;
+
+  /// False while there is no file and [name] says so.
+  final bool isAttached;
+  final List<Widget> actions;
+
+  @override
+  Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-
-    if (KeyNestPlatform.isDesktopOrWeb) {
-      return _buildDesktopLayout(context, isDark);
-    }
-    return _buildMobileLayout(context, isDark);
-  }
-
-  Widget _buildDesktopLayout(BuildContext context, bool isDark) {
-    return AnimatedBuilder(
-      animation: controller,
-      builder: (context, _) {
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(
-                  KeyNestSymbols.key,
-                  size: 18,
-                  color: isDark
-                      ? KeyNestTokens.textSecondaryDark
-                      : KeyNestTokens.textSecondaryLight,
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Use key file',
-                        style: TextStyle(
-                          fontWeight: FontWeight.w500,
-                          fontSize: 13,
-                          color: isDark
-                              ? KeyNestTokens.textPrimaryDark
-                              : KeyNestTokens.textPrimaryLight,
-                        ),
-                      ),
-                      Text(
-                        'Protect this vault with a key file in addition to the master password.',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: isDark
-                              ? KeyNestTokens.textSecondaryDark
-                              : KeyNestTokens.textSecondaryLight,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Builder(
-                  builder: (switchContext) => Switch.adaptive(
-                    value: controller.useKeyFile,
-                    onChanged: (val) {
-                      controller.useKeyFile = val;
-                      if (val && controller.keyFileBytes == null) {
-                        WidgetsBinding.instance.addPostFrameCallback((_) {
-                          if (switchContext.mounted) {
-                            showDesktopKeyFileCreationPopover(
-                              anchorContext: switchContext,
-                              controller: controller,
-                              getVaultName: getVaultName,
-                            );
-                          }
-                        });
-                      }
-                    },
-                  ),
-                ),
-              ],
-            ),
-            if (controller.useKeyFile) ...[
-              const SizedBox(height: 12),
-              const Divider(height: 1),
-              const SizedBox(height: 12),
-              if (controller.keyFileBytes == null) ...[
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 12,
-                  ),
-                  decoration: BoxDecoration(
-                    color: isDark
-                        ? Colors.white.withValues(alpha: 0.04)
-                        : Colors.black.withValues(alpha: 0.03),
-                    borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                    border: Border.all(
-                      color: Theme.of(context).colorScheme.outlineVariant,
-                    ),
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(
-                        KeyNestSymbols.warning,
-                        size: 20,
-                        color: Colors.amber.shade700,
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Key file not yet configured',
-                              style: TextStyle(
-                                fontWeight: FontWeight.w600,
-                                fontSize: 12,
-                                color: isDark
-                                    ? KeyNestTokens.textPrimaryDark
-                                    : KeyNestTokens.textPrimaryLight,
-                              ),
-                            ),
-                            Text(
-                              'Generate a new .keyx file or select an existing one.',
-                              style: TextStyle(
-                                fontSize: 11,
-                                color: isDark
-                                    ? KeyNestTokens.textSecondaryDark
-                                    : KeyNestTokens.textSecondaryLight,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Builder(
-                        builder: (btnContext) => ElevatedButton.icon(
-                          onPressed: () => showDesktopKeyFileCreationPopover(
-                            anchorContext: btnContext,
-                            controller: controller,
-                            getVaultName: getVaultName,
-                          ),
-                          icon: const Icon(KeyNestSymbols.tune, size: 16),
-                          label: const Text('Configure...'),
-                          style: ElevatedButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 14,
-                              vertical: 9,
-                            ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ] else ...[
-                _buildDesktopAttachedTile(context, isDark),
-              ],
-              const SizedBox(height: 10),
-              _buildSecurityNoticeWidget(isDark),
-            ],
-          ],
-        );
-      },
-    );
-  }
-
-  Widget _buildDesktopAttachedTile(BuildContext context, bool isDark) {
+    final secondary = KeyNestTokens.textSecondaryFor(isDark);
+    final path = this.path;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      constraints: const BoxConstraints(minHeight: 64),
+      padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
       decoration: BoxDecoration(
-        color: isDark
-            ? KeyNestPalette.primaryDark.withValues(alpha: 0.12)
-            : KeyNestTokens.primary.withValues(alpha: 0.08),
+        color: KeyNestTokens.hover(isDark),
         borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-        border: Border.all(
-          color: (isDark ? KeyNestPalette.primaryDark : KeyNestTokens.primary)
-              .withValues(alpha: 0.3),
-        ),
       ),
       child: Row(
         children: [
           Icon(
-            KeyNestSymbols.checkCircleFilled,
-            color: isDark ? KeyNestPalette.primaryDark : KeyNestTokens.primary,
+            isAttached ? KeyNestSymbols.checkCircleFilled : KeyNestSymbols.key,
             size: 20,
+            color: isAttached ? theme.colorScheme.primary : secondary,
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
+              mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  controller.keyFileName ?? 'keyfile',
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 12,
-                  ),
+                  name,
+                  style: isAttached
+                      ? theme.textTheme.titleSmall
+                      : theme.textTheme.bodyMedium?.copyWith(color: secondary),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
-                Text(
-                  controller.keyFileResult?.displayName ?? 'Key File Attached',
-                  style: TextStyle(
-                    fontSize: 10,
-                    color: isDark
-                        ? KeyNestTokens.textSecondaryDark
-                        : KeyNestTokens.textSecondaryLight,
-                  ),
-                ),
-                if (controller.keyFilePath != null &&
-                    controller.keyFilePath!.isNotEmpty) ...[
+                if (format != null)
                   Text(
-                    controller.keyFilePath!,
-                    style: TextStyle(
-                      fontSize: 9,
-                      color: Theme.of(context).colorScheme.outline,
+                    format!,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: secondary,
+                    ),
+                  ),
+                if (path != null && path.isNotEmpty)
+                  Text(
+                    path,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: secondary,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-                ],
               ],
             ),
           ),
-          const SizedBox(width: 8),
-          Builder(
-            builder: (btnContext) => OutlinedButton.icon(
-              onPressed: () => showDesktopKeyFileCreationPopover(
-                anchorContext: btnContext,
-                controller: controller,
-                getVaultName: getVaultName,
-              ),
-              icon: const Icon(KeyNestSymbols.edit, size: 14),
-              label: const Text('Change', style: TextStyle(fontSize: 11)),
-              style: OutlinedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 6,
-                ),
-                minimumSize: Size.zero,
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: 4),
-          IconButton(
-            icon: const Icon(KeyNestSymbols.close, size: 18),
-            onPressed: controller.clear,
-            tooltip: 'Remove key file',
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSecurityNoticeWidget(bool isDark) {
-    return Container(
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: Colors.amber.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-        border: Border.all(
-          color: Colors.amber.withValues(alpha: 0.3),
-        ),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Icon(
-            KeyNestSymbols.warning,
-            color: Colors.amber,
-            size: 16,
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Important Security Notice',
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: isDark
-                        ? Colors.amber.shade200
-                        : Colors.amber.shade900,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  'Both your master password and this key file are required to unlock your vault. Keep the key file separate from your vault. If you lose this key file, your vault cannot be recovered.',
-                  style: TextStyle(
-                    fontSize: 10,
-                    color: isDark
-                        ? Colors.amber.shade200
-                        : Colors.amber.shade900,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildMobileLayout(BuildContext context, bool isDark) {
-    return AnimatedBuilder(
-      animation: controller,
-      builder: (context, _) {
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(
-                  KeyNestSymbols.key,
-                  size: 20,
-                  color: isDark
-                      ? KeyNestPalette.primaryDark
-                      : KeyNestTokens.primary,
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Use key file',
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 13,
-                          color: isDark
-                              ? KeyNestTokens.textPrimaryDark
-                              : KeyNestTokens.textPrimaryLight,
-                        ),
-                      ),
-                      Text(
-                        'Protect this vault with a key file in addition to the master password.',
-                        style: TextStyle(
-                          fontSize: 11,
-                          color: isDark
-                              ? KeyNestTokens.textSecondaryDark
-                              : KeyNestTokens.textSecondaryLight,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Switch.adaptive(
-                  value: controller.useKeyFile,
-                  onChanged: (val) => controller.useKeyFile = val,
-                ),
-              ],
-            ),
-            if (controller.useKeyFile) ...[
-              const SizedBox(height: 12),
-              const Divider(height: 1),
-              const SizedBox(height: 12),
-              // Option Selector: Generate (default) vs Existing
-              LayoutBuilder(
-                builder: (context, constraints) {
-                  final isNarrow = constraints.maxWidth < 280;
-                  final generateWidget = InkWell(
-                    borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                    onTap: () =>
-                        controller.option = KeyNestKeyFileOption.generate,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 8,
-                      ),
-                      decoration: BoxDecoration(
-                        color:
-                            controller.option == KeyNestKeyFileOption.generate
-                            ? (isDark
-                                  ? KeyNestPalette.primaryDark.withValues(
-                                      alpha: 0.15,
-                                    )
-                                  : KeyNestTokens.primary.withValues(
-                                      alpha: 0.08,
-                                    ))
-                            : Colors.transparent,
-                        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                        border: Border.all(
-                          color:
-                              controller.option == KeyNestKeyFileOption.generate
-                              ? (isDark
-                                    ? KeyNestPalette.primaryDark
-                                    : KeyNestTokens.primary)
-                              : Theme.of(context).colorScheme.outlineVariant,
-                        ),
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(
-                            controller.option == KeyNestKeyFileOption.generate
-                                ? KeyNestSymbols.radioButtonChecked
-                                : KeyNestSymbols.radioButtonUnchecked,
-                            size: 16,
-                            color:
-                                controller.option ==
-                                    KeyNestKeyFileOption.generate
-                                ? (isDark
-                                      ? KeyNestPalette.primaryDark
-                                      : KeyNestTokens.primary)
-                                : Theme.of(context).colorScheme.onSurfaceVariant,
-                          ),
-                          const SizedBox(width: 6),
-                          const Expanded(
-                            child: Text(
-                              'Generate new key file',
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-
-                  final existingWidget = InkWell(
-                    borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                    onTap: () =>
-                        controller.option = KeyNestKeyFileOption.existing,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 8,
-                      ),
-                      decoration: BoxDecoration(
-                        color:
-                            controller.option == KeyNestKeyFileOption.existing
-                            ? (isDark
-                                  ? KeyNestPalette.primaryDark.withValues(
-                                      alpha: 0.15,
-                                    )
-                                  : KeyNestTokens.primary.withValues(
-                                      alpha: 0.08,
-                                    ))
-                            : Colors.transparent,
-                        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                        border: Border.all(
-                          color:
-                              controller.option == KeyNestKeyFileOption.existing
-                              ? (isDark
-                                    ? KeyNestPalette.primaryDark
-                                    : KeyNestTokens.primary)
-                              : Theme.of(context).colorScheme.outlineVariant,
-                        ),
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(
-                            controller.option == KeyNestKeyFileOption.existing
-                                ? KeyNestSymbols.radioButtonChecked
-                                : KeyNestSymbols.radioButtonUnchecked,
-                            size: 16,
-                            color:
-                                controller.option ==
-                                    KeyNestKeyFileOption.existing
-                                ? (isDark
-                                      ? KeyNestPalette.primaryDark
-                                      : KeyNestTokens.primary)
-                                : Theme.of(context).colorScheme.onSurfaceVariant,
-                          ),
-                          const SizedBox(width: 6),
-                          const Expanded(
-                            child: Text(
-                              'Use existing key file',
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-
-                  if (isNarrow) {
-                    return Column(
-                      children: [
-                        generateWidget,
-                        const SizedBox(height: 6),
-                        existingWidget,
-                      ],
-                    );
-                  }
-
-                  return Row(
-                    children: [
-                      Expanded(child: generateWidget),
-                      const SizedBox(width: 8),
-                      Expanded(child: existingWidget),
-                    ],
-                  );
-                },
-              ),
-              const SizedBox(height: 12),
-              // Option content
-              if (controller.option == KeyNestKeyFileOption.generate) ...[
-                if (controller.keyFileBytes == null) ...[
-                  OutlinedButton.icon(
-                    onPressed: () => controller.generateAndSaveKeyFile(
-                      context: context,
-                      defaultBaseName: getVaultName(),
-                    ),
-                    icon: const Icon(KeyNestSymbols.download, size: 16),
-                    label: const Text('Save & Generate Key File (*.keyx)'),
-                  ),
-                ] else ...[
-                  _buildAttachedKeyFileTile(
-                    context,
-                    isDark,
-                    canRegenerate: true,
-                  ),
-                ],
-              ] else ...[
-                if (controller.keyFileBytes == null) ...[
-                  OutlinedButton.icon(
-                    onPressed: () =>
-                        controller.pickExistingKeyFile(context: context),
-                    icon: const Icon(KeyNestSymbols.folderOpen, size: 16),
-                    label: const Text('Select Existing Key File'),
-                  ),
-                ] else ...[
-                  _buildAttachedKeyFileTile(
-                    context,
-                    isDark,
-                    canRegenerate: false,
-                  ),
-                ],
-              ],
-              const SizedBox(height: 10),
-              // Security notice
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: Colors.amber.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                  border: Border.all(
-                    color: Colors.amber.withValues(alpha: 0.3),
-                  ),
-                ),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Icon(
-                      KeyNestSymbols.warning,
-                      color: Colors.amber,
-                      size: 16,
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Important Security Notice',
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: isDark
-                                  ? Colors.amber.shade200
-                                  : Colors.amber.shade900,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            'Both your master password and this key file are required to unlock your vault. Keep the key file separate from your vault. If you lose this key file, your vault cannot be recovered.',
-                            style: TextStyle(
-                              fontSize: 10,
-                              color: isDark
-                                  ? Colors.amber.shade200
-                                  : Colors.amber.shade900,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ],
-        );
-      },
-    );
-  }
-
-  Widget _buildAttachedKeyFileTile(
-    BuildContext context,
-    bool isDark, {
-    required bool canRegenerate,
-  }) {
-    return Container(
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: isDark
-            ? KeyNestPalette.primaryDark.withValues(alpha: 0.12)
-            : KeyNestTokens.primary.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-        border: Border.all(
-          color: (isDark ? KeyNestPalette.primaryDark : KeyNestTokens.primary)
-              .withValues(alpha: 0.3),
-        ),
-      ),
-      child: Row(
-        children: [
-          Icon(
-            KeyNestSymbols.checkCircleFilled,
-            color: isDark ? KeyNestPalette.primaryDark : KeyNestTokens.primary,
-            size: 18,
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  controller.keyFileName ?? 'keyfile',
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 12,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                Text(
-                  controller.keyFileResult?.displayName ?? 'Key File Attached',
-                  style: TextStyle(
-                    fontSize: 10,
-                    color: isDark
-                        ? KeyNestTokens.textSecondaryDark
-                        : KeyNestTokens.textSecondaryLight,
-                  ),
-                ),
-                if (controller.keyFilePath != null &&
-                    controller.keyFilePath!.isNotEmpty) ...[
-                  Text(
-                    controller.keyFilePath!,
-                    style: TextStyle(
-                      fontSize: 9,
-                      color: Theme.of(context).colorScheme.outline,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
-              ],
-            ),
-          ),
-          if (canRegenerate) ...[
-            TextButton(
-              onPressed: () => controller.generateAndSaveKeyFile(
-                context: context,
-                defaultBaseName: getVaultName(),
-              ),
-              style: TextButton.styleFrom(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                minimumSize: Size.zero,
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              ),
-              child: const Text('Re-save', style: TextStyle(fontSize: 11)),
-            ),
-          ],
-          IconButton(
-            icon: const Icon(KeyNestSymbols.close, size: 18),
-            onPressed: controller.clear,
-            tooltip: 'Remove key file',
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(),
-          ),
+          ...actions,
         ],
       ),
     );
