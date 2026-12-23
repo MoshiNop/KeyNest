@@ -652,7 +652,9 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                                 size: 20,
                               ),
                               suffixIcon: IconButton(
-                                tooltip: _obscurePass ? 'Show password' : 'Hide password',
+                                tooltip: _obscurePass
+                                    ? 'Show password'
+                                    : 'Hide password',
                                 icon: Icon(
                                   _obscurePass
                                       ? KeyNestSymbols.visibility
@@ -667,11 +669,11 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                           ),
                           const SizedBox(height: 16),
                           FilledButton.icon(
-                              icon: _isLoading
-                                  ? const KeyNestLoader(size: 22)
-                                  : const Icon(KeyNestSymbols.check, size: 18),
-                              label: const Text('Connect & Verify WebDAV'),
-                              onPressed: _isLoading ? null : _connectWebDav,
+                            icon: _isLoading
+                                ? const KeyNestLoader(size: 22)
+                                : const Icon(KeyNestSymbols.check, size: 18),
+                            label: const Text('Connect & Verify WebDAV'),
+                            onPressed: _isLoading ? null : _connectWebDav,
                           ),
                         ] else if (isDropbox) ...[
                           KeyNestSegmentedControl<int>(
@@ -711,16 +713,16 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                                 ),
                                 const SizedBox(height: 16),
                                 FilledButton.icon(
-                                    icon: _isLoading
-                                        ? const KeyNestLoader(size: 22)
-                                        : const Icon(
-                                            KeyNestSymbols.openInBrowser,
-                                            size: 18,
-                                          ),
-                                    label: const Text('Connect with Dropbox'),
-                                    onPressed: _isLoading
-                                        ? null
-                                        : _startDropboxBrowserLogin,
+                                  icon: _isLoading
+                                      ? const KeyNestLoader(size: 22)
+                                      : const Icon(
+                                          KeyNestSymbols.openInBrowser,
+                                          size: 18,
+                                        ),
+                                  label: const Text('Connect with Dropbox'),
+                                  onPressed: _isLoading
+                                      ? null
+                                      : _startDropboxBrowserLogin,
                                 ),
                               ],
                             ] else ...[
@@ -795,16 +797,14 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                               ),
                               const SizedBox(height: 16),
                               FilledButton.icon(
-                                  icon: _isLoading
-                                      ? const KeyNestLoader(size: 22)
-                                      : const Icon(
-                                          KeyNestSymbols.checkCircleFilled,
-                                          size: 18,
-                                        ),
-                                  label: const Text('Complete Connection'),
-                                  onPressed: _isLoading
-                                      ? null
-                                      : _connectDropbox,
+                                icon: _isLoading
+                                    ? const KeyNestLoader(size: 22)
+                                    : const Icon(
+                                        KeyNestSymbols.checkCircleFilled,
+                                        size: 18,
+                                      ),
+                                label: const Text('Complete Connection'),
+                                onPressed: _isLoading ? null : _connectDropbox,
                               ),
                             ],
                           ] else ...[
@@ -883,11 +883,11 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                             ),
                             const SizedBox(height: 12),
                             FilledButton.icon(
-                                icon: _isLoading
-                                    ? const KeyNestLoader(size: 22)
-                                    : const Icon(KeyNestSymbols.check, size: 18),
-                                label: const Text('Connect with Access Token'),
-                                onPressed: _isLoading ? null : _connectDropbox,
+                              icon: _isLoading
+                                  ? const KeyNestLoader(size: 22)
+                                  : const Icon(KeyNestSymbols.check, size: 18),
+                              label: const Text('Connect with Access Token'),
+                              onPressed: _isLoading ? null : _connectDropbox,
                             ),
                           ],
                         ] else if (isGoogle) ...[
@@ -900,16 +900,14 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                           ),
                           const SizedBox(height: 16),
                           FilledButton.icon(
-                              icon: _isLoading
-                                  ? const KeyNestLoader(size: 22)
-                                  : const Icon(
-                                      KeyNestSymbols.login,
-                                      size: 18,
-                                    ),
-                              label: const Text('Connect Google Drive'),
-                              onPressed: _isLoading
-                                  ? null
-                                  : _connectGoogleDrive,
+                            icon: _isLoading
+                                ? const KeyNestLoader(size: 22)
+                                : const Icon(
+                                    KeyNestSymbols.login,
+                                    size: 18,
+                                  ),
+                            label: const Text('Connect Google Drive'),
+                            onPressed: _isLoading ? null : _connectGoogleDrive,
                           ),
                         ],
                       ],

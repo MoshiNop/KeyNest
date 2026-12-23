@@ -16,9 +16,9 @@ class AboutScreen extends StatefulWidget {
   const AboutScreen({super.key});
 
   static MaterialPageRoute<void> route() => MaterialPageRoute(
-        settings: const RouteSettings(name: '/about'),
-        builder: (context) => const AboutScreen(),
-      );
+    settings: const RouteSettings(name: '/about'),
+    builder: (context) => const AboutScreen(),
+  );
 
   @override
   State<AboutScreen> createState() => _AboutScreenState();
@@ -28,8 +28,6 @@ class _AboutScreenState extends State<AboutScreen> {
   late Future<KeyNestAboutData> _aboutDataFuture;
   PackageInfo? _packageInfo;
   bool _isRefreshing = false;
-
-
 
   @override
   void initState() {
@@ -52,7 +50,9 @@ class _AboutScreenState extends State<AboutScreen> {
   Future<void> _handleRefresh() async {
     setState(() {
       _isRefreshing = true;
-      _aboutDataFuture = KeyNestGitHubService.fetchAboutData(forceRefresh: true);
+      _aboutDataFuture = KeyNestGitHubService.fetchAboutData(
+        forceRefresh: true,
+      );
     });
     try {
       await _aboutDataFuture;
@@ -250,7 +250,8 @@ class _AboutScreenState extends State<AboutScreen> {
           icon: KeyNestSymbols.menuBook,
           title: 'User Guide & Documentation',
           subtitle: 'Read the official handbook',
-          onTap: () => _safeLaunchUrl(KeyNestSupportService.officialUserGuideUrl),
+          onTap: () =>
+              _safeLaunchUrl(KeyNestSupportService.officialUserGuideUrl),
         ),
         _buildListRow(
           icon: KeyNestSymbols.bugReport,
@@ -262,7 +263,8 @@ class _AboutScreenState extends State<AboutScreen> {
           icon: KeyNestSymbols.volunteerActivism,
           title: 'Contribution Guidelines',
           subtitle: 'Learn how to contribute to KeyNest',
-          onTap: () => _safeLaunchUrl('${repo.htmlUrl}/blob/main/CONTRIBUTING.md'),
+          onTap: () =>
+              _safeLaunchUrl('${repo.htmlUrl}/blob/main/CONTRIBUTING.md'),
         ),
       ],
     );
@@ -302,7 +304,10 @@ class _AboutScreenState extends State<AboutScreen> {
               const SizedBox(height: 4),
               Text(
                 release.body.trim().isNotEmpty
-                    ? release.body.split('\n').first.replaceAll(RegExp(r'^[#*\s]+'), '')
+                    ? release.body
+                          .split('\n')
+                          .first
+                          .replaceAll(RegExp(r'^[#*\s]+'), '')
                     : 'Initial production release for Android and Desktop.',
                 maxLines: 3,
                 overflow: TextOverflow.ellipsis,

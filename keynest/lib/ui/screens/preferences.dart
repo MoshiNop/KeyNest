@@ -1156,8 +1156,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
                         ? null
                         : FilledButton.tonal(
                             style: keyNestRowButton(sheetContext),
-                            onPressed: () =>
-                                Navigator.of(sheetContext).pop(b),
+                            onPressed: () => Navigator.of(sheetContext).pop(b),
                             child: const Text('Restore'),
                           ),
                   ),
@@ -1232,7 +1231,9 @@ class _PreferencesBodyState extends State<PreferencesBody>
     final openedList = kdbxBloc.openedFiles.values.toList();
     final backups = <GoogleDriveBackupInfo>[];
     for (final opened in openedList) {
-      final vBackups = await google.stateStore.listBackups(opened.fileSource.uuid);
+      final vBackups = await google.stateStore.listBackups(
+        opened.fileSource.uuid,
+      );
       backups.addAll(vBackups);
     }
     if (backups.isEmpty && openedList.isNotEmpty) {
@@ -1379,7 +1380,9 @@ class _PreferencesBodyState extends State<PreferencesBody>
     final openedList = kdbxBloc.openedFiles.values.toList();
     final backups = <DropboxBackupInfo>[];
     for (final opened in openedList) {
-      final vBackups = await dropbox.stateStore.listBackups(opened.fileSource.uuid);
+      final vBackups = await dropbox.stateStore.listBackups(
+        opened.fileSource.uuid,
+      );
       backups.addAll(vBackups);
     }
     if (backups.isEmpty && openedList.isNotEmpty) {

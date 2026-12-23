@@ -350,7 +350,8 @@ class _KeyNestCloudVaultBrowserScreenState
         );
         if (extDirs != null && extDirs.isNotEmpty) {
           final dir = extDirs.first;
-          if (dir.existsSync() && KeyNestSafService.isDirectlyWritable(dir.path)) {
+          if (dir.existsSync() &&
+              KeyNestSafService.isDirectlyWritable(dir.path)) {
             return KeyNestDirectoryDestination(
               displayPath: dir.path,
               displayName: 'KeyNest Documents',
@@ -361,7 +362,9 @@ class _KeyNestCloudVaultBrowserScreenState
 
       try {
         final ext = await getExternalStorageDirectory();
-        if (ext != null && ext.existsSync() && KeyNestSafService.isDirectlyWritable(ext.path)) {
+        if (ext != null &&
+            ext.existsSync() &&
+            KeyNestSafService.isDirectlyWritable(ext.path)) {
           return KeyNestDirectoryDestination(
             displayPath: ext.path,
             displayName: 'KeyNest Storage',
@@ -418,7 +421,10 @@ class _KeyNestCloudVaultBrowserScreenState
       final ctx = parentContext ?? (mounted ? context : null);
       if (ctx != null && ctx.mounted) {
         ScaffoldMessenger.of(ctx).showSnackBar(
-          keyNestStatusSnackBar('Could not select directory: $e', isError: true),
+          keyNestStatusSnackBar(
+            'Could not select directory: $e',
+            isError: true,
+          ),
         );
       }
       return null;
@@ -708,7 +714,9 @@ class _KeyNestCloudVaultBrowserScreenState
           await kdbxBloc.quickUnlockStorage.removeVaultCredential(
             openEntry.key.uuid,
           );
-          await KeyNestKeyFileStore.instance.removeReference(openEntry.key.uuid);
+          await KeyNestKeyFileStore.instance.removeReference(
+            openEntry.key.uuid,
+          );
           await kdbxBloc.close(openEntry.value.kdbxFile);
 
           await appDataBloc.update((builder, data) {
@@ -838,8 +846,9 @@ class _KeyNestCloudVaultBrowserScreenState
 
     // Verify writability or resolve SAF permission before starting import
     if (KeyNestPlatform.isAndroid && !targetDest.isSaf) {
-      final isWritable =
-          KeyNestSafService.isDirectlyWritable(targetDest.displayPath);
+      final isWritable = KeyNestSafService.isDirectlyWritable(
+        targetDest.displayPath,
+      );
       if (!isWritable) {
         final persistedUri = await KeyNestSafService.getPersistedTreeUriForPath(
           targetDest.displayPath,
@@ -883,7 +892,10 @@ class _KeyNestCloudVaultBrowserScreenState
         } catch (e) {
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
-              keyNestStatusSnackBar('Destination directory is inaccessible: $e', isError: true),
+              keyNestStatusSnackBar(
+                'Destination directory is inaccessible: $e',
+                isError: true,
+              ),
             );
           }
           return;
@@ -1033,7 +1045,10 @@ class _KeyNestCloudVaultBrowserScreenState
             ? (e.osError != null ? '${e.message} (${e.osError})' : e.message)
             : e.toString();
         ScaffoldMessenger.of(context).showSnackBar(
-          keyNestStatusSnackBar('Failed to import vault: $errorText', isError: true),
+          keyNestStatusSnackBar(
+            'Failed to import vault: $errorText',
+            isError: true,
+          ),
         );
       }
     }
@@ -1057,7 +1072,9 @@ class _KeyNestCloudVaultBrowserScreenState
                 KeyNestSymbols.delete,
                 color: Theme.of(context).colorScheme.error,
               ),
-              onPressed: _isActionRunning ? null : _confirmAndDeleteSelectedVaults,
+              onPressed: _isActionRunning
+                  ? null
+                  : _confirmAndDeleteSelectedVaults,
             ),
           IconButton(
             tooltip: 'Refresh',
@@ -1122,7 +1139,7 @@ class _KeyNestCloudVaultBrowserScreenState
                           padding: const EdgeInsets.symmetric(vertical: 24),
                           child: Center(
                             child: FilledButton.tonalIcon(
- style: keyNestTonalButton(context),
+                              style: keyNestTonalButton(context),
                               onPressed: _fetchCloudVaults,
                               icon: const Icon(KeyNestSymbols.refresh),
                               label: const Text('Try Again'),
@@ -1166,7 +1183,9 @@ class _KeyNestCloudVaultBrowserScreenState
                       children: [
                         Expanded(
                           child: FilledButton.tonalIcon(
- style: keyNestTonalButton(context),
+                            style: keyNestTonalButton(
+                              context,
+                            ).copyWith(padding: _buttonPadding),
                             icon: const Icon(KeyNestSymbols.download, size: 18),
                             label: const Text('Import to Local'),
                             onPressed: hasSelection && !_isActionRunning
@@ -1177,6 +1196,7 @@ class _KeyNestCloudVaultBrowserScreenState
                         const SizedBox(width: 8),
                         Expanded(
                           child: FilledButton.icon(
+                            style: const ButtonStyle(padding: _buttonPadding),
                             icon: _isActionRunning
                                 ? const KeyNestLoader(size: 22)
                                 : const Icon(KeyNestSymbols.lockOpen, size: 18),
@@ -1194,6 +1214,11 @@ class _KeyNestCloudVaultBrowserScreenState
             ),
     );
   }
+
+  /// Narrow, so that both buttons fit next to each other on a phone.
+  static const _buttonPadding = WidgetStatePropertyAll<EdgeInsetsGeometry>(
+    EdgeInsets.symmetric(horizontal: 12),
+  );
 
   Widget _buildVaultRow(CloudVaultItem vault, ThemeData theme, bool isDark) {
     return Padding(

@@ -503,8 +503,8 @@ class _KeyNestVaultHealthScreenState extends State<KeyNestVaultHealthScreen> {
               subtitle: report.weakPasswords.isEmpty
                   ? 'All passwords meet strength criteria'
                   : report.weakPasswords.length == 1
-              ? '1 password is easy to guess'
-              : '${report.weakPasswords.length} passwords are easy to guess',
+                  ? '1 password is easy to guess'
+                  : '${report.weakPasswords.length} passwords are easy to guess',
               count: report.weakPasswords.length,
               icon: KeyNestSymbols.shield,
               badgeColor: report.weakPasswords.isEmpty
@@ -517,7 +517,8 @@ class _KeyNestVaultHealthScreenState extends State<KeyNestVaultHealthScreen> {
                     item.entry.getString(KdbxKeyCommon.TITLE)?.getText() ??
                     'Untitled';
                 final user =
-                    item.entry.getString(KdbxKeyCommon.USER_NAME)?.getText() ?? '';
+                    item.entry.getString(KdbxKeyCommon.USER_NAME)?.getText() ??
+                    '';
                 return _buildEntryRow(
                   title: title,
                   subtitle: user.isNotEmpty ? user : 'No username',
@@ -562,7 +563,8 @@ class _KeyNestVaultHealthScreenState extends State<KeyNestVaultHealthScreen> {
               children: report.reusedPasswordClusters.expand((cluster) {
                 return cluster.entries.map((entry) {
                   final title =
-                      entry.getString(KdbxKeyCommon.TITLE)?.getText() ?? 'Untitled';
+                      entry.getString(KdbxKeyCommon.TITLE)?.getText() ??
+                      'Untitled';
                   final user =
                       entry.getString(KdbxKeyCommon.USER_NAME)?.getText() ?? '';
                   return _buildEntryRow(
@@ -598,7 +600,8 @@ class _KeyNestVaultHealthScreenState extends State<KeyNestVaultHealthScreen> {
               onToggle: () => _toggleSection('twoFa'),
               children: report.missing2FaEntries.map((entry) {
                 final title =
-                    entry.getString(KdbxKeyCommon.TITLE)?.getText() ?? 'Untitled';
+                    entry.getString(KdbxKeyCommon.TITLE)?.getText() ??
+                    'Untitled';
                 final user =
                     entry.getString(KdbxKeyCommon.USER_NAME)?.getText() ?? '';
                 return _buildEntryRow(
@@ -636,7 +639,8 @@ class _KeyNestVaultHealthScreenState extends State<KeyNestVaultHealthScreen> {
                     item.entry.getString(KdbxKeyCommon.TITLE)?.getText() ??
                     'Payment Card';
                 final holder =
-                    item.entry.getString(KdbxKey('Cardholder'))?.getText() ?? '';
+                    item.entry.getString(KdbxKey('Cardholder'))?.getText() ??
+                    '';
                 return _buildEntryRow(
                   title: title,
                   subtitle: holder.isNotEmpty
@@ -667,33 +671,33 @@ class _KeyNestVaultHealthScreenState extends State<KeyNestVaultHealthScreen> {
       children: [
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      child: DropdownButtonHideUnderline(
-        child: DropdownButton<KdbxFile>(
-          isExpanded: true,
-          value: _selectedVaultFile ?? _scannedFile,
-          items: openedFiles.map((file) {
-            final name =
-                file.body.meta.customData['keynest_display_name'] ??
-                file.body.meta.databaseName.get() ??
-                'Vault';
-            return DropdownMenuItem<KdbxFile>(
-              value: file,
-              child: Text(
-                name,
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-            );
-          }).toList(),
-          onChanged: (newFile) {
-            if (newFile != null && newFile != _selectedVaultFile) {
-              setState(() {
-                _selectedVaultFile = newFile;
-              });
-              _startScan(newFile);
-            }
-          },
-        ),
-      ),
+          child: DropdownButtonHideUnderline(
+            child: DropdownButton<KdbxFile>(
+              isExpanded: true,
+              value: _selectedVaultFile ?? _scannedFile,
+              items: openedFiles.map((file) {
+                final name =
+                    file.body.meta.customData['keynest_display_name'] ??
+                    file.body.meta.databaseName.get() ??
+                    'Vault';
+                return DropdownMenuItem<KdbxFile>(
+                  value: file,
+                  child: Text(
+                    name,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                );
+              }).toList(),
+              onChanged: (newFile) {
+                if (newFile != null && newFile != _selectedVaultFile) {
+                  setState(() {
+                    _selectedVaultFile = newFile;
+                  });
+                  _startScan(newFile);
+                }
+              },
+            ),
+          ),
         ),
       ],
     );
@@ -761,79 +765,79 @@ class _KeyNestVaultHealthScreenState extends State<KeyNestVaultHealthScreen> {
     final theme = Theme.of(context);
 
     return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          InkWell(
-            onTap: count > 0 ? onToggle : null,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 16,
-                vertical: 11,
-              ),
-              child: Row(
-                children: [
-                  count == 0
-                      ? KeyNestTileIcon(icon: icon, hue: KeyNestHue.neutral)
-                      : KeyNestTileIcon(icon: icon, color: badgeColor),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          title,
-                          style: theme.textTheme.titleMedium,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        InkWell(
+          onTap: count > 0 ? onToggle : null,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 11,
+            ),
+            child: Row(
+              children: [
+                count == 0
+                    ? KeyNestTileIcon(icon: icon, hue: KeyNestHue.neutral)
+                    : KeyNestTileIcon(icon: icon, color: badgeColor),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: theme.textTheme.titleMedium,
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        subtitle,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: KeyNestTokens.textSecondaryFor(isDark),
                         ),
-                        const SizedBox(height: 2),
-                        Text(
-                          subtitle,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: KeyNestTokens.textSecondaryFor(isDark),
-                          ),
-                        ),
-                      ],
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 12),
+                if (count == 0)
+                  Icon(
+                    KeyNestSymbols.check,
+                    size: 20,
+                    color: KeyNestPalette.successColorFor(isDark),
+                  )
+                else ...[
+                  Text(
+                    '$count',
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      color: badgeColor,
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  if (count == 0)
-                    Icon(
-                      KeyNestSymbols.check,
+                  const SizedBox(width: 6),
+                  Tooltip(
+                    message: isExpanded ? 'Collapse' : 'Expand',
+                    child: Icon(
+                      isExpanded
+                          ? KeyNestSymbols.expandLess
+                          : KeyNestSymbols.expandMore,
                       size: 20,
-                      color: KeyNestPalette.successColorFor(isDark),
-                    )
-                  else ...[
-                    Text(
-                      '$count',
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        color: badgeColor,
-                      ),
+                      color: KeyNestTokens.textSecondaryFor(isDark),
                     ),
-                    const SizedBox(width: 6),
-                    Tooltip(
-                      message: isExpanded ? 'Collapse' : 'Expand',
-                      child: Icon(
-                        isExpanded
-                            ? KeyNestSymbols.expandLess
-                            : KeyNestSymbols.expandMore,
-                        size: 20,
-                        color: KeyNestTokens.textSecondaryFor(isDark),
-                      ),
-                    ),
-                  ],
+                  ),
                 ],
-              ),
+              ],
             ),
           ),
-          if (extraAction != null)
-            Padding(
-              padding: EdgeInsets.fromLTRB(_titleInset - 12, 0, 16, 8),
-              child: Align(alignment: Alignment.centerLeft, child: extraAction),
-            ),
-          if (isExpanded && count > 0) ...[
-            const Divider(height: 1),
-            ...children,
-          ],
+        ),
+        if (extraAction != null)
+          Padding(
+            padding: EdgeInsets.fromLTRB(_titleInset - 12, 0, 16, 8),
+            child: Align(alignment: Alignment.centerLeft, child: extraAction),
+          ),
+        if (isExpanded && count > 0) ...[
+          const Divider(height: 1),
+          ...children,
         ],
+      ],
     );
   }
 

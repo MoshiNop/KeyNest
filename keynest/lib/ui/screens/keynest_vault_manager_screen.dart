@@ -322,7 +322,10 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                               },
                             ),
                             KeyNestPopupMenuButton<_VaultAction>(
-                              icon: const Icon(KeyNestSymbols.moreVert, size: 18),
+                              icon: const Icon(
+                                KeyNestSymbols.moreVert,
+                                size: 18,
+                              ),
                               padding: EdgeInsets.zero,
                               tooltip: 'Vault options',
                               onSelected: (action) => _handleVaultAction(
@@ -337,7 +340,9 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                                   value: _VaultAction.addRootFolder,
                                   child: ListTile(
                                     dense: true,
-                                    leading: Icon(KeyNestSymbols.createNewFolder),
+                                    leading: Icon(
+                                      KeyNestSymbols.createNewFolder,
+                                    ),
                                     title: Text('Add Root Folder'),
                                   ),
                                 ),
@@ -362,7 +367,9 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                                     value: _VaultAction.moveVault,
                                     child: ListTile(
                                       dense: true,
-                                      leading: Icon(KeyNestSymbols.driveFileMove),
+                                      leading: Icon(
+                                        KeyNestSymbols.driveFileMove,
+                                      ),
                                       title: Text('Move Vault'),
                                     ),
                                   ),
@@ -381,11 +388,17 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                                     dense: true,
                                     leading: Icon(
                                       KeyNestSymbols.linkOff,
-                                      color: Theme.of(context).colorScheme.error,
+                                      color: Theme.of(
+                                        context,
+                                      ).colorScheme.error,
                                     ),
                                     title: Text(
                                       'Disconnect / Remove Vault',
-                                      style: TextStyle(color: Theme.of(context).colorScheme.error),
+                                      style: TextStyle(
+                                        color: Theme.of(
+                                          context,
+                                        ).colorScheme.error,
+                                      ),
                                     ),
                                   ),
                                 ),
@@ -493,8 +506,7 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
           child: Padding(
             padding: EdgeInsets.only(
               left:
-                  (KeyNestPlatform.isDesktopOrWeb ? 2.0 : 6.0) +
-                  (depth * 20.0),
+                  (KeyNestPlatform.isDesktopOrWeb ? 2.0 : 6.0) + (depth * 20.0),
               right: 8.0,
             ),
             child: Row(
@@ -591,7 +603,9 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                           ),
                           title: Text(
                             'Permanently Delete',
-                            style: TextStyle(color: Theme.of(context).colorScheme.error),
+                            style: TextStyle(
+                              color: Theme.of(context).colorScheme.error,
+                            ),
                           ),
                         ),
                       ),
@@ -631,7 +645,9 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                           ),
                           title: Text(
                             'Delete Folder',
-                            style: TextStyle(color: Theme.of(context).colorScheme.error),
+                            style: TextStyle(
+                              color: Theme.of(context).colorScheme.error,
+                            ),
                           ),
                         ),
                       ),
@@ -649,7 +665,9 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                           ),
                           title: Text(
                             'Empty Trash',
-                            style: TextStyle(color: Theme.of(context).colorScheme.error),
+                            style: TextStyle(
+                              color: Theme.of(context).colorScheme.error,
+                            ),
                           ),
                         ),
                       ),
@@ -841,9 +859,10 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
     // Ensure all pending saves have completed
     await kdbxBloc.waitForPendingSaves();
 
-    final defaultFileName = fileSource.displayNameFromPath
-            .toLowerCase()
-            .endsWith(AppConstants.kdbxExtension)
+    final defaultFileName =
+        fileSource.displayNameFromPath.toLowerCase().endsWith(
+          AppConstants.kdbxExtension,
+        )
         ? fileSource.displayNameFromPath
         : '${fileSource.displayNameFromPath}${AppConstants.kdbxExtension}';
 
@@ -2039,137 +2058,143 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                 ),
                 child: SingleChildScrollView(
                   child: Form(
-                  key: formKey,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      TextFormField(
-                        controller: nameController,
-                        decoration: const InputDecoration(
-                          labelText: 'Vault Name',
-                          suffixText: '.kdbx',
-                        ),
-                        validator: (val) {
-                          if (val == null || val.trim().isEmpty) {
-                            return 'Please enter a vault name';
-                          }
-                          return null;
-                        },
-                      ),
-                      const SizedBox(height: 12),
-                      PasswordInputField(
-                        controller: passwordController,
-                        labelText: 'Master Password',
-                        validator: (val) {
-                          if (val == null || val.isEmpty) {
-                            return 'Please enter a master password';
-                          }
-                          if (val.length < 6) {
-                            return 'Password must be at least 6 characters';
-                          }
-                          return null;
-                        },
-                      ),
-                      const SizedBox(height: 12),
-                      PasswordInputField(
-                        controller: confirmController,
-                        labelText: 'Confirm Master Password',
-                        validator: (val) {
-                          if (val != passwordController.text) {
-                            return 'Passwords do not match';
-                          }
-                          return null;
-                        },
-                      ),
-                      const SizedBox(height: 16),
-                      // Key File Creation Section
-                      KeyNestInsetPanel(
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.all(14),
-                            child: KeyNestKeyFileCreationSection(
-                              controller: keyFileController,
-                              getVaultName: () => nameController.text,
-                            ),
+                    key: formKey,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        TextFormField(
+                          controller: nameController,
+                          decoration: const InputDecoration(
+                            labelText: 'Vault Name',
+                            suffixText: '.kdbx',
                           ),
-                          if (biometricSupported)
-                            KeyNestInsetFact(
-                              icon: KeyNestSymbols.fingerprint,
-                              value: AppLocalizations.of(
-                                ctx,
-                              ).saveMasterPasswordBiometric,
-                              detail:
-                                  'Unlock this vault quickly with biometrics',
-                              trailing: Switch.adaptive(
-                                value: biometricEnabled,
-                                onChanged: (val) {
-                                  setDialogState(() {
-                                    biometricEnabled = val;
-                                  });
-                                },
+                          validator: (val) {
+                            if (val == null || val.trim().isEmpty) {
+                              return 'Please enter a vault name';
+                            }
+                            return null;
+                          },
+                        ),
+                        const SizedBox(height: 12),
+                        PasswordInputField(
+                          controller: passwordController,
+                          labelText: 'Master Password',
+                          validator: (val) {
+                            if (val == null || val.isEmpty) {
+                              return 'Please enter a master password';
+                            }
+                            if (val.length < 6) {
+                              return 'Password must be at least 6 characters';
+                            }
+                            return null;
+                          },
+                        ),
+                        const SizedBox(height: 12),
+                        PasswordInputField(
+                          controller: confirmController,
+                          labelText: 'Confirm Master Password',
+                          validator: (val) {
+                            if (val != passwordController.text) {
+                              return 'Passwords do not match';
+                            }
+                            return null;
+                          },
+                        ),
+                        const SizedBox(height: 16),
+                        // Key File Creation Section
+                        KeyNestInsetPanel(
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.all(14),
+                              child: KeyNestKeyFileCreationSection(
+                                controller: keyFileController,
+                                getVaultName: () => nameController.text,
                               ),
                             ),
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                          KeyNestInsetFact(
-                            icon: KeyNestSymbols.folderSpecial,
-                            value: 'Save Location',
-                            detail: useCustomPath && customPathLabel != null
-                                ? customPathLabel!
-                                : 'App Storage (Default)',
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
-                            child: OverflowBar(
-                              alignment: MainAxisAlignment.end,
-                              overflowAlignment: OverflowBarAlignment.end,
-                              spacing: 8,
+                            if (biometricSupported)
+                              KeyNestInsetFact(
+                                icon: KeyNestSymbols.fingerprint,
+                                value: AppLocalizations.of(
+                                  ctx,
+                                ).saveMasterPasswordBiometric,
+                                detail:
+                                    'Unlock this vault quickly with biometrics',
+                                trailing: Switch.adaptive(
+                                  value: biometricEnabled,
+                                  onChanged: (val) {
+                                    setDialogState(() {
+                                      biometricEnabled = val;
+                                    });
+                                  },
+                                ),
+                              ),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
-                                if (useCustomPath)
-                                  TextButton(
-                                    child: const Text('Reset'),
-                                    onPressed: () {
-                                      setDialogState(() {
-                                        useCustomPath = false;
-                                        customFileSource = null;
-                                        customPathLabel = null;
-                                      });
-                                    },
+                                KeyNestInsetFact(
+                                  icon: KeyNestSymbols.folderSpecial,
+                                  value: 'Save Location',
+                                  detail:
+                                      useCustomPath && customPathLabel != null
+                                      ? customPathLabel!
+                                      : 'App Storage (Default)',
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.fromLTRB(
+                                    12,
+                                    0,
+                                    12,
+                                    10,
                                   ),
-                                FilledButton.tonalIcon(
-                                  style: keyNestRowButton(ctx),
-                                  icon: const Icon(
-                                    KeyNestSymbols.folderOpen,
-                                    size: 18,
+                                  child: OverflowBar(
+                                    alignment: MainAxisAlignment.end,
+                                    overflowAlignment: OverflowBarAlignment.end,
+                                    spacing: 8,
+                                    children: [
+                                      if (useCustomPath)
+                                        TextButton(
+                                          child: const Text('Reset'),
+                                          onPressed: () {
+                                            setDialogState(() {
+                                              useCustomPath = false;
+                                              customFileSource = null;
+                                              customPathLabel = null;
+                                            });
+                                          },
+                                        ),
+                                      FilledButton.tonalIcon(
+                                        style: keyNestRowButton(ctx),
+                                        icon: const Icon(
+                                          KeyNestSymbols.folderOpen,
+                                          size: 18,
+                                        ),
+                                        label: Text(
+                                          useCustomPath
+                                              ? 'Change Location'
+                                              : 'Choose Custom Location',
+                                        ),
+                                        onPressed: pickLocation,
+                                      ),
+                                    ],
                                   ),
-                                  label: Text(
-                                    useCustomPath
-                                        ? 'Change Location'
-                                        : 'Choose Custom Location',
-                                  ),
-                                  onPressed: pickLocation,
                                 ),
                               ],
                             ),
-                          ),
-                            ],
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      Text(
-                        'This creates a 100% standard KDBX file with Argon2/AES encryption, compatible with all KeePass applications.',
-                        style: Theme.of(ctx).textTheme.bodySmall?.copyWith(
-                          color: Theme.of(ctx).colorScheme.onSurfaceVariant,
+                          ],
                         ),
-                      ),
-                    ],
+                        const SizedBox(height: 12),
+                        Text(
+                          'This creates a 100% standard KDBX file with Argon2/AES encryption, compatible with all KeePass applications.',
+                          style: Theme.of(ctx).textTheme.bodySmall?.copyWith(
+                            color: Theme.of(ctx).colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
-            ),
               actions: [
                 TextButton(
                   onPressed: () => Navigator.of(ctx).pop(false),

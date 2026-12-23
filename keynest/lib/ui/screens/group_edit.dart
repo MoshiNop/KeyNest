@@ -10,6 +10,7 @@ import 'package:keynest/ui/screens/app_bar_menu.dart';
 import 'package:keynest/ui/screens/entry_details.dart';
 import 'package:keynest/ui/screens/group_list.dart';
 import 'package:keynest/ui/widgets/icon_selector.dart';
+import 'package:keynest/ui/widgets/keynest_settings_tile.dart';
 import 'package:keynest/utils/dialog_utils.dart';
 import 'package:logging/logging.dart';
 import 'package:provider/provider.dart';
@@ -208,28 +209,33 @@ class _GroupEditScreenState extends State<GroupEditScreen>
         body: SingleChildScrollView(
           child: SafeArea(
             top: false,
-            child: GroupEdit(
-              group: widget.group,
-              formKey: formKey,
-              nameController: _nameController,
-              selectedIcon: _selectedIcon,
-              parent: _parent,
-              onParentChanged: (parent) {
-                _parent = parent;
-                _hasModified = true;
-                setState(() => isFormDirty = true);
-              },
-              onIconChanged: (icon) {
-                _selectedIcon = icon;
-                _hasModified = true;
-                setState(() => isFormDirty = true);
-              },
-              onChanged: () {
-                _hasModified = true;
-                if (!isFormDirty) {
-                  setState(() => isFormDirty = true);
-                }
-              },
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 560),
+                child: GroupEdit(
+                  group: widget.group,
+                  formKey: formKey,
+                  nameController: _nameController,
+                  selectedIcon: _selectedIcon,
+                  parent: _parent,
+                  onParentChanged: (parent) {
+                    _parent = parent;
+                    _hasModified = true;
+                    setState(() => isFormDirty = true);
+                  },
+                  onIconChanged: (icon) {
+                    _selectedIcon = icon;
+                    _hasModified = true;
+                    setState(() => isFormDirty = true);
+                  },
+                  onChanged: () {
+                    _hasModified = true;
+                    if (!isFormDirty) {
+                      setState(() => isFormDirty = true);
+                    }
+                  },
+                ),
+              ),
             ),
           ),
         ),
@@ -273,151 +279,96 @@ class _GroupEditState extends State<GroupEdit> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
     final loc = AppLocalizations.of(context);
     final parentGroup = widget.parent;
 
     return Form(
       key: widget.formKey,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        padding: EdgeInsets.fromLTRB(
+          keyNestPageInset,
+          16,
+          keyNestPageInset,
+          24,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            // Icon Selector Card
-            KeyNestSurfaceCard(
-              padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
-              child: Column(
-                children: [
-                  IconSelectorFormField(
-                    initialValue: widget.selectedIcon,
-                    onSaved: (icon) {
-                      if (icon != null) {
-                        widget.onIconChanged(icon);
-                      }
-                    },
-                    onChanged: (icon) {
-                      widget.onIconChanged(icon);
-                    },
-                    kdbxFile: widget.group.file,
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Folder Glyph / Icon',
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      color: isDark
-                          ? KeyNestTokens.textSecondaryDark
-                          : KeyNestTokens.textSecondaryLight,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 12),
-
-            // Group Name Input Card
-            KeyNestSurfaceCard(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    loc.editGroupGroupNameLabel,
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: isDark
-                          ? KeyNestTokens.textSecondaryDark
-                          : KeyNestTokens.textSecondaryLight,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  KeyNestTextField(
-                    controller: widget.nameController,
-                    placeholder: loc.editGroupGroupNameLabel,
-                    prefixIcon: KeyNestSymbols.folder,
-                    autofocus: true,
-                    validator: (val) => (val == null || val.trim().isEmpty)
-                        ? 'Folder name is required'
-                        : null,
-                    onChanged: (value) {
-                      widget.onChanged();
-                    },
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 12),
-
-            // Parent Group Selector Card
-            if (parentGroup != null)
-              KeyNestSurfaceCard(
-                onClick: () async {
-                  final file = widget.group.file;
-                  final newGroupList = await Navigator.of(context).push(
-                    GroupListFlat.route(
-                      {parentGroup},
-                      groupListMode: GroupListMode.singleSelect,
-                      rootGroup: file.body.rootGroup,
-                    ),
-                  );
-                  final newGroup = newGroupList?.firstOrNull;
-                  if (newGroup != null && newGroup != parentGroup) {
-                    // Prevent circular hierarchy
-                    if (newGroup == widget.group ||
-                        widget.group.getAllGroups().contains(newGroup)) {
-                      if (context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              loc.deleteGroupErrorBodyContainsGroup,
-                            ),
-                          ),
-                        );
-                      }
-                      return;
-                    }
-                    widget.onParentChanged(newGroup);
+            Center(
+              child: IconSelectorFormField(
+                initialValue: widget.selectedIcon,
+                onSaved: (icon) {
+                  if (icon != null) {
+                    widget.onIconChanged(icon);
                   }
                 },
-                padding: const EdgeInsets.all(16),
-                child: Row(
-                  children: [
-                    KeyNestCompactIconTile(
-                      icon: KeyNestSymbols.accountTree,
-                      tint: isDark
-                          ? KeyNestTokens.darkPrimary
-                          : KeyNestTokens.primary,
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            loc.entryInfoGroup,
-                            style: theme.textTheme.labelSmall?.copyWith(
-                              color: isDark
-                                  ? KeyNestTokens.textSecondaryDark
-                                  : KeyNestTokens.textSecondaryLight,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            _breadcrumbNames().join('  ›  '),
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Icon(
-                      KeyNestSymbols.chevronRight,
-                      size: 20,
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
-                  ],
-                ),
+                onChanged: (icon) {
+                  widget.onIconChanged(icon);
+                },
+                kdbxFile: widget.group.file,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Folder Glyph / Icon',
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: 24),
+            KeyNestGroupTitle(loc.editGroupGroupNameLabel),
+            KeyNestTextField(
+              controller: widget.nameController,
+              placeholder: loc.editGroupGroupNameLabel,
+              prefixIcon: KeyNestSymbols.folder,
+              autofocus: true,
+              validator: (val) => (val == null || val.trim().isEmpty)
+                  ? 'Folder name is required'
+                  : null,
+              onChanged: (value) {
+                widget.onChanged();
+              },
+            ),
+            const SizedBox(height: 24),
+            if (parentGroup != null)
+              KeyNestFieldGroup(
+                margin: EdgeInsets.zero,
+                children: [
+                  KeyNestSettingsTile(
+                    icon: KeyNestSymbols.accountTree,
+                    title: loc.entryInfoGroup,
+                    subtitle: _breadcrumbNames().join('  ›  '),
+                    onTap: () async {
+                      final file = widget.group.file;
+                      final newGroupList = await Navigator.of(context).push(
+                        GroupListFlat.route(
+                          {parentGroup},
+                          groupListMode: GroupListMode.singleSelect,
+                          rootGroup: file.body.rootGroup,
+                        ),
+                      );
+                      final newGroup = newGroupList?.firstOrNull;
+                      if (newGroup != null && newGroup != parentGroup) {
+                        // Prevent circular hierarchy
+                        if (newGroup == widget.group ||
+                            widget.group.getAllGroups().contains(newGroup)) {
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  loc.deleteGroupErrorBodyContainsGroup,
+                                ),
+                              ),
+                            );
+                          }
+                          return;
+                        }
+                        widget.onParentChanged(newGroup);
+                      }
+                    },
+                  ),
+                ],
               ),
           ],
         ),

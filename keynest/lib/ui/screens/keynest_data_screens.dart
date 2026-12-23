@@ -115,8 +115,9 @@ class KeyNestPrivacyScoreSheet extends StatelessWidget {
       score = (100 - deductions).clamp(20, 100);
     }
 
-    Color scoreColor =
-        isDark ? KeyNestPalette.successDark : KeyNestPalette.success;
+    Color scoreColor = isDark
+        ? KeyNestPalette.successDark
+        : KeyNestPalette.success;
     String scoreStatus = 'Excellent Health';
     if (score < 60) {
       scoreColor = Theme.of(context).colorScheme.error;
@@ -557,7 +558,11 @@ class _KeyNestManageCategoriesScreenState
             ),
       body: ListView(
         padding: EdgeInsets.fromLTRB(
- keyNestPageInset, 8, keyNestPageInset, 24,),
+          keyNestPageInset,
+          8,
+          keyNestPageInset,
+          KeyNestPlatform.isDesktopOrWeb ? 24 : 96,
+        ),
         children: [
           if (openedFiles.length > 1) ...[
             SingleChildScrollView(
@@ -659,13 +664,13 @@ class _KeyNestManageCategoriesScreenState
                         .then((_) => setState(() {})),
                     actions: [
                       if (!KeyNestCategoryService.isTypeCategory(cat.name))
-                      KeyNestRowAction(
-                        icon: KeyNestSymbols.edit,
-                        size: keyNestRowActionSize,
-                        tooltip: 'Edit Category',
-                        onPressed: () =>
-                            _onEditCategory(currentFile, kdbxBloc, cat),
-                      ),
+                        KeyNestRowAction(
+                          icon: KeyNestSymbols.edit,
+                          size: keyNestRowActionSize,
+                          tooltip: 'Edit Category',
+                          onPressed: () =>
+                              _onEditCategory(currentFile, kdbxBloc, cat),
+                        ),
                       if (cat.isCustom &&
                           !KeyNestCategoryService.isTypeCategory(cat.name))
                         KeyNestRowAction(
@@ -826,11 +831,11 @@ class _KeyNestCategoryDetailScreenState
         title: Text(_category.name),
         actions: [
           if (!KeyNestCategoryService.isTypeCategory(_category.name))
-          IconButton(
-            icon: const Icon(KeyNestSymbols.edit),
-            tooltip: 'Edit Category',
-            onPressed: _editCategory,
-          ),
+            IconButton(
+              icon: const Icon(KeyNestSymbols.edit),
+              tooltip: 'Edit Category',
+              onPressed: _editCategory,
+            ),
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
@@ -840,7 +845,11 @@ class _KeyNestCategoryDetailScreenState
       ),
       body: ListView(
         padding: EdgeInsets.fromLTRB(
- keyNestPageInset, 8, keyNestPageInset, 24,),
+          keyNestPageInset,
+          8,
+          keyNestPageInset,
+          96,
+        ),
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
@@ -980,7 +989,6 @@ class KeyNestRecentlyDeletedScreen extends StatefulWidget {
 
 class _KeyNestRecentlyDeletedScreenState
     extends State<KeyNestRecentlyDeletedScreen> {
-
   @override
   Widget build(BuildContext context) {
     final kdbxBloc = context.watch<KdbxBloc>();
@@ -1088,11 +1096,16 @@ class _KeyNestRecentlyDeletedScreenState
               hue: KeyNestHue.neutral,
               shape: KeyNestShape.circle,
               title: 'Trash is Empty',
-              message: 'Deleted items stay here until you remove them for good.',
+              message:
+                  'Deleted items stay here until you remove them for good.',
             )
           : ListView.builder(
               padding: EdgeInsets.fromLTRB(
- keyNestPageInset, 8, keyNestPageInset, 24,),
+                keyNestPageInset,
+                8,
+                keyNestPageInset,
+                24,
+              ),
               itemCount: trashEntries.length,
               itemBuilder: (context, index) {
                 final e = trashEntries[index];
@@ -1101,113 +1114,112 @@ class _KeyNestRecentlyDeletedScreenState
                 final username =
                     e.getString(KdbxKeyCommon.USER_NAME)?.getText() ?? '';
 
-                return _DataSegment(
+                return KeyNestListSegment(
                   index: index,
                   count: trashEntries.length,
                   child: _DataRow(
-                        icon: KeyNestSymbols.delete,
-                        title: title,
-                        subtitle: username,
-                        actions: [
-                        // Restore Button
-                        TextButton(
-                          onPressed: () async {
-                            if (e.parent == null) return;
-                            if (e.isInRecycleBin() ||
-                                KeyNestItemTypeHelper.isTrashOrRecycleBin(
-                                  e.parent,
-                                )) {
-                              e.file.move(e, e.file.body.rootGroup);
-                            }
-                            e.removeString(KdbxKey('IsDeleted'));
-                            if (e
-                                    .getString(KdbxKey('ItemCategory'))
-                                    ?.getText() ==
-                                'Trash') {
-                              e.setString(
-                                KdbxKey('ItemCategory'),
-                                PlainValue('General'),
-                              );
-                            }
-                            KeyNestItemTypeHelper.invalidateCache(e);
+                    icon: KeyNestSymbols.delete,
+                    title: title,
+                    subtitle: username,
+                    actions: [
+                      // Restore Button
+                      TextButton(
+                        onPressed: () async {
+                          if (e.parent == null) return;
+                          if (e.isInRecycleBin() ||
+                              KeyNestItemTypeHelper.isTrashOrRecycleBin(
+                                e.parent,
+                              )) {
+                            e.file.move(e, e.file.body.rootGroup);
+                          }
+                          e.removeString(KdbxKey('IsDeleted'));
+                          if (e.getString(KdbxKey('ItemCategory'))?.getText() ==
+                              'Trash') {
+                            e.setString(
+                              KdbxKey('ItemCategory'),
+                              PlainValue('General'),
+                            );
+                          }
+                          KeyNestItemTypeHelper.invalidateCache(e);
+                          setState(() {});
+                          await kdbxBloc.saveFile(e.file);
+                          try {
+                            KeyNestVaultScope.instance.notifyScopeChanged();
+                          } catch (_) {}
+                          if (mounted) {
                             setState(() {});
-                            await kdbxBloc.saveFile(e.file);
-                            try {
-                              KeyNestVaultScope.instance.notifyScopeChanged();
-                            } catch (_) {}
+                            ScaffoldMessenger.of(context)
+                              ..clearSnackBars()
+                              ..showSnackBar(
+                                const SnackBar(
+                                  content: Text('Restored credential!'),
+                                  duration: Duration(milliseconds: 1800),
+                                ),
+                              );
+                          }
+                        },
+                        child: const Text('Restore'),
+                      ),
+                      // Delete Permanently
+                      KeyNestRowAction(
+                        tooltip: 'Delete Permanently',
+                        icon: KeyNestSymbols.deleteForever,
+                        color: Theme.of(context).colorScheme.error,
+                        size: keyNestRowActionSize,
+                        onPressed: () async {
+                          final confirm = await showDialog<bool>(
+                            context: context,
+                            builder: (ctx) => AlertDialog(
+                              title: const Text('Delete Permanently?'),
+                              content: Text(
+                                'Permanently delete "$title"? This cannot be undone.',
+                              ),
+                              actions: [
+                                TextButton(
+                                  onPressed: () => Navigator.pop(ctx, false),
+                                  child: const Text('Cancel'),
+                                ),
+                                TextButton(
+                                  onPressed: () => Navigator.pop(ctx, true),
+                                  style: TextButton.styleFrom(
+                                    foregroundColor: Theme.of(
+                                      context,
+                                    ).colorScheme.error,
+                                  ),
+                                  child: const Text('Delete'),
+                                ),
+                              ],
+                            ),
+                          );
+                          if (confirm == true && mounted) {
+                            if (e.parent != null) {
+                              final f = e.file;
+                              f.deletePermanently(e);
+                              KeyNestItemTypeHelper.invalidateCache(e);
+                              setState(() {});
+                              await kdbxBloc.saveFile(f);
+                              try {
+                                KeyNestVaultScope.instance.notifyScopeChanged();
+                              } catch (_) {}
+                            }
                             if (mounted) {
                               setState(() {});
                               ScaffoldMessenger.of(context)
                                 ..clearSnackBars()
                                 ..showSnackBar(
                                   const SnackBar(
-                                    content: Text('Restored credential!'),
+                                    content: Text(
+                                      'Item permanently deleted.',
+                                    ),
                                     duration: Duration(milliseconds: 1800),
                                   ),
                                 );
                             }
-                          },
-                          child: const Text('Restore'),
-                        ),
-                        // Delete Permanently
-                        KeyNestRowAction(
-                          tooltip: 'Delete Permanently',
-                          icon: KeyNestSymbols.deleteForever,
-                          color: Theme.of(context).colorScheme.error,
-                          size: keyNestRowActionSize,
-                          onPressed: () async {
-                            final confirm = await showDialog<bool>(
-                              context: context,
-                              builder: (ctx) => AlertDialog(
-                                title: const Text('Delete Permanently?'),
-                                content: Text(
-                                  'Permanently delete "$title"? This cannot be undone.',
-                                ),
-                                actions: [
-                                  TextButton(
-                                    onPressed: () => Navigator.pop(ctx, false),
-                                    child: const Text('Cancel'),
-                                  ),
-                                  TextButton(
-                                    onPressed: () => Navigator.pop(ctx, true),
-                                    style: TextButton.styleFrom(
-                                      foregroundColor: Theme.of(context).colorScheme.error,
-                                    ),
-                                    child: const Text('Delete'),
-                                  ),
-                                ],
-                              ),
-                            );
-                            if (confirm == true && mounted) {
-                              if (e.parent != null) {
-                                final f = e.file;
-                                f.deletePermanently(e);
-                                KeyNestItemTypeHelper.invalidateCache(e);
-                                setState(() {});
-                                await kdbxBloc.saveFile(f);
-                                try {
-                                  KeyNestVaultScope.instance
-                                      .notifyScopeChanged();
-                                } catch (_) {}
-                              }
-                              if (mounted) {
-                                setState(() {});
-                                ScaffoldMessenger.of(context)
-                                  ..clearSnackBars()
-                                  ..showSnackBar(
-                                    const SnackBar(
-                                      content: Text(
-                                        'Item permanently deleted.',
-                                      ),
-                                      duration: Duration(milliseconds: 1800),
-                                    ),
-                                  );
-                              }
-                            }
-                          },
-                        ),
-                        ],
+                          }
+                        },
                       ),
+                    ],
+                  ),
                 );
               },
             ),
@@ -1262,11 +1274,16 @@ class KeyNestArchivedScreen extends StatelessWidget {
               hue: KeyNestHue.amber,
               shape: KeyNestShape.squircle,
               title: 'No Archived Items',
-              message: 'Archive items you no longer use to keep your vault tidy.',
+              message:
+                  'Archive items you no longer use to keep your vault tidy.',
             )
           : ListView.builder(
               padding: EdgeInsets.fromLTRB(
- keyNestPageInset, 8, keyNestPageInset, 24,),
+                keyNestPageInset,
+                8,
+                keyNestPageInset,
+                24,
+              ),
               itemCount: archivedEntries.length,
               itemBuilder: (context, index) {
                 final e = archivedEntries[index];
@@ -1275,42 +1292,42 @@ class KeyNestArchivedScreen extends StatelessWidget {
                 final vaultLabel = openedFiles.length > 1
                     ? KeyNestVaultScope.cleanVaultName(kdbxBloc, e.file)
                     : null;
-                return _DataSegment(
+                return KeyNestListSegment(
                   index: index,
                   count: archivedEntries.length,
                   child: _DataRow(
-                        icon: KeyNestSymbols.archive,
-                        title: title,
-                        subtitle: vaultLabel ?? '',
-                        actions: [
-                        TextButton(
-                          onPressed: () async {
-                            final messenger = ScaffoldMessenger.of(context);
+                    icon: KeyNestSymbols.archive,
+                    title: title,
+                    subtitle: vaultLabel ?? '',
+                    actions: [
+                      TextButton(
+                        onPressed: () async {
+                          final messenger = ScaffoldMessenger.of(context);
+                          e.setString(
+                            KdbxKey('ItemCategory'),
+                            PlainValue('General'),
+                          );
+                          if (e.getString(KdbxKey('KeyNest_Category')) !=
+                              null) {
                             e.setString(
-                              KdbxKey('ItemCategory'),
+                              KdbxKey('KeyNest_Category'),
                               PlainValue('General'),
                             );
-                            if (e.getString(KdbxKey('KeyNest_Category')) !=
-                                null) {
-                              e.setString(
-                                KdbxKey('KeyNest_Category'),
-                                PlainValue('General'),
-                              );
-                            }
-                            await kdbxBloc.saveFile(e.file);
-                            messenger
-                              ..clearSnackBars()
-                              ..showSnackBar(
-                                const SnackBar(
-                                  content: Text('Unarchived credential!'),
-                                  duration: Duration(milliseconds: 1800),
-                                ),
-                              );
-                          },
-                          child: const Text('Unarchive'),
-                        ),
-                        ],
+                          }
+                          await kdbxBloc.saveFile(e.file);
+                          messenger
+                            ..clearSnackBars()
+                            ..showSnackBar(
+                              const SnackBar(
+                                content: Text('Unarchived credential!'),
+                                duration: Duration(milliseconds: 1800),
+                              ),
+                            );
+                        },
+                        child: const Text('Unarchive'),
                       ),
+                    ],
+                  ),
                 );
               },
             ),
@@ -1471,7 +1488,8 @@ class _KeyNestReceiveItemSheetState extends State<KeyNestReceiveItemSheet> {
       } else if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
         final decodedObj = jsonDecode(trimmed);
         final normalizedJson =
-            (decodedObj is Map<String, dynamic> && !decodedObj.containsKey('items'))
+            (decodedObj is Map<String, dynamic> &&
+                !decodedObj.containsKey('items'))
             ? jsonEncode([decodedObj])
             : trimmed;
         final res = await KeyNestImportExportService.importJsonText(
@@ -1595,32 +1613,6 @@ class _KeyNestReceiveItemSheetState extends State<KeyNestReceiveItemSheet> {
       ),
     );
   }
-}
-
-/// Row of a long list that is built lazily but looks like one group.
-class _DataSegment extends StatelessWidget {
-  const _DataSegment({
-    required this.index,
-    required this.count,
-    required this.child,
-  });
-
-  final int index;
-  final int count;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.only(top: index == 0 ? 0 : KeyNestTokens.segmentGap),
-    child: Material(
-      color: KeyNestTokens.segment(
-        Theme.of(context).brightness == Brightness.dark,
-      ),
-      borderRadius: KeyNestSegment.of(index, count).radius(),
-      clipBehavior: Clip.antiAlias,
-      child: child,
-    ),
-  );
 }
 
 class _DataRow extends StatelessWidget {

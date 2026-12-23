@@ -349,10 +349,40 @@ class KeyNestSettingsTile extends StatelessWidget {
   }
 }
 
+/// Row of a long list that is built lazily and still looks like one group.
+class KeyNestListSegment extends StatelessWidget {
+  const KeyNestListSegment({
+    super.key,
+    required this.index,
+    required this.count,
+    required this.child,
+  });
+
+  final int index;
+  final int count;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsets.only(top: index == 0 ? 0 : KeyNestTokens.segmentGap),
+    child: Material(
+      color: KeyNestTokens.segment(
+        Theme.of(context).brightness == Brightness.dark,
+      ),
+      borderRadius: KeyNestSegment.of(index, count).radius(),
+      clipBehavior: Clip.antiAlias,
+      child: child,
+    ),
+  );
+}
+
 /// Mark at the end of a row that leads to another page. [KeyNestSymbols
 /// .unfoldMore] says that the row opens a choice instead.
 class KeyNestTileChevron extends StatelessWidget {
-  const KeyNestTileChevron({super.key, this.icon = KeyNestSymbols.chevronRight});
+  const KeyNestTileChevron({
+    super.key,
+    this.icon = KeyNestSymbols.chevronRight,
+  });
 
   final IconData icon;
 
@@ -663,7 +693,9 @@ class KeyNestChoiceRow extends StatelessWidget {
     return Semantics(
       selected: isSelected,
       child: Material(
-        color: isSelected ? KeyNestTokens.selection(isDark) : Colors.transparent,
+        color: isSelected
+            ? KeyNestTokens.selection(isDark)
+            : Colors.transparent,
         borderRadius: radius,
         child: InkWell(
           borderRadius: radius,

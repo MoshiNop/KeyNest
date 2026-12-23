@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_async_utils/flutter_async_utils.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:keynest/bloc/analytics.dart';
 import 'package:keynest/bloc/app_data.dart';
 import 'package:keynest/bloc/kdbx/file_source_cloud_storage.dart';
@@ -11,13 +10,15 @@ import 'package:keynest/l10n-generated/app_localizations.dart';
 import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/ui/screens/create_file.dart';
 import 'package:keynest/ui/screens/select_file_screen.dart';
-import 'package:keynest/ui/widgets/link_button.dart';
+import 'package:keynest/ui/widgets/keynest_settings_tile.dart';
 import 'package:keynest/utils/constants.dart';
 import 'package:keynest/utils/extension_methods.dart';
 import 'package:logging/logging.dart';
 import 'package:provider/provider.dart';
 
 final _logger = Logger('keynest.cloud_storage_ui');
+
+const _maxWidth = 640.0;
 
 class CloudStorageSelector extends StatefulWidget {
   const CloudStorageSelector({
@@ -114,7 +115,7 @@ class _CloudStorageSelectorState extends State<CloudStorageSelector> {
                       setState(() {});
                     }
                   },
-                  icon: const FaIcon(FontAwesomeIcons.rightFromBracket),
+                  icon: const Icon(KeyNestSymbols.linkOff),
                 ),
               ],
       ),
@@ -200,69 +201,69 @@ class _CloudStorageSearchState extends State<CloudStorageSearch>
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context);
     final searchResponse = _searchResponse;
-    return LayoutBuilder(
-      builder: (context, constraints) => ConstrainedBox(
-        constraints: constraints.copyWith(maxWidth: 320),
-        child: Column(
-          children: <Widget>[
-            Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      decoration: InputDecoration(
-                        labelText: loc.cloudStorageSearchBoxLabel,
-                      ),
-                      controller: _searchController,
-                      onEditingComplete: _search,
-                    ),
-                  ),
-                  IconButton(
-                    icon: const Icon(KeyNestSymbols.search),
-                    onPressed: () => _search(),
-                  ),
-                ],
-              ),
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: _maxWidth),
+      child: Column(
+        children: <Widget>[
+          Padding(
+            padding: EdgeInsets.fromLTRB(
+              keyNestPageInset,
+              8,
+              keyNestPageInset,
+              16,
             ),
-            task != null
-                ? const KeyNestLoader()
-                : _searchError != null
-                ? Padding(
-                    padding: const EdgeInsets.all(16.0),
-                    child: Text(
-                      'Could not load files from '
-                      '${widget.provider.displayName}. Check your connection '
-                      'and try again.\n\n$_searchError',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.error,
-                      ),
+            child: TextField(
+              decoration: InputDecoration(
+                labelText: loc.cloudStorageSearchBoxLabel,
+                suffixIcon: IconButton(
+                  icon: const Icon(KeyNestSymbols.search),
+                  onPressed: () => _search(),
+                ),
+              ),
+              controller: _searchController,
+              onEditingComplete: _search,
+            ),
+          ),
+          task != null
+              ? const Expanded(child: Center(child: KeyNestLoader(size: 56)))
+              : _searchError != null
+              ? Expanded(
+                  child: SingleChildScrollView(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: keyNestPageInset,
                     ),
-                  )
-                : searchResponse == null
-                ? Container()
-                : Expanded(
-                    child: SearchResultListView(
-                      response: searchResponse,
-                      onTap: (entity) {
-                        if (entity.type == CloudStorageEntityType.directory) {
-                          widget.onDirectorySelected?.call(entity);
-                          return;
-                        }
-                        final source = FileSourceCloudStorage(
-                          provider: widget.provider,
-                          fileInfo: entity.toSimpleFileInfo(),
-                          uuid: AppDataBloc.createUuid(),
-                        );
-                        Navigator.of(
-                          context,
-                        ).pop(CloudStorageSelectorLoadResult(source));
-                      },
+                    child: KeyNestNotice(
+                      icon: KeyNestSymbols.cloudOff,
+                      tone: KeyNestSemanticTone.error,
+                      message:
+                          'Could not load files from '
+                          '${widget.provider.displayName}. Check your connection '
+                          'and try again.\n\n$_searchError',
                     ),
                   ),
-          ],
-        ),
+                )
+              : searchResponse == null
+              ? Container()
+              : Expanded(
+                  child: SearchResultListView(
+                    response: searchResponse,
+                    onTap: (entity) {
+                      if (entity.type == CloudStorageEntityType.directory) {
+                        widget.onDirectorySelected?.call(entity);
+                        return;
+                      }
+                      final source = FileSourceCloudStorage(
+                        provider: widget.provider,
+                        fileInfo: entity.toSimpleFileInfo(),
+                        uuid: AppDataBloc.createUuid(),
+                      );
+                      Navigator.of(
+                        context,
+                      ).pop(CloudStorageSelectorLoadResult(source));
+                    },
+                  ),
+                ),
+        ],
       ),
     );
   }
@@ -316,22 +317,45 @@ class SearchResultListView extends StatelessWidget {
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context);
     final length = response.results.length;
+    final theme = Theme.of(context);
     return ListView.builder(
+      padding: EdgeInsets.fromLTRB(keyNestPageInset, 0, keyNestPageInset, 96),
       itemBuilder: (context, itemId) {
         if (itemId >= length) {
-          return ListTile(title: Text(loc.cloudStorageItemsInFolder(length)));
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 16),
+            child: Text(
+              loc.cloudStorageItemsInFolder(length),
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          );
         }
         final entity = response.results[itemId]!;
-        return ListTile(
-          leading: FaIcon(
-            entity.type == CloudStorageEntityType.file
-                ? FontAwesomeIcons.file
-                : FontAwesomeIcons.folder,
+        final isDirectory = entity.type == CloudStorageEntityType.directory;
+        return KeyNestListSegment(
+          index: itemId,
+          count: length,
+          child: KeyNestSettingsTile(
+            icon: KeyNestTileIcon(
+              icon: entity.type == CloudStorageEntityType.file
+                  ? KeyNestSymbols.description
+                  : KeyNestSymbols.folder,
+              hue: entity.type == CloudStorageEntityType.file
+                  ? KeyNestHue.neutral
+                  : KeyNestHue.indigo,
+            ),
+            title: entity.name!,
+            subtitle: entity.path,
+            trailing:
+                _createMenu(loc, entity) ??
+                (isDirectory
+                    ? const KeyNestTileChevron()
+                    : const SizedBox.shrink()),
+            onTap: () => onTap(entity),
           ),
-          title: Text(entity.name!),
-          trailing: _createMenu(loc, entity),
-          subtitle: entity.path == null ? null : Text(entity.path!),
-          onTap: () => onTap(entity),
         );
       },
       itemCount: length + 1,
@@ -421,104 +445,119 @@ class _CloudStorageBrowserState extends State<CloudStorageBrowser>
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context);
     final response = _response;
-    return Column(
-      children: <Widget>[
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          reverse: true,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              TextButton.icon(
-                onPressed: () {
-                  _folderBreadcrumbs.clear();
-                  _listFolder();
-                },
-                icon: const FaIcon(FontAwesomeIcons.folderOpen),
-                label: const Text(CharConstants.slash),
-              ),
-              ..._folderBreadcrumbs.expand(
-                (f) => [
-                  const Text(CharConstants.chevronRight),
-                  TextButton.icon(
-                    icon: const FaIcon(FontAwesomeIcons.folderOpen),
-                    label: Text(f.name!),
-                    onPressed: () {
-                      _folderBreadcrumbs.removeRange(
-                        _folderBreadcrumbs.indexOf(f) + 1,
-                        _folderBreadcrumbs.length,
-                      );
-                      _listFolder();
-                    },
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-        Expanded(
-          child: ProgressOverlay(
-            task: task,
-            child: task == null && response != null
-                ? SearchResultListView(
-                    response: response,
-                    provider: widget.provider.takeAs(),
-                    onTap: (item) {
-                      _logger.fine('Tapped on $item');
-                      if (item.type == CloudStorageEntityType.directory) {
-                        setState(() {
-                          _folderBreadcrumbs.add(item);
-                          _listFolder();
-                        });
-                      } else if (!widget.config.isSave) {
-                        final source = FileSourceCloudStorage(
-                          provider: widget.provider,
-                          fileInfo: item.toSimpleFileInfo(),
-                          uuid: AppDataBloc.createUuid(),
-                        );
-                        Navigator.of(
-                          context,
-                        ).pop(CloudStorageSelectorLoadResult(source));
-                      }
-                    },
-                  )
-                : const SizedBox.expand(),
-          ),
-        ),
-        if (widget.config.isSave) ...[
-          Material(
-            elevation: 4,
-            child: Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: Row(
-                children: <Widget>[
-                  Expanded(
-                    child: TextField(
-                      decoration: const InputDecoration(
-                        filled: true,
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: _maxWidth),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            reverse: true,
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                TextButton.icon(
+                  onPressed: () {
+                    _folderBreadcrumbs.clear();
+                    _listFolder();
+                  },
+                  icon: const Icon(KeyNestSymbols.folderOpen, size: 20),
+                  label: const Text(CharConstants.slash),
+                ),
+                ..._folderBreadcrumbs.expand(
+                  (f) => [
+                    Text(
+                      CharConstants.chevronRight,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
-                      controller: _fileNameController,
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  LinkButton(
-                    icon: const FaIcon(FontAwesomeIcons.floppyDisk),
-                    onPressed: () {
-                      Navigator.of(context).pop(
-                        CloudStorageSelectorSaveResult(
-                          _folder,
-                          _fileNameController.text,
-                        ),
-                      );
-                    },
-                    child: Text(loc.saveButtonLabel),
-                  ),
-                ],
-              ),
+                    TextButton.icon(
+                      icon: const Icon(KeyNestSymbols.folderOpen, size: 20),
+                      label: Text(f.name!),
+                      onPressed: () {
+                        _folderBreadcrumbs.removeRange(
+                          _folderBreadcrumbs.indexOf(f) + 1,
+                          _folderBreadcrumbs.length,
+                        );
+                        _listFolder();
+                      },
+                    ),
+                  ],
+                ),
+              ],
             ),
           ),
+          Expanded(
+            child: ProgressOverlay(
+              task: task,
+              child: task == null && response != null
+                  ? SearchResultListView(
+                      response: response,
+                      provider: widget.provider.takeAs(),
+                      onTap: (item) {
+                        _logger.fine('Tapped on $item');
+                        if (item.type == CloudStorageEntityType.directory) {
+                          setState(() {
+                            _folderBreadcrumbs.add(item);
+                            _listFolder();
+                          });
+                        } else if (!widget.config.isSave) {
+                          final source = FileSourceCloudStorage(
+                            provider: widget.provider,
+                            fileInfo: item.toSimpleFileInfo(),
+                            uuid: AppDataBloc.createUuid(),
+                          );
+                          Navigator.of(
+                            context,
+                          ).pop(CloudStorageSelectorLoadResult(source));
+                        }
+                      },
+                    )
+                  : const SizedBox.expand(),
+            ),
+          ),
+          if (widget.config.isSave) ...[
+            DecoratedBox(
+              decoration: BoxDecoration(
+                border: Border(
+                  top: BorderSide(color: Theme.of(context).dividerColor),
+                ),
+              ),
+              child: SafeArea(
+                top: false,
+                child: Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: keyNestPageInset,
+                    vertical: 12,
+                  ),
+                  child: Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: TextField(controller: _fileNameController),
+                      ),
+                      const SizedBox(width: 12),
+                      FilledButton.icon(
+                        icon: const Icon(KeyNestSymbols.save, size: 20),
+                        onPressed: () {
+                          Navigator.of(context).pop(
+                            CloudStorageSelectorSaveResult(
+                              _folder,
+                              _fileNameController.text,
+                            ),
+                          );
+                        },
+                        label: Text(loc.saveButtonLabel),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
         ],
-      ],
+      ),
     );
   }
 }

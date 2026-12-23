@@ -8,9 +8,9 @@ import 'package:kdbx/kdbx.dart';
 import 'package:keynest/bloc/kdbx/file_source.dart';
 import 'package:keynest/bloc/kdbx_bloc.dart';
 import 'package:keynest/services/key_file_store.dart';
-import 'package:keynest/theme.dart';
 import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/ui/screens/select_file_screen.dart';
+import 'package:keynest/ui/widgets/keynest_settings_tile.dart';
 import 'package:keynest/ui/widgets/password_strength_display.dart';
 import 'package:keynest/utils/dialog_utils.dart';
 import 'package:keynest/utils/key_file_handler.dart';
@@ -35,7 +35,8 @@ class MasterPasswordChangeScreen extends StatefulWidget {
   }) {
     if (KeyNestPlatform.isDesktopOrWeb) {
       return KeyNestDesktopDialogRoute<void>(
-        builder: (context) => MasterPasswordChangeScreen(fileSource: fileSource),
+        builder: (context) =>
+            MasterPasswordChangeScreen(fileSource: fileSource),
         settings: const RouteSettings(name: 'masterPasswordChange'),
         maxWidth: 500,
         maxHeight: 600,
@@ -497,25 +498,10 @@ class _MasterPasswordChangeScreenState
       ScaffoldMessenger.of(context)
         ..clearSnackBars()
         ..showSnackBar(
-          SnackBar(
-            content: Row(
-              children: [
-                const Icon(
-                  KeyNestSymbols.checkCircleFilled,
-                  color: Colors.white,
-                  size: 20,
-                ),
-                const SizedBox(width: 10),
-                Flexible(
-                  child: Text(
-                    isKeyFileRemembered
-                        ? 'Master password changed successfully'
-                        : 'Master password changed. Select the key file again the next time you unlock.',
-                  ),
-                ),
-              ],
-            ),
-            backgroundColor: KeyNestPalette.success,
+          keyNestStatusSnackBar(
+            isKeyFileRemembered
+                ? 'Master password changed successfully'
+                : 'Master password changed. Select the key file again the next time you unlock.',
             duration: Duration(seconds: isKeyFileRemembered ? 2 : 6),
           ),
         );
@@ -532,9 +518,12 @@ class _MasterPasswordChangeScreenState
           builder: (ctx) => AlertDialog(
             title: Row(
               children: [
-                Icon(KeyNestSymbols.error, color: Theme.of(context).colorScheme.error),
-                SizedBox(width: 10),
-                Text('Password Change Failed'),
+                KeyNestTileIcon(
+                  icon: KeyNestSymbols.error,
+                  color: Theme.of(ctx).colorScheme.error,
+                ),
+                const SizedBox(width: 14),
+                const Expanded(child: Text('Password Change Failed')),
               ],
             ),
             content: Text(
@@ -564,7 +553,7 @@ class _MasterPasswordChangeScreenState
         appBar: AppBar(
           title: const Text('Change Master Password'),
         ),
-        body: _buildNoVaultsView(context, isDark),
+        body: _buildNoVaultsView(context),
       );
     }
 
@@ -589,375 +578,211 @@ class _MasterPasswordChangeScreenState
             IconButton(
               icon: const Icon(KeyNestSymbols.close),
               tooltip: 'Close',
-              onPressed: _isSaving
-                  ? null
-                  : () => Navigator.of(context).pop(),
+              onPressed: _isSaving ? null : () => Navigator.of(context).pop(),
             ),
         ],
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  'Update Vault Master Password',
-                  style: theme.textTheme.titleMedium,
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  'Confirm your current password, then choose a new one.',
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: KeyNestTokens.textSecondaryFor(isDark),
-                  ),
-                ),
-                const SizedBox(height: 20),
-
-                // Vault Selector
-                const KeyNestSectionLabel('Target vault'),
-                _buildVaultSelector(
-                  openedFilesList: openedFilesList,
-                  selectedSource: effectiveSource,
-                  isDark: isDark,
-                ),
-                const SizedBox(height: 24),
-
-                // Current Master Password
-                const KeyNestSectionLabel('Current password'),
-                TextFormField(
-                  controller: _currentPasswordController,
-                  focusNode: _currentFocusNode,
-                  obscureText: _obscureCurrent,
-                  enableSuggestions: false,
-                  autocorrect: false,
-                  enabled: !_isSaving,
-                  textInputAction: TextInputAction.next,
-                  onFieldSubmitted: (_) => _newFocusNode.requestFocus(),
-                  decoration: InputDecoration(
-                    hintText: 'Enter current master password',
-                    suffixIcon: IconButton(
-                      tooltip: _obscureCurrent ? 'Show password' : 'Hide password',
-                      icon: Icon(
-                        _obscureCurrent
-                            ? KeyNestSymbols.visibility
-                            : KeyNestSymbols.visibilityOff,
-                      ),
-                      onPressed: () {
-                        setState(() {
-                          _obscureCurrent = !_obscureCurrent;
-                        });
-                      },
-                    ),
-                    errorText: _currentPasswordError,
-                  ),
-                ),
-                const SizedBox(height: 20),
-
-                // New Master Password
-                const KeyNestSectionLabel('New password'),
-                TextFormField(
-                  controller: _newPasswordController,
-                  focusNode: _newFocusNode,
-                  obscureText: _obscureNew,
-                  enableSuggestions: false,
-                  autocorrect: false,
-                  enabled: !_isSaving,
-                  textInputAction: TextInputAction.next,
-                  onFieldSubmitted: (_) => _confirmFocusNode.requestFocus(),
-                  onChanged: (val) {
-                    setState(() {
-                      if (val.isEmpty) {
-                        _newPasswordStrength = null;
-                      } else {
-                        // cost grows steeply with length; the first 100
-                        // characters settle the score.
-                        _newPasswordStrength = _zxcvbn.evaluate(
-                          val.length > 100 ? val.substring(0, 100) : val,
-                        );
-                      }
-                      if (_newPasswordError != null) {
-                        _newPasswordError = null;
-                      }
-                    });
-                  },
-                  decoration: InputDecoration(
-                    hintText: 'Enter new master password',
-                    suffixIcon: IconButton(
-                      tooltip: _obscureNew ? 'Show password' : 'Hide password',
-                      icon: Icon(
-                        _obscureNew
-                            ? KeyNestSymbols.visibility
-                            : KeyNestSymbols.visibilityOff,
-                      ),
-                      onPressed: () {
-                        setState(() {
-                          _obscureNew = !_obscureNew;
-                        });
-                      },
-                    ),
-                    errorText: _newPasswordError,
-                  ),
-                ),
-                if (_newPasswordStrength != null) ...[
-                  const SizedBox(height: 8),
-                  PasswordStrengthDisplay(strength: _newPasswordStrength),
-                ],
-                const SizedBox(height: 20),
-
-                // Confirm New Master Password
-                const KeyNestSectionLabel('Confirm new password'),
-                TextFormField(
-                  controller: _confirmPasswordController,
-                  focusNode: _confirmFocusNode,
-                  obscureText: _obscureConfirm,
-                  enableSuggestions: false,
-                  autocorrect: false,
-                  enabled: !_isSaving,
-                  textInputAction: TextInputAction.done,
-                  onFieldSubmitted: (_) => _handleSubmit(
-                    kdbxBloc: kdbxBloc,
-                    selectedFile: selectedFile,
-                  ),
-                  onChanged: (val) {
-                    if (_confirmPasswordError != null) {
-                      setState(() {
-                        _confirmPasswordError = null;
-                      });
-                    }
-                  },
-                  decoration: InputDecoration(
-                    hintText: 'Confirm new master password',
-                    suffixIcon: IconButton(
-                      tooltip: _obscureConfirm ? 'Show password' : 'Hide password',
-                      icon: Icon(
-                        _obscureConfirm
-                            ? KeyNestSymbols.visibility
-                            : KeyNestSymbols.visibilityOff,
-                      ),
-                      onPressed: () {
-                        setState(() {
-                          _obscureConfirm = !_obscureConfirm;
-                        });
-                      },
-                    ),
-                    errorText: _confirmPasswordError,
-                  ),
-                ),
-                const SizedBox(height: 20),
-                // Key File Configuration Section
-                const KeyNestSectionLabel('Key file'),
-                Container(
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: isDark
-                        ? KeyNestPalette.surfaceDark
-                        : KeyNestTokens.lightSurface,
-                    borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
-                    border: Border.all(
-                      color: KeyNestTokens.hairline(isDark),
-                    ),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      if (((selectedFile.credentials is KeyFileComposite &&
-                                  (selectedFile.credentials as KeyFileComposite)
-                                          .keyFile !=
-                                      null) ||
-                              _hasStoredKeyFile) &&
-                          !_removeKeyFile &&
-                          _newKeyFileBytes == null) ...[
-                        Row(
-                          children: [
-                            Icon(
-                              KeyNestSymbols.key,
-                              size: 20,
-                              color: KeyNestPalette.primaryColorFor(isDark),
-                            ),
-                            const SizedBox(width: 10),
-                            const Expanded(
-                              child: Text(
-                                'Current Key File Preserved',
-                                style: TextStyle(
-                                  fontWeight: FontWeight.w600,
-                                  fontSize: 13,
-                                ),
-                              ),
-                            ),
-                            TextButton(
-                              onPressed: _pickNewKeyFile,
-                              child: const Text('Change'),
-                            ),
-                            TextButton(
-                              onPressed: () =>
-                                  setState(() => _removeKeyFile = true),
-                              style: TextButton.styleFrom(
-                                foregroundColor: KeyNestPalette.errorColorFor(
-                                  isDark,
-                                ),
-                              ),
-                              child: const Text('Remove'),
-                            ),
-                          ],
-                        ),
-                      ] else if (_removeKeyFile) ...[
-                        Row(
-                          children: [
-                            Icon(
-                              KeyNestSymbols.doNotDisturbOn,
-                              size: 20,
-                              color: KeyNestPalette.errorColorFor(isDark),
-                            ),
-                            const SizedBox(width: 10),
-                            const Expanded(
-                              child: Text(
-                                'Key file will be removed (vault becomes password-only).',
-                                style: TextStyle(
-                                  fontWeight: FontWeight.w500,
-                                  fontSize: 12,
-                                ),
-                              ),
-                            ),
-                            TextButton(
-                              onPressed: () =>
-                                  setState(() => _removeKeyFile = false),
-                              child: const Text('Undo'),
-                            ),
-                          ],
-                        ),
-                      ] else if (_newKeyFileBytes != null) ...[
-                        Row(
-                          children: [
-                            Icon(
-                              KeyNestSymbols.checkCircleFilled,
-                              size: 20,
-                              color: KeyNestPalette.primaryColorFor(isDark),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    'New Key File: ${_newKeyFileName ?? "selected"}',
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: 13,
-                                    ),
-                                  ),
-                                  if (_newKeyFileResult != null)
-                                    Text(
-                                      _newKeyFileResult!.displayName,
-                                      style: TextStyle(
-                                        fontSize: 11,
-                                        color: isDark
-                                            ? Colors.white60
-                                            : Colors.black54,
-                                      ),
-                                    ),
-                                ],
-                              ),
-                            ),
-                            IconButton(
-                              tooltip: 'Remove key file',
-                              icon: const Icon(KeyNestSymbols.close, size: 18),
-                              onPressed: () => setState(() {
-                                _newKeyFileBytes = null;
-                                _newKeyFileName = null;
-                                _newKeyFilePath = null;
-                                _newKeyFileResult = null;
-                              }),
-                            ),
-                          ],
-                        ),
-                      ] else ...[
-                        Row(
-                          children: [
-                            Icon(
-                              KeyNestSymbols.keyOff,
-                              size: 20,
-                              color: Theme.of(context).colorScheme.onSurfaceVariant,
-                            ),
-                            const SizedBox(width: 10),
-                            const Expanded(
-                              child: Text(
-                                'No key file (password only)',
-                                style: TextStyle(fontSize: 13),
-                              ),
-                            ),
-                            OutlinedButton.icon(
-                              onPressed: _pickNewKeyFile,
-                              icon: const Icon(KeyNestSymbols.add, size: 16),
-                              label: const Text('Add Key File'),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 24),
-
-                // Warning callout
-                Container(
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: KeyNestPalette.warningColorFor(
-                      isDark,
-                    ).withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
-                    border: Border.all(
-                      color: KeyNestPalette.warningColorFor(
-                        isDark,
-                      ).withValues(alpha: 0.3),
-                    ),
-                  ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Icon(
-                        KeyNestSymbols.warning,
-                        color: KeyNestPalette.warningColorFor(isDark),
-                        size: 20,
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          'Make sure to write down or memorize your new password. If you lose your master password, your vault cannot be recovered.',
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: isDark
-                                ? KeyNestPalette.textPrimaryDark
-                                : KeyNestPalette.textPrimaryLight,
-                            fontSize: 12,
-                            height: 1.35,
+          padding: EdgeInsets.fromLTRB(
+            keyNestPageInset,
+            8,
+            keyNestPageInset,
+            24,
+          ),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 560),
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Update Vault Master Password',
+                            style: theme.textTheme.titleLarge,
                           ),
-                        ),
+                          const SizedBox(height: 4),
+                          Text(
+                            'Confirm your current password, then choose a new one.',
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: KeyNestTokens.textSecondaryFor(isDark),
+                            ),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 28),
+                    ),
+                    const SizedBox(height: 24),
 
-                // Submit Button
-                ElevatedButton(
-                  onPressed: _isSaving
-                      ? null
-                      : () => _handleSubmit(
-                          kdbxBloc: kdbxBloc,
-                          selectedFile: selectedFile,
+                    // Vault Selector
+                    const KeyNestGroupTitle('Target vault'),
+                    _buildVaultSelector(
+                      openedFilesList: openedFilesList,
+                      selectedSource: effectiveSource,
+                    ),
+                    const SizedBox(height: 24),
+
+                    // Current Master Password
+                    const KeyNestGroupTitle('Current password'),
+                    TextFormField(
+                      controller: _currentPasswordController,
+                      focusNode: _currentFocusNode,
+                      obscureText: _obscureCurrent,
+                      enableSuggestions: false,
+                      autocorrect: false,
+                      enabled: !_isSaving,
+                      textInputAction: TextInputAction.next,
+                      onFieldSubmitted: (_) => _newFocusNode.requestFocus(),
+                      decoration: InputDecoration(
+                        hintText: 'Enter current master password',
+                        suffixIcon: IconButton(
+                          tooltip: _obscureCurrent
+                              ? 'Show password'
+                              : 'Hide password',
+                          icon: Icon(
+                            _obscureCurrent
+                                ? KeyNestSymbols.visibility
+                                : KeyNestSymbols.visibilityOff,
+                          ),
+                          onPressed: () {
+                            setState(() {
+                              _obscureCurrent = !_obscureCurrent;
+                            });
+                          },
                         ),
-                  child: _isSaving
-                      ? SizedBox(
-                          height: 20,
-                          width: 20,
-                          child: KeyNestLoader(),
-                        )
-                      : const Text('Update Master Password'),
+                        errorText: _currentPasswordError,
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+
+                    // New Master Password
+                    const KeyNestGroupTitle('New password'),
+                    TextFormField(
+                      controller: _newPasswordController,
+                      focusNode: _newFocusNode,
+                      obscureText: _obscureNew,
+                      enableSuggestions: false,
+                      autocorrect: false,
+                      enabled: !_isSaving,
+                      textInputAction: TextInputAction.next,
+                      onFieldSubmitted: (_) => _confirmFocusNode.requestFocus(),
+                      onChanged: (val) {
+                        setState(() {
+                          if (val.isEmpty) {
+                            _newPasswordStrength = null;
+                          } else {
+                            // cost grows steeply with length; the first 100
+                            // characters settle the score.
+                            _newPasswordStrength = _zxcvbn.evaluate(
+                              val.length > 100 ? val.substring(0, 100) : val,
+                            );
+                          }
+                          if (_newPasswordError != null) {
+                            _newPasswordError = null;
+                          }
+                        });
+                      },
+                      decoration: InputDecoration(
+                        hintText: 'Enter new master password',
+                        suffixIcon: IconButton(
+                          tooltip: _obscureNew
+                              ? 'Show password'
+                              : 'Hide password',
+                          icon: Icon(
+                            _obscureNew
+                                ? KeyNestSymbols.visibility
+                                : KeyNestSymbols.visibilityOff,
+                          ),
+                          onPressed: () {
+                            setState(() {
+                              _obscureNew = !_obscureNew;
+                            });
+                          },
+                        ),
+                        errorText: _newPasswordError,
+                      ),
+                    ),
+                    if (_newPasswordStrength != null) ...[
+                      const SizedBox(height: 8),
+                      PasswordStrengthDisplay(strength: _newPasswordStrength),
+                    ],
+                    const SizedBox(height: 24),
+
+                    // Confirm New Master Password
+                    const KeyNestGroupTitle('Confirm new password'),
+                    TextFormField(
+                      controller: _confirmPasswordController,
+                      focusNode: _confirmFocusNode,
+                      obscureText: _obscureConfirm,
+                      enableSuggestions: false,
+                      autocorrect: false,
+                      enabled: !_isSaving,
+                      textInputAction: TextInputAction.done,
+                      onFieldSubmitted: (_) => _handleSubmit(
+                        kdbxBloc: kdbxBloc,
+                        selectedFile: selectedFile,
+                      ),
+                      onChanged: (val) {
+                        if (_confirmPasswordError != null) {
+                          setState(() {
+                            _confirmPasswordError = null;
+                          });
+                        }
+                      },
+                      decoration: InputDecoration(
+                        hintText: 'Confirm new master password',
+                        suffixIcon: IconButton(
+                          tooltip: _obscureConfirm
+                              ? 'Show password'
+                              : 'Hide password',
+                          icon: Icon(
+                            _obscureConfirm
+                                ? KeyNestSymbols.visibility
+                                : KeyNestSymbols.visibilityOff,
+                          ),
+                          onPressed: () {
+                            setState(() {
+                              _obscureConfirm = !_obscureConfirm;
+                            });
+                          },
+                        ),
+                        errorText: _confirmPasswordError,
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    // Key File Configuration Section
+                    const KeyNestGroupTitle('Key file'),
+                    KeyNestFieldGroup(
+                      margin: EdgeInsets.zero,
+                      children: [_buildKeyFile(selectedFile)],
+                    ),
+                    const SizedBox(height: 16),
+                    const KeyNestNotice(
+                      icon: KeyNestSymbols.warning,
+                      tone: KeyNestSemanticTone.warning,
+                      message:
+                          'Make sure to write down or memorize your new password. If you lose your master password, your vault cannot be recovered.',
+                    ),
+                    const SizedBox(height: 24),
+                    FilledButton(
+                      onPressed: _isSaving
+                          ? null
+                          : () => _handleSubmit(
+                              kdbxBloc: kdbxBloc,
+                              selectedFile: selectedFile,
+                            ),
+                      child: _isSaving
+                          ? const KeyNestLoader(size: 26)
+                          : const Text('Update Master Password'),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
         ),
@@ -968,239 +793,182 @@ class _MasterPasswordChangeScreenState
     return PopScope(canPop: !_isSaving, child: scaffold);
   }
 
+  Widget _buildKeyFile(KdbxFile selectedFile) {
+    final credentials = selectedFile.credentials;
+    final hasKeyFile =
+        (credentials is KeyFileComposite && credentials.keyFile != null) ||
+        _hasStoredKeyFile;
+    final errorColor = Theme.of(context).colorScheme.error;
+    if (hasKeyFile && !_removeKeyFile && _newKeyFileBytes == null) {
+      return KeyNestSettingsTile(
+        icon: KeyNestSymbols.key,
+        title: 'Current Key File Preserved',
+        actionWidth: 170,
+        action: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextButton(
+              onPressed: _pickNewKeyFile,
+              child: const Text('Change'),
+            ),
+            TextButton(
+              onPressed: () => setState(() => _removeKeyFile = true),
+              style: TextButton.styleFrom(foregroundColor: errorColor),
+              child: const Text('Remove'),
+            ),
+          ],
+        ),
+      );
+    }
+    if (_removeKeyFile) {
+      return KeyNestSettingsTile(
+        icon: KeyNestSymbols.doNotDisturbOn,
+        iconColor: errorColor,
+        title: 'Key file will be removed (vault becomes password-only).',
+        actionWidth: 80,
+        action: TextButton(
+          onPressed: () => setState(() => _removeKeyFile = false),
+          child: const Text('Undo'),
+        ),
+      );
+    }
+    if (_newKeyFileBytes != null) {
+      return KeyNestSettingsTile(
+        icon: KeyNestSymbols.key,
+        title: 'New Key File: ${_newKeyFileName ?? "selected"}',
+        subtitle: _newKeyFileResult?.displayName,
+        hasIconButtonAtEnd: true,
+        trailing: KeyNestRowAction(
+          tooltip: 'Remove key file',
+          icon: KeyNestSymbols.close,
+          size: keyNestRowActionSize,
+          onPressed: () => setState(() {
+            _newKeyFileBytes = null;
+            _newKeyFileName = null;
+            _newKeyFilePath = null;
+            _newKeyFileResult = null;
+          }),
+        ),
+      );
+    }
+    return KeyNestSettingsTile(
+      icon: KeyNestSymbols.keyOff,
+      title: 'No key file (password only)',
+      actionWidth: 140,
+      action: FilledButton.tonalIcon(
+        style: keyNestRowButton(context),
+        onPressed: _pickNewKeyFile,
+        icon: const Icon(KeyNestSymbols.add, size: 18),
+        label: const Text('Add Key File'),
+      ),
+    );
+  }
+
   Widget _buildVaultSelector({
     required List<MapEntry<FileSource, KdbxFile>> openedFilesList,
     required FileSource? selectedSource,
-    required bool isDark,
   }) {
+    final theme = Theme.of(context);
     if (openedFilesList.length <= 1) {
       final entry = openedFilesList.firstOrNull;
       final vaultName = entry?.value.body.rootGroup.name.get() ?? 'Vault';
       final sourceDisplay =
           entry?.key.displayPath ?? entry?.key.displayName ?? 'Local File';
 
-      return Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        decoration: BoxDecoration(
-          color: isDark ? KeyNestPalette.surfaceDark : KeyNestTokens.lightSurface,
-          borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
-          border: Border.all(
-            color: isDark
-                ? KeyNestPalette.entryBorderDark
-                : KeyNestPalette.entryBorderLight,
+      return KeyNestFieldGroup(
+        margin: EdgeInsets.zero,
+        children: [
+          KeyNestSettingsTile(
+            icon: KeyNestSymbols.inventory2,
+            title: vaultName,
+            subtitleWidget: Text(
+              sourceDisplay,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+            trailing: const KeyNestStatusLine(
+              'Active',
+              icon: KeyNestSymbols.checkCircle,
+              tone: KeyNestSemanticTone.success,
+            ),
           ),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 38,
-              height: 38,
-              decoration: BoxDecoration(
-                color:
-                    (isDark
-                            ? KeyNestPalette.primaryDark
-                            : KeyNestPalette.primary)
-                        .withValues(alpha: isDark ? 0.20 : 0.15),
-                borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-              ),
-              child: Icon(
-                KeyNestSymbols.folderSpecial,
-                color: isDark
-                    ? KeyNestPalette.primaryDark
-                    : KeyNestPalette.primary,
-                size: 20,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    vaultName,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 15,
-                    ),
-                  ),
-                  Text(
-                    sourceDisplay,
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
-              ),
-            ),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              decoration: BoxDecoration(
-                color: KeyNestPalette.successColorFor(
-                  isDark,
-                ).withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(KeyNestTokens.radiusPill),
-              ),
-              child: Text(
-                'Active',
-                style: TextStyle(
-                  color: KeyNestPalette.successColorFor(isDark),
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-          ],
-        ),
+        ],
       );
     }
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-      decoration: BoxDecoration(
-        color: isDark ? KeyNestPalette.surfaceDark : KeyNestTokens.lightSurface,
-        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
-        border: Border.all(
-          color: isDark
-              ? KeyNestPalette.entryBorderDark
-              : KeyNestPalette.entryBorderLight,
-        ),
-      ),
-      child: DropdownButtonHideUnderline(
-        child: DropdownButton<FileSource>(
-          value: selectedSource,
-          isExpanded: true,
-          icon: const Icon(KeyNestSymbols.arrowDropDown, size: 28),
-          dropdownColor: isDark ? KeyNestPalette.surfaceDark : Colors.white,
-          borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
-          items: openedFilesList.map((entry) {
-            final vaultName = entry.value.body.rootGroup.name.get() ?? 'Vault';
-            final sourceDisplay = entry.key.displayPath;
-            return DropdownMenuItem<FileSource>(
-              value: entry.key,
-              child: Row(
-                children: [
-                  Container(
-                    width: 32,
-                    height: 32,
-                    decoration: BoxDecoration(
-                      color:
-                          (isDark
-                                  ? KeyNestPalette.primaryDark
-                                  : KeyNestPalette.primary)
-                              .withValues(alpha: isDark ? 0.20 : 0.15),
-                      borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                    ),
-                    child: Icon(
-                      KeyNestSymbols.folderSpecial,
-                      color: isDark
-                          ? KeyNestPalette.primaryDark
-                          : KeyNestPalette.primary,
-                      size: 18,
+    return KeyNestFieldGroup(
+      margin: EdgeInsets.zero,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 12, 8),
+          child: DropdownButtonHideUnderline(
+            child: DropdownButton<FileSource>(
+              value: selectedSource,
+              isExpanded: true,
+              itemHeight: null,
+              icon: const KeyNestTileChevron(icon: KeyNestSymbols.unfoldMore),
+              borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
+              items: [
+                for (final entry in openedFilesList)
+                  DropdownMenuItem<FileSource>(
+                    value: entry.key,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 6),
+                      child: Row(
+                        children: [
+                          const KeyNestTileIcon(
+                            icon: KeyNestSymbols.inventory2,
+                          ),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Text(
+                                  entry.value.body.rootGroup.name.get() ??
+                                      'Vault',
+                                  style: theme.textTheme.titleMedium,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                Text(
+                                  entry.key.displayPath,
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: theme.colorScheme.onSurfaceVariant,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          vaultName,
-                          style: const TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 14,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        Text(
-                          sourceDisplay,
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: Theme.of(context).colorScheme.onSurfaceVariant,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            );
-          }).toList(),
-          onChanged: _isSaving ? null : _onVaultChanged,
+              ],
+              onChanged: _isSaving ? null : _onVaultChanged,
+            ),
+          ),
         ),
-      ),
+      ],
     );
   }
 
-  Widget _buildNoVaultsView(BuildContext context, bool isDark) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 72,
-              height: 72,
-              decoration: BoxDecoration(
-                color:
-                    (isDark
-                            ? KeyNestPalette.primaryDark
-                            : KeyNestPalette.primary)
-                        .withValues(alpha: isDark ? 0.20 : 0.12),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                KeyNestSymbols.lockOpen,
-                size: 36,
-                color: isDark
-                    ? KeyNestPalette.primaryDark
-                    : KeyNestPalette.primary,
-              ),
-            ),
-            const SizedBox(height: 20),
-            const Text(
-              'No Open Vaults',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 10),
-            Text(
-              'Please open or unlock a vault first to change its master password.',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 14,
-                color: isDark
-                    ? KeyNestPalette.textSecondaryDark
-                    : KeyNestPalette.textSecondaryLight,
-              ),
-            ),
-            const SizedBox(height: 24),
-            ElevatedButton.icon(
-              onPressed: () => SelectFileScreen.navigate(context),
-              icon: Icon(
-                KeyNestSymbols.fileOpen,
-                size: 18,
-                color: isDark ? KeyNestPalette.onPrimaryDark : Colors.white,
-              ),
-              label: Text(
-                'Open Vault',
-                style: TextStyle(
-                  color: isDark ? KeyNestPalette.onPrimaryDark : Colors.white,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-          ],
-        ),
+  Widget _buildNoVaultsView(BuildContext context) {
+    return KeyNestPlaceholder(
+      icon: KeyNestSymbols.lockOpen,
+      title: 'No Open Vaults',
+      message:
+          'Please open or unlock a vault first to change its master password.',
+      action: FilledButton.icon(
+        onPressed: () => SelectFileScreen.navigate(context),
+        icon: const Icon(KeyNestSymbols.fileOpen, size: 20),
+        label: const Text('Open Vault'),
       ),
     );
   }
