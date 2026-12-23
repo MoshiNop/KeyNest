@@ -168,7 +168,7 @@
   "@preferenceAllowScreenshots": {},
   "preferenceEnableAutoFill": "Enable autofill",
   "@preferenceEnableAutoFill": {},
-  "enableAutofillSuggestionBanner": "You can you can fill field of other application by enabling autofill!",
+  "enableAutofillSuggestionBanner": "You can fill fields in other apps by enabling autofill!",
   "@enableAutofillSuggestionBanner": {
     "description": "This text will shown as a banner on top of password list"
   },

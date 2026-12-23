@@ -56,6 +56,7 @@ class KeyNestCustomFieldsEditor extends StatelessWidget {
         content: 'Are you sure you want to delete "${field.key}"?',
         positiveButtonText: 'Delete',
         negativeButtonText: 'Cancel',
+        destructive: true,
       ),
     );
     if (confirmed && context.mounted) {

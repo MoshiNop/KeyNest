@@ -261,6 +261,7 @@ class _CardDetailsScreenState extends State<CardDetailsScreen> {
                     positiveButtonText: isTrash
                         ? 'Delete Permanently'
                         : 'Delete',
+                    destructive: true,
                   ),
                 );
                 if (confirm == true && mounted) {

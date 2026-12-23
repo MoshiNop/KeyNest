@@ -71,10 +71,14 @@ class KeyNestFilterChip extends StatelessWidget {
                   ),
                   const SizedBox(width: 6.0),
                 ],
-                Text(
-                  label,
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    color: contentColor,
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: contentColor,
+                    ),
                   ),
                 ),
               ],

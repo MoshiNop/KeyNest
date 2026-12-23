@@ -124,6 +124,7 @@ class _KeyNestDuplicatesScreenState extends State<KeyNestDuplicatesScreen> {
         title: 'Delete Duplicate?',
         content: 'Move "${entry.label ?? 'Item'}" to the Recycle Bin?',
         positiveButtonText: 'Move to Trash',
+        destructive: true,
       ),
     );
     if (!confirmed || !mounted) return;
@@ -163,6 +164,7 @@ class _KeyNestDuplicatesScreenState extends State<KeyNestDuplicatesScreen> {
             'Move $count selected duplicate item${count > 1 ? 's' : ''} to the Recycle Bin?\n\n'
             'Primary credentials will remain completely safe and untouched.',
         positiveButtonText: 'Delete Duplicates',
+        destructive: true,
       ),
     );
     if (!confirmed || !mounted) return;

@@ -324,10 +324,7 @@ class PasswordListContent extends StatefulWidget {
     }
     if (favoritesOnly) {
       entries = entries
-          .where(
-            (e) =>
-                e.entry.getString(KdbxKey('is_favorite'))?.getText() == 'true',
-          )
+          .where((e) => KeyNestItemTypeHelper.isFavorite(e.entry))
           .toList();
     }
     final category = selectedCategory?.toLowerCase();
@@ -2539,11 +2536,19 @@ class _PasswordListContentState extends State<PasswordListContent>
         (trash == null ? 0 : 1);
     Widget withTrash(Widget emptyState) => trash == null
         ? emptyState
-        : Column(
-            children: [
-              Expanded(child: emptyState),
-              _buildSubfolderCard(context, trash, KeyNestSegment.single),
-              const SizedBox(height: 88),
+        // Scrolls in windows too low for both.
+        : CustomScrollView(
+            slivers: [
+              SliverFillRemaining(
+                hasScrollBody: false,
+                child: Column(
+                  children: [
+                    Expanded(child: emptyState),
+                    _buildSubfolderCard(context, trash, KeyNestSegment.single),
+                    const SizedBox(height: 88),
+                  ],
+                ),
+              ),
             ],
           );
 

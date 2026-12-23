@@ -158,7 +158,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get enableAutofillSuggestionBanner =>
-      'You can you can fill field of other application by enabling autofill!';
+      'You can fill fields in other apps by enabling autofill!';
 
   @override
   String get dismissAutofillSuggestionBannerButton => 'Dismiss';

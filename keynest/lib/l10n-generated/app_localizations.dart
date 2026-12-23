@@ -380,7 +380,7 @@ abstract class AppLocalizations {
   /// This text will shown as a banner on top of password list
   ///
   /// In en, this message translates to:
-  /// **'You can you can fill field of other application by enabling autofill!'**
+  /// **'You can fill fields in other apps by enabling autofill!'**
   String get enableAutofillSuggestionBanner;
 
   /// Button that is displayed in autofill suggestion warnings to dismiss the warning

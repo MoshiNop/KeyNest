@@ -348,6 +348,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
                     title: loc.clearQuickUnlock,
                     content:
                         'Are you sure you want to clear Quick Unlock credentials and close all open vaults?',
+                    destructive: true,
                   ),
                 );
                 if (!confirmed || !context.mounted) {
@@ -929,6 +930,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
                         title: 'Disconnect $name',
                         content:
                             'Are you sure you want to disconnect $name? Your local vault files will not be deleted.',
+                        destructive: true,
                       ),
                     );
                     if (!confirmed || !mounted) {
@@ -1851,6 +1853,7 @@ class PreferencesOverflowMenuAction extends HookWidget {
                     content:
                         'All vaults are locked, and you will need the master password to open them again.',
                     positiveButtonText: 'Clear',
+                    destructive: true,
                   ),
                 );
                 if (!confirmed) {

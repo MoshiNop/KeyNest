@@ -1810,7 +1810,7 @@ class _CredentialsScreenState extends State<CredentialsScreen> {
       label: 'error: $result',
     );
     analytics.events.trackTryUnlock(
-      action: TryUnlockResult.alreadyOpen,
+      action: result,
       ext: _fileExtension(),
       source: widget.kdbxFilePath.typeDebug,
     );

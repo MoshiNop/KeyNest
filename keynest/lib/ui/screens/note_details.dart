@@ -228,6 +228,7 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
         content: 'You have unsaved changes that will be lost. Discard them?',
         positiveButtonText: 'Discard',
         negativeButtonText: 'Keep Editing',
+        destructive: true,
       ),
     );
     return confirm == true;
@@ -671,6 +672,7 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
                       ? 'Are you sure you want to permanently delete this note? This action cannot be undone.'
                       : 'Are you sure you want to delete this note?',
                   positiveButtonText: isTrash ? 'Delete Permanently' : 'Delete',
+                  destructive: true,
                 ),
               );
               if (confirm == true && mounted) {
@@ -983,6 +985,7 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
                               content:
                                   'Remove "${attachment.key.key}" from note?',
                               positiveButtonText: 'Remove',
+                              destructive: true,
                             ),
                           );
                           if (confirm == true && mounted) {

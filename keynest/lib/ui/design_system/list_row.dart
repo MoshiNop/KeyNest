@@ -202,7 +202,7 @@ class KeyNestRowAction extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final isDesktop = KeyNestPlatform.isDesktopOrWeb;
-    final extent = size ?? (isDesktop ? 32.0 : 42.0);
+    final extent = size ?? (isDesktop ? 32.0 : KeyNestTokens.minTouchTarget);
     final foreground =
         color ??
         (isActive

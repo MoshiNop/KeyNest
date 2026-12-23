@@ -292,6 +292,7 @@ class _EntryDetailsScreenState extends State<EntryDetailsScreen>
         title: loc.unsavedChangesWarningTitle,
         content: loc.unsavedChangesWarningBody,
         positiveButtonText: loc.unsavedChangesDiscardActionLabel,
+        destructive: true,
       ),
     );
     return discard;
@@ -612,6 +613,7 @@ class _EntryDetailsScreenState extends State<EntryDetailsScreen>
                     positiveButtonText: isTrash
                         ? 'Delete Permanently'
                         : 'Delete',
+                    destructive: true,
                   ),
                 );
                 if (confirm == true && mounted) {
@@ -1871,6 +1873,7 @@ class AttachmentBottomSheet extends StatelessWidget {
                     content: loc.entryAttachmentRemoveConfirm(
                       attachment.key.key,
                     ),
+                    destructive: true,
                   ),
                 );
                 if (context.mounted) {
@@ -2304,6 +2307,7 @@ class _EntryFieldState extends State<EntryField>
             content: 'Are you sure you want to delete "$fieldName"?',
             positiveButtonText: 'Delete',
             negativeButtonText: 'Cancel',
+            destructive: true,
           ),
         );
         if (confirmed != true) {

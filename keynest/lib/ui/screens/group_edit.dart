@@ -188,6 +188,7 @@ class _GroupEditScreenState extends State<GroupEditScreen>
             title: loc.unsavedChangesWarningTitle,
             content: loc.unsavedChangesWarningBody,
             positiveButtonText: loc.unsavedChangesDiscardActionLabel,
+            destructive: true,
           ),
         );
         if (discard) {

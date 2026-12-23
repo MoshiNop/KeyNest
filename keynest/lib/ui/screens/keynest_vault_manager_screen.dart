@@ -289,7 +289,7 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                               isDark,
                             ),
                             textStyle: theme.textTheme.labelSmall?.copyWith(
-                              fontSize: 10.5,
+                              fontSize: 11,
                               letterSpacing: 0.2,
                             ),
                           ),

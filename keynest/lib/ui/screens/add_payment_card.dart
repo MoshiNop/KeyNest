@@ -289,6 +289,7 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
             'You have unsaved card changes that will be lost. Discard them?',
         positiveButtonText: 'Discard',
         negativeButtonText: 'Keep Editing',
+        destructive: true,
       ),
     );
     return confirm == true;

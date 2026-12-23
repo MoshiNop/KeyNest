@@ -904,6 +904,7 @@ class GroupListFlatList extends StatelessWidget {
                         content: loc.permanentlyDeleteEntryConfirm(
                           group.name(loc),
                         ),
+                        destructive: true,
                       ),
                     );
                     if (!result) {
