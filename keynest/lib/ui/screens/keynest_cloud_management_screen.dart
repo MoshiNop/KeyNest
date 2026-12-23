@@ -196,7 +196,7 @@ class _KeyNestCloudManagementScreenState
                       KeyNestTokens.radiusCard,
                     ),
                     border: Border.all(
-                      color: isDark ? Colors.white12 : Colors.black12,
+                      color: Theme.of(context).colorScheme.outlineVariant,
                     ),
                   ),
                   child: Column(
@@ -280,19 +280,17 @@ class _KeyNestCloudManagementScreenState
                                 const SizedBox(height: 4),
                                 Row(
                                   children: [
-                                    const Icon(
+                                    Icon(
                                       Icons.folder_outlined,
                                       size: 14,
-                                      color: Colors.grey,
+                                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                                     ),
                                     const SizedBox(width: 4),
                                     Text(
                                       'Folder: KeyNest',
                                       style: TextStyle(
                                         fontSize: 11,
-                                        color: isDark
-                                            ? Colors.white70
-                                            : Colors.black87,
+                                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                                         fontWeight: FontWeight.w500,
                                       ),
                                     ),
@@ -535,7 +533,7 @@ class _KeyNestCloudManagementScreenState
                         Icon(
                           Icons.lock_clock_outlined,
                           size: 40,
-                          color: isDark ? Colors.white38 : Colors.black26,
+                          color: Theme.of(context).colorScheme.outline,
                         ),
                         const SizedBox(height: 10),
                         const Text(
@@ -543,10 +541,10 @@ class _KeyNestCloudManagementScreenState
                           style: TextStyle(fontWeight: FontWeight.bold),
                         ),
                         const SizedBox(height: 4),
-                        const Text(
+                        Text(
                           'Open or import a vault in KeyNest to configure its cloud synchronization.',
                           textAlign: TextAlign.center,
-                          style: TextStyle(fontSize: 12, color: Colors.grey),
+                          style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
                         ),
                       ],
                     ),
@@ -610,7 +608,7 @@ class _KeyNestCloudManagementScreenState
     Widget statusBadge;
     switch (syncInfo.status) {
       case KeyNestSyncStatus.syncing:
-        statusBadge = const Row(
+        statusBadge = Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             SizedBox(
@@ -621,7 +619,7 @@ class _KeyNestCloudManagementScreenState
             SizedBox(width: 4),
             Text(
               'Syncing...',
-              style: TextStyle(fontSize: 11, color: Colors.blue),
+              style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.primary),
             ),
           ],
         );
@@ -695,8 +693,8 @@ class _KeyNestCloudManagementScreenState
           style: TextStyle(
             fontSize: 11,
             color: isSelected
-                ? (isDark ? Colors.white70 : Colors.black54)
-                : Colors.grey,
+                ? Theme.of(context).colorScheme.onSurfaceVariant
+                : Theme.of(context).colorScheme.onSurfaceVariant,
           ),
         );
     }
@@ -709,7 +707,7 @@ class _KeyNestCloudManagementScreenState
         border: Border.all(
           color: isSelected
               ? brandColor.withValues(alpha: 0.3)
-              : (isDark ? Colors.white12 : Colors.black12),
+              : Theme.of(context).colorScheme.outlineVariant,
         ),
       ),
       child: Row(

@@ -103,6 +103,7 @@ class _KeyNestHomeShellState extends State<KeyNestHomeShell>
   int _currentTabIndex = 0;
   int? _animatingFromIndex;
   late final AnimationController _tabAnimationController;
+  late final AnimationController _tabFadeController;
   late Animation<Offset> _incomingSlideAnimation;
   late Animation<Offset> _outgoingSlideAnimation;
   bool _isSelectionMode = false;
@@ -120,6 +121,11 @@ class _KeyNestHomeShellState extends State<KeyNestHomeShell>
     _tabAnimationController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 240),
+    );
+    _tabFadeController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 160),
+      value: 1,
     );
     _incomingSlideAnimation = const AlwaysStoppedAnimation(Offset.zero);
     _outgoingSlideAnimation = const AlwaysStoppedAnimation(Offset.zero);
@@ -139,6 +145,7 @@ class _KeyNestHomeShellState extends State<KeyNestHomeShell>
   void dispose() {
     KeyNestVaultScope.instance.removeListener(_onVaultScopeChanged);
     _tabAnimationController.dispose();
+    _tabFadeController.dispose();
     super.dispose();
   }
 
@@ -298,6 +305,10 @@ class _KeyNestHomeShellState extends State<KeyNestHomeShell>
         _currentTabIndex = targetIndex;
         _animatingFromIndex = null;
       });
+      // A short fade instead, so that the new list does not just pop in.
+      if (!reduceMotion) {
+        _tabFadeController.forward(from: 0.35);
+      }
       final count = _tabCounts[targetIndex];
       if (count != null) {
         widget.onTabCountChanged?.call(count);
@@ -352,22 +363,25 @@ class _KeyNestHomeShellState extends State<KeyNestHomeShell>
     final page = isVisible || last == null || mustDeactivate ? child : last;
     _tabPages[index] = page;
 
-    Widget content = _KeepAlivePage(
-      key: PageStorageKey<String>('keynest_tab_page_$index'),
-      child: page,
+    // Always the same wrappers: adding them only while a tab slides would
+    // throw the page away and build it again at both ends of the animation.
+    const atRest = AlwaysStoppedAnimation(Offset.zero);
+    final content = SlideTransition(
+      position: isOutgoing
+          ? _outgoingSlideAnimation
+          : isCurrent && _animatingFromIndex != null
+          ? _incomingSlideAnimation
+          : atRest,
+      child: FadeTransition(
+        opacity: isCurrent && widget.isDesktopMaster
+            ? _tabFadeController
+            : kAlwaysCompleteAnimation,
+        child: _KeepAlivePage(
+          key: PageStorageKey<String>('keynest_tab_page_$index'),
+          child: page,
+        ),
+      ),
     );
-
-    if (isOutgoing) {
-      content = SlideTransition(
-        position: _outgoingSlideAnimation,
-        child: content,
-      );
-    } else if (isCurrent && _animatingFromIndex != null) {
-      content = SlideTransition(
-        position: _incomingSlideAnimation,
-        child: content,
-      );
-    }
 
     return Offstage(
       offstage: !isVisible,

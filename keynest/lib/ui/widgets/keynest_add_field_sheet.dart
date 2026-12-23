@@ -250,7 +250,7 @@ class KeyNestAddFieldSheet extends StatelessWidget {
                   width: 44,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: isDark ? Colors.white24 : Colors.black12,
+                    color: Theme.of(context).colorScheme.outlineVariant,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -724,7 +724,7 @@ class KeyNestAddFieldSheet extends StatelessWidget {
                             style: TextStyle(
                               color: dateController.text.isNotEmpty
                                   ? (isDark ? Colors.white : Colors.black87)
-                                  : Colors.grey,
+                                  : Theme.of(context).colorScheme.onSurfaceVariant,
                             ),
                           ),
                         ),

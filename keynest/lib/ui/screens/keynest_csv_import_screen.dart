@@ -507,7 +507,7 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
 
             if (isSkip) {
               badgeBg = Colors.grey.withValues(alpha: 0.2);
-              badgeText = Colors.grey;
+              badgeText = Theme.of(context).colorScheme.onSurfaceVariant;
             } else if (isCustom) {
               final warnColor = KeyNestPalette.warningColorFor(isDark);
               badgeBg = warnColor.withValues(alpha: 0.18);
@@ -545,10 +545,10 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
                     ),
                   ),
                   const SizedBox(width: 6),
-                  const Icon(
+                  Icon(
                     Icons.arrow_forward_rounded,
                     size: 11,
-                    color: Colors.grey,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                   const SizedBox(width: 6),
                   Container(
@@ -927,13 +927,13 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
     );
 
     items.add(
-      const DropdownMenuItem(
+      DropdownMenuItem(
         value: '__skip__',
         child: Row(
           children: [
-            Icon(Icons.block_rounded, size: 15, color: Colors.grey),
+            Icon(Icons.block_rounded, size: 15, color: Theme.of(context).colorScheme.onSurfaceVariant),
             SizedBox(width: 6),
-            Text('Skip (Do not import)', style: TextStyle(color: Colors.grey)),
+            Text('Skip (Do not import)', style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
           ],
         ),
       ),
@@ -1241,7 +1241,7 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
                         fontStyle: displayVal.isEmpty
                             ? FontStyle.italic
                             : FontStyle.normal,
-                        color: displayVal.isEmpty ? Colors.grey : null,
+                        color: displayVal.isEmpty ? Theme.of(context).colorScheme.onSurfaceVariant : null,
                       ),
                     ),
                   ],

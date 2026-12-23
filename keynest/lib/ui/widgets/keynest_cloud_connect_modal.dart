@@ -862,9 +862,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                                               : FontWeight.w600,
                                           color: _dropboxAuthMode == 0
                                               ? Colors.white
-                                              : (isDark
-                                                    ? Colors.white70
-                                                    : Colors.black87),
+                                              : Theme.of(context).colorScheme.onSurfaceVariant,
                                         ),
                                       ),
                                     ),
@@ -897,9 +895,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                                               : FontWeight.w600,
                                           color: _dropboxAuthMode == 1
                                               ? Colors.white
-                                              : (isDark
-                                                    ? Colors.white70
-                                                    : Colors.black87),
+                                              : Theme.of(context).colorScheme.onSurfaceVariant,
                                         ),
                                       ),
                                     ),
@@ -942,9 +938,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                                           style: TextStyle(
                                             fontSize: 12,
                                             height: 1.3,
-                                            color: isDark
-                                                ? Colors.white70
-                                                : Colors.black87,
+                                            color: Theme.of(context).colorScheme.onSurfaceVariant,
                                           ),
                                         ),
                                       ),
@@ -1557,7 +1551,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                   Icon(
                     Icons.folder_outlined,
                     size: 14,
-                    color: isDark ? Colors.white70 : Colors.black54,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                   const SizedBox(width: 6),
                   Expanded(
@@ -1569,7 +1563,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                                 : 'Ready to synchronize vaults'),
                       style: TextStyle(
                         fontSize: 11,
-                        color: isDark ? Colors.white70 : Colors.black54,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                     ),
                   ),
@@ -1631,7 +1625,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                   ),
                 ),
                 const SizedBox(width: 12),
-                const Expanded(
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -1645,14 +1639,14 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                       SizedBox(height: 2),
                       Text(
                         'Choose which vaults sync and run manual sync',
-                        style: TextStyle(fontSize: 11, color: Colors.grey),
+                        style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant),
                       ),
                     ],
                   ),
                 ),
-                const Icon(
+                Icon(
                   Icons.chevron_right_rounded,
-                  color: Colors.grey,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                   size: 20,
                 ),
               ],
@@ -1693,7 +1687,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                   ),
                 ),
                 const SizedBox(width: 12),
-                const Expanded(
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -1707,14 +1701,14 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                       SizedBox(height: 2),
                       Text(
                         'View and import KDBX files stored in your cloud',
-                        style: TextStyle(fontSize: 11, color: Colors.grey),
+                        style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant),
                       ),
                     ],
                   ),
                 ),
-                const Icon(
+                Icon(
                   Icons.chevron_right_rounded,
-                  color: Colors.grey,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                   size: 20,
                 ),
               ],

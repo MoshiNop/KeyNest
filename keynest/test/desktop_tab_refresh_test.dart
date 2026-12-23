@@ -16,6 +16,7 @@ import 'package:keynest/services/keynest_preferences_service.dart';
 import 'package:keynest/ui/common_fields.dart';
 import 'package:keynest/ui/screens/keynest_home_shell.dart';
 import 'package:keynest/ui/screens/main_app_scaffold.dart';
+import 'package:keynest/ui/screens/password_list.dart';
 import 'package:keynest/utils/platform.dart';
 import 'package:mockito/mockito.dart';
 import 'package:provider/provider.dart';
@@ -82,8 +83,12 @@ void main() {
     scope.setActiveTab(0);
   });
 
-  Future<void> pumpApp(WidgetTester tester) async {
-    await tester.binding.setSurfaceSize(const Size(1280, 800));
+  Future<void> pumpApp(
+    WidgetTester tester, {
+    Size size = const Size(1280, 800),
+    Widget? home,
+  }) async {
+    await tester.binding.setSurfaceSize(size);
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(
       MultiProvider(
@@ -99,7 +104,7 @@ void main() {
         child: MaterialApp(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: MainAppTabletScaffold(),
+          home: home ?? MainAppTabletScaffold(),
         ),
       ),
     );
@@ -162,5 +167,33 @@ void main() {
       expect(find.text('Mail'), findsOneWidget);
     }
     expect(tester.widget(find.byType(KeyNestHomeShell)), same(shell));
+  });
+
+  testWidgets('a sliding tab keeps its page instead of building it again', (
+    tester,
+  ) async {
+    KeyNestPlatform.debugOverrideIsAndroid = true;
+    addEntry('Mail');
+    await pumpApp(
+      tester,
+      size: const Size(390, 844),
+      home: const Builder(builder: KeyNestHomeShell.phoneHomeShell),
+    );
+    Element page() => tester.element(
+      find.byType(PasswordList, skipOffstage: false),
+    );
+    final before = page();
+
+    scope.setActiveTab(3);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 80));
+    expect(page(), same(before), reason: 'while sliding out');
+    await tester.pumpAndSettle();
+    expect(page(), same(before), reason: 'while hidden');
+
+    scope.setActiveTab(0);
+    await tester.pumpAndSettle();
+    expect(page(), same(before), reason: 'after coming back');
+    expect(find.text('Mail'), findsOneWidget);
   });
 }

@@ -2530,7 +2530,7 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                                       minimumSize: Size.zero,
                                       tapTargetSize:
                                           MaterialTapTargetSize.shrinkWrap,
-                                      foregroundColor: Colors.grey,
+                                      foregroundColor: Theme.of(context).colorScheme.onSurfaceVariant,
                                     ),
                                     child: const Text(
                                       'Reset',
@@ -2551,9 +2551,9 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                         ),
                       ),
                       const SizedBox(height: 10),
-                      const Text(
+                      Text(
                         'This creates a 100% standard KDBX file with Argon2/AES encryption, compatible with all KeePass applications.',
-                        style: TextStyle(fontSize: 12, color: Colors.grey),
+                        style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
                       ),
                     ],
                   ),

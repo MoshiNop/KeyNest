@@ -215,7 +215,8 @@ class _LockedScreenState extends State<LockedScreen> {
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           const SizedBox(height: 32),
-                          KeyNestShapeIcon(
+                          KeyNestEntrance(
+                            child: KeyNestShapeIcon(
                             size: 112,
                             lobes: 9,
                             child: _isUnlocking
@@ -225,6 +226,7 @@ class _LockedScreenState extends State<LockedScreen> {
                                     size: 48,
                                     color: KeyNestHue.indigo.content(isDark),
                                   ),
+                          ),
                           ),
                           const SizedBox(height: 28),
                           Text(

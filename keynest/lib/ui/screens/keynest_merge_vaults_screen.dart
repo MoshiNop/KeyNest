@@ -100,7 +100,7 @@ class _KeyNestMergeVaultsScreenState extends State<KeyNestMergeVaultsScreen> {
                   SizedBox(height: 6),
                   Text(
                     'Preserving folders, attachments, and entry fields',
-                    style: TextStyle(fontSize: 12, color: Colors.grey),
+                    style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
                   ),
                 ],
               ),
@@ -293,7 +293,7 @@ class _KeyNestMergeVaultsScreenState extends State<KeyNestMergeVaultsScreen> {
                     ? (isDark
                           ? KeyNestPalette.primaryDark
                           : KeyNestPalette.primary)
-                    : Colors.grey,
+                    : Theme.of(context).colorScheme.onSurfaceVariant,
                 size: 20,
               ),
             ),

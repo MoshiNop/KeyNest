@@ -69,6 +69,7 @@ class PasswordGeneratorScreen extends StatelessWidget {
         doneButtonLabel: finishButton == FinishButtonStyle.done
             ? loc.doneButtonLabel
             : loc.useAsDefault,
+        showsCopyButton: finishButton != FinishButtonStyle.done,
         doneButtonOnPressed: (password) => Navigator.of(context).pop(password),
       ),
     );
@@ -81,11 +82,16 @@ class GeneratePassword extends StatefulWidget {
     this.doneButtonIcon,
     required this.doneButtonLabel,
     this.doneButtonOnPressed,
+    this.showsCopyButton = false,
   });
 
   final Icon? doneButtonIcon;
   final String doneButtonLabel;
   final void Function(String? password)? doneButtonOnPressed;
+
+  /// Whether copying is the main action, as opposed to handing the password
+  /// back to a form.
+  final bool showsCopyButton;
 
   @override
   _GeneratePasswordState createState() => _GeneratePasswordState();
@@ -169,6 +175,31 @@ class _GeneratePasswordState extends State<GeneratePassword> {
     });
   }
 
+  void _copy() {
+    final password = _password;
+    if (password != null && password.isNotEmpty) {
+      SecurityService.copySensitive(
+        context,
+        password,
+        label: AppLocalizations.of(context).generatorPassword,
+      );
+    }
+  }
+
+  Widget _doneButton({
+    required bool isPrimary,
+    required VoidCallback onPressed,
+  }) {
+    final label = Text(widget.doneButtonLabel);
+    return isPrimary
+        ? PrimaryButton(
+            icon: widget.doneButtonIcon,
+            onPressed: onPressed,
+            child: label,
+          )
+        : OutlinedButton(onPressed: onPressed, child: label);
+  }
+
   @override
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context);
@@ -205,19 +236,12 @@ class _GeneratePasswordState extends State<GeneratePassword> {
                           tooltip: loc.generatePassword,
                           onPressed: _generatePassword,
                         ),
-                        IconButton(
-                          icon: const Icon(Icons.content_copy_rounded),
-                          tooltip: loc.shortcutCopyPassword,
-                          onPressed: () {
-                            if (_password != null && _password!.isNotEmpty) {
-                              SecurityService.copySensitive(
-                                context,
-                                _password!,
-                                label: loc.generatorPassword,
-                              );
-                            }
-                          },
-                        ),
+                        if (!widget.showsCopyButton)
+                          IconButton(
+                            icon: const Icon(Icons.content_copy_rounded),
+                            tooltip: loc.shortcutCopyPassword,
+                            onPressed: _copy,
+                          ),
                       ],
                     ),
                     const SizedBox(height: 12),
@@ -336,10 +360,19 @@ class _GeneratePasswordState extends State<GeneratePassword> {
                 ? null
                 : [
                     const SizedBox(height: 16),
+                    if (widget.showsCopyButton)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+                        child: PrimaryButton(
+                          icon: const Icon(Icons.content_copy_rounded),
+                          onPressed: _copy,
+                          child: Text(loc.shortcutCopyPassword),
+                        ),
+                      ),
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: PrimaryButton(
-                        icon: widget.doneButtonIcon,
+                      child: _doneButton(
+                        isPrimary: !widget.showsCopyButton,
                         onPressed: () {
                           final appDataBloc = Provider.of<AppDataBloc>(
                             context,
@@ -359,7 +392,6 @@ class _GeneratePasswordState extends State<GeneratePassword> {
                           );
                           widget.doneButtonOnPressed!(_password);
                         },
-                        child: Text(widget.doneButtonLabel),
                       ),
                     ),
                   ]),

@@ -136,7 +136,7 @@ class KeyNestPrivacyScoreSheet extends StatelessWidget {
                 width: 44,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: Colors.grey.withValues(alpha: 0.3),
+                  color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.3),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -197,11 +197,11 @@ class KeyNestPrivacyScoreSheet extends StatelessWidget {
                                     color: scoreColor,
                                   ),
                                 ),
-                                const Text(
+                                Text(
                                   '/ 100',
                                   style: TextStyle(
                                     fontSize: 11,
-                                    color: Colors.grey,
+                                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                                   ),
                                 ),
                               ],
@@ -254,11 +254,11 @@ class KeyNestPrivacyScoreSheet extends StatelessWidget {
                                   ),
                                 ),
                                 const SizedBox(height: 2),
-                                const Text(
+                                Text(
                                   'Reused Passwords',
                                   style: TextStyle(
                                     fontSize: 12,
-                                    color: Colors.grey,
+                                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                                   ),
                                 ),
                               ],
@@ -286,11 +286,11 @@ class KeyNestPrivacyScoreSheet extends StatelessWidget {
                                   ),
                                 ),
                                 const SizedBox(height: 2),
-                                const Text(
+                                Text(
                                   'Weak Passwords',
                                   style: TextStyle(
                                     fontSize: 12,
-                                    color: Colors.grey,
+                                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                                   ),
                                 ),
                               ],
@@ -324,11 +324,11 @@ class KeyNestPrivacyScoreSheet extends StatelessWidget {
                                   ),
                                 ),
                                 const SizedBox(height: 2),
-                                const Text(
+                                Text(
                                   '2FA Authenticator',
                                   style: TextStyle(
                                     fontSize: 12,
-                                    color: Colors.grey,
+                                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                                   ),
                                 ),
                               ],
@@ -358,11 +358,11 @@ class KeyNestPrivacyScoreSheet extends StatelessWidget {
                                   ),
                                 ),
                                 const SizedBox(height: 2),
-                                const Text(
+                                Text(
                                   'Strong Passwords',
                                   style: TextStyle(
                                     fontSize: 12,
-                                    color: Colors.grey,
+                                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                                   ),
                                 ),
                               ],
@@ -1695,24 +1695,24 @@ class _KeyNestReceiveItemSheetState extends State<KeyNestReceiveItemSheet> {
               ],
             ),
             const SizedBox(height: 12),
-            const Text(
+            Text(
               'Scan a QR code from another KeyNest device or paste a shared credential payload.',
-              style: TextStyle(fontSize: 13, color: Colors.grey),
+              style: TextStyle(fontSize: 13, color: Theme.of(context).colorScheme.onSurfaceVariant),
             ),
             if (_errorMessage != null) ...[
               const SizedBox(height: 12),
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: Colors.red.withValues(alpha: 0.12),
+                  color: Theme.of(context).colorScheme.error.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                  border: Border.all(color: Colors.red.withValues(alpha: 0.4)),
+                  border: Border.all(color: Theme.of(context).colorScheme.error.withValues(alpha: 0.4)),
                 ),
                 child: Text(
                   _errorMessage!,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12.5,
-                    color: Colors.redAccent,
+                    color: Theme.of(context).colorScheme.error,
                     fontWeight: FontWeight.w500,
                   ),
                 ),

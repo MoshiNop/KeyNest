@@ -481,9 +481,7 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
                               : Colors.grey.shade100,
                           borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                           border: Border.all(
-                            color: isDark
-                                ? Colors.white12
-                                : Colors.grey.shade300,
+                            color: Theme.of(context).colorScheme.outlineVariant,
                           ),
                         ),
                         child: Row(

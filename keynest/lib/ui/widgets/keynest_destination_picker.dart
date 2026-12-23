@@ -174,7 +174,7 @@ class _KeyNestDestinationPickerSheetState
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: isDark ? Colors.white24 : Colors.black12,
+                  color: Theme.of(context).colorScheme.outlineVariant,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -288,9 +288,7 @@ class _KeyNestDestinationPickerSheetState
                                         ? (isDark
                                               ? KeyNestPalette.primaryDark
                                               : KeyNestPalette.primary)
-                                        : (isDark
-                                              ? Colors.white54
-                                              : Colors.black45),
+                                        : (Theme.of(context).colorScheme.outline),
                                   ),
                                   const SizedBox(width: 10),
                                   Expanded(

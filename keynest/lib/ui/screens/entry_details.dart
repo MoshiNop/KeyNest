@@ -2544,7 +2544,7 @@ class _EntryFieldState extends State<EntryField>
                           ? (isDark
                               ? KeyNestPalette.primaryDark
                               : KeyNestPalette.primary)
-                          : (isDark ? Colors.white12 : Colors.black12))
+                          : Theme.of(context).colorScheme.outlineVariant)
                       .withValues(alpha: isTrue ? (isDark ? 0.25 : 0.15) : 1.0),
                   borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                 ),

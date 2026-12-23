@@ -866,10 +866,10 @@ class _KeyNestVaultHealthScreenState extends State<KeyNestVaultHealthScreen> {
               ).textTheme.bodySmall?.copyWith(color: badgeColor),
             ),
             const SizedBox(width: 4),
-            const Icon(
+            Icon(
               Icons.chevron_right_rounded,
               size: 18,
-              color: Colors.grey,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ],
         ),

@@ -399,7 +399,7 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: isDark ? Colors.white24 : Colors.black12,
+                    color: Theme.of(context).colorScheme.outlineVariant,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -950,9 +950,7 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
                                       style: TextStyle(
                                         fontSize: 12,
                                         height: 1.35,
-                                        color: isDark
-                                            ? Colors.white70
-                                            : Colors.black87,
+                                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                                       ),
                                     ),
                                   ],

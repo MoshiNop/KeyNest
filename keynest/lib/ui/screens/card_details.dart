@@ -149,7 +149,10 @@ class _CardDetailsScreenState extends State<CardDetailsScreen> {
     final network = entry.getString(KdbxKey('Network'))?.getText() ?? 'Auto';
 
     final colorHex = entry.getString(KdbxKey('CardColorHex'))?.getText();
-    final cardColor = KeyNestPaymentCardView.parseCardColor(colorHex);
+    final cardColor = KeyNestPaymentCardView.parseCardColor(
+      colorHex,
+      KeyNestPaymentCardView.defaultColorFor(network, number),
+    );
 
     final finishStr = entry.getString(KdbxKey('CardFinish'))?.getText();
     final finish = CardFinish.values.firstWhere(

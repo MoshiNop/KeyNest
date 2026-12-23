@@ -33,6 +33,30 @@ class KeyNestPaymentCardView extends StatelessWidget {
   /// Text and icons drawn on a light [cardColor].
   static const _foregroundOnLight = Color(0xFF0F172A);
 
+  /// Color of a card for which none was chosen, by its network, so that two
+  /// such cards can be told apart.
+  static Color defaultColorFor(String network, String number) {
+    final name = network.toLowerCase();
+    final digits = number.replaceAll(RegExp(r'\D'), '');
+    bool isIt(String label, String pattern) =>
+        name.contains(label) ||
+        ((name.isEmpty || name == 'auto') &&
+            RegExp('^(?:$pattern)').hasMatch(digits));
+    if (isIt('amex', '3[47]') || name.contains('american')) {
+      return const Color(0xFF0B5C6B);
+    }
+    if (isIt('visa', '4')) {
+      return const Color(0xFF2B3596);
+    }
+    if (isIt('master', '5[1-5]|2[2-7]')) {
+      return const Color(0xFF7A2E1D);
+    }
+    if (isIt('discover', '6')) {
+      return const Color(0xFF7A4A08);
+    }
+    return const Color(0xFF1E293B);
+  }
+
   /// Safely parses hex color strings (supports #, 0x, 6-digit RRGGBB, and 8-digit AARRGGBB),
   /// preventing 100% transparent or failed color rendering.
   static Color parseCardColor(

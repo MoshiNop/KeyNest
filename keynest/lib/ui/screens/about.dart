@@ -229,11 +229,13 @@ class _AboutScreenState extends State<AboutScreen> {
       padding: const EdgeInsets.symmetric(vertical: 16),
       child: Column(
         children: [
-          Image.asset(
-            'assets/images/logo_icon.png',
+          KeyNestEntrance(
+            child: Image.asset(
+              'assets/images/logo_icon.png',
             width: 88,
             height: 88,
             filterQuality: FilterQuality.medium,
+            ),
           ),
           const SizedBox(height: 12),
           Text('KeyNest', style: theme.textTheme.headlineSmall),

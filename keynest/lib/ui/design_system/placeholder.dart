@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:keynest/ui/design_system/design_tokens.dart';
+import 'package:keynest/ui/design_system/motion.dart';
 import 'package:keynest/ui/design_system/shapes.dart';
 
 /// Centered icon, title and one line of help for screens with nothing to show.
@@ -31,7 +32,9 @@ class KeyNestPlaceholder extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              KeyNestShapeIcon(icon: icon, hue: hue, size: 88),
+              KeyNestEntrance(
+                child: KeyNestShapeIcon(icon: icon, hue: hue, size: 88),
+              ),
               const SizedBox(height: 20),
               Text(
                 title,

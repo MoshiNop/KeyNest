@@ -317,18 +317,18 @@ class _DesktopKeyFileSelectionContentState
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
               margin: const EdgeInsets.only(bottom: 12),
               decoration: BoxDecoration(
-                color: Colors.red.withValues(alpha: 0.12),
+                color: Theme.of(context).colorScheme.error.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                border: Border.all(color: Colors.red.withValues(alpha: 0.3)),
+                border: Border.all(color: Theme.of(context).colorScheme.error.withValues(alpha: 0.3)),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.error_outline_rounded, size: 16, color: Colors.redAccent),
+                  Icon(Icons.error_outline_rounded, size: 16, color: Theme.of(context).colorScheme.error),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       _errorMessage!,
-                      style: const TextStyle(fontSize: 12, color: Colors.redAccent),
+                      style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.error),
                     ),
                   ),
                 ],
@@ -414,7 +414,7 @@ class _DesktopKeyFileSelectionContentState
                   Icon(
                     Icons.folder_open_rounded,
                     size: 28,
-                    color: isDark ? Colors.white38 : Colors.black38,
+                    color: Theme.of(context).colorScheme.outline,
                   ),
                   const SizedBox(height: 6),
                   Text(
@@ -605,7 +605,7 @@ class _DesktopKeyFileCreationContent extends StatelessWidget {
                                 ? (isDark
                                     ? KeyNestPalette.primaryDark
                                     : KeyNestPalette.primary)
-                                : (isDark ? Colors.white12 : Colors.grey.shade300),
+                                : Theme.of(context).colorScheme.outlineVariant,
                             width: controller.option ==
                                     KeyNestKeyFileOption.generate
                                 ? 1.5
@@ -626,7 +626,7 @@ class _DesktopKeyFileCreationContent extends StatelessWidget {
                                   ? (isDark
                                       ? KeyNestPalette.primaryDark
                                       : KeyNestPalette.primary)
-                                  : Colors.grey,
+                                  : Theme.of(context).colorScheme.onSurfaceVariant,
                             ),
                             const SizedBox(width: 6),
                             const Expanded(
@@ -672,7 +672,7 @@ class _DesktopKeyFileCreationContent extends StatelessWidget {
                                 ? (isDark
                                     ? KeyNestPalette.primaryDark
                                     : KeyNestPalette.primary)
-                                : (isDark ? Colors.white12 : Colors.grey.shade300),
+                                : Theme.of(context).colorScheme.outlineVariant,
                             width: controller.option ==
                                     KeyNestKeyFileOption.existing
                                 ? 1.5
@@ -692,7 +692,7 @@ class _DesktopKeyFileCreationContent extends StatelessWidget {
                                   ? (isDark
                                       ? KeyNestPalette.primaryDark
                                       : KeyNestPalette.primary)
-                                  : Colors.grey,
+                                  : Theme.of(context).colorScheme.onSurfaceVariant,
                             ),
                             const SizedBox(width: 6),
                             const Expanded(

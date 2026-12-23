@@ -170,9 +170,9 @@ class _AddTwoFactorScreenState extends State<AddTwoFactorScreen> {
           );
         } else {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
+            SnackBar(
               content: Text('Scanned code is not a supported TOTP format'),
-              backgroundColor: Colors.redAccent,
+              backgroundColor: Theme.of(context).colorScheme.error,
             ),
           );
         }
@@ -200,9 +200,9 @@ class _AddTwoFactorScreenState extends State<AddTwoFactorScreen> {
       );
     } else if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text('Clipboard does not contain valid TOTP data'),
-          backgroundColor: Colors.redAccent,
+          backgroundColor: Theme.of(context).colorScheme.error,
         ),
       );
     }
@@ -235,9 +235,9 @@ class _AddTwoFactorScreenState extends State<AddTwoFactorScreen> {
     if (_selectedFile == null ||
         !kdbxBloc.openedFilesKdbx.contains(_selectedFile)) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text('Please select a valid open destination vault'),
-          backgroundColor: Colors.redAccent,
+          backgroundColor: Theme.of(context).colorScheme.error,
         ),
       );
       return;
@@ -249,9 +249,9 @@ class _AddTwoFactorScreenState extends State<AddTwoFactorScreen> {
     final cleanSecret = TotpQrData.cleanSecret(_secretController.text);
     if (cleanSecret.isEmpty || !TotpQrData.isValidBase32(cleanSecret)) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text('Secret key must be a valid Base32 string (A-Z, 2-7)'),
-          backgroundColor: Colors.redAccent,
+          backgroundColor: Theme.of(context).colorScheme.error,
         ),
       );
       return;
@@ -317,7 +317,7 @@ class _AddTwoFactorScreenState extends State<AddTwoFactorScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Failed to save 2FA entry: $e'),
-            backgroundColor: Colors.redAccent,
+            backgroundColor: Theme.of(context).colorScheme.error,
           ),
         );
       }

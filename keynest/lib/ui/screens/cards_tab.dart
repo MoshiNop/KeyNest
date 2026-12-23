@@ -127,9 +127,6 @@ class _CardsTabState extends State<CardsTab> with WidgetsBindingObserver {
     }
   }
 
-  static Color _parseCardColor(String? rawColorHex) =>
-      KeyNestPaymentCardView.parseCardColor(rawColorHex);
-
   @override
   Widget build(BuildContext context) {
     final kdbxBloc = context.watch<KdbxBloc>();
@@ -414,7 +411,13 @@ class _CardsTabState extends State<CardsTab> with WidgetsBindingObserver {
                           final colorHex = entry
                               .getString(KdbxKey('CardColorHex'))
                               ?.getText();
-                          final color = _parseCardColor(colorHex);
+                          final color = KeyNestPaymentCardView.parseCardColor(
+                            colorHex,
+                            KeyNestPaymentCardView.defaultColorFor(
+                              network,
+                              number,
+                            ),
+                          );
                           final title = entry.label?.trim() ?? '';
                           final showCustomTitle =
                               title.isNotEmpty &&

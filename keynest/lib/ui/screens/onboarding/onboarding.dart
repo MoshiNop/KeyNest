@@ -111,11 +111,13 @@ class _Intro extends StatelessWidget {
           ? CrossAxisAlignment.center
           : CrossAxisAlignment.start,
       children: [
-        Image.asset(
-          'assets/images/logo_icon.png',
+        KeyNestEntrance(
+          child: Image.asset(
+            'assets/images/logo_icon.png',
           width: 88,
           height: 88,
           filterQuality: FilterQuality.medium,
+          ),
         ),
         const SizedBox(height: 20),
         Text(

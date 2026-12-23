@@ -1395,7 +1395,7 @@ class _KeyNestCloudVaultBrowserScreenState
                               Icon(
                                 Icons.folder_open_rounded,
                                 size: 48,
-                                color: isDark ? Colors.white38 : Colors.black26,
+                                color: Theme.of(context).colorScheme.outline,
                               ),
                               const SizedBox(height: 12),
                               const Text(
@@ -1406,9 +1406,9 @@ class _KeyNestCloudVaultBrowserScreenState
                               Text(
                                 'Create or upload vaults into the "KeyNest" folder in ${widget.provider.displayName}.',
                                 textAlign: TextAlign.center,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 12,
-                                  color: Colors.grey,
+                                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                                 ),
                               ),
                             ],
@@ -1443,9 +1443,7 @@ class _KeyNestCloudVaultBrowserScreenState
                                 border: Border.all(
                                   color: isChecked
                                       ? brandColor.withValues(alpha: 0.4)
-                                      : (isDark
-                                            ? Colors.white12
-                                            : Colors.black12),
+                                      : Theme.of(context).colorScheme.outlineVariant,
                                 ),
                               ),
                               child: Row(

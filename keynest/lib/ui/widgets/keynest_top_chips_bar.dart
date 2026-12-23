@@ -221,7 +221,7 @@ class KeyNestTopChipsBar extends StatelessWidget {
                       ? (isDark
                             ? KeyNestPalette.primaryDark
                             : KeyNestPalette.primary)
-                      : (isDark ? Colors.white70 : Colors.black87),
+                      : Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
                 title: Text(
                   vaultName,

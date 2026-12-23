@@ -800,26 +800,26 @@ class _KeyNestAutofillSaveDialogState extends State<KeyNestAutofillSaveDialog> {
                   width: double.infinity,
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: Colors.red.withValues(alpha: 0.12),
+                    color: Theme.of(context).colorScheme.error.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                     border: Border.all(
-                      color: Colors.red.withValues(alpha: 0.4),
+                      color: Theme.of(context).colorScheme.error.withValues(alpha: 0.4),
                     ),
                   ),
                   child: Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.error_outline_rounded,
                         size: 18,
-                        color: Colors.redAccent,
+                        color: Theme.of(context).colorScheme.error,
                       ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           _saveError!,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12.5,
-                            color: Colors.redAccent,
+                            color: Theme.of(context).colorScheme.error,
                             fontWeight: FontWeight.w500,
                           ),
                         ),

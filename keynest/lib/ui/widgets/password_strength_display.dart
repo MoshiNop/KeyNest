@@ -25,7 +25,7 @@ class PasswordStrengthDisplay extends StatelessWidget {
       _ => KeyNestTokens.successColorFor(isDark),
     };
     final text = [
-      if (score != null) loc.passwordScore(score),
+      if (score != null) loc.passwordScore(score.toInt()),
       ?feedback,
     ].join(' • ');
 

@@ -876,10 +876,10 @@ class _MasterPasswordChangeScreenState
                       ] else ...[
                         Row(
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.key_off_outlined,
                               size: 20,
-                              color: Colors.grey,
+                              color: Theme.of(context).colorScheme.onSurfaceVariant,
                             ),
                             const SizedBox(width: 10),
                             const Expanded(
@@ -1025,9 +1025,9 @@ class _MasterPasswordChangeScreenState
                   ),
                   Text(
                     sourceDisplay,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
-                      color: Colors.grey,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -1118,9 +1118,9 @@ class _MasterPasswordChangeScreenState
                         ),
                         Text(
                           sourceDisplay,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 11,
-                            color: Colors.grey,
+                            color: Theme.of(context).colorScheme.onSurfaceVariant,
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,

@@ -395,11 +395,13 @@ class _SelectFileWidgetState extends State<SelectFileWidget>
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Center(
-                        child: Image.asset(
-                          'assets/images/logo_icon.png',
+                        child: KeyNestEntrance(
+                          child: Image.asset(
+                            'assets/images/logo_icon.png',
                           width: 88,
                           height: 88,
                           filterQuality: FilterQuality.medium,
+                          ),
                         ),
                       ),
                       const SizedBox(height: 14),
@@ -1346,11 +1348,13 @@ class _CredentialsScreenState extends State<CredentialsScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
                   Center(
-                    child: Image.asset(
-                      'assets/images/logo_icon.png',
+                    child: KeyNestEntrance(
+                      child: Image.asset(
+                        'assets/images/logo_icon.png',
                       width: 72,
                       height: 72,
                       filterQuality: FilterQuality.medium,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 12),

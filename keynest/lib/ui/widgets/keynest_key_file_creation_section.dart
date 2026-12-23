@@ -400,7 +400,7 @@ class KeyNestKeyFileCreationSection extends StatelessWidget {
                         : Colors.black.withValues(alpha: 0.03),
                     borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                     border: Border.all(
-                      color: isDark ? Colors.white12 : Colors.grey.shade300,
+                      color: Theme.of(context).colorScheme.outlineVariant,
                     ),
                   ),
                   child: Row(
@@ -522,7 +522,7 @@ class KeyNestKeyFileCreationSection extends StatelessWidget {
                     controller.keyFilePath!,
                     style: TextStyle(
                       fontSize: 9,
-                      color: isDark ? Colors.white54 : Colors.black45,
+                      color: Theme.of(context).colorScheme.outline,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -703,9 +703,7 @@ class KeyNestKeyFileCreationSection extends StatelessWidget {
                               ? (isDark
                                     ? KeyNestPalette.primaryDark
                                     : KeyNestTokens.primary)
-                              : (isDark
-                                    ? Colors.white12
-                                    : Colors.grey.shade300),
+                              : Theme.of(context).colorScheme.outlineVariant,
                         ),
                       ),
                       child: Row(
@@ -721,7 +719,7 @@ class KeyNestKeyFileCreationSection extends StatelessWidget {
                                 ? (isDark
                                       ? KeyNestPalette.primaryDark
                                       : KeyNestTokens.primary)
-                                : Colors.grey,
+                                : Theme.of(context).colorScheme.onSurfaceVariant,
                           ),
                           const SizedBox(width: 6),
                           const Expanded(
@@ -765,9 +763,7 @@ class KeyNestKeyFileCreationSection extends StatelessWidget {
                               ? (isDark
                                     ? KeyNestPalette.primaryDark
                                     : KeyNestTokens.primary)
-                              : (isDark
-                                    ? Colors.white12
-                                    : Colors.grey.shade300),
+                              : Theme.of(context).colorScheme.outlineVariant,
                         ),
                       ),
                       child: Row(
@@ -783,7 +779,7 @@ class KeyNestKeyFileCreationSection extends StatelessWidget {
                                 ? (isDark
                                       ? KeyNestPalette.primaryDark
                                       : KeyNestTokens.primary)
-                                : Colors.grey,
+                                : Theme.of(context).colorScheme.onSurfaceVariant,
                           ),
                           const SizedBox(width: 6),
                           const Expanded(
@@ -965,7 +961,7 @@ class KeyNestKeyFileCreationSection extends StatelessWidget {
                     controller.keyFilePath!,
                     style: TextStyle(
                       fontSize: 9,
-                      color: isDark ? Colors.white54 : Colors.black45,
+                      color: Theme.of(context).colorScheme.outline,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,

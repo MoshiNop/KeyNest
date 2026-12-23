@@ -94,7 +94,7 @@ class _KeyNestPasswordHistorySheetState
                 width: 44,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: Colors.grey.withValues(alpha: 0.3),
+                  color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.3),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -158,7 +158,7 @@ class _KeyNestPasswordHistorySheetState
                               Icon(
                                 Icons.history_toggle_off_rounded,
                                 size: 56,
-                                color: Colors.grey.withValues(alpha: 0.5),
+                                color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.5),
                               ),
                               const SizedBox(height: 16),
                               Text(
@@ -172,7 +172,7 @@ class _KeyNestPasswordHistorySheetState
                                 'Previous versions are kept whenever this item is changed.',
                                 textAlign: TextAlign.center,
                                 style: theme.textTheme.bodySmall?.copyWith(
-                                  color: Colors.grey,
+                                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                                   height: 1.4,
                                 ),
                               ),
@@ -217,17 +217,17 @@ class _KeyNestPasswordHistorySheetState
                                     children: [
                                       Row(
                                         children: [
-                                          const Icon(
+                                          Icon(
                                             Icons.access_time_rounded,
                                             size: 14,
-                                            color: Colors.grey,
+                                            color: Theme.of(context).colorScheme.onSurfaceVariant,
                                           ),
                                           const SizedBox(width: 6),
                                           Text(
                                             dateStr,
-                                            style: const TextStyle(
+                                            style: TextStyle(
                                               fontSize: 12,
-                                              color: Colors.grey,
+                                              color: Theme.of(context).colorScheme.onSurfaceVariant,
                                               fontWeight: FontWeight.w500,
                                             ),
                                           ),
@@ -456,7 +456,7 @@ class _KeyNestPasswordHistorySheetState
             ..showSnackBar(
               SnackBar(
                 content: Text('Failed to restore ${_noun.toLowerCase()}: $e'),
-                backgroundColor: Colors.redAccent,
+                backgroundColor: Theme.of(context).colorScheme.error,
               ),
             );
         }

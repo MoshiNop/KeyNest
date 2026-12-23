@@ -602,7 +602,7 @@ class KeyNestCustomFieldSheet extends StatelessWidget {
                               style: TextStyle(
                                 color: valueController.text.isNotEmpty
                                     ? (isDark ? Colors.white : Colors.black87)
-                                    : Colors.grey,
+                                    : Theme.of(context).colorScheme.onSurfaceVariant,
                               ),
                             ),
                           ),

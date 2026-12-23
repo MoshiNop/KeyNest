@@ -1334,7 +1334,7 @@ class _PasswordListContentState extends State<PasswordListContent>
                           ? (isDark
                                 ? KeyNestPalette.primaryDark
                                 : KeyNestPalette.primary)
-                          : (isDark ? Colors.white70 : Colors.black87),
+                          : Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                     title: Text(
                       vaultName,
@@ -1469,7 +1469,7 @@ class _PasswordListContentState extends State<PasswordListContent>
                       child: Icon(
                         Icons.chevron_right_rounded,
                         size: 12,
-                        color: isDark ? Colors.white38 : Colors.black38,
+                        color: Theme.of(context).colorScheme.outline,
                       ),
                     ),
                     InkWell(

@@ -374,9 +374,9 @@ class _PreferencesBodyState extends State<PreferencesBody>
                             loc.browserAutofillThirdPartyModeSubtitle(
                               browser.label,
                             ),
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
-                              color: Colors.grey,
+                              color: Theme.of(context).colorScheme.onSurfaceVariant,
                             ),
                           ),
                         ],
@@ -1031,7 +1031,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
                       width: 44,
                       height: 4,
                       decoration: BoxDecoration(
-                        color: Colors.grey.withValues(alpha: 0.3),
+                        color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.3),
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),
@@ -1323,7 +1323,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
                       width: 44,
                       height: 4,
                       decoration: BoxDecoration(
-                        color: Colors.grey.withValues(alpha: 0.3),
+                        color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.3),
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),
@@ -1727,7 +1727,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
           ..showSnackBar(
             SnackBar(
               content: Text('Sync failed: $e'),
-              backgroundColor: Colors.redAccent,
+              backgroundColor: Theme.of(context).colorScheme.error,
             ),
           );
       }
@@ -2001,7 +2001,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
           ..showSnackBar(
             SnackBar(
               content: Text('Sync failed: $e'),
-              backgroundColor: Colors.redAccent,
+              backgroundColor: Theme.of(context).colorScheme.error,
             ),
           );
       }
