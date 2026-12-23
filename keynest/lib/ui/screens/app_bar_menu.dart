@@ -102,27 +102,27 @@ class AppBarMenu {
             analytics.events.trackActionPressed(action: 'themeSelection');
             await _showThemeSelectionDialog(context);
           },
-          child: const _MenuTile(
-            leading: Icon(KeyNestSymbols.palette),
-            title: Text('Theme Selection'),
+          child: _menuTile(
+            leading: const Icon(KeyNestSymbols.palette),
+            title: const Text('Theme Selection'),
           ),
         ),
         PopupMenuItem(
           value: () {
             KeyNestSupportService.sendLogs(context);
           },
-          child: const _MenuTile(
-            leading: Icon(KeyNestSymbols.description),
-            title: Text('Send Logs'),
+          child: _menuTile(
+            leading: const Icon(KeyNestSymbols.description),
+            title: const Text('Send Logs'),
           ),
         ),
         PopupMenuItem(
           value: () {
             KeyNestSupportService.openAbout(context);
           },
-          child: const _MenuTile(
-            leading: ImageIcon(AssetImage('assets/images/logo_mark.png')),
-            title: Text('About'),
+          child: _menuTile(
+            leading: const ImageIcon(AssetImage('assets/images/logo_mark.png')),
+            title: const Text('About'),
           ),
         ),
       ];
@@ -135,7 +135,7 @@ class AppBarMenu {
             PasswordGeneratorScreen.route(finishButton: FinishButtonStyle.save),
           );
         },
-        child: _MenuTile(
+        child: _menuTile(
           key: const ValueKey('openPasswordGenerator'),
           leading: const Icon(KeyNestSymbols.password),
           title: Text(loc.menuItemGeneratePassword),
@@ -146,7 +146,7 @@ class AppBarMenu {
           analytics.events.trackActionPressed(action: 'preferences');
           Navigator.of(context).push(PreferencesScreen.route());
         },
-        child: _MenuTile(
+        child: _menuTile(
           leading: const Icon(KeyNestSymbols.settings),
           title: Text(loc.menuItemPreferences),
         ),
@@ -156,9 +156,9 @@ class AppBarMenu {
           analytics.events.trackActionPressed(action: 'importExport');
           Navigator.of(context).push(KeyNestImportExportScreen.route());
         },
-        child: const _MenuTile(
-          leading: Icon(KeyNestSymbols.swapVert),
-          title: Text('Import & Export'),
+        child: _menuTile(
+          leading: const Icon(KeyNestSymbols.swapVert),
+          title: const Text('Import & Export'),
         ),
       ),
       PopupMenuItem(
@@ -166,9 +166,9 @@ class AppBarMenu {
           analytics.events.trackActionPressed(action: 'vaultHealth');
           Navigator.of(context).push(KeyNestVaultHealthScreen.route());
         },
-        child: const _MenuTile(
-          leading: Icon(KeyNestSymbols.healthAndSafety),
-          title: Text('Vault Health'),
+        child: _menuTile(
+          leading: const Icon(KeyNestSymbols.healthAndSafety),
+          title: const Text('Vault Health'),
         ),
       ),
       PopupMenuItem(
@@ -176,9 +176,9 @@ class AppBarMenu {
           analytics.events.trackActionPressed(action: 'findDuplicates');
           Navigator.of(context).push(KeyNestDuplicatesScreen.route());
         },
-        child: const _MenuTile(
-          leading: Icon(KeyNestSymbols.copyAll),
-          title: Text('Find Duplicates'),
+        child: _menuTile(
+          leading: const Icon(KeyNestSymbols.copyAll),
+          title: const Text('Find Duplicates'),
         ),
       ),
       if (openedFiles.isNotEmpty)
@@ -187,9 +187,9 @@ class AppBarMenu {
             final kdbxBloc = context.read<KdbxBloc>();
             await keyNestSyncOpenVaults(context, kdbxBloc);
           },
-          child: const _MenuTile(
-            leading: Icon(KeyNestSymbols.sync),
-            title: Text('Sync Open Vaults'),
+          child: _menuTile(
+            leading: const Icon(KeyNestSymbols.sync),
+            title: const Text('Sync Open Vaults'),
           ),
         ),
       ...?(openedFiles.isNotEmpty != true
@@ -206,7 +206,7 @@ class AppBarMenu {
                       rootNavigator: true,
                     ).push(ManageFileScreen.route(file.fileSource));
                   },
-                  child: _MenuTile(
+                  child: _menuTile(
                     leading: file.fileSource.displayIcon.iconData.widget(
                       color: file.openedFile.color,
                     ),
@@ -230,7 +230,7 @@ class AppBarMenu {
               rootNavigator: true,
             ).push(SelectFileScreen.route());
           },
-          child: _MenuTile(
+          child: _menuTile(
             key: const ValueKey('openAnotherFile'),
             leading: const Icon(KeyNestSymbols.createNewFolder),
             title: Text(loc.menuItemOpenAnotherFile),
@@ -243,7 +243,7 @@ class AppBarMenu {
         value: () {
           KeyNestSupportService.sendLogs(context);
         },
-        child: _MenuTile(
+        child: _menuTile(
           leading: const Icon(KeyNestSymbols.description),
           title: Text(loc.menuItemSupport),
           subtitle: const Text('Share diagnostic logs'),
@@ -265,7 +265,7 @@ class AppBarMenu {
           _logger.finer('opening url (${url.length}): $url');
           await DialogUtils.openUrl(url);
         },
-        child: _MenuTile(
+        child: _menuTile(
           leading: const Icon(KeyNestSymbols.support),
           title: Text(loc.menuItemForum),
           subtitle: Text(loc.menuItemForumSubtitle),
@@ -275,7 +275,7 @@ class AppBarMenu {
         value: () {
           KeyNestSupportService.openUserGuide(context);
         },
-        child: _MenuTile(
+        child: _menuTile(
           leading: const Icon(KeyNestSymbols.help),
           title: Text(loc.menuItemHelp),
           subtitle: Text(loc.menuItemHelpSubtitle),
@@ -285,7 +285,7 @@ class AppBarMenu {
         value: () {
           KeyNestSupportService.openAbout(context);
         },
-        child: _MenuTile(
+        child: _menuTile(
           leading: const ImageIcon(AssetImage('assets/images/logo_mark.png')),
           title: Text(loc.menuItemAbout),
         ),
@@ -318,28 +318,20 @@ class AppBarMenu {
 }
 
 /// Menu entries bring their own inset, so the tile inside needs hardly any.
-class _MenuTile extends StatelessWidget {
-  const _MenuTile({
-    super.key,
-    required this.leading,
-    required this.title,
-    this.subtitle,
-  });
-
-  final Widget leading;
-  final Widget title;
-  final Widget? subtitle;
-
-  @override
-  Widget build(BuildContext context) => ListTile(
-    contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-    horizontalTitleGap: 12,
-    minLeadingWidth: 24,
-    leading: IconTheme.merge(
-      data: const IconThemeData(size: 20),
-      child: leading,
-    ),
-    title: title,
-    subtitle: subtitle,
-  );
-}
+ListTile _menuTile({
+  Key? key,
+  required Widget leading,
+  required Widget title,
+  Widget? subtitle,
+}) => ListTile(
+  key: key,
+  contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+  horizontalTitleGap: 12,
+  minLeadingWidth: 24,
+  leading: IconTheme.merge(
+    data: const IconThemeData(size: 20),
+    child: leading,
+  ),
+  title: title,
+  subtitle: subtitle,
+);

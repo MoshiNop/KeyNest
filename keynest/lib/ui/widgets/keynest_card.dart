@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:keynest/theme.dart';
 import 'package:keynest/ui/design_system/animations.dart';
 import 'package:keynest/ui/design_system/design_tokens.dart';
 
@@ -15,7 +14,6 @@ class KeyNestCard extends StatelessWidget {
     this.backgroundColor,
     this.onTap,
     this.onLongPress,
-    this.accentColor,
     this.isSelected = false,
   });
 
@@ -27,63 +25,27 @@ class KeyNestCard extends StatelessWidget {
   final Color? backgroundColor;
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
-  final Color? accentColor;
   final bool isSelected;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final r = borderRadius ?? BorderRadius.circular(KeyNestShapes.radiusCard);
+    final r = borderRadius ?? BorderRadius.circular(KeyNestTokens.radiusCard);
 
-    final bg =
-        backgroundColor ??
-        (isDark
-            ? (accentColor != null
-                  ? Color.alphaBlend(
-                      accentColor!.withValues(alpha: 0.12),
-                      KeyNestTokens.darkSurface,
-                    )
-                  : KeyNestTokens.darkSurface)
-            : (accentColor != null
-                  ? Color.alphaBlend(
-                      accentColor!.withValues(alpha: 0.08),
-                      KeyNestTokens.lightSurface,
-                    )
-                  : KeyNestTokens.lightSurface));
-
-    final selectedBorderColor = isDark
-        ? KeyNestPalette.primaryDark
-        : KeyNestPalette.primary;
-
+    final primary = theme.colorScheme.primary;
+    final base = backgroundColor ?? KeyNestTokens.segment(isDark);
     final effectiveBg = isSelected
-        ? (isDark
-            ? Color.alphaBlend(
-                selectedBorderColor.withValues(alpha: 0.12),
-                bg,
-              )
-            : Color.alphaBlend(
-                selectedBorderColor.withValues(alpha: 0.08),
-                bg,
-              ))
-        : bg;
-
-    final effectiveBorderColor =
-        accentColor?.withValues(alpha: KeyNestTokens.tintedBorderAlpha) ??
-        Colors.transparent;
-
-    final effectiveBorder = border ??
+        ? Color.alphaBlend(
+            primary.withValues(alpha: isDark ? 0.12 : 0.08),
+            base,
+          )
+        : base;
+    final effectiveBorder =
+        border ??
         (isSelected
-            ? Border.all(
-                color: selectedBorderColor,
-                width: KeyNestTokens.borderWidth,
-              )
-            : (accentColor == null
-                  ? null
-                  : Border.all(
-                      color: effectiveBorderColor,
-                      width: KeyNestTokens.borderWidth,
-                    )));
+            ? Border.all(color: primary, width: KeyNestTokens.borderWidth)
+            : null);
 
     Widget content = Container(
       margin: margin,

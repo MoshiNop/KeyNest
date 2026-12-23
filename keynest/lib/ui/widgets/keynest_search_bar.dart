@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/ui/widgets/keynest_chips.dart';
@@ -27,6 +29,17 @@ class KeyNestSearchBar extends StatelessWidget {
   final VoidCallback? onViewModeToggle;
   final bool isGridView;
   final EdgeInsetsGeometry padding;
+
+  /// Space above and below the text of a field with a fixed [height]. Shrinks
+  /// with larger system text, which would otherwise leave the middle.
+  static double insetFor(
+    BuildContext context, {
+    required double height,
+    required double lineHeight,
+  }) => math.max(
+    0,
+    (height - MediaQuery.textScalerOf(context).scale(lineHeight)) / 2,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -77,9 +90,9 @@ class KeyNestSearchBar extends StatelessWidget {
                           },
                         )
                       : null,
-                  contentPadding: const EdgeInsets.symmetric(
+                  contentPadding: EdgeInsets.symmetric(
                     horizontal: 16,
-                    vertical: 12,
+                    vertical: insetFor(context, height: 48, lineHeight: 20),
                   ),
                   border: border(Colors.transparent),
                   enabledBorder: border(Colors.transparent),

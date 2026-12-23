@@ -24,6 +24,7 @@ import 'package:keynest/ui/widgets/keynest_category_picker.dart';
 import 'package:keynest/ui/widgets/keynest_desktop_nav_rail.dart';
 import 'package:keynest/ui/widgets/keynest_lock.dart';
 import 'package:keynest/ui/widgets/keynest_nav_bar.dart';
+import 'package:keynest/ui/widgets/keynest_search_bar.dart';
 import 'package:keynest/ui/widgets/keynest_top_chips_bar.dart';
 import 'package:keynest/ui/widgets/utils/back_button_navigator_delegate.dart';
 import 'package:keynest/utils/entry_totp_helper.dart';
@@ -1443,7 +1444,13 @@ class _DesktopSearchField extends StatelessWidget {
             isDense: true,
             visualDensity: VisualDensity.standard,
             constraints: const BoxConstraints.tightFor(height: 44),
-            contentPadding: const EdgeInsets.symmetric(vertical: 13),
+            contentPadding: EdgeInsets.symmetric(
+              vertical: KeyNestSearchBar.insetFor(
+                context,
+                height: 44,
+                lineHeight: 17,
+              ),
+            ),
             fillColor: isDark
                 ? KeyNestTokens.darkSurface
                 : KeyNestTokens.lightSurface,
