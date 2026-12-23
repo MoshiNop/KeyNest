@@ -8,6 +8,7 @@ import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/ui/screens/card_details.dart';
 import 'package:keynest/ui/screens/entry_details.dart';
 import 'package:keynest/ui/screens/keynest_duplicates_screen.dart';
+import 'package:keynest/ui/widgets/keynest_settings_tile.dart';
 import 'package:keynest/utils/entry_totp_helper.dart';
 import 'package:keynest/utils/item_type_helper.dart';
 import 'package:keynest/utils/platform.dart';
@@ -406,12 +407,13 @@ class _KeyNestVaultHealthScreenState extends State<KeyNestVaultHealthScreen> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
-      backgroundColor: isDark ? KeyNestPalette.bgDark : KeyNestPalette.bgLight,
       appBar: AppBar(
         title: const Text('Vault Health Overview'),
         actions: [
           IconButton(
-            icon: const Icon(KeyNestSymbols.refresh),
+            icon: _isScanning && _report != null
+                ? const KeyNestLoader(size: 26)
+                : const Icon(KeyNestSymbols.refresh),
             tooltip: 'Rescan Vault',
             onPressed: (_scannedFile != null && !_isScanning)
                 ? () => _startScan(_scannedFile!)
@@ -431,8 +433,10 @@ class _KeyNestVaultHealthScreenState extends State<KeyNestVaultHealthScreen> {
 
   Widget _buildBody(List<KdbxFile> openedFiles, bool isDark) {
     if (openedFiles.isEmpty) {
-      return const Center(
-        child: Text('No vault open.'),
+      return const KeyNestPlaceholder(
+        icon: KeyNestSymbols.healthAndSafety,
+        title: 'No vault open.',
+        message: 'Open a vault to check its passwords, codes and cards.',
       );
     }
 
@@ -441,11 +445,14 @@ class _KeyNestVaultHealthScreenState extends State<KeyNestVaultHealthScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const KeyNestLoader(),
-            const SizedBox(height: 16),
+            const KeyNestLoader(size: 56),
+            const SizedBox(height: 20),
             Text(
               'Analyzing vault security (${(_scanProgress * 100).toInt()}%)...',
-              style: const TextStyle(fontWeight: FontWeight.w500),
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: KeyNestTokens.textSecondaryFor(isDark),
+              ),
             ),
           ],
         ),
@@ -454,11 +461,15 @@ class _KeyNestVaultHealthScreenState extends State<KeyNestVaultHealthScreen> {
 
     final report = _report;
     if (report == null) {
-      return const Center(child: Text('No data available'));
+      return const KeyNestPlaceholder(
+        icon: KeyNestSymbols.healthAndSafety,
+        title: 'No data available',
+        message: 'Use the button at the top to check the vault again.',
+      );
     }
 
     return ListView(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+      padding: EdgeInsets.fromLTRB(keyNestPageInset, 8, keyNestPageInset, 24),
       children: [
         // Vault Selector (if multiple vaults open)
         if (openedFiles.length > 1) ...[
@@ -468,20 +479,22 @@ class _KeyNestVaultHealthScreenState extends State<KeyNestVaultHealthScreen> {
 
         // Health Score Summary Hero Card
         _buildHeroScoreCard(report, isDark),
-        const SizedBox(height: 20),
-
-        if (_isScanning)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: LinearProgressIndicator(
-              value: _scanProgress,
-              backgroundColor: isDark
-                  ? KeyNestPalette.entryBorderDark
-                  : KeyNestPalette.entryBorderLight,
-            ),
-          ),
+        // The bar takes the place of the gap, so nothing moves.
+        SizedBox(
+          height: 24,
+          child: _isScanning
+              ? Center(
+                  child: LinearProgressIndicator(
+                    value: _scanProgress,
+                    minHeight: 4,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                )
+              : null,
+        ),
 
         KeyNestFieldGroup(
+          margin: EdgeInsets.zero,
           children: [
             // Section 1: Weak Passwords
             _buildCategoryCard(
@@ -644,25 +657,16 @@ class _KeyNestVaultHealthScreenState extends State<KeyNestVaultHealthScreen> {
             ),
           ],
         ),
-        const SizedBox(height: 28),
       ],
     );
   }
 
   Widget _buildVaultSelector(List<KdbxFile> openedFiles, bool isDark) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      decoration: BoxDecoration(
-        color: isDark
-            ? KeyNestPalette.surfaceDark
-            : KeyNestPalette.surfaceLight,
-        borderRadius: BorderRadius.circular(KeyNestShapes.radiusChip),
-        border: Border.all(
-          color: isDark
-              ? KeyNestPalette.entryBorderDark
-              : KeyNestPalette.entryBorderLight,
-        ),
-      ),
+    return KeyNestFieldGroup(
+      margin: EdgeInsets.zero,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<KdbxFile>(
           isExpanded: true,
@@ -676,7 +680,7 @@ class _KeyNestVaultHealthScreenState extends State<KeyNestVaultHealthScreen> {
               value: file,
               child: Text(
                 name,
-                style: const TextStyle(fontWeight: FontWeight.w600),
+                style: Theme.of(context).textTheme.titleMedium,
               ),
             );
           }).toList(),
@@ -690,6 +694,8 @@ class _KeyNestVaultHealthScreenState extends State<KeyNestVaultHealthScreen> {
           },
         ),
       ),
+        ),
+      ],
     );
   }
 
@@ -699,7 +705,7 @@ class _KeyNestVaultHealthScreenState extends State<KeyNestVaultHealthScreen> {
 
     final theme = Theme.of(context);
     return KeyNestSurfaceCard(
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.all(20),
       child: Row(
         children: [
           KeyNestWavyRing(
@@ -714,7 +720,7 @@ class _KeyNestVaultHealthScreenState extends State<KeyNestVaultHealthScreen> {
               style: theme.textTheme.headlineSmall,
             ),
           ),
-          const SizedBox(width: 18),
+          const SizedBox(width: 20),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -760,14 +766,15 @@ class _KeyNestVaultHealthScreenState extends State<KeyNestVaultHealthScreen> {
           InkWell(
             onTap: count > 0 ? onToggle : null,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 11, 12, 11),
+              padding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 11,
+              ),
               child: Row(
                 children: [
-                  KeyNestCompactIconTile(
-                    icon: icon,
-                    tint: badgeColor,
-                    containerColor: badgeColor.withValues(alpha: 0.14),
-                  ),
+                  count == 0
+                      ? KeyNestTileIcon(icon: icon, hue: KeyNestHue.neutral)
+                      : KeyNestTileIcon(icon: icon, color: badgeColor),
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(
@@ -775,11 +782,9 @@ class _KeyNestVaultHealthScreenState extends State<KeyNestVaultHealthScreen> {
                       children: [
                         Text(
                           title,
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w500,
-                          ),
+                          style: theme.textTheme.titleMedium,
                         ),
-                        const SizedBox(height: 1),
+                        const SizedBox(height: 2),
                         Text(
                           subtitle,
                           style: theme.textTheme.bodySmall?.copyWith(
@@ -793,7 +798,7 @@ class _KeyNestVaultHealthScreenState extends State<KeyNestVaultHealthScreen> {
                   if (count == 0)
                     Icon(
                       KeyNestSymbols.check,
-                      size: 18,
+                      size: 20,
                       color: KeyNestPalette.successColorFor(isDark),
                     )
                   else ...[
@@ -821,7 +826,7 @@ class _KeyNestVaultHealthScreenState extends State<KeyNestVaultHealthScreen> {
           ),
           if (extraAction != null)
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+              padding: EdgeInsets.fromLTRB(_titleInset - 12, 0, 16, 8),
               child: Align(alignment: Alignment.centerLeft, child: extraAction),
             ),
           if (isExpanded && count > 0) ...[
@@ -831,6 +836,9 @@ class _KeyNestVaultHealthScreenState extends State<KeyNestVaultHealthScreen> {
         ],
     );
   }
+
+  /// Where the titles of the categories start.
+  static double get _titleInset => 16 + KeyNestTileIcon.size + 14;
 
   Widget _buildEntryRow({
     required String title,
@@ -843,7 +851,7 @@ class _KeyNestVaultHealthScreenState extends State<KeyNestVaultHealthScreen> {
       color: Colors.transparent,
       child: ListTile(
         dense: true,
-        contentPadding: const EdgeInsets.only(left: 49, right: 12),
+        contentPadding: EdgeInsets.only(left: _titleInset, right: 16),
         title: Text(
           title,
           style: Theme.of(context).textTheme.bodyLarge,
@@ -852,7 +860,9 @@ class _KeyNestVaultHealthScreenState extends State<KeyNestVaultHealthScreen> {
         ),
         subtitle: Text(
           subtitle,
-          style: Theme.of(context).textTheme.bodySmall,
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
@@ -865,12 +875,8 @@ class _KeyNestVaultHealthScreenState extends State<KeyNestVaultHealthScreen> {
                 context,
               ).textTheme.bodySmall?.copyWith(color: badgeColor),
             ),
-            const SizedBox(width: 4),
-            Icon(
-              KeyNestSymbols.chevronRight,
-              size: 18,
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
+            const SizedBox(width: 6),
+            const KeyNestTileChevron(),
           ],
         ),
         onTap: onTap,

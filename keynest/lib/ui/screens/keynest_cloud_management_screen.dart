@@ -9,9 +9,9 @@ import 'package:keynest/cloud_storage/cloud_storage_provider.dart';
 import 'package:keynest/cloud_storage/dropbox/dropbox_provider.dart';
 import 'package:keynest/cloud_storage/google_drive/google_drive_provider.dart';
 import 'package:keynest/cloud_storage/keynest_cloud_sync_manager.dart';
-import 'package:keynest/theme.dart';
 import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/ui/screens/keynest_cloud_vault_browser_screen.dart';
+import 'package:keynest/ui/widgets/keynest_settings_tile.dart';
 import 'package:keynest/utils/platform.dart';
 import 'package:provider/provider.dart';
 
@@ -84,6 +84,37 @@ class _KeyNestCloudManagementScreenState
     return null;
   }
 
+  Future<void> _disconnect() async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Disconnect Account?'),
+        content: Text(
+          'Are you sure you want to disconnect ${widget.provider.displayName}? '
+          'Your local vaults will remain completely intact.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            style: keyNestDangerButton,
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('Disconnect'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm == true && mounted) {
+      await widget.provider.logout();
+      if (mounted) {
+        Navigator.of(context).pop();
+      }
+    }
+  }
+
   Future<void> _handleSyncSelected() async {
     final kdbxBloc = context.read<KdbxBloc>();
     final openedFiles = kdbxBloc.openedFiles.entries.toList();
@@ -150,7 +181,7 @@ class _KeyNestCloudManagementScreenState
     } else if (widget.provider is DropboxProvider) {
       brandColor = KeyNestTokens.dropbox;
     } else {
-      brandColor = isDark ? KeyNestPalette.primaryDark : KeyNestPalette.primary;
+      brandColor = theme.colorScheme.primary;
     }
 
     final email = _accountEmail;
@@ -181,408 +212,136 @@ class _KeyNestCloudManagementScreenState
         listenable: _syncManager,
         builder: (context, _) {
           return SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.fromLTRB(
+              keyNestPageInset,
+              8,
+              keyNestPageInset,
+              24,
+            ),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // Provider Status Card
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: isDark
-                        ? KeyNestPalette.cardDark
-                        : KeyNestPalette.cardLight,
-                    borderRadius: BorderRadius.circular(
-                      KeyNestTokens.radiusCard,
-                    ),
-                    border: Border.all(
-                      color: Theme.of(context).colorScheme.outlineVariant,
-                    ),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
+                KeyNestFieldGroup(
+                  margin: EdgeInsets.zero,
+                  children: [
+                    KeyNestSettingsTile(
+                      icon: widget.provider.displayIcon.iconData.widget(
+                        color: brandColor,
+                        size: 20,
+                      ),
+                      iconColor: brandColor,
+                      title: widget.provider.displayName,
+                      titleWidget: Wrap(
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 8,
+                        runSpacing: 2,
                         children: [
-                          Container(
-                            width: 44,
-                            height: 44,
-                            decoration: BoxDecoration(
-                              color: brandColor.withValues(alpha: 0.15),
-                              borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                            ),
-                            alignment: Alignment.center,
-                            child: widget.provider.displayIcon.iconData.widget(
-                              color: brandColor,
-                              size: 24,
-                            ),
+                          Text(
+                            widget.provider.displayName,
+                            style: theme.textTheme.titleMedium,
                           ),
-                          const SizedBox(width: 14),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Wrap(
-                                  crossAxisAlignment: WrapCrossAlignment.center,
-                                  spacing: 8,
-                                  runSpacing: 4,
-                                  children: [
-                                    Text(
-                                      widget.provider.displayName,
-                                      style: theme.textTheme.titleMedium
-                                          ?.copyWith(
-                                            fontWeight: FontWeight.bold,
-                                          ),
-                                    ),
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 8,
-                                        vertical: 2,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: (isDark
-                                                ? KeyNestPalette.successDark
-                                                : KeyNestPalette.success)
-                                            .withValues(
-                                              alpha: isDark ? 0.22 : 0.15,
-                                            ),
-                                        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                                      ),
-                                      child: Text(
-                                        'Connected',
-                                        style: TextStyle(
-                                          color: isDark
-                                              ? KeyNestPalette.successDark
-                                              : KeyNestPalette.success,
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 10,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                if (email != null && email.isNotEmpty) ...[
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    displayName != null &&
-                                            displayName.isNotEmpty
-                                        ? '$displayName ($email)'
-                                        : email,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: theme.textTheme.bodySmall?.copyWith(
-                                      color: isDark
-                                          ? KeyNestPalette.textSecondaryDark
-                                          : KeyNestPalette.textSecondaryLight,
-                                    ),
-                                  ),
-                                ],
-                                const SizedBox(height: 4),
-                                Row(
-                                  children: [
-                                    Icon(
-                                      KeyNestSymbols.folder,
-                                      size: 14,
-                                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                                    ),
-                                    const SizedBox(width: 4),
-                                    Text(
-                                      'Folder: KeyNest',
-                                      style: TextStyle(
-                                        fontSize: 11,
-                                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                                        fontWeight: FontWeight.w500,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            ),
+                          const KeyNestStatusLine(
+                            'Connected',
+                            icon: KeyNestSymbols.checkCircleFilled,
+                            tone: KeyNestSemanticTone.success,
                           ),
                         ],
                       ),
-                      const SizedBox(height: 14),
-                      const Divider(height: 1),
-                      const SizedBox(height: 12),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        alignment: WrapAlignment.spaceBetween,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          OutlinedButton.icon(
-                            icon: const Icon(
-                              KeyNestSymbols.cloudDownload,
-                              size: 16,
-                            ),
-                            label: const Text(
-                              'Browse Cloud Vaults',
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            onPressed: () {
-                              Navigator.of(context).push(
-                                KeyNestCloudVaultBrowserScreen.route(
-                                  widget.provider,
-                                ),
-                              );
-                            },
+                      subtitle: [
+                        if (email != null && email.isNotEmpty)
+                          displayName != null && displayName.isNotEmpty
+                              ? '$displayName ($email)'
+                              : email,
+                        'Folder: KeyNest',
+                      ].join('\n'),
+                    ),
+                    KeyNestSettingsTile(
+                      icon: KeyNestSymbols.cloudDownload,
+                      title: 'Browse Cloud Vaults',
+                      onTap: () {
+                        Navigator.of(context).push(
+                          KeyNestCloudVaultBrowserScreen.route(
+                            widget.provider,
                           ),
-                          TextButton.icon(
-                            icon: Icon(
-                              KeyNestSymbols.linkOff,
-                              size: 16,
-                              color: Theme.of(context).colorScheme.error,
-                            ),
-                            label: Text(
-                              'Disconnect',
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                                color: Theme.of(context).colorScheme.error,
-                              ),
-                            ),
-                            style: TextButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 8,
-                              ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                              ),
-                            ),
-                            onPressed: () async {
-                              final confirm = await showDialog<bool>(
-                                context: context,
-                                builder: (ctx) => AlertDialog(
-                                  title: const Text('Disconnect Account?'),
-                                  content: Text(
-                                    'Are you sure you want to disconnect ${widget.provider.displayName}? '
-                                    'Your local vaults will remain completely intact.',
-                                  ),
-                                  actions: [
-                                    TextButton(
-                                      onPressed: () =>
-                                          Navigator.of(ctx).pop(false),
-                                      child: const Text('Cancel'),
-                                    ),
-                                    ElevatedButton(
-                                      style: keyNestDangerButton,
-                                      onPressed: () =>
-                                          Navigator.of(ctx).pop(true),
-                                      child: const Text('Disconnect'),
-                                    ),
-                                  ],
-                                ),
-                              );
-
-                              if (confirm == true && mounted) {
-                                await widget.provider.logout();
-                                if (mounted) {
-                                  Navigator.of(context).pop();
-                                }
-                              }
-                            },
-                          ),
-                        ],
+                        );
+                      },
+                    ),
+                    KeyNestSettingsTile(
+                      icon: KeyNestSymbols.linkOff,
+                      title: 'Disconnect',
+                      isDestructive: true,
+                      trailing: const SizedBox.shrink(),
+                      onTap: _disconnect,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 24),
+                const KeyNestGroupTitle('Per-Vault Synchronization'),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
+                  child: Text(
+                    'Select the vaults you want to synchronize with your ${widget.provider.displayName} account. Unchecked vaults will never be uploaded.',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: KeyNestTokens.textSecondaryFor(isDark),
+                    ),
+                  ),
+                ),
+                if (openedFiles.isEmpty)
+                  const KeyNestFieldGroup(
+                    margin: EdgeInsets.zero,
+                    children: [
+                      Padding(
+                        padding: EdgeInsets.symmetric(vertical: 8),
+                        child: KeyNestPlaceholder(
+                          icon: KeyNestSymbols.lockClock,
+                          title: 'No vaults are currently open.',
+                          message:
+                              'Open or import a vault in KeyNest to configure its cloud synchronization.',
+                        ),
                       ),
                     ],
-                  ),
-                ),
-
-                const SizedBox(height: 20),
-
-                // Per-vault sync section header - responsive adaptive layout prevents overflow
-                LayoutBuilder(
-                  builder: (context, constraints) {
-                    final syncBtn = ElevatedButton.icon(
-                      icon: _isSyncing
-                          ? const SizedBox(
-                              width: 14,
-                              height: 14,
-                              child: KeyNestLoader(),
-                            )
-                          : const Icon(KeyNestSymbols.sync, size: 16),
-                      label: Text(
-                        _isSyncing ? 'Syncing...' : 'Sync Selected Vaults',
-                        style: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
+                  )
+                else
+                  KeyNestFieldGroup(
+                    margin: EdgeInsets.zero,
+                    children: [
+                      for (final MapEntry(key: source, value: openedFile)
+                          in openedFiles)
+                        _buildVaultRow(
+                          context: context,
+                          source: source,
+                          openedFile: openedFile,
+                          isDark: isDark,
                         ),
-                      ),
-                      onPressed: _isSyncing ? null : _handleSyncSelected,
-                    );
-
-                    if (constraints.maxWidth < 460) {
-                      return Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Per-Vault Synchronization',
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            'Select the vaults you want to synchronize with your ${widget.provider.displayName} account. Unchecked vaults will never be uploaded.',
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: isDark
-                                  ? KeyNestPalette.textSecondaryDark
-                                  : KeyNestPalette.textSecondaryLight,
-                            ),
-                          ),
-                          const SizedBox(height: 12),
-                          SizedBox(
-                            width: double.infinity,
-                            child: syncBtn,
-                          ),
-                        ],
-                      );
-                    } else {
-                      return Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Expanded(child: Text(
-                                'Per-Vault Synchronization',
-                                style: theme.textTheme.titleMedium?.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),),
-                              syncBtn,
-                            ],
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            'Select the vaults you want to synchronize with your ${widget.provider.displayName} account. Unchecked vaults will never be uploaded.',
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: isDark
-                                  ? KeyNestPalette.textSecondaryDark
-                                  : KeyNestPalette.textSecondaryLight,
-                            ),
-                          ),
-                        ],
-                      );
-                    }
-                  },
-                ),
-                const SizedBox(height: 14),
-
-                // Summary message banner if present
-                if (_syncSummaryMessage != null) ...[
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color:
-                          _syncSummaryMessage!.contains('fail') ||
-                              _syncSummaryMessage!.contains('error')
-                          ? Theme.of(context).colorScheme.error.withValues(alpha: 0.12)
-                          : (isDark
-                                    ? KeyNestPalette.successDark
-                                    : KeyNestPalette.success)
-                                .withValues(alpha: isDark ? 0.20 : 0.12),
-                      borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                      border: Border.all(
-                        color:
-                            _syncSummaryMessage!.contains('fail') ||
-                                _syncSummaryMessage!.contains('error')
-                            ? Theme.of(context).colorScheme.error.withValues(alpha: 0.3)
-                            : (isDark
-                                    ? KeyNestPalette.successDark
-                                    : KeyNestPalette.success)
-                                .withValues(alpha: isDark ? 0.4 : 0.3),
-                      ),
-                    ),
-                    child: Text(
-                      _syncSummaryMessage!,
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color:
-                            _syncSummaryMessage!.contains('fail') ||
-                                _syncSummaryMessage!.contains('error')
-                            ? Theme.of(context).colorScheme.error
-                            : (isDark
-                                  ? KeyNestPalette.successDark
-                                  : KeyNestPalette.success),
-                      ),
-                    ),
+                    ],
                   ),
-                  const SizedBox(height: 14),
+                if (_syncSummaryMessage case final message?) ...[
+                  const SizedBox(height: 12),
+                  if (message.contains('fail') || message.contains('error'))
+                    KeyNestNotice(
+                      message: message,
+                      icon: KeyNestSymbols.error,
+                      tone: KeyNestSemanticTone.error,
+                    )
+                  else if (message.startsWith('No vaults'))
+                    KeyNestNotice(message: message)
+                  else
+                    KeyNestNotice(
+                      message: message,
+                      icon: KeyNestSymbols.checkCircleFilled,
+                      tone: KeyNestSemanticTone.success,
+                    ),
                 ],
-
-                // Vault checklist
-                if (openedFiles.isEmpty) ...[
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(24),
-                    decoration: BoxDecoration(
-                      color: isDark
-                          ? KeyNestPalette.surfaceDark
-                          : KeyNestPalette.surfaceLight,
-                      borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                    ),
-                    child: Column(
-                      children: [
-                        Icon(
-                          KeyNestSymbols.lockClock,
-                          size: 40,
-                          color: Theme.of(context).colorScheme.outline,
-                        ),
-                        const SizedBox(height: 10),
-                        const Text(
-                          'No vaults are currently open.',
-                          style: TextStyle(fontWeight: FontWeight.bold),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          'Open or import a vault in KeyNest to configure its cloud synchronization.',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
-                        ),
-                      ],
-                    ),
+                const SizedBox(height: 16),
+                FilledButton.icon(
+                  icon: _isSyncing
+                      ? const KeyNestLoader(size: 22)
+                      : const Icon(KeyNestSymbols.sync, size: 18),
+                  label: Text(
+                    _isSyncing ? 'Syncing...' : 'Sync Selected Vaults',
                   ),
-                ] else ...[
-                  ListView.separated(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemCount: openedFiles.length,
-                    separatorBuilder: (_, i) => const SizedBox(height: 8),
-                    itemBuilder: (context, index) {
-                      final entry = openedFiles[index];
-                      final source = entry.key;
-                      final isNativeCloud =
-                          source is FileSourceCloudStorage &&
-                          source.provider.id == widget.provider.id;
-                      final isSelected = _syncManager.isVaultSyncEnabled(
-                        widget.provider.id,
-                        source.uuid,
-                        isNativeCloudVault: isNativeCloud,
-                      );
-                      final syncInfo = _syncManager.getVaultSyncInfo(
-                        widget.provider.id,
-                        source.uuid,
-                      );
-
-                      return _buildVaultRow(
-                        context: context,
-                        source: source,
-                        openedFile: entry.value,
-                        isSelected: isSelected,
-                        syncInfo: syncInfo,
-                        brandColor: brandColor,
-                        isDark: isDark,
-                      );
-                    },
-                  ),
-                ],
+                  onPressed: _isSyncing ? null : _handleSyncSelected,
+                ),
               ],
             ),
           );
@@ -595,125 +354,52 @@ class _KeyNestCloudManagementScreenState
     required BuildContext context,
     required FileSource source,
     required KdbxOpenedFile openedFile,
-    required bool isSelected,
-    required VaultSyncInfo syncInfo,
-    required Color brandColor,
     required bool isDark,
   }) {
     final theme = Theme.of(context);
     final isNativeCloud =
         source is FileSourceCloudStorage &&
         source.provider.id == widget.provider.id;
+    final isSelected = _syncManager.isVaultSyncEnabled(
+      widget.provider.id,
+      source.uuid,
+      isNativeCloudVault: isNativeCloud,
+    );
+    final syncInfo = _syncManager.getVaultSyncInfo(
+      widget.provider.id,
+      source.uuid,
+    );
+    final isSyncing = syncInfo.status == KeyNestSyncStatus.syncing;
 
-    Widget statusBadge;
-    switch (syncInfo.status) {
-      case KeyNestSyncStatus.syncing:
-        statusBadge = Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            SizedBox(
-              width: 12,
-              height: 12,
-              child: KeyNestLoader(),
-            ),
-            SizedBox(width: 4),
-            Text(
-              'Syncing...',
-              style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.primary),
-            ),
-          ],
-        );
-        break;
-      case KeyNestSyncStatus.success:
-        statusBadge = Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              KeyNestSymbols.checkCircleFilled,
-              size: 13,
-              color: isDark
-                  ? KeyNestPalette.successDark
-                  : KeyNestPalette.success,
-            ),
-            const SizedBox(width: 4),
-            Text(
-              syncInfo.lastSyncTime != null
-                  ? 'Synced ${DateFormat('MMM d, h:mm a').format(syncInfo.lastSyncTime!)}'
-                  : 'Synced',
-              style: TextStyle(
-                fontSize: 11,
-                color: isDark
-                    ? KeyNestPalette.successDark
-                    : KeyNestPalette.success,
-              ),
-            ),
-          ],
-        );
-        break;
-      case KeyNestSyncStatus.conflict:
-        statusBadge = Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              KeyNestSymbols.warning,
-              size: 13,
-              color: KeyNestPalette.warningColorFor(isDark),
-            ),
-            const SizedBox(width: 4),
-            Text(
-              'Conflict',
-              style: TextStyle(
-                fontSize: 11,
-                color: KeyNestPalette.warningColorFor(isDark),
-              ),
-            ),
-          ],
-        );
-        break;
-      case KeyNestSyncStatus.error:
-        statusBadge = Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              KeyNestSymbols.error,
-              size: 13,
-              color: Theme.of(context).colorScheme.error,
-            ),
-            SizedBox(width: 4),
-            Text(
-              'Sync failed',
-              style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.error),
-            ),
-          ],
-        );
-        break;
-      default:
-        statusBadge = Text(
-          isSelected ? 'Configured to sync' : 'Sync disabled',
-          style: TextStyle(
-            fontSize: 11,
-            color: isSelected
-                ? Theme.of(context).colorScheme.onSurfaceVariant
-                : Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
-        );
-    }
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(
-        color: isDark ? KeyNestPalette.cardDark : KeyNestPalette.cardLight,
-        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
-        border: Border.all(
-          color: isSelected
-              ? brandColor.withValues(alpha: 0.3)
-              : Theme.of(context).colorScheme.outlineVariant,
-        ),
+    final status = switch (syncInfo.status) {
+      KeyNestSyncStatus.syncing => const KeyNestStatusLine('Syncing...'),
+      KeyNestSyncStatus.success => KeyNestStatusLine(
+        syncInfo.lastSyncTime != null
+            ? 'Synced ${DateFormat('MMM d, h:mm a').format(syncInfo.lastSyncTime!)}'
+            : 'Synced',
+        icon: KeyNestSymbols.checkCircleFilled,
+        tone: KeyNestSemanticTone.success,
       ),
+      KeyNestSyncStatus.conflict => const KeyNestStatusLine(
+        'Conflict',
+        icon: KeyNestSymbols.warning,
+        tone: KeyNestSemanticTone.warning,
+      ),
+      KeyNestSyncStatus.error => const KeyNestStatusLine(
+        'Sync failed',
+        icon: KeyNestSymbols.error,
+        tone: KeyNestSemanticTone.error,
+      ),
+      _ => KeyNestStatusLine(
+        isSelected ? 'Configured to sync' : 'Sync disabled',
+      ),
+    };
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(6, 8, 8, 8),
       child: Row(
         children: [
           Checkbox(
-            activeColor: brandColor,
             value: isSelected,
             onChanged: (val) {
               _syncManager.setVaultSyncEnabled(
@@ -723,7 +409,7 @@ class _KeyNestCloudManagementScreenState
               );
             },
           ),
-          const SizedBox(width: 6),
+          const SizedBox(width: 4),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -735,62 +421,54 @@ class _KeyNestCloudManagementScreenState
                         source.displayName,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
+                        style: theme.textTheme.titleMedium,
                       ),
                     ),
                     if (isNativeCloud) ...[
-                      const SizedBox(width: 6),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: brandColor.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(KeyNestTokens.radiusPill),
-                        ),
-                        child: Text(
-                          'Cloud Vault',
-                          style: TextStyle(
-                            fontSize: 9,
-                            fontWeight: FontWeight.bold,
-                            color: brandColor,
-                          ),
+                      const SizedBox(width: 8),
+                      Text(
+                        'Cloud Vault',
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: KeyNestTokens.textSecondaryFor(isDark),
                         ),
                       ),
                     ],
                   ],
                 ),
                 const SizedBox(height: 2),
-                statusBadge,
+                status,
               ],
             ),
           ),
-          IconButton(
-            tooltip: 'Sync this vault now',
-            icon: const Icon(KeyNestSymbols.sync, size: 20),
-            onPressed: isSelected && !_isSyncing
-                ? () async {
-                    final kdbxBloc = context.read<KdbxBloc>();
-                    final res = await _syncManager.syncVault(
-                      provider: widget.provider,
-                      source: source,
-                      openedFile: openedFile,
-                      kdbxBloc: kdbxBloc,
-                    );
-                    if (mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(res.message ?? 'Synchronized.'),
-                          duration: const Duration(seconds: 2),
-                        ),
+          if (isSyncing)
+            const SizedBox.square(
+              dimension: 48,
+              child: Center(child: KeyNestLoader(size: 28)),
+            )
+          else
+            IconButton(
+              tooltip: 'Sync this vault now',
+              icon: const Icon(KeyNestSymbols.sync, size: 20),
+              onPressed: isSelected && !_isSyncing
+                  ? () async {
+                      final kdbxBloc = context.read<KdbxBloc>();
+                      final res = await _syncManager.syncVault(
+                        provider: widget.provider,
+                        source: source,
+                        openedFile: openedFile,
+                        kdbxBloc: kdbxBloc,
                       );
+                      if (mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(res.message ?? 'Synchronized.'),
+                            duration: const Duration(seconds: 2),
+                          ),
+                        );
+                      }
                     }
-                  }
-                : null,
-          ),
+                  : null,
+            ),
         ],
       ),
     );

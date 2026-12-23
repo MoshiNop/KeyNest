@@ -10,10 +10,10 @@ import 'package:keynest/theme.dart';
 import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/ui/screens/barcodescan_screen.dart';
 import 'package:keynest/ui/screens/entry_details.dart';
-import 'package:keynest/ui/widgets/keynest_card.dart';
 import 'package:keynest/ui/widgets/keynest_category_picker.dart';
 import 'package:keynest/ui/widgets/keynest_popup_menu.dart';
 import 'package:keynest/ui/widgets/keynest_search_bar.dart';
+import 'package:keynest/ui/widgets/keynest_settings_tile.dart';
 import 'package:keynest/utils/entry_totp_helper.dart';
 import 'package:keynest/utils/item_type_helper.dart';
 import 'package:keynest/utils/platform.dart';
@@ -23,6 +23,10 @@ import 'package:provider/provider.dart';
 // 1. Privacy Score & Password Health Audit Screen
 class KeyNestPrivacyScoreSheet extends StatelessWidget {
   const KeyNestPrivacyScoreSheet({super.key});
+
+  static const _sheetRadius = BorderRadius.vertical(
+    top: Radius.circular(KeyNestTokens.radiusSheet),
+  );
 
   static Future<void> show(BuildContext context) {
     return showModalBottomSheet(
@@ -40,13 +44,16 @@ class KeyNestPrivacyScoreSheet extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     if (openedFiles.isEmpty) {
-      return Container(
-        decoration: BoxDecoration(
-          color: isDark ? KeyNestPalette.bgDark : KeyNestPalette.bgLight,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+      return Material(
+        color: Theme.of(context).scaffoldBackgroundColor,
+        borderRadius: _sheetRadius,
+        child: const SafeArea(
+          child: KeyNestPlaceholder(
+            icon: KeyNestSymbols.healthAndSafety,
+            title: 'No active vault open to analyze.',
+            message: 'Open a vault to check its passwords.',
+          ),
         ),
-        padding: const EdgeInsets.all(32),
-        child: const Center(child: Text('No active vault open to analyze.')),
       );
     }
 
@@ -115,7 +122,7 @@ class KeyNestPrivacyScoreSheet extends StatelessWidget {
       scoreColor = Theme.of(context).colorScheme.error;
       scoreStatus = 'Critical Attention Needed';
     } else if (score < 80) {
-      scoreColor = KeyNestPalette.warningColorFor(Theme.of(context).brightness == Brightness.dark);
+      scoreColor = KeyNestPalette.warningColorFor(isDark);
       scoreStatus = 'Moderate Health';
     }
 
@@ -124,306 +131,163 @@ class KeyNestPrivacyScoreSheet extends StatelessWidget {
       minChildSize: 0.5,
       maxChildSize: 0.95,
       builder: (context, scrollController) {
-        return Container(
-          decoration: BoxDecoration(
-            color: isDark ? KeyNestPalette.bgDark : KeyNestPalette.bgLight,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-          ),
+        final theme = Theme.of(context);
+        return Material(
+          color: theme.scaffoldBackgroundColor,
+          borderRadius: _sheetRadius,
+          clipBehavior: Clip.antiAlias,
           child: Column(
             children: [
               const SizedBox(height: 12),
               Container(
-                width: 44,
+                width: 32,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.3),
+                  color: theme.colorScheme.onSurface.withValues(alpha: 0.35),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
-              const SizedBox(height: 16),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      'Security Intelligence',
-                      style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                        color: isDark
-                            ? KeyNestPalette.textPrimaryDark
-                            : KeyNestPalette.textPrimaryLight,
-                      ),
-                    ),
-                    IconButton(
-                      tooltip: 'Close',
-                      icon: const Icon(KeyNestSymbols.close),
-                      onPressed: () => Navigator.of(context).pop(),
-                    ),
-                  ],
+              const Padding(
+                padding: EdgeInsets.fromLTRB(20, 16, 12, 12),
+                child: KeyNestPanelHeader(
+                  title: 'Security Intelligence',
+                  icon: KeyNestSymbols.healthAndSafety,
                 ),
               ),
               Expanded(
                 child: ListView(
                   controller: scrollController,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 24,
-                    vertical: 8,
-                  ),
+                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
                   children: [
-                    // HERO SCORE CARD
-                    KeyNestCard(
-                      padding: const EdgeInsets.all(24),
-                      child: Column(
-                        children: [
-                          Container(
-                            width: 100,
-                            height: 100,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              border: Border.all(color: scoreColor, width: 6),
-                              color: scoreColor.withValues(alpha: 0.1),
-                            ),
-                            alignment: Alignment.center,
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Text(
-                                  '$score',
-                                  style: TextStyle(
-                                    fontSize: 32,
-                                    fontWeight: FontWeight.bold,
-                                    color: scoreColor,
-                                  ),
+                    KeyNestFieldGroup(
+                      margin: const EdgeInsets.only(bottom: 24),
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.all(20),
+                          child: Row(
+                            children: [
+                              KeyNestWavyRing(
+                                value: score / 100,
+                                color: scoreColor,
+                                trackColor: scoreColor.withValues(alpha: 0.18),
+                                size: 84,
+                                strokeWidth: 7,
+                                waves: 12,
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      '$score',
+                                      style: theme.textTheme.titleLarge,
+                                    ),
+                                    Text(
+                                      '/ 100',
+                                      style: theme.textTheme.labelSmall
+                                          ?.copyWith(
+                                            color:
+                                                KeyNestTokens.textSecondaryFor(
+                                                  isDark,
+                                                ),
+                                          ),
+                                    ),
+                                  ],
                                 ),
-                                Text(
-                                  '/ 100',
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                                  ),
+                              ),
+                              const SizedBox(width: 20),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      scoreStatus,
+                                      style: theme.textTheme.titleLarge,
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      'Auditing $total password credentials in your vault.',
+                                      style: theme.textTheme.bodyMedium
+                                          ?.copyWith(
+                                            color:
+                                                KeyNestTokens.textSecondaryFor(
+                                                  isDark,
+                                                ),
+                                          ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        _buildMetric(
+                          context,
+                          icon: KeyNestSymbols.repeat,
+                          label: 'Reused Passwords',
+                          count: reusedCount,
+                          tone: reusedCount == 0
+                              ? KeyNestSemanticTone.neutral
+                              : KeyNestSemanticTone.warning,
+                        ),
+                        _buildMetric(
+                          context,
+                          icon: KeyNestSymbols.error,
+                          label: 'Weak Passwords',
+                          count: weakCount,
+                          tone: weakCount == 0
+                              ? KeyNestSemanticTone.neutral
+                              : KeyNestSemanticTone.error,
+                        ),
+                        _buildMetric(
+                          context,
+                          icon: KeyNestSymbols.security,
+                          label: '2FA Authenticator',
+                          count: withTotp,
+                        ),
+                        _buildMetric(
+                          context,
+                          icon: KeyNestSymbols.checkCircle,
+                          label: 'Strong Passwords',
+                          count: total - weakCount,
+                          tone: KeyNestSemanticTone.success,
+                        ),
+                      ],
+                    ),
+                    if (weakEntries.isNotEmpty) ...[
+                      const KeyNestGroupTitle('Weak Passwords to Upgrade'),
+                      KeyNestFieldGroup(
+                        margin: EdgeInsets.zero,
+                        children: [
+                          for (final e in weakEntries.take(5))
+                            _DataRow(
+                              icon: KeyNestSymbols.lockOpen,
+                              iconColor: theme.colorScheme.error,
+                              title:
+                                  e.getString(KdbxKeyCommon.TITLE)?.getText() ??
+                                  'Untitled',
+                              subtitle: switch (e
+                                      .getString(KdbxKeyCommon.USER_NAME)
+                                      ?.getText() ??
+                                  '') {
+                                '' => 'No username',
+                                final user => user,
+                              },
+                              onTap: () {
+                                final navigator = Navigator.of(context);
+                                navigator.pop();
+                                navigator.push(
+                                  EntryDetailsScreen.route(entry: e),
+                                );
+                              },
+                              actions: const [
+                                Padding(
+                                  padding: EdgeInsets.only(right: 8),
+                                  child: KeyNestTileChevron(),
                                 ),
                               ],
                             ),
-                          ),
-                          const SizedBox(height: 16),
-                          Text(
-                            scoreStatus,
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                              color: scoreColor,
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            'Auditing $total password credentials in your vault.',
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: isDark
-                                  ? KeyNestPalette.textSecondaryDark
-                                  : KeyNestPalette.textSecondaryLight,
-                            ),
-                          ),
                         ],
                       ),
-                    ),
-                    const SizedBox(height: 16),
-
-                    // METRICS ROW
-                    Row(
-                      children: [
-                        Expanded(
-                          child: KeyNestCard(
-                            padding: const EdgeInsets.all(16),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Icon(
-                                  KeyNestSymbols.repeat,
-                                  color: KeyNestPalette.warningColorFor(Theme.of(context).brightness == Brightness.dark),
-                                  size: 22,
-                                ),
-                                const SizedBox(height: 8),
-                                Text(
-                                  '$reusedCount',
-                                  style: const TextStyle(
-                                    fontSize: 22,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  'Reused Passwords',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: KeyNestCard(
-                            padding: const EdgeInsets.all(16),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Icon(
-                                  KeyNestSymbols.error,
-                                  color: Theme.of(context).colorScheme.error,
-                                  size: 22,
-                                ),
-                                const SizedBox(height: 8),
-                                Text(
-                                  '$weakCount',
-                                  style: const TextStyle(
-                                    fontSize: 22,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  'Weak Passwords',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: KeyNestCard(
-                            padding: const EdgeInsets.all(16),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Icon(
-                                  KeyNestSymbols.security,
-                                  color: isDark
-                                      ? KeyNestPalette.primaryDark
-                                      : KeyNestPalette.primary,
-                                  size: 22,
-                                ),
-                                const SizedBox(height: 8),
-                                Text(
-                                  '$withTotp',
-                                  style: const TextStyle(
-                                    fontSize: 22,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  '2FA Authenticator',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: KeyNestCard(
-                            padding: const EdgeInsets.all(16),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Icon(
-                                  KeyNestSymbols.checkCircle,
-                                  color: isDark
-                                      ? KeyNestPalette.successDark
-                                      : KeyNestPalette.success,
-                                  size: 22,
-                                ),
-                                const SizedBox(height: 8),
-                                Text(
-                                  '${total - weakCount}',
-                                  style: const TextStyle(
-                                    fontSize: 22,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  'Strong Passwords',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-
-                    if (weakEntries.isNotEmpty) ...[
-                      const SizedBox(height: 24),
-                      const Text(
-                        'Weak Passwords to Upgrade',
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      ...weakEntries.take(5).map((e) {
-                        final title =
-                            e.getString(KdbxKeyCommon.TITLE)?.getText() ??
-                            'Untitled';
-                        final user =
-                            e.getString(KdbxKeyCommon.USER_NAME)?.getText() ??
-                            '';
-                        return ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          leading: CircleAvatar(
-                            backgroundColor: Color(0x22F43F5E),
-                            child: Icon(
-                              KeyNestSymbols.lockOpen,
-                              color: Theme.of(context).colorScheme.error,
-                              size: 18,
-                            ),
-                          ),
-                          title: Text(
-                            title,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w600,
-                              fontSize: 14,
-                            ),
-                          ),
-                          subtitle: Text(
-                            user.isNotEmpty ? user : 'No username',
-                            style: const TextStyle(fontSize: 12),
-                          ),
-                          trailing: const Icon(
-                            KeyNestSymbols.chevronRight,
-                            size: 18,
-                          ),
-                          onTap: () {
-                            final navigator = Navigator.of(context);
-                            navigator.pop();
-                            navigator.push(EntryDetailsScreen.route(entry: e));
-                          },
-                        );
-                      }),
                     ],
-
-                    const SizedBox(height: 32),
                   ],
                 ),
               ),
@@ -431,6 +295,28 @@ class KeyNestPrivacyScoreSheet extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+
+  Widget _buildMetric(
+    BuildContext context, {
+    required IconData icon,
+    required String label,
+    required int count,
+    KeyNestSemanticTone tone = KeyNestSemanticTone.neutral,
+  }) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      child: Row(
+        children: [
+          Icon(icon, size: 22, color: tone.accent(context)),
+          const SizedBox(width: 14),
+          Expanded(child: Text(label, style: theme.textTheme.titleMedium)),
+          const SizedBox(width: 12),
+          Text('$count', style: theme.textTheme.titleMedium),
+        ],
+      ),
     );
   }
 }
@@ -538,7 +424,6 @@ class _KeyNestManageCategoriesScreenState
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard)),
         title: Text('Delete "${category.name}"?'),
         content: count > 0
             ? Text(
@@ -593,13 +478,8 @@ class _KeyNestManageCategoriesScreenState
 
     if (currentFile == null) {
       return Scaffold(
-        backgroundColor: isDark
-            ? KeyNestPalette.bgDark
-            : KeyNestPalette.bgLight,
         appBar: AppBar(
           title: const Text('Manage Categories'),
-          elevation: 0,
-          backgroundColor: Colors.transparent,
         ),
         body: const KeyNestPlaceholder(
           icon: KeyNestSymbols.lock,
@@ -642,11 +522,8 @@ class _KeyNestManageCategoriesScreenState
     });
 
     return Scaffold(
-      backgroundColor: isDark ? KeyNestPalette.bgDark : KeyNestPalette.bgLight,
       appBar: AppBar(
         title: const Text('Manage Categories'),
-        elevation: 0,
-        backgroundColor: Colors.transparent,
         actions: [
           IconButton(
             tooltip: _sortByCount ? 'Sort by Name' : 'Sort by Item Count',
@@ -679,7 +556,8 @@ class _KeyNestManageCategoriesScreenState
               child: const Icon(KeyNestSymbols.add),
             ),
       body: ListView(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+        padding: EdgeInsets.fromLTRB(
+ keyNestPageInset, 8, keyNestPageInset, 24,),
         children: [
           if (openedFiles.length > 1) ...[
             SingleChildScrollView(
@@ -715,7 +593,7 @@ class _KeyNestManageCategoriesScreenState
             onChanged: (val) => setState(() => _searchQuery = val.trim()),
             onClear: () => setState(() => _searchQuery = ''),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Row(
@@ -738,7 +616,7 @@ class _KeyNestManageCategoriesScreenState
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(2, 12, 2, 8),
+            padding: const EdgeInsets.fromLTRB(4, 16, 4, 8),
             child: Text(
               '${categories.length} categories, $customCount custom, '
               '$totalCategorized items',
@@ -781,19 +659,18 @@ class _KeyNestManageCategoriesScreenState
                         .then((_) => setState(() {})),
                     actions: [
                       if (!KeyNestCategoryService.isTypeCategory(cat.name))
-                      IconButton(
-                        icon: const Icon(KeyNestSymbols.edit, size: 18),
+                      KeyNestRowAction(
+                        icon: KeyNestSymbols.edit,
+                        size: keyNestRowActionSize,
                         tooltip: 'Edit Category',
                         onPressed: () =>
                             _onEditCategory(currentFile, kdbxBloc, cat),
                       ),
                       if (cat.isCustom &&
                           !KeyNestCategoryService.isTypeCategory(cat.name))
-                        IconButton(
-                          icon: const Icon(
-                            KeyNestSymbols.delete,
-                            size: 18,
-                          ),
+                        KeyNestRowAction(
+                          icon: KeyNestSymbols.delete,
+                          size: keyNestRowActionSize,
                           tooltip: 'Delete Category',
                           onPressed: () => _onDeleteCategory(
                             currentFile,
@@ -945,11 +822,8 @@ class _KeyNestCategoryDetailScreenState
     );
 
     return Scaffold(
-      backgroundColor: isDark ? KeyNestPalette.bgDark : KeyNestPalette.bgLight,
       appBar: AppBar(
         title: Text(_category.name),
-        elevation: 0,
-        backgroundColor: Colors.transparent,
         actions: [
           if (!KeyNestCategoryService.isTypeCategory(_category.name))
           IconButton(
@@ -965,17 +839,20 @@ class _KeyNestCategoryDetailScreenState
         label: const Text('Add Item'),
       ),
       body: ListView(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+        padding: EdgeInsets.fromLTRB(
+ keyNestPageInset, 8, keyNestPageInset, 24,),
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(2, 0, 2, 12),
+            padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
             child: Row(
               children: [
                 Icon(_category.icon, color: color, size: 22),
                 const SizedBox(width: 12),
-                Text(
-                  '${entries.length} credential${entries.length == 1 ? '' : 's'} assigned',
-                  style: theme.textTheme.bodyMedium,
+                Expanded(
+                  child: Text(
+                    '${entries.length} credential${entries.length == 1 ? '' : 's'} assigned',
+                    style: theme.textTheme.bodyMedium,
+                  ),
                 ),
               ],
             ),
@@ -990,7 +867,8 @@ class _KeyNestCategoryDetailScreenState
                 title: 'No items in this category',
                 message:
                     'Add items to "${_category.name}" to organize your vault.',
-                action: OutlinedButton.icon(
+                action: FilledButton.tonalIcon(
+                  style: keyNestTonalButton(context),
                   onPressed: _addNewItem,
                   icon: const Icon(KeyNestSymbols.add, size: 18),
                   label: const Text('Add First Item'),
@@ -1105,8 +983,6 @@ class _KeyNestRecentlyDeletedScreenState
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
     final kdbxBloc = context.watch<KdbxBloc>();
     final openedFiles = kdbxBloc.openedFilesKdbx;
 
@@ -1120,11 +996,8 @@ class _KeyNestRecentlyDeletedScreenState
     }
 
     return Scaffold(
-      backgroundColor: isDark ? KeyNestPalette.bgDark : KeyNestPalette.bgLight,
       appBar: AppBar(
         title: const Text('Recently Deleted'),
-        elevation: 0,
-        backgroundColor: Colors.transparent,
         actions: [
           if (trashEntries.isNotEmpty)
             TextButton.icon(
@@ -1195,18 +1068,11 @@ class _KeyNestRecentlyDeletedScreenState
                   }
                 }
               },
-              icon: Icon(
-                KeyNestSymbols.deleteSweep,
-                color: Theme.of(context).colorScheme.error,
-                size: 20,
+              style: TextButton.styleFrom(
+                foregroundColor: Theme.of(context).colorScheme.error,
               ),
-              label: Text(
-                'Empty',
-                style: TextStyle(
-                  color: Theme.of(context).colorScheme.error,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
+              icon: const Icon(KeyNestSymbols.deleteSweep, size: 20),
+              label: const Text('Empty'),
             ),
           if (KeyNestPlatform.isDesktopOrWeb)
             IconButton(
@@ -1225,7 +1091,8 @@ class _KeyNestRecentlyDeletedScreenState
               message: 'Deleted items stay here until you remove them for good.',
             )
           : ListView.builder(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+              padding: EdgeInsets.fromLTRB(
+ keyNestPageInset, 8, keyNestPageInset, 24,),
               itemCount: trashEntries.length,
               itemBuilder: (context, index) {
                 final e = trashEntries[index];
@@ -1234,12 +1101,10 @@ class _KeyNestRecentlyDeletedScreenState
                 final username =
                     e.getString(KdbxKeyCommon.USER_NAME)?.getText() ?? '';
 
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: KeyNestFieldGroup(
-                    margin: EdgeInsets.zero,
-                    children: [
-                      _DataRow(
+                return _DataSegment(
+                  index: index,
+                  count: trashEntries.length,
+                  child: _DataRow(
                         icon: KeyNestSymbols.delete,
                         title: title,
                         subtitle: username,
@@ -1285,13 +1150,11 @@ class _KeyNestRecentlyDeletedScreenState
                           child: const Text('Restore'),
                         ),
                         // Delete Permanently
-                        IconButton(
+                        KeyNestRowAction(
                           tooltip: 'Delete Permanently',
-                          icon: Icon(
-                            KeyNestSymbols.deleteForever,
-                            color: Theme.of(context).colorScheme.error,
-                            size: 20,
-                          ),
+                          icon: KeyNestSymbols.deleteForever,
+                          color: Theme.of(context).colorScheme.error,
+                          size: keyNestRowActionSize,
                           onPressed: () async {
                             final confirm = await showDialog<bool>(
                               context: context,
@@ -1345,8 +1208,6 @@ class _KeyNestRecentlyDeletedScreenState
                         ),
                         ],
                       ),
-                    ],
-                  ),
                 );
               },
             ),
@@ -1365,8 +1226,6 @@ class KeyNestArchivedScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
     final kdbxBloc = context.watch<KdbxBloc>();
     final openedFiles = kdbxBloc.openedFilesKdbx;
     final scopedVault = KeyNestVaultScope.instance.getSelectedVault(kdbxBloc);
@@ -1394,11 +1253,8 @@ class KeyNestArchivedScreen extends StatelessWidget {
     }
 
     return Scaffold(
-      backgroundColor: isDark ? KeyNestPalette.bgDark : KeyNestPalette.bgLight,
       appBar: AppBar(
         title: const Text('Archived'),
-        elevation: 0,
-        backgroundColor: Colors.transparent,
       ),
       body: archivedEntries.isEmpty
           ? const KeyNestPlaceholder(
@@ -1409,7 +1265,8 @@ class KeyNestArchivedScreen extends StatelessWidget {
               message: 'Archive items you no longer use to keep your vault tidy.',
             )
           : ListView.builder(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+              padding: EdgeInsets.fromLTRB(
+ keyNestPageInset, 8, keyNestPageInset, 24,),
               itemCount: archivedEntries.length,
               itemBuilder: (context, index) {
                 final e = archivedEntries[index];
@@ -1418,12 +1275,10 @@ class KeyNestArchivedScreen extends StatelessWidget {
                 final vaultLabel = openedFiles.length > 1
                     ? KeyNestVaultScope.cleanVaultName(kdbxBloc, e.file)
                     : null;
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: KeyNestFieldGroup(
-                    margin: EdgeInsets.zero,
-                    children: [
-                      _DataRow(
+                return _DataSegment(
+                  index: index,
+                  count: archivedEntries.length,
+                  child: _DataRow(
                         icon: KeyNestSymbols.archive,
                         title: title,
                         subtitle: vaultLabel ?? '',
@@ -1456,8 +1311,6 @@ class KeyNestArchivedScreen extends StatelessWidget {
                         ),
                         ],
                       ),
-                    ],
-                  ),
                 );
               },
             ),
@@ -1670,69 +1523,39 @@ class _KeyNestReceiveItemSheetState extends State<KeyNestReceiveItemSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
     return Padding(
       padding: EdgeInsets.only(
         bottom: MediaQuery.of(context).viewInsets.bottom,
       ),
-      child: Container(
-        decoration: BoxDecoration(
-          color: isDark ? KeyNestPalette.bgDark : KeyNestPalette.bgLight,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-        ),
-        padding: const EdgeInsets.all(24),
+      child: KeyNestBottomSheet(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Text(
-                  'Receive Item',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                ),
-                IconButton(
-                  tooltip: 'Close',
-                  icon: const Icon(KeyNestSymbols.close),
-                  onPressed: _isImporting
-                      ? null
-                      : () => Navigator.of(context).pop(),
-                ),
-              ],
+            KeyNestPanelHeader(
+              title: 'Receive Item',
+              icon: KeyNestSymbols.qrCodeScanner,
+              canClose: !_isImporting,
             ),
             const SizedBox(height: 12),
             Text(
               'Scan a QR code from another KeyNest device or paste a shared credential payload.',
-              style: TextStyle(fontSize: 13, color: Theme.of(context).colorScheme.onSurfaceVariant),
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
             if (_errorMessage != null) ...[
-              const SizedBox(height: 12),
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.error.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                  border: Border.all(color: Theme.of(context).colorScheme.error.withValues(alpha: 0.4)),
-                ),
-                child: Text(
-                  _errorMessage!,
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    color: Theme.of(context).colorScheme.error,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
+              const SizedBox(height: 16),
+              KeyNestNotice(
+                message: _errorMessage!,
+                icon: KeyNestSymbols.error,
+                tone: KeyNestSemanticTone.error,
               ),
             ],
             const SizedBox(height: 20),
-            ElevatedButton.icon(
-              icon: const Icon(KeyNestSymbols.qrCodeScanner),
-              label: const Text(
-                'Scan QR Code',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
-              ),
+            FilledButton.icon(
+              icon: const Icon(KeyNestSymbols.qrCodeScanner, size: 20),
+              label: const Text('Scan QR Code'),
               onPressed: _isImporting
                   ? null
                   : () async {
@@ -1755,28 +1578,49 @@ class _KeyNestReceiveItemSheetState extends State<KeyNestReceiveItemSheet> {
               decoration: const InputDecoration(
                 labelText: 'Or Paste Share Code',
                 hintText: 'keynest://share/...',
-                filled: true,
               ),
             ),
-            const SizedBox(height: 16),
-            OutlinedButton(
+            const SizedBox(height: 12),
+            FilledButton.tonal(
+              style: keyNestTonalButton(context),
               onPressed: _isImporting
                   ? null
                   : () => _importSharedPayload(_codeController.text),
               child: _isImporting
-                  ? const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: KeyNestLoader(),
-                    )
+                  ? const KeyNestLoader(size: 26)
                   : const Text('Import Code'),
             ),
-            const SizedBox(height: 12),
           ],
         ),
       ),
     );
   }
+}
+
+/// Row of a long list that is built lazily but looks like one group.
+class _DataSegment extends StatelessWidget {
+  const _DataSegment({
+    required this.index,
+    required this.count,
+    required this.child,
+  });
+
+  final int index;
+  final int count;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsets.only(top: index == 0 ? 0 : KeyNestTokens.segmentGap),
+    child: Material(
+      color: KeyNestTokens.segment(
+        Theme.of(context).brightness == Brightness.dark,
+      ),
+      borderRadius: KeyNestSegment.of(index, count).radius(),
+      clipBehavior: Clip.antiAlias,
+      child: child,
+    ),
+  );
 }
 
 class _DataRow extends StatelessWidget {
@@ -1805,14 +1649,17 @@ class _DataRow extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 9, 8, 9),
+        padding: EdgeInsets.fromLTRB(
+          16,
+          KeyNestPlatform.isDesktopOrWeb ? 9 : 12,
+          8,
+          KeyNestPlatform.isDesktopOrWeb ? 9 : 12,
+        ),
         child: Row(
           children: [
-            KeyNestCompactIconTile(
-              icon: icon,
-              tint: iconColor ?? secondary,
-              containerColor: (iconColor ?? secondary).withValues(alpha: 0.14),
-            ),
+            iconColor == null
+                ? KeyNestTileIcon(icon: icon, hue: KeyNestHue.neutral)
+                : KeyNestTileIcon(icon: icon, color: iconColor),
             const SizedBox(width: 14),
             Expanded(
               child: Column(
@@ -1823,7 +1670,7 @@ class _DataRow extends StatelessWidget {
                     title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.titleSmall,
+                    style: theme.textTheme.titleMedium,
                   ),
                   if (subtitle.isNotEmpty)
                     Text(
