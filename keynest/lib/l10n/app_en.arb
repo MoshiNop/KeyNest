@@ -80,7 +80,7 @@
   "@selectItem": {
     "description": "semantic label for checkboxes to select item."
   },
-  "selectKeepassFile": "KeyNest - Select KeePass File",
+  "selectKeepassFile": "Open a vault",
   "@selectKeepassFile": {
     "context": "appbar title - select file screen"
   },
@@ -92,7 +92,7 @@
   "@createNewFile": {
     "description": "button on select file screen to create a new password database."
   },
-  "openLocalFile": "Open\nLocal File",
+  "openLocalFile": "Open Local File",
   "@openLocalFile": {
     "context": "select file screen, big button open local file."
   },
@@ -172,11 +172,11 @@
   "@enableAutofillSuggestionBanner": {
     "description": "This text will shown as a banner on top of password list"
   },
-  "dismissAutofillSuggestionBannerButton": "DISMISS",
+  "dismissAutofillSuggestionBannerButton": "Dismiss",
   "@dismissAutofillSuggestionBannerButton": {
     "description": "Button that is displayed in autofill suggestion warnings to dismiss the warning"
   },
-  "enableAutofillSuggestionBannerButton": "ENABLE!",
+  "enableAutofillSuggestionBannerButton": "Enable",
   "@enableAutofillSuggestionBannerButton": {
     "description": "Button that is displayed in autofill suggestion warnings to enable autofill"
   },
@@ -1090,11 +1090,11 @@
   "@onboardingNoCreate": {
     "description": ""
   },
-  "backupButton": "SAVE TO CLOUD",
+  "backupButton": "Save to cloud",
   "@backupButton": {
     "description": "Button that is displayed in backup warnings"
   },
-  "dismissBackupButton": "DISMISS",
+  "dismissBackupButton": "Dismiss",
   "@dismissBackupButton": {
     "description": "Button that is displayed in backup warnings to dismiss the warning"
   },

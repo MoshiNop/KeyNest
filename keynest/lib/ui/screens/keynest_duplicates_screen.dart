@@ -690,67 +690,10 @@ class _KeyNestDuplicatesScreenState extends State<KeyNestDuplicatesScreen> {
   }
 
   Widget _buildEmptyState(BuildContext context, bool isDark) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 28),
-        child: KeyNestSurfaceCard(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 36),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 76,
-                height: 76,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: (isDark
-                          ? KeyNestTokens.darkSuccess
-                          : KeyNestTokens.lightSuccess)
-                      .withValues(alpha: isDark ? 0.20 : 0.12),
-                  border: Border.all(
-                    color: (isDark
-                            ? KeyNestTokens.darkSuccess
-                            : KeyNestTokens.lightSuccess)
-                        .withValues(alpha: isDark ? 0.40 : 0.25),
-                  ),
-                ),
-                child: Center(
-                  child: Icon(
-                    Icons.check_circle_rounded,
-                    color: isDark
-                        ? KeyNestTokens.darkSuccess
-                        : KeyNestTokens.lightSuccess,
-                    size: 44,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 20),
-              Text(
-                'No Duplicates Found',
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                  color: isDark
-                      ? KeyNestTokens.textPrimaryDark
-                      : KeyNestTokens.textPrimaryLight,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'All entries in your vault have distinct credentials and website destinations.',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: isDark
-                      ? KeyNestTokens.textSecondaryDark
-                      : KeyNestTokens.textSecondaryLight,
-                  fontSize: 13,
-                  height: 1.4,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+    return const KeyNestPlaceholder(
+      icon: Icons.check_circle_outline_rounded,
+      title: 'No Duplicates Found',
+      message: 'Every entry in this vault has its own login and website.',
     );
   }
 

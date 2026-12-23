@@ -681,14 +681,21 @@ class _KeyNestCloudManagementScreenState
         );
         break;
       case KeyNestSyncStatus.conflict:
-        statusBadge = const Row(
+        statusBadge = Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.warning_amber_rounded, size: 13, color: Colors.orange),
-            SizedBox(width: 4),
+            Icon(
+              Icons.warning_amber_rounded,
+              size: 13,
+              color: KeyNestPalette.warningColorFor(isDark),
+            ),
+            const SizedBox(width: 4),
             Text(
               'Conflict',
-              style: TextStyle(fontSize: 11, color: Colors.orange),
+              style: TextStyle(
+                fontSize: 11,
+                color: KeyNestPalette.warningColorFor(isDark),
+              ),
             ),
           ],
         );

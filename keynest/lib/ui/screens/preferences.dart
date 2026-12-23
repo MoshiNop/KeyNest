@@ -79,12 +79,6 @@ class PreferencesScreen extends StatelessWidget {
         elevation: 0,
         title: Text(
           loc.preferenceTitle,
-          style: theme.textTheme.headlineMedium?.copyWith(
-            fontWeight: FontWeight.bold,
-            color: isDark
-                ? KeyNestPalette.textPrimaryDark
-                : KeyNestPalette.textPrimaryLight,
-          ),
         ),
         actions: [
           PreferencesOverflowMenuAction(),
@@ -96,56 +90,11 @@ class PreferencesScreen extends StatelessWidget {
             ),
         ],
       ),
-      body: Stack(
-        children: [
-          if (isDark) ...[
-            // Atmospheric soft ambient background blobs matching reference
-            Positioned(
-              top: -80,
-              right: -60,
-              width: 320,
-              height: 320,
-              child: IgnorePointer(
-                child: Container(
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: RadialGradient(
-                      colors: [
-                        const Color(0xFF1E3A6E).withValues(alpha: 0.18),
-                        Colors.transparent,
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            Positioned(
-              top: 280,
-              left: -80,
-              width: 280,
-              height: 280,
-              child: IgnorePointer(
-                child: Container(
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: RadialGradient(
-                      colors: [
-                        const Color(0xFF0F3B56).withValues(alpha: 0.14),
-                        Colors.transparent,
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ],
-          Scrollbar(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.only(bottom: 32),
-              child: PreferencesBody(),
-            ),
-          ),
-        ],
+      body: Scrollbar(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.only(bottom: 32),
+          child: PreferencesBody(),
+        ),
       ),
     );
   }
@@ -377,7 +326,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
                                 ? KeyNestPalette.primaryDark
                                 : KeyNestPalette.primary,
                             foregroundColor: isDark
-                                ? const Color(0xFF00315D)
+                                ? KeyNestPalette.onPrimaryDark
                                 : Colors.white,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(16),
@@ -1537,8 +1486,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
           Text(
             name,
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w600,
-              fontSize: 15.5,
+              fontWeight: FontWeight.w500,
               color: isDark
                   ? KeyNestPalette.textPrimaryDark
                   : KeyNestPalette.textPrimaryLight,
@@ -1641,24 +1589,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
                 ),
               ],
             )
-          : ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: isDark
-                    ? KeyNestPalette.primaryDark
-                    : KeyNestPalette.primary,
-                foregroundColor: isDark
-                    ? const Color(0xFF00315D)
-                    : Colors.white,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 6,
-                ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                minimumSize: Size.zero,
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              ),
+          : OutlinedButton(
               onPressed: () async {
                 final connected = await KeyNestCloudConnectModal.show(
                   context,
@@ -1677,10 +1608,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
                     );
                 }
               },
-              child: const Text(
-                'Connect',
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
-              ),
+              child: const Text('Connect'),
             ),
       onTap: () async {
         if (isAuthed) {
@@ -1950,7 +1878,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
                                 ? KeyNestPalette.primaryDark
                                 : KeyNestPalette.primary,
                             foregroundColor: isDark
-                                ? const Color(0xFF00315D)
+                                ? KeyNestPalette.onPrimaryDark
                                 : Colors.white,
                             padding: const EdgeInsets.symmetric(
                               horizontal: 12,
@@ -2247,7 +2175,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
                                 ? KeyNestPalette.primaryDark
                                 : KeyNestPalette.primary,
                             foregroundColor: isDark
-                                ? const Color(0xFF00315D)
+                                ? KeyNestPalette.onPrimaryDark
                                 : Colors.white,
                             padding: const EdgeInsets.symmetric(
                               horizontal: 12,
@@ -2577,7 +2505,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
                         ? KeyNestPalette.primaryDark
                         : KeyNestPalette.primary,
                     foregroundColor: isDark
-                        ? const Color(0xFF00315D)
+                        ? KeyNestPalette.onPrimaryDark
                         : Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     shape: RoundedRectangleBorder(

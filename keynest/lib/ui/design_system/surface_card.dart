@@ -44,13 +44,13 @@ class KeyNestSurfaceCard extends StatelessWidget {
                   accentColor!.withValues(alpha: 0.12),
                   KeyNestTokens.darkSurface,
                 )
-              : KeyNestTokens.darkSurfaceVariant.withValues(alpha: 0.45))
+              : KeyNestTokens.darkSurface)
         : (accentColor != null
               ? Color.alphaBlend(
                   accentColor!.withValues(alpha: 0.08),
                   KeyNestTokens.lightSurface,
                 )
-              : KeyNestTokens.lightSurface.withValues(alpha: 0.88));
+              : KeyNestTokens.lightSurface);
 
     final bg = backgroundColor ?? defaultBg;
 
@@ -242,13 +242,8 @@ class KeyNestCompactIconTile extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    final defaultContainer = isDark
-        ? KeyNestTokens.darkSecondaryContainer
-        : KeyNestTokens.lightPrimaryContainer;
-
-    final defaultContent = isDark
-        ? KeyNestTokens.primaryAccent
-        : KeyNestTokens.lightIcon;
+    final defaultContainer = KeyNestTokens.hover(isDark);
+    final defaultContent = KeyNestTokens.textSecondaryFor(isDark);
 
     return Container(
       width: size,

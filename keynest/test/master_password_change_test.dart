@@ -274,7 +274,7 @@ void main() {
         await tester.pump();
 
         expect(find.text('Update Vault Master Password'), findsOneWidget);
-        expect(find.text('TARGET VAULT'), findsOneWidget);
+        expect(find.text('Target vault'), findsOneWidget);
         expect(find.text('TestVault'), findsWidgets);
         expect(find.text('Update Master Password'), findsOneWidget);
 

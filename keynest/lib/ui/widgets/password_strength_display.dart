@@ -16,12 +16,12 @@ class PasswordStrengthDisplay extends ImplicitlyAnimatedWidget {
 
 class _PasswordStrengthDisplayState
     extends AnimatedWidgetBaseState<PasswordStrengthDisplay> {
-  static final _strengthColors = [
-    Colors.redAccent,
-    Colors.deepOrange,
-    Colors.orange,
-    Colors.yellow,
-    Colors.lightGreenAccent,
+  static const _strengthColors = [
+    Color(0xFFD64545),
+    Color(0xFFD64545),
+    Color(0xFFD98A1F),
+    Color(0xFF5B9A3C),
+    Color(0xFF2E8B57),
   ];
 
   Tween<double?>? _scoreTween;
@@ -47,9 +47,7 @@ class _PasswordStrengthDisplayState
     _backgroundColorTween =
         visitor(
               _backgroundColorTween,
-              widget.strength == null
-                  ? Colors.redAccent
-                  : Colors.grey.withValues(alpha: 0.3),
+              Colors.grey.withValues(alpha: 0.25),
               (dynamic value) => ColorTween(begin: value as Color?),
             )
             as ColorTween?;
@@ -74,7 +72,7 @@ class _PasswordStrengthDisplayState
         ClipRRect(
           borderRadius: BorderRadius.circular(4),
           child: LinearProgressIndicator(
-            minHeight: 6,
+            minHeight: 4,
             value: (_scoreTween?.evaluate(animation) ?? 0.0) / 5.0,
             valueColor: AlwaysStoppedAnimation(
               _colorTween?.evaluate(animation) ?? Colors.grey,

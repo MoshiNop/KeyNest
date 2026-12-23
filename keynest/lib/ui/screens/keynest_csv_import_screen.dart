@@ -388,9 +388,8 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
                 Text(
                   'Destination Vault',
                   style: TextStyle(
-                    fontSize: 11,
+                    fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    letterSpacing: 0.5,
                     color: isDark
                         ? KeyNestPalette.textSecondaryDark
                         : KeyNestPalette.textSecondaryLight,
@@ -438,7 +437,7 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
     final activeColor = isDark
         ? KeyNestPalette.primaryDark
         : KeyNestPalette.primary;
-    final activeTextColor = isDark ? const Color(0xFF00315D) : Colors.white;
+    final activeTextColor = isDark ? KeyNestPalette.onPrimaryDark : Colors.white;
 
     return Container(
       decoration: BoxDecoration(
@@ -586,11 +585,10 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
         ),
         const SizedBox(height: 14),
         Text(
-          'AUTOMATICALLY DETECTED COLUMNS (${_quickMappings.length})',
+          'Detected columns (${_quickMappings.length})',
           style: TextStyle(
-            fontSize: 11.5,
-            fontWeight: FontWeight.bold,
-            letterSpacing: 0.6,
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
             color: isDark
                 ? KeyNestPalette.textSecondaryDark
                 : KeyNestPalette.textSecondaryLight,
@@ -837,11 +835,10 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
           ),
 
         Text(
-          'COLUMN ASSIGNMENTS (${_customMappings.length})',
+          'Column assignments (${_customMappings.length})',
           style: TextStyle(
-            fontSize: 11.5,
-            fontWeight: FontWeight.bold,
-            letterSpacing: 0.6,
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
             color: isDark
                 ? KeyNestPalette.textSecondaryDark
                 : KeyNestPalette.textSecondaryLight,
@@ -1109,11 +1106,10 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
               ),
               const SizedBox(width: 8),
               Text(
-                'DUPLICATE HANDLING',
+                'Duplicates',
                 style: TextStyle(
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 0.6,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
                   color: isDark
                       ? KeyNestPalette.textSecondaryDark
                       : KeyNestPalette.textSecondaryLight,
@@ -1173,11 +1169,10 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              'LIVE RECORD PREVIEW',
+              'Record preview',
               style: TextStyle(
-                fontSize: 11.5,
-                fontWeight: FontWeight.bold,
-                letterSpacing: 0.6,
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
                 color: isDark
                     ? KeyNestPalette.textSecondaryDark
                     : KeyNestPalette.textSecondaryLight,
@@ -1446,7 +1441,7 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
                       ? KeyNestPalette.primaryDark
                       : KeyNestPalette.primary,
                   foregroundColor: isDark
-                      ? const Color(0xFF00315D)
+                      ? KeyNestPalette.onPrimaryDark
                       : Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 12),
                   shape: RoundedRectangleBorder(

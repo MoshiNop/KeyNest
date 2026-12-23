@@ -35,7 +35,6 @@ import 'package:keynest/ui/screens/password_generator.dart';
 import 'package:keynest/ui/screens/select_file_screen.dart';
 import 'package:keynest/ui/widgets/backup_warning_banner.dart';
 import 'package:keynest/ui/widgets/keyboard_handler.dart';
-import 'package:keynest/ui/widgets/keynest_card.dart';
 import 'package:keynest/ui/widgets/keynest_category_picker.dart';
 import 'package:keynest/ui/widgets/keynest_chips.dart';
 import 'package:keynest/ui/widgets/keynest_destination_picker.dart';
@@ -799,7 +798,7 @@ class _PasswordListContentState extends State<PasswordListContent>
           content: Text(
             '$count ${count == 1 ? 'item' : 'items'} copied to "$folderName" in $vaultName.',
             style: TextStyle(
-              color: isDarkSnack ? const Color(0xFF00315D) : Colors.white,
+              color: isDarkSnack ? KeyNestPalette.onPrimaryDark : Colors.white,
             ),
           ),
           backgroundColor: isDarkSnack
@@ -862,7 +861,7 @@ class _PasswordListContentState extends State<PasswordListContent>
           content: Text(
             '$count ${count == 1 ? 'item' : 'items'} moved to "$folderName" in $vaultName.',
             style: TextStyle(
-              color: isDarkSnack ? const Color(0xFF00315D) : Colors.white,
+              color: isDarkSnack ? KeyNestPalette.onPrimaryDark : Colors.white,
             ),
           ),
           backgroundColor: isDarkSnack
@@ -986,7 +985,7 @@ class _PasswordListContentState extends State<PasswordListContent>
                 ? '$count ${count == 1 ? 'item' : 'items'} permanently deleted.'
                 : '$count ${count == 1 ? 'item' : 'items'} deleted.',
             style: TextStyle(
-              color: isDarkSnack ? const Color(0xFF00315D) : Colors.white,
+              color: isDarkSnack ? KeyNestPalette.onPrimaryDark : Colors.white,
             ),
           ),
           backgroundColor: isDarkSnack
@@ -1027,126 +1026,73 @@ class _PasswordListContentState extends State<PasswordListContent>
     final allSelected = _areAllSelected(visibleEntries);
     final hasSelection = _selectedEntries.isNotEmpty;
 
+    final canAct = hasSelection && !_isBulkActionRunning;
     return Material(
-      elevation: 8,
-      color: isDark ? KeyNestPalette.surfaceContainerDark : Colors.white,
+      color: isDark ? KeyNestTokens.darkSurface : KeyNestTokens.lightSurface,
       child: SafeArea(
         top: false,
-        child: Container(
+        child: DecoratedBox(
           decoration: BoxDecoration(
             border: Border(
-              top: BorderSide(
-                color: isDark ? Colors.white12 : Colors.black12,
-                width: 1,
-              ),
+              top: BorderSide(color: KeyNestTokens.hairline(isDark)),
             ),
           ),
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Top Row: Cancel, Count, Select All
-              Row(
-                children: [
-                  TextButton.icon(
-                    style: TextButton.styleFrom(
-                      foregroundColor: isDark ? Colors.white70 : Colors.black87,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 6,
-                      ),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(8, 6, 8, 8),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  children: [
+                    TextButton(
+                      onPressed: _exitSelectionMode,
+                      child: const Text('Cancel'),
                     ),
-                    icon: const Icon(Icons.close_rounded, size: 20),
-                    label: const Text(
-                      'Cancel',
-                      style: TextStyle(fontWeight: FontWeight.w600),
-                    ),
-                    onPressed: _exitSelectionMode,
-                  ),
-                  Expanded(
-                    child: Center(
+                    Expanded(
                       child: Text(
                         '${_selectedEntries.length} Selected',
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: isDark
-                              ? KeyNestPalette.primaryDark
-                              : KeyNestPalette.primary,
-                        ),
+                        textAlign: TextAlign.center,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleSmall,
                       ),
                     ),
-                  ),
-                  TextButton.icon(
-                    style: TextButton.styleFrom(
-                      foregroundColor: isDark
-                          ? KeyNestPalette.primaryDark
-                          : KeyNestPalette.primary,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 6,
+                    TextButton(
+                      onPressed: () => _toggleSelectAll(visibleEntries),
+                      child: Text(allSelected ? 'Deselect All' : 'Select All'),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _buildToolbarButton(
+                        icon: Icons.content_copy_rounded,
+                        label: 'Copy',
+                        onPressed: canAct ? _handleBulkCopy : null,
                       ),
                     ),
-                    icon: Icon(
-                      allSelected
-                          ? Icons.deselect_rounded
-                          : Icons.select_all_rounded,
-                      size: 20,
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: _buildToolbarButton(
+                        icon: Icons.drive_file_move_outlined,
+                        label: 'Move',
+                        onPressed: canAct ? _handleBulkMove : null,
+                      ),
                     ),
-                    label: Text(
-                      allSelected ? 'Deselect All' : 'Select All',
-                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: _buildToolbarButton(
+                        icon: Icons.delete_outline_rounded,
+                        label: 'Delete',
+                        color: KeyNestTokens.errorColorFor(isDark),
+                        onPressed: canAct ? _handleBulkDelete : null,
+                      ),
                     ),
-                    onPressed: () => _toggleSelectAll(visibleEntries),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 6),
-              const Divider(height: 1),
-              const SizedBox(height: 8),
-              // Bottom Row: Action buttons (Copy, Move, Delete)
-              Row(
-                children: [
-                  Expanded(
-                    child: _buildToolbarButton(
-                      context: context,
-                      icon: Icons.copy_rounded,
-                      label: 'Copy',
-                      color: isDark
-                          ? KeyNestPalette.primaryDark
-                          : KeyNestPalette.primary,
-                      onPressed: hasSelection && !_isBulkActionRunning
-                          ? _handleBulkCopy
-                          : null,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: _buildToolbarButton(
-                      context: context,
-                      icon: Icons.drive_file_move_rounded,
-                      label: 'Move',
-                      color: const Color(0xFF0284C7),
-                      onPressed: hasSelection && !_isBulkActionRunning
-                          ? _handleBulkMove
-                          : null,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: _buildToolbarButton(
-                      context: context,
-                      icon: Icons.delete_outline_rounded,
-                      label: 'Delete',
-                      color: KeyNestPalette.error,
-                      isDestructive: true,
-                      onPressed: hasSelection && !_isBulkActionRunning
-                          ? _handleBulkDelete
-                          : null,
-                    ),
-                  ),
-                ],
-              ),
-            ],
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -1154,65 +1100,20 @@ class _PasswordListContentState extends State<PasswordListContent>
   }
 
   Widget _buildToolbarButton({
-    required BuildContext context,
     required IconData icon,
     required String label,
-    required Color color,
     required VoidCallback? onPressed,
-    bool isDestructive = false,
-  }) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final isEnabled = onPressed != null;
-
-    return Material(
-      color: isEnabled
-          ? color.withValues(alpha: isDark ? 0.16 : 0.08)
-          : (isDark
-                ? Colors.white.withValues(alpha: 0.04)
-                : Colors.black.withValues(alpha: 0.03)),
-      borderRadius: BorderRadius.circular(10),
-      child: InkWell(
-        onTap: onPressed,
-        borderRadius: BorderRadius.circular(10),
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 10),
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(
-              color: isEnabled
-                  ? color.withValues(alpha: 0.25)
-                  : (isDark ? Colors.white10 : Colors.black12),
-              width: 1,
-            ),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                icon,
-                size: 18,
-                color: isEnabled
-                    ? color
-                    : (isDark ? Colors.white24 : Colors.black26),
-              ),
-              const SizedBox(width: 6),
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.bold,
-                  color: isEnabled
-                      ? color
-                      : (isDark ? Colors.white24 : Colors.black26),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+    Color? color,
+  }) => OutlinedButton.icon(
+    style: OutlinedButton.styleFrom(
+      foregroundColor: color,
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      minimumSize: Size(0, KeyNestPlatform.isDesktopOrWeb ? 34 : 44),
+    ),
+    onPressed: onPressed,
+    icon: Icon(icon, size: 17),
+    label: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+  );
 
   String _sortLabel() {
     switch (KeyNestVaultScope.instance.getSortMode(KeyNestTab.secrets)) {
@@ -1500,58 +1401,20 @@ class _PasswordListContentState extends State<PasswordListContent>
       cur = cur.parent;
     }
 
-    return Container(
-      margin: const EdgeInsets.fromLTRB(16, 2, 16, 4),
-      // no vertical padding: the 40dp menu button below sets the height.
-      padding: const EdgeInsets.symmetric(horizontal: 8),
-      decoration: BoxDecoration(
-        color:
-            (isDark
-                    ? KeyNestPalette.surfaceContainerDark
-                    : KeyNestPalette.surfaceLight)
-                .withValues(alpha: 0.9),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color:
-              (isDark
-                      ? KeyNestPalette.cardBorderDark
-                      : KeyNestPalette.cardBorderLight)
-                  .withValues(alpha: 0.7),
-          width: 0.8,
-        ),
-      ),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(10, 0, 8, 0),
       child: Row(
         mainAxisSize: MainAxisSize.max,
         children: [
-          Material(
-            color: Colors.transparent,
-            child: InkWell(
-              borderRadius: BorderRadius.circular(14),
-              onTap: () {
-                _isNavigatingDeeper = false;
-                KeyNestVaultScope.instance.setCurrentFolder(
-                  currentFolder.parent ?? vault.body.rootGroup,
-                );
-              },
-              child: Container(
-                padding: const EdgeInsets.all(4),
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color:
-                      (isDark
-                              ? KeyNestPalette.primaryDark
-                              : KeyNestPalette.primary)
-                          .withValues(alpha: isDark ? 0.20 : 0.1),
-                ),
-                child: Icon(
-                  Icons.arrow_back_rounded,
-                  size: 13,
-                  color: isDark
-                      ? KeyNestPalette.primaryDark
-                      : KeyNestPalette.primary,
-                ),
-              ),
-            ),
+          KeyNestRowAction(
+            icon: Icons.arrow_upward_rounded,
+            tooltip: 'Up one folder',
+            onPressed: () {
+              _isNavigatingDeeper = false;
+              KeyNestVaultScope.instance.setCurrentFolder(
+                currentFolder.parent ?? vault.body.rootGroup,
+              );
+            },
           ),
           const SizedBox(width: 6),
           Expanded(
@@ -1577,26 +1440,12 @@ class _PasswordListContentState extends State<PasswordListContent>
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(
-                            Icons.lock_outline_rounded,
-                            size: 11,
-                            color:
-                                (isDark
-                                        ? KeyNestPalette.primaryDark
-                                        : KeyNestPalette.primary)
-                                    .withValues(
-                                      alpha: 0.8,
-                                    ),
-                          ),
-                          const SizedBox(width: 3),
                           Text(
                             vaultName,
                             style: TextStyle(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w600,
-                              color: isDark
-                                  ? KeyNestPalette.primaryDark
-                                  : KeyNestPalette.primary,
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w500,
+                              color: KeyNestTokens.textSecondaryFor(isDark),
                             ),
                           ),
                         ],
@@ -1628,17 +1477,15 @@ class _PasswordListContentState extends State<PasswordListContent>
                         child: Text(
                           crumbs[i].name.get() ?? 'Folder',
                           style: TextStyle(
-                            fontSize: 11.5,
+                            fontSize: 12.5,
                             fontWeight: i == crumbs.length - 1
-                                ? FontWeight.bold
+                                ? FontWeight.w600
                                 : FontWeight.w500,
                             color: i == crumbs.length - 1
                                 ? (isDark
                                       ? KeyNestPalette.textPrimaryDark
                                       : KeyNestPalette.textPrimaryLight)
-                                : (isDark
-                                      ? KeyNestPalette.primaryDark
-                                      : KeyNestPalette.primary),
+                                : KeyNestTokens.textSecondaryFor(isDark),
                           ),
                         ),
                       ),
@@ -2102,90 +1949,27 @@ class _PasswordListContentState extends State<PasswordListContent>
               )
               .length;
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      child: Material(
-        color: isDark ? KeyNestPalette.cardDark : KeyNestPalette.surfaceLight,
-        borderRadius: BorderRadius.circular(12),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(12),
-          onTap: () {
-            if (_isSelectionMode) {
-              _exitSelectionMode();
-            }
-            _isNavigatingDeeper = true;
-            KeyNestVaultScope.instance.setCurrentFolder(g);
-          },
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: isDark
-                    ? KeyNestPalette.cardBorderDark
-                    : KeyNestPalette.cardBorderLight,
-              ),
-            ),
-            child: Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color:
-                        (isTrash
-                                ? KeyNestPalette.error
-                                : (isDark
-                                      ? KeyNestPalette.primaryDark
-                                      : KeyNestPalette.primary))
-                            .withValues(alpha: isDark ? 0.20 : 0.12),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Icon(
-                    isTrash
-                        ? Icons.delete_outline_rounded
-                        : Icons.folder_rounded,
-                    color: isTrash
-                        ? KeyNestPalette.error
-                        : (isDark
-                              ? KeyNestPalette.primaryDark
-                              : KeyNestPalette.primary),
-                    size: 20,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        g.name.get() ?? 'Folder',
-                        style: const TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 14,
-                        ),
-                      ),
-                      Text(
-                        '$itemCount items${childGroupCount > 0 ? ' • $childGroupCount subfolders' : ''}',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: isDark
-                              ? KeyNestPalette.textSecondaryDark
-                              : KeyNestPalette.textSecondaryLight,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const Icon(
-                  Icons.chevron_right_rounded,
-                  size: 20,
-                  color: Colors.grey,
-                ),
-              ],
-            ),
-          ),
-        ),
+    return KeyNestListRow(
+      leading: KeyNestItemAvatar(
+        icon: isTrash ? Icons.delete_outline_rounded : Icons.folder_outlined,
       ),
+      title: Text(g.name.get() ?? 'Folder'),
+      subtitle: Text(
+        '$itemCount ${itemCount == 1 ? 'item' : 'items'}'
+        '${childGroupCount > 0 ? ' · $childGroupCount ${childGroupCount == 1 ? 'subfolder' : 'subfolders'}' : ''}',
+      ),
+      trailing: Icon(
+        Icons.chevron_right_rounded,
+        size: 18,
+        color: KeyNestTokens.textTertiaryFor(isDark),
+      ),
+      onTap: () {
+        if (_isSelectionMode) {
+          _exitSelectionMode();
+        }
+        _isNavigatingDeeper = true;
+        KeyNestVaultScope.instance.setCurrentFolder(g);
+      },
     );
   }
 
@@ -2288,7 +2072,19 @@ class _PasswordListContentState extends State<PasswordListContent>
     });
   }
 
+  int _seenRevision = KeyNestVaultScope.instance.contentRevision;
+
+  /// The scope of the active tab decides which entries are listed.
+  KeyNestTab? _listedForTab;
+
   void _onVaultScopeChanged() {
+    final scope = KeyNestVaultScope.instance;
+    if (_seenRevision == scope.contentRevision &&
+        (scope.currentActiveTab != KeyNestTab.secrets ||
+            _listedForTab == KeyNestTab.secrets)) {
+      return;
+    }
+    _seenRevision = scope.contentRevision;
     if (mounted) {
       if (KeyNestPlatform.isDesktopOrWeb) {
         final globalQuery = KeyNestVaultScope.instance.searchQuery;
@@ -2425,6 +2221,7 @@ class _PasswordListContentState extends State<PasswordListContent>
   bool _autofillMatchedByUrl = false;
 
   void _updateAllEntries() {
+    _listedForTab = KeyNestVaultScope.instance.currentActiveTab;
     final watch = Stopwatch()..start();
     final selectedVault = KeyNestVaultScope.instance.getSelectedVault(
       widget.kdbxBloc,
@@ -2887,7 +2684,7 @@ class _PasswordListContentState extends State<PasswordListContent>
                             ? KeyNestPalette.primaryDark
                             : KeyNestPalette.primary,
                         foregroundColor: isDark
-                            ? const Color(0xFF00315D)
+                            ? KeyNestPalette.onPrimaryDark
                             : Colors.white,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
@@ -2897,7 +2694,7 @@ class _PasswordListContentState extends State<PasswordListContent>
                       icon: Icon(
                         Icons.flash_on_rounded,
                         size: 16,
-                        color: isDark ? const Color(0xFF00315D) : Colors.white,
+                        color: isDark ? KeyNestPalette.onPrimaryDark : Colors.white,
                       ),
                       label: Text(
                         'Open Autofill Sheet',
@@ -2905,7 +2702,7 @@ class _PasswordListContentState extends State<PasswordListContent>
                           fontWeight: FontWeight.bold,
                           fontSize: 12,
                           color: isDark
-                              ? const Color(0xFF00315D)
+                              ? KeyNestPalette.onPrimaryDark
                               : Colors.white,
                         ),
                       ),
@@ -2977,17 +2774,16 @@ class _PasswordListContentState extends State<PasswordListContent>
     );
     final localFiles3 = localFiles
         .where(
-          (file) =>
-              file.value.body.rootGroup
-                  .getAllGroups()
-                  .where((element) => element != file.value.recycleBin)
-                  .expand((element) => element.getAllEntries())
-                  .length >=
-              3,
-        )
-        .where(
           (element) =>
               !(_dismissedLocalFiles?.contains(element.key.uuid) ?? false),
+        )
+        .where(
+          (file) => file.value.body.rootGroup
+              .getAllGroups()
+              .where((element) => element != file.value.recycleBin)
+              .expand((element) => element.getAllEntries())
+              .skip(2)
+              .isNotEmpty,
         );
     if (localFiles3.isNotEmpty && _dismissedLocalFilesReady) {
       final file = localFiles3.first;
@@ -3075,8 +2871,6 @@ class _PasswordListContentState extends State<PasswordListContent>
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
     final scope = KeyNestVaultScope.instance;
     final kdbxBloc = Provider.of<KdbxBloc>(context);
 
@@ -3110,6 +2904,11 @@ class _PasswordListContentState extends State<PasswordListContent>
         : <KdbxGroup>[];
 
     final entries = _displayEntries;
+    if ((KeyNestShellScope.maybeOf(context)?.sidebarShowsFolders ?? false) &&
+        currentFolder == selectedVault?.body.rootGroup &&
+        (entries?.isNotEmpty ?? false)) {
+      subfolders.clear();
+    }
 
     final currentDisplayCount = entries?.length ?? 0;
     if (widget.onCountChanged != null &&
@@ -3176,7 +2975,7 @@ class _PasswordListContentState extends State<PasswordListContent>
         children: [
           if (!KeyNestPlatform.isDesktopOrWeb)
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8),
+              padding: const EdgeInsets.fromLTRB(0, 4, 0, 8),
             child: SingleChildScrollView(
               controller: _chipsScrollController,
               scrollDirection: Axis.horizontal,
@@ -3289,7 +3088,9 @@ class _PasswordListContentState extends State<PasswordListContent>
           const SizedBox(height: 4),
           Expanded(
             child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 280),
+              duration: KeyNestPlatform.isDesktopOrWeb
+                  ? Duration.zero
+                  : const Duration(milliseconds: 280),
               switchInCurve: Curves.easeOutCubic,
               switchOutCurve: Curves.easeInCubic,
               transitionBuilder: (child, animation) {
@@ -3343,51 +3144,15 @@ class _PasswordListContentState extends State<PasswordListContent>
                         )
                       : (subfolders.isEmpty &&
                             (entries == null || entries.isEmpty))
-                      ? Center(
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(
-                                Icons.search_off_rounded,
-                                size: 48,
-                                color: Colors.grey,
-                              ),
-                              const SizedBox(height: 12),
-                              Text(
-                                _filterQuery != null
-                                    ? 'No matching secrets found'
-                                    : 'This folder is empty',
-                                style: const TextStyle(
-                                  color: Colors.grey,
-                                  fontSize: 16,
-                                ),
-                              ),
-                              if (_filterQuery == null) ...[
-                                const SizedBox(height: 12),
-                                ElevatedButton.icon(
-                                  icon: Icon(
-                                    Icons.add_rounded,
-                                    color: isDark
-                                        ? const Color(0xFF00315D)
-                                        : Colors.white,
-                                  ),
-                                  label: Text(
-                                    'Add Entry',
-                                    style: TextStyle(
-                                      color: isDark
-                                          ? const Color(0xFF00315D)
-                                          : Colors.white,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: isDark
-                                        ? KeyNestPalette.primaryDark
-                                        : KeyNestPalette.primary,
-                                    foregroundColor: isDark
-                                        ? const Color(0xFF00315D)
-                                        : Colors.white,
-                                  ),
+                      ? KeyNestListMessage(
+                          _filterQuery != null
+                              ? 'No matching secrets found'
+                              : 'This folder is empty',
+                          action: _filterQuery != null
+                              ? null
+                              : OutlinedButton.icon(
+                                  icon: const Icon(Icons.add_rounded, size: 17),
+                                  label: const Text('Add Entry'),
                                   onPressed: () {
                                     final entry = kdbxBloc.createEntry(
                                       file: selectedVault,
@@ -3400,9 +3165,6 @@ class _PasswordListContentState extends State<PasswordListContent>
                                     );
                                   },
                                 ),
-                              ],
-                            ],
-                          ),
                         )
                       : ListView.builder(
                           padding: EdgeInsets.only(
@@ -3635,71 +3397,27 @@ class PasswordEntryListTileWrapper extends StatelessWidget {
           }
           return false;
         },
-        child: KeyNestCard(
-          margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-          padding: EdgeInsets.zero,
-          child: Container(
-            decoration: isItemSelected
-                ? BoxDecoration(
-                    color:
-                        (theme.brightness == Brightness.dark
-                                ? KeyNestPalette.primaryDark
-                                : KeyNestPalette.primary)
-                            .withValues(
-                              alpha: theme.brightness == Brightness.dark
-                                  ? 0.16
-                                  : 0.08,
-                            ),
-                    borderRadius: BorderRadius.circular(
-                      KeyNestShapes.radiusCard,
-                    ),
-                    border: Border.all(
-                      color: theme.brightness == Brightness.dark
-                          ? KeyNestPalette.primaryDark
-                          : KeyNestPalette.primary,
-                      width: 1.5,
-                    ),
-                  )
-                : (selectedEntry == entry.entry
-                      ? BoxDecoration(
-                          color: KeyNestPlatform.isDesktopOrWeb
-                              ? (theme.brightness == Brightness.dark
-                                    ? KeyNestPalette.primaryContainerDark
-                                    : KeyNestPalette.primary)
-                              : (theme.listTileTheme.selectedTileColor ??
-                                  (theme.brightness == Brightness.dark
-                                      ? KeyNestPalette.surfaceContainerDark
-                                      : KeyNestPalette.primaryContainerLight)),
-                          borderRadius: BorderRadius.circular(
-                            KeyNestPlatform.isDesktopOrWeb ? 10 : KeyNestShapes.radiusCard,
-                          ),
-                          border: KeyNestPlatform.isDesktopOrWeb
-                              ? null
-                              : Border.all(
-                                  color: theme.brightness == Brightness.dark
-                                      ? KeyNestPalette.primaryDark
-                                      : KeyNestPalette.primary,
-                                  width: 1.5,
-                                ),
-                        )
-                      : null),
-            child: PasswordEntryTile(
-              vm: entry,
-              isSelected: entry.entry == selectedEntry || isItemSelected,
-              filterQuery: _filterQuery,
-              isSelectionMode: isSelectionMode,
-              isItemSelected: isItemSelected,
-              onTap: isSelectionMode
-                  ? onToggleSelection
-                  : () {
-                      onEntrySelected(
-                        entry.entry,
-                        EntrySelectionType.activeOpen,
-                      );
-                    },
-              onLongPress: onLongPress,
-            ),
+        child: PasswordEntryTile(
+          vm: entry,
+          isSelected: entry.entry == selectedEntry || isItemSelected,
+          filterQuery: _filterQuery,
+          isSelectionMode: isSelectionMode,
+          isItemSelected: isItemSelected,
+          onCopyPassword: () => _copyPassword(
+            context,
+            commonFields,
+            loc,
+            analyticsAction: 'hover',
           ),
+          onTap: isSelectionMode
+              ? onToggleSelection
+              : () {
+                  onEntrySelected(
+                    entry.entry,
+                    EntrySelectionType.activeOpen,
+                  );
+                },
+          onLongPress: onLongPress,
         ),
       ),
     );
@@ -3806,6 +3524,7 @@ class PasswordEntryTile extends StatelessWidget {
     this.isItemSelected = false,
     this.onTap,
     this.onLongPress,
+    this.onCopyPassword,
   });
 
   final EntryViewModel vm;
@@ -3815,346 +3534,201 @@ class PasswordEntryTile extends StatelessWidget {
   final bool isItemSelected;
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
-
-  Widget _defaultIcon(Color? fgColor, ThemeData theme, double size) =>
-      EntryIcon.defaultIcon(vm, fgColor, theme, size);
+  final VoidCallback? onCopyPassword;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDarkTheme = theme.brightness == Brightness.dark;
-    final fgColor = isSelected
-        ? (isDarkTheme ? theme.primaryColorLight : theme.primaryColorDark)
-        : (isDarkTheme ? KeyNestPalette.primaryDark : KeyNestPalette.lightIcon);
-    final iconTheme = IconTheme.of(context);
-    final size = iconTheme.size! * 1.5;
+    final isDarkTheme = Theme.of(context).brightness == Brightness.dark;
     final loc = AppLocalizations.of(context);
-
-    final icon = EntryIcon(
-      vm: vm,
-      size: size,
-      fallback: (context) => _defaultIcon(fgColor, theme, size),
+    final rawLabel = vm.label?.nullIfBlank();
+    final itemType = KeyNestItemTypeHelper.getItemType(vm.entry);
+    final recordType = KeyNestItemTypeHelper.getRecordType(
+      vm.entry,
     );
+    final category = KeyNestItemTypeHelper.getCategory(vm.entry);
 
-    return InkWell(
-      borderRadius: BorderRadius.circular(KeyNestShapes.radiusCard),
+    String displayTitle;
+    String? subtitleText;
+
+    if (itemType == KeyNestItemType.record ||
+        (itemType != KeyNestItemType.card &&
+            recordType != null &&
+            recordType.isNotEmpty)) {
+      final typeName = recordType ?? 'Record';
+      final primaryFieldVal =
+          RecordTypeHelper.findPrimaryFieldValue(
+            vm.entry,
+            typeName,
+          );
+      if (rawLabel == null ||
+          rawLabel.isEmpty ||
+          rawLabel == 'Record' ||
+          rawLabel == typeName) {
+        displayTitle =
+            (primaryFieldVal != null &&
+                primaryFieldVal.isNotEmpty)
+            ? primaryFieldVal
+            : (rawLabel ?? typeName);
+        subtitleText = typeName;
+      } else {
+        displayTitle = rawLabel;
+        subtitleText =
+            (primaryFieldVal != null &&
+                primaryFieldVal.isNotEmpty)
+            ? '$typeName · $primaryFieldVal'
+            : typeName;
+      }
+    } else if (itemType == KeyNestItemType.card) {
+      final network =
+          vm.entry.getString(KdbxKey('CardNetwork'))?.getText() ??
+          vm.entry.getString(KdbxKey('Network'))?.getText() ??
+          'Payment Card';
+      final last4 =
+          (vm.entry.getString(KdbxKeyCommon.PASSWORD) ??
+                  vm.entry.getString(KdbxKey('CardNumber')))
+              ?.getText()
+              ?.replaceAll(RegExp(r'\D'), '');
+      displayTitle =
+          rawLabel ??
+          ((last4 != null && last4.length >= 4)
+              ? '$network •••• ${last4.substring(last4.length - 4)}'
+              : network);
+      final holder = vm.entry
+          .getString(KdbxKey('Cardholder'))
+          ?.getText();
+      subtitleText = (last4 != null && last4.isNotEmpty)
+          ? '•••• ${last4.length >= 4 ? last4.substring(last4.length - 4) : last4}'
+          : (holder?.isNotEmpty == true
+                ? holder
+                : 'Payment Card');
+    } else if (itemType == KeyNestItemType.note) {
+      displayTitle = rawLabel ?? 'Secure Note';
+      final noteBody = vm.entry
+          .getString(KdbxKey('Notes'))
+          ?.getText()
+          ?.trim();
+      subtitleText = (noteBody != null && noteBody.isNotEmpty)
+          ? (noteBody.length > 30
+                ? '${noteBody.substring(0, 30)}...'
+                : noteBody)
+          : 'Secure Note';
+    } else if (itemType == KeyNestItemType.twoFactor) {
+      displayTitle = rawLabel ?? '2FA Authenticator';
+      subtitleText =
+          vm.displayAccountIdentifier ?? 'Authenticator Code';
+    } else {
+      displayTitle = rawLabel ?? loc.noTitle;
+      final accountIdentifier = vm.displayAccountIdentifier;
+      if (category != 'General' &&
+            category != 'Login' &&
+            category.isNotEmpty) {
+        subtitleText =
+            (accountIdentifier != null &&
+                accountIdentifier.isNotEmpty)
+            ? '$category · $accountIdentifier'
+            : category;
+      } else {
+        subtitleText = accountIdentifier ?? loc.noUsername;
+      }
+    }
+
+    final location = _location(category);
+    if (location != null) {
+      subtitleText = '$subtitleText · $location';
+    }
+    final isFavorite = KeyNestItemTypeHelper.isFavorite(vm.entry);
+    final star = KeyNestRowAction(
+      icon: isFavorite ? Icons.star_rounded : Icons.star_border_rounded,
+      tooltip: isFavorite ? 'Remove from favorites' : 'Add to favorites',
+      color: isFavorite ? KeyNestTokens.favorite : null,
+      onPressed: () => _toggleFavorite(context),
+    );
+    final hasPassword =
+        vm.entry.getString(KdbxKeyCommon.PASSWORD) != null &&
+        itemType != KeyNestItemType.note;
+
+    return KeyNestListRow(
+      isSelected: isSelected,
       onTap: onTap,
       onLongPress: onLongPress,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: <Widget>[
-            if (isSelectionMode)
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 150),
-                width: 22,
-                height: 22,
-                margin: const EdgeInsets.only(right: 10),
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: isItemSelected
-                      ? (isDarkTheme
-                            ? KeyNestPalette.primaryDark
-                            : KeyNestPalette.primary)
-                      : Colors.transparent,
-                  border: Border.all(
-                    color: isItemSelected
-                        ? (isDarkTheme
-                              ? KeyNestPalette.primaryDark
-                              : KeyNestPalette.primary)
-                        : (isDarkTheme ? Colors.white38 : Colors.black38),
-                    width: 2,
-                  ),
-                ),
-                child: isItemSelected
-                    ? Icon(
-                        Icons.check_rounded,
-                        size: 15,
-                        color: isDarkTheme
-                            ? const Color(0xFF00315D)
-                            : Colors.white,
-                      )
-                    : null,
-              ),
-            Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                color: (KeyNestPlatform.isDesktopOrWeb && isSelected)
-                    ? Colors.white
-                    : (isDarkTheme
-                        ? const Color(0xFF434657)
-                        : KeyNestPalette.primaryContainerLight),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              alignment: Alignment.center,
-              child: icon,
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Builder(
-                builder: (context) {
-                  final rawLabel = vm.label?.nullIfBlank();
-                  final itemType = KeyNestItemTypeHelper.getItemType(vm.entry);
-                  final recordType = KeyNestItemTypeHelper.getRecordType(
-                    vm.entry,
-                  );
-                  final category = KeyNestItemTypeHelper.getCategory(vm.entry);
-
-                  String displayTitle;
-                  String? subtitleText;
-
-                  if (itemType == KeyNestItemType.record ||
-                      (recordType != null && recordType.isNotEmpty)) {
-                    final typeName = recordType ?? 'Record';
-                    final primaryFieldVal =
-                        RecordTypeHelper.findPrimaryFieldValue(
-                          vm.entry,
-                          typeName,
-                        );
-                    if (rawLabel == null ||
-                        rawLabel.isEmpty ||
-                        rawLabel == 'Record' ||
-                        rawLabel == typeName) {
-                      displayTitle =
-                          (primaryFieldVal != null &&
-                              primaryFieldVal.isNotEmpty)
-                          ? primaryFieldVal
-                          : (rawLabel ?? typeName);
-                      subtitleText = typeName;
-                    } else {
-                      displayTitle = rawLabel;
-                      subtitleText =
-                          (primaryFieldVal != null &&
-                              primaryFieldVal.isNotEmpty)
-                          ? '$typeName • $primaryFieldVal'
-                          : typeName;
-                    }
-                  } else if (itemType == KeyNestItemType.card) {
-                    final network =
-                        vm.entry.getString(KdbxKey('CardNetwork'))?.getText() ??
-                        vm.entry.getString(KdbxKey('Network'))?.getText() ??
-                        'Payment Card';
-                    final last4 = vm.entry
-                        .getString(KdbxKey('CardNumber'))
-                        ?.getText();
-                    displayTitle =
-                        rawLabel ??
-                        ((last4 != null && last4.length >= 4)
-                            ? '$network •••• ${last4.substring(last4.length - 4)}'
-                            : network);
-                    final holder = vm.entry
-                        .getString(KdbxKey('Cardholder'))
-                        ?.getText();
-                    subtitleText = (last4 != null && last4.isNotEmpty)
-                        ? '•••• ${last4.length >= 4 ? last4.substring(last4.length - 4) : last4}'
-                        : (holder?.isNotEmpty == true
-                              ? holder
-                              : 'Payment Card');
-                  } else if (itemType == KeyNestItemType.note) {
-                    displayTitle = rawLabel ?? 'Secure Note';
-                    final noteBody = vm.entry
-                        .getString(KdbxKey('Notes'))
-                        ?.getText()
-                        ?.trim();
-                    subtitleText = (noteBody != null && noteBody.isNotEmpty)
-                        ? (noteBody.length > 30
-                              ? '${noteBody.substring(0, 30)}...'
-                              : noteBody)
-                        : 'Secure Note';
-                  } else if (itemType == KeyNestItemType.twoFactor) {
-                    displayTitle = rawLabel ?? '2FA Authenticator';
-                    subtitleText =
-                        vm.displayAccountIdentifier ?? 'Authenticator Code';
-                  } else {
-                    displayTitle = rawLabel ?? loc.noTitle;
-                    final accountIdentifier = vm.displayAccountIdentifier;
-                    if (category != 'General' && category.isNotEmpty) {
-                      subtitleText =
-                          (accountIdentifier != null &&
-                              accountIdentifier.isNotEmpty)
-                          ? '$category • $accountIdentifier'
-                          : category;
-                    } else {
-                      subtitleText = accountIdentifier ?? loc.noUsername;
-                    }
-                  }
-
-                  return Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      DefaultTextStyle(
-                        style: theme.textTheme.titleMedium!.copyWith(
-                          fontWeight: FontWeight.w600,
-                          fontSize: 15,
-                          color: (KeyNestPlatform.isDesktopOrWeb && isSelected)
-                              ? Colors.white
-                              : (isSelected
-                                  ? fgColor
-                                  : (isDarkTheme
-                                      ? KeyNestPalette.textPrimaryDark
-                                      : KeyNestPalette.textPrimaryLight)),
-                        ),
-                        child: Text.rich(
-                          _highlightFilterQuery(
-                                displayTitle,
-                                isDark: isDarkTheme,
-                              ) ??
-                              TextSpan(text: displayTitle),
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      DefaultTextStyle(
-                        style: theme.textTheme.bodyMedium!.copyWith(
-                          fontSize: 13,
-                          color: (KeyNestPlatform.isDesktopOrWeb && isSelected)
-                              ? Colors.white.withValues(alpha: 0.85)
-                              : (isSelected
-                                  ? fgColor
-                                  : (isDarkTheme
-                                      ? KeyNestPalette.textSecondaryDark
-                                      : KeyNestPalette.textSecondaryLight)),
-                        ),
-                        child: Text.rich(
-                          _highlightFilterQuery(
-                                subtitleText,
-                                isDark: isDarkTheme,
-                              ) ??
-                              TextSpan(text: subtitleText),
-                        ),
-                      ),
-                      Builder(
-                        builder: (context) {
-                          final kdbxBloc = vm.kdbxBloc;
-                          final isAllVaults =
-                              KeyNestVaultScope.instance.getSelectedVault(
-                                kdbxBloc,
-                              ) ==
-                              null;
-                          final hasSubfolder = vm.groupNames.length >= 2;
-                          final subfolderName = hasSubfolder
-                              ? vm.groupNames.sublist(1).join(' / ')
-                              : null;
-
-                          String? locationBadge;
-                          if (isAllVaults) {
-                            final vaultName = KeyNestVaultScope.cleanVaultName(
-                              kdbxBloc,
-                              vm.entry.file,
-                            );
-                            if (subfolderName != null) {
-                              locationBadge = '$vaultName • $subfolderName';
-                            } else if (category != 'General' &&
-                                category.isNotEmpty &&
-                                category != 'Login') {
-                              locationBadge = '$vaultName • $category';
-                            } else {
-                              locationBadge = vaultName;
-                            }
-                          } else if (hasSubfolder) {
-                            locationBadge = subfolderName;
-                          }
-
-                          if (locationBadge == null) {
-                            return const SizedBox.shrink();
-                          }
-
-                          return Padding(
-                            padding: const EdgeInsets.only(top: 4),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 2,
-                              ),
-                              decoration: ShapeDecoration(
-                                color: isDarkTheme
-                                    ? KeyNestTokens.darkSurfaceVariant
-                                          .withValues(alpha: 0.4)
-                                    : KeyNestTokens.lightSurfaceVariant
-                                          .withValues(alpha: 0.6),
-                                shape: const StadiumBorder(),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    Icons.folder_outlined,
-                                    size: 11,
-                                    color: isDarkTheme
-                                        ? KeyNestPalette.textTertiaryDark
-                                        : KeyNestPalette.textTertiaryLight,
-                                  ),
-                                  const SizedBox(width: 4),
-                                  Flexible(
-                                    child: Text(
-                                      locationBadge,
-                                      overflow: TextOverflow.ellipsis,
-                                      maxLines: 1,
-                                      style: TextStyle(
-                                        fontSize: 10.5,
-                                        fontWeight: FontWeight.w500,
-                                        color: isDarkTheme
-                                            ? KeyNestPalette.textTertiaryDark
-                                            : KeyNestPalette.textTertiaryLight,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                    ],
-                  );
-                },
-              ),
-            ),
-            if (!isSelectionMode)
-              StatefulBuilder(
-                builder: (context, setFavState) {
-                  final isFav = KeyNestItemTypeHelper.isFavorite(vm.entry);
-                  return KeyNestPressScale(
-                    onTap: () async {
-                      final kdbxBloc = context.read<KdbxBloc>();
-                      final scaffoldMessenger = ScaffoldMessenger.of(context);
-                      try {
-                        await KeyNestItemTypeHelper.toggleFavorite(
-                          vm.entry,
-                          kdbxBloc,
-                        );
-                        if (context.mounted) {
-                          setFavState(() {});
-                        }
-                      } catch (e) {
-                        scaffoldMessenger
-                          ..clearSnackBars()
-                          ..showSnackBar(
-                            SnackBar(
-                              content: Text('Failed to save favorite: $e'),
-                            ),
-                          );
-                      }
-                    },
-                    child: Padding(
-                      padding: const EdgeInsets.all(8.0),
-                      child: Icon(
-                        isFav ? Icons.star_rounded : Icons.star_border_rounded,
-                        color: isFav
-                            ? const Color(0xFFFFB800)
-                            : (isDarkTheme ? Colors.white38 : Colors.black26),
-                        size: 22,
-                      ),
-                    ),
-                  );
-                },
-              ),
-          ],
-        ),
+      leading: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (isSelectionMode)
+            _SelectionMark(isSelected: isItemSelected, isDark: isDarkTheme),
+          EntryAvatar(vm: vm),
+        ],
       ),
+      title: Text.rich(
+        _highlightFilterQuery(displayTitle, isDark: isDarkTheme) ??
+            TextSpan(text: displayTitle),
+      ),
+      subtitle: Text.rich(
+        _highlightFilterQuery(subtitleText, isDark: isDarkTheme) ??
+            TextSpan(text: subtitleText),
+      ),
+      trailing: isSelectionMode
+          ? null
+          : (KeyNestPlatform.isDesktopOrWeb
+                ? (isFavorite
+                      ? const Padding(
+                          padding: EdgeInsets.only(right: 7),
+                          child: Icon(
+                            Icons.star_rounded,
+                            size: 15,
+                            color: KeyNestTokens.favorite,
+                          ),
+                        )
+                      : null)
+                : star),
+      hoverTrailing: isSelectionMode || !KeyNestPlatform.isDesktopOrWeb
+          ? null
+          : Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (hasPassword && onCopyPassword != null)
+                  KeyNestRowAction(
+                    icon: Icons.content_copy_rounded,
+                    tooltip: 'Copy password',
+                    onPressed: onCopyPassword,
+                  ),
+                star,
+              ],
+            ),
     );
+  }
+
+  /// Vault and folder of the entry, as far as the list does not already say.
+  String? _location(String category) {
+    final folder = vm.groupNames.length >= 2
+        ? vm.groupNames.sublist(1).join(' / ')
+        : null;
+    if (KeyNestVaultScope.instance.getSelectedVault(vm.kdbxBloc) != null ||
+        vm.kdbxBloc.openedFilesKdbx.length < 2) {
+      return folder;
+    }
+    final vaultName = KeyNestVaultScope.cleanVaultName(
+      vm.kdbxBloc,
+      vm.entry.file,
+    );
+    return folder == null ? vaultName : '$vaultName / $folder';
+  }
+
+  Future<void> _toggleFavorite(BuildContext context) async {
+    final kdbxBloc = context.read<KdbxBloc>();
+    final scaffoldMessenger = ScaffoldMessenger.of(context);
+    try {
+      await KeyNestItemTypeHelper.toggleFavorite(vm.entry, kdbxBloc);
+      if (context.mounted) {
+        (context as Element).markNeedsBuild();
+      }
+    } catch (e) {
+      scaffoldMessenger
+        ..clearSnackBars()
+        ..showSnackBar(
+          SnackBar(content: Text('Failed to save favorite: $e')),
+        );
+    }
   }
 
   InlineSpan? _highlightFilterQuery(String? text, {bool isDark = false}) {
@@ -4207,6 +3781,104 @@ class PasswordEntryTile extends StatelessWidget {
   }
 }
 
+class _SelectionMark extends StatelessWidget {
+  const _SelectionMark({required this.isSelected, required this.isDark});
+
+  final bool isSelected;
+  final bool isDark;
+
+  @override
+  Widget build(BuildContext context) {
+    final primary = KeyNestTokens.primaryColorFor(isDark);
+    return Container(
+      width: 20,
+      height: 20,
+      margin: const EdgeInsets.only(right: 12),
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: isSelected ? primary : Colors.transparent,
+        border: Border.all(
+          color: isSelected ? primary : KeyNestTokens.textTertiaryFor(isDark),
+          width: 1.5,
+        ),
+      ),
+      child: isSelected
+          ? Icon(
+              Icons.check_rounded,
+              size: 14,
+              color: isDark ? KeyNestPalette.onPrimaryDark : Colors.white,
+            )
+          : null,
+    );
+  }
+}
+
+/// Icon tile of an entry: website icon, chosen icon, type glyph or monogram.
+class EntryAvatar extends StatelessWidget {
+  const EntryAvatar({super.key, this.vm, this.entry, this.size})
+    : assert(vm != null || entry != null);
+
+  final EntryViewModel? vm;
+  final KdbxEntry? entry;
+  final double? size;
+
+  @override
+  Widget build(BuildContext context) {
+    final entry = this.entry ?? vm!.entry;
+    final extent = size ?? KeyNestItemAvatar.defaultSize;
+    return EntryIcon(
+      vm: vm,
+      entry: entry,
+      size: extent * 0.66,
+      frame: (image) =>
+          KeyNestItemAvatar(size: extent, isImage: true, child: image),
+      fallback: (context) => _fallback(context, entry, extent),
+    );
+  }
+
+  Widget _fallback(BuildContext context, KdbxEntry entry, double extent) {
+    final theme = Theme.of(context);
+    if (entry.customIcon != null) {
+      return KeyNestItemAvatar(
+        size: extent,
+        isImage: true,
+        child: EntryIcon.defaultIconForEntry(
+          entry,
+          null,
+          theme,
+          extent * 0.66,
+        ),
+      );
+    }
+    final IconData? glyph = switch (KeyNestItemTypeHelper.getItemType(entry)) {
+      KeyNestItemType.record => RecordTypeHelper.iconForType(
+        entry.getString(KdbxKey('RecordType'))?.getText() ?? 'Record',
+      ),
+      KeyNestItemType.card => Icons.credit_card_outlined,
+      KeyNestItemType.note => Icons.sticky_note_2_outlined,
+      KeyNestItemType.twoFactor => Icons.shield_outlined,
+      KeyNestItemType.login => null,
+    };
+    if (glyph != null) {
+      return KeyNestItemAvatar(size: extent, icon: glyph);
+    }
+    final chosen = entry.icon.get();
+    if (chosen != null && chosen != KdbxIcon.Key) {
+      return KeyNestItemAvatar(
+        size: extent,
+        child: FaIcon(
+          PredefinedIcons.iconFor(chosen),
+          size: extent * 0.46,
+          color: KeyNestTokens.textSecondaryFor(
+            theme.brightness == Brightness.dark,
+          ),
+        ),
+      );
+    }
+    return KeyNestItemAvatar(size: extent, monogram: entry.label);
+  }
+}
+
 class EntryIcon extends StatelessWidget {
   const EntryIcon({
     super.key,
@@ -4215,6 +3887,7 @@ class EntryIcon extends StatelessWidget {
     this.websiteUrl,
     required this.fallback,
     required this.size,
+    this.frame,
   });
 
   final EntryViewModel? vm;
@@ -4222,6 +3895,27 @@ class EntryIcon extends StatelessWidget {
   final String? websiteUrl;
   final double size;
   final Widget Function(BuildContext context) fallback;
+
+  /// Wraps the icon when there is an image to show. The fallback is not framed.
+  final Widget Function(Widget image)? frame;
+
+  Widget _image(BuildContext context, Uint8List bytes, int cacheWidth) {
+    final image = Image.memory(
+      bytes,
+      width: size,
+      height: size,
+      cacheWidth: cacheWidth,
+      fit: BoxFit.contain,
+      gaplessPlayback: true,
+      filterQuality: FilterQuality.medium,
+      errorBuilder: (ctx, err, stack) => fallback(context),
+    );
+    return frame?.call(image) ??
+        ClipRRect(
+          borderRadius: BorderRadius.circular(size * 0.22),
+          child: image,
+        );
+  }
 
   static final newLineRegexp = RegExp(r'[\r\n]');
 
@@ -4232,11 +3926,13 @@ class EntryIcon extends StatelessWidget {
       return fallback(context);
     }
 
-    final env = context.watch<Env>();
-    final appData = context.watch<AppData>();
+    // Optional: without app settings in scope no icon may be fetched.
+    final env = context.watch<Env?>();
+    final appData = context.watch<AppData?>();
     final isIconFetchEnabled =
-        appData.fetchWebsiteIcons ??
-        env.featureFetchWebsiteIconEnabledByDefault;
+        appData?.fetchWebsiteIcons ??
+        env?.featureFetchWebsiteIconEnabledByDefault ??
+        false;
 
     var url =
         websiteUrl ??
@@ -4268,17 +3964,7 @@ class EntryIcon extends StatelessWidget {
     );
     final cacheWidth = (size * MediaQuery.devicePixelRatioOf(context)).round();
     if (cachedBytes != null && cachedBytes.isNotEmpty) {
-      return ClipRRect(
-        borderRadius: BorderRadius.circular(size * 0.22),
-        child: Image.memory(
-          cachedBytes,
-          width: size,
-          height: size,
-          cacheWidth: cacheWidth,
-          fit: BoxFit.contain,
-          errorBuilder: (ctx, err, stack) => fallback(context),
-        ),
-      );
+      return _image(context, cachedBytes, cacheWidth);
     }
 
     if (!isIconFetchEnabled) {
@@ -4290,17 +3976,7 @@ class EntryIcon extends StatelessWidget {
               snapshot.hasData &&
               snapshot.data != null &&
               snapshot.data!.isNotEmpty) {
-            return ClipRRect(
-              borderRadius: BorderRadius.circular(size * 0.22),
-              child: Image.memory(
-                snapshot.data!,
-                width: size,
-                height: size,
-                cacheWidth: cacheWidth,
-                fit: BoxFit.contain,
-                errorBuilder: (ctx, err, stack) => fallback(context),
-              ),
-            );
+            return _image(context, snapshot.data!, cacheWidth);
           }
           return fallback(context);
         },
@@ -4315,17 +3991,7 @@ class EntryIcon extends StatelessWidget {
             snapshot.hasData &&
             snapshot.data != null &&
             snapshot.data!.isNotEmpty) {
-          return ClipRRect(
-            borderRadius: BorderRadius.circular(size * 0.22),
-            child: Image.memory(
-              snapshot.data!,
-              width: size,
-              height: size,
-              cacheWidth: cacheWidth,
-              fit: BoxFit.contain,
-              errorBuilder: (ctx, err, stack) => fallback(context),
-            ),
-          );
+          return _image(context, snapshot.data!, cacheWidth);
         }
         return fallback(context);
       },

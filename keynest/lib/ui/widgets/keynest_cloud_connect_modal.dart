@@ -1445,7 +1445,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                             ? KeyNestPalette.primaryDark
                             : KeyNestPalette.primary,
                         foregroundColor: isDark
-                            ? const Color(0xFF00315D)
+                            ? KeyNestPalette.onPrimaryDark
                             : Colors.white,
                         padding: const EdgeInsets.symmetric(
                           horizontal: 24,

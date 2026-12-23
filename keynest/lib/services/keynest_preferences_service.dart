@@ -205,7 +205,19 @@ class KeyNestVaultScope with ChangeNotifier {
       return;
     }
     _activeTabIndex = index;
-    notifyListeners();
+    // Bypasses the override: what each tab lists did not change.
+    super.notifyListeners();
+  }
+
+  /// Increases with every change except a switch of the active tab, so that
+  /// listeners can skip recomputing their entries on a mere tab switch.
+  int get contentRevision => _contentRevision;
+  int _contentRevision = 0;
+
+  @override
+  void notifyListeners() {
+    _contentRevision++;
+    super.notifyListeners();
   }
 
   VaultSortMode getSortMode([KeyNestTab? tab]) {

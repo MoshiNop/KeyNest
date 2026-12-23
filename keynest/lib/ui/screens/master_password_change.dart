@@ -576,88 +576,21 @@ class _MasterPasswordChangeScreenState
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // Header card explaining the purpose
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color:
-                        (isDark
-                                ? KeyNestPalette.cardDark
-                                : KeyNestPalette.cardLight)
-                            .withValues(alpha: 0.7),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: isDark
-                          ? KeyNestPalette.entryBorderDark
-                          : KeyNestPalette.entryBorderLight,
-                    ),
-                  ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        width: 40,
-                        height: 40,
-                        decoration: BoxDecoration(
-                          color:
-                              (isDark
-                                      ? KeyNestPalette.primaryDark
-                                      : KeyNestPalette.lightIcon)
-                                  .withValues(alpha: isDark ? 0.20 : 0.15),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Icon(
-                          Icons.password_rounded,
-                          color: isDark
-                              ? KeyNestPalette.primaryDark
-                              : KeyNestPalette.lightIcon,
-                          size: 22,
-                        ),
-                      ),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Update Vault Master Password',
-                              style: theme.textTheme.titleSmall?.copyWith(
-                                fontWeight: FontWeight.bold,
-                                color: isDark
-                                    ? KeyNestPalette.textPrimaryDark
-                                    : KeyNestPalette.textPrimaryLight,
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              'Enter your current master password to verify ownership, then specify a new strong password.',
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: isDark
-                                    ? KeyNestPalette.textSecondaryDark
-                                    : KeyNestPalette.textSecondaryLight,
-                                height: 1.3,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
+                Text(
+                  'Update Vault Master Password',
+                  style: theme.textTheme.titleMedium,
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  'Confirm your current password, then choose a new one.',
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: KeyNestTokens.textSecondaryFor(isDark),
                   ),
                 ),
                 const SizedBox(height: 20),
 
                 // Vault Selector
-                Text(
-                  'TARGET VAULT',
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: isDark
-                        ? KeyNestPalette.primaryDark
-                        : KeyNestPalette.primary,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 1.1,
-                  ),
-                ),
-                const SizedBox(height: 8),
+                const KeyNestSectionLabel('Target vault'),
                 _buildVaultSelector(
                   openedFilesList: openedFilesList,
                   selectedSource: effectiveSource,
@@ -666,17 +599,7 @@ class _MasterPasswordChangeScreenState
                 const SizedBox(height: 24),
 
                 // Current Master Password
-                Text(
-                  'CURRENT MASTER PASSWORD',
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: isDark
-                        ? KeyNestPalette.textSecondaryDark
-                        : KeyNestPalette.textSecondaryLight,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 1.1,
-                  ),
-                ),
-                const SizedBox(height: 8),
+                const KeyNestSectionLabel('Current password'),
                 TextFormField(
                   controller: _currentPasswordController,
                   focusNode: _currentFocusNode,
@@ -688,7 +611,6 @@ class _MasterPasswordChangeScreenState
                   onFieldSubmitted: (_) => _newFocusNode.requestFocus(),
                   decoration: InputDecoration(
                     hintText: 'Enter current master password',
-                    prefixIcon: const Icon(Icons.lock_outline_rounded),
                     suffixIcon: IconButton(
                       tooltip: _obscureCurrent ? 'Show password' : 'Hide password',
                       icon: Icon(
@@ -703,29 +625,12 @@ class _MasterPasswordChangeScreenState
                       },
                     ),
                     errorText: _currentPasswordError,
-                    filled: true,
-                    fillColor: isDark
-                        ? KeyNestPalette.surfaceDark
-                        : Colors.grey.shade50,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
                   ),
                 ),
                 const SizedBox(height: 20),
 
                 // New Master Password
-                Text(
-                  'NEW MASTER PASSWORD',
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: isDark
-                        ? KeyNestPalette.textSecondaryDark
-                        : KeyNestPalette.textSecondaryLight,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 1.1,
-                  ),
-                ),
-                const SizedBox(height: 8),
+                const KeyNestSectionLabel('New password'),
                 TextFormField(
                   controller: _newPasswordController,
                   focusNode: _newFocusNode,
@@ -753,7 +658,6 @@ class _MasterPasswordChangeScreenState
                   },
                   decoration: InputDecoration(
                     hintText: 'Enter new master password',
-                    prefixIcon: const Icon(Icons.lock_reset_rounded),
                     suffixIcon: IconButton(
                       tooltip: _obscureNew ? 'Show password' : 'Hide password',
                       icon: Icon(
@@ -768,13 +672,6 @@ class _MasterPasswordChangeScreenState
                       },
                     ),
                     errorText: _newPasswordError,
-                    filled: true,
-                    fillColor: isDark
-                        ? KeyNestPalette.surfaceDark
-                        : Colors.grey.shade50,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
                   ),
                 ),
                 if (_newPasswordStrength != null) ...[
@@ -784,17 +681,7 @@ class _MasterPasswordChangeScreenState
                 const SizedBox(height: 20),
 
                 // Confirm New Master Password
-                Text(
-                  'CONFIRM NEW MASTER PASSWORD',
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: isDark
-                        ? KeyNestPalette.textSecondaryDark
-                        : KeyNestPalette.textSecondaryLight,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 1.1,
-                  ),
-                ),
-                const SizedBox(height: 8),
+                const KeyNestSectionLabel('Confirm new password'),
                 TextFormField(
                   controller: _confirmPasswordController,
                   focusNode: _confirmFocusNode,
@@ -816,7 +703,6 @@ class _MasterPasswordChangeScreenState
                   },
                   decoration: InputDecoration(
                     hintText: 'Confirm new master password',
-                    prefixIcon: const Icon(Icons.check_circle_outline_rounded),
                     suffixIcon: IconButton(
                       tooltip: _obscureConfirm ? 'Show password' : 'Hide password',
                       icon: Icon(
@@ -831,37 +717,20 @@ class _MasterPasswordChangeScreenState
                       },
                     ),
                     errorText: _confirmPasswordError,
-                    filled: true,
-                    fillColor: isDark
-                        ? KeyNestPalette.surfaceDark
-                        : Colors.grey.shade50,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
                   ),
                 ),
                 const SizedBox(height: 20),
                 // Key File Configuration Section
-                Text(
-                  'VAULT KEY FILE (CREDENTIALS)',
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: isDark
-                        ? KeyNestPalette.textSecondaryDark
-                        : KeyNestPalette.textSecondaryLight,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 1.1,
-                  ),
-                ),
-                const SizedBox(height: 8),
+                const KeyNestSectionLabel('Key file'),
                 Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
                     color: isDark
                         ? KeyNestPalette.surfaceDark
-                        : Colors.grey.shade50,
-                    borderRadius: BorderRadius.circular(14),
+                        : KeyNestTokens.lightSurface,
+                    borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
                     border: Border.all(
-                      color: isDark ? Colors.white12 : Colors.grey.shade300,
+                      color: KeyNestTokens.hairline(isDark),
                     ),
                   ),
                   child: Column(
@@ -1018,7 +887,7 @@ class _MasterPasswordChangeScreenState
                     color: KeyNestPalette.warningColorFor(
                       isDark,
                     ).withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
                     border: Border.all(
                       color: KeyNestPalette.warningColorFor(
                         isDark,
@@ -1059,19 +928,6 @@ class _MasterPasswordChangeScreenState
                           kdbxBloc: kdbxBloc,
                           selectedFile: selectedFile,
                         ),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: isDark
-                        ? KeyNestPalette.primaryDark
-                        : KeyNestPalette.primary,
-                    foregroundColor: isDark
-                        ? const Color(0xFF00315D)
-                        : Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    elevation: 2,
-                  ),
                   child: _isSaving
                       ? SizedBox(
                           height: 20,
@@ -1079,20 +935,11 @@ class _MasterPasswordChangeScreenState
                           child: CircularProgressIndicator(
                             strokeWidth: 2.5,
                             valueColor: AlwaysStoppedAnimation<Color>(
-                              isDark ? const Color(0xFF00315D) : Colors.white,
+                              isDark ? KeyNestPalette.onPrimaryDark : Colors.white,
                             ),
                           ),
                         )
-                      : Text(
-                          'Update Master Password',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: isDark
-                                ? const Color(0xFF00315D)
-                                : Colors.white,
-                          ),
-                        ),
+                      : const Text('Update Master Password'),
                 ),
               ],
             ),
@@ -1119,8 +966,8 @@ class _MasterPasswordChangeScreenState
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(
-          color: isDark ? KeyNestPalette.surfaceDark : Colors.grey.shade100,
-          borderRadius: BorderRadius.circular(14),
+          color: isDark ? KeyNestPalette.surfaceDark : KeyNestTokens.lightSurface,
+          borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
           border: Border.all(
             color: isDark
                 ? KeyNestPalette.entryBorderDark
@@ -1197,8 +1044,8 @@ class _MasterPasswordChangeScreenState
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
       decoration: BoxDecoration(
-        color: isDark ? KeyNestPalette.surfaceDark : Colors.grey.shade100,
-        borderRadius: BorderRadius.circular(14),
+        color: isDark ? KeyNestPalette.surfaceDark : KeyNestTokens.lightSurface,
+        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
         border: Border.all(
           color: isDark
               ? KeyNestPalette.entryBorderDark
@@ -1211,7 +1058,7 @@ class _MasterPasswordChangeScreenState
           isExpanded: true,
           icon: const Icon(Icons.arrow_drop_down_rounded, size: 28),
           dropdownColor: isDark ? KeyNestPalette.surfaceDark : Colors.white,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
           items: openedFilesList.map((entry) {
             final vaultName = entry.value.body.rootGroup.name.get() ?? 'Vault';
             final sourceDisplay = entry.key.displayPath;
@@ -1326,12 +1173,12 @@ class _MasterPasswordChangeScreenState
               icon: Icon(
                 Icons.file_open_rounded,
                 size: 18,
-                color: isDark ? const Color(0xFF00315D) : Colors.white,
+                color: isDark ? KeyNestPalette.onPrimaryDark : Colors.white,
               ),
               label: Text(
                 'Open Vault',
                 style: TextStyle(
-                  color: isDark ? const Color(0xFF00315D) : Colors.white,
+                  color: isDark ? KeyNestPalette.onPrimaryDark : Colors.white,
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -1340,10 +1187,10 @@ class _MasterPasswordChangeScreenState
                     ? KeyNestPalette.primaryDark
                     : KeyNestPalette.primary,
                 foregroundColor: isDark
-                    ? const Color(0xFF00315D)
+                    ? KeyNestPalette.onPrimaryDark
                     : Colors.white,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
                 ),
                 padding: const EdgeInsets.symmetric(
                   horizontal: 24,

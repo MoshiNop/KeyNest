@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:keynest/theme.dart';
 import 'package:keynest/ui/design_system/animations.dart';
 import 'package:keynest/ui/design_system/design_tokens.dart';
 
@@ -28,28 +27,14 @@ class KeyNestChip extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
 
     final bg = isSelected
-        ? (isDark
-              ? const Color(0xFF1E2D4A)
-              : const Color(0xFFE0F2FE))
-        : (isDark ? const Color(0xFF1B1E28) : const Color(0xFFF1F3F5));
-
+        ? KeyNestTokens.selection(isDark)
+        : Colors.transparent;
     final textColor = isSelected
-        ? (isDark
-              ? const Color(0xFF93C5FD)
-              : const Color(0xFF0284C7))
-        : (isDark
-              ? Colors.white70
-              : Colors.black87);
-
-    final border = isSelected
-        ? Border.all(
-            color: isDark ? const Color(0xFF60A5FA) : const Color(0xFF0284C7),
-            width: 1.4,
-          )
-        : Border.all(
-            color: isDark ? const Color(0xFF2C3242) : const Color(0xFFE2E4E8),
-            width: 1.0,
-          );
+        ? KeyNestTokens.primaryColorFor(isDark)
+        : KeyNestTokens.textPrimaryFor(isDark);
+    final border = Border.all(
+      color: isSelected ? Colors.transparent : KeyNestTokens.hairline(isDark),
+    );
 
     Widget? iconWidget;
     if (icon != null) {
@@ -81,7 +66,7 @@ class KeyNestChip extends StatelessWidget {
         decoration: BoxDecoration(
           color: bg,
           border: border,
-          borderRadius: BorderRadius.circular(KeyNestShapes.radiusChip),
+          borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,

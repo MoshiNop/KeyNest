@@ -638,7 +638,7 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
                           ? KeyNestPalette.primaryDark
                           : KeyNestPalette.primary,
                       foregroundColor: isDark
-                          ? const Color(0xFF00315D)
+                          ? KeyNestPalette.onPrimaryDark
                           : Colors.white,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
@@ -656,7 +656,7 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
                     child: Text(
                       'Unlock & Merge',
                       style: TextStyle(
-                        color: isDark ? const Color(0xFF00315D) : Colors.white,
+                        color: isDark ? KeyNestPalette.onPrimaryDark : Colors.white,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -726,50 +726,49 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
             children: [
               // SECTION: EXPORT
-              _buildSectionHeader('EXPORT VAULT'),
-              const SizedBox(height: 8),
-
+              KeyNestFieldGroup(
+                title: 'Export',
+                margin: const EdgeInsets.only(bottom: 20),
+                children: [
               _buildTile(
                 icon: Icons.shield_rounded,
                 iconColor: accentColor,
                 title: 'Export KeePass (.kdbx)',
-                badge: 'ENCRYPTED • RECOMMENDED',
+                badge: 'ENCRYPTED',
                 badgeColor: accentColor,
-                subtitle: 'KDBX 4.0 database protected with your master password. Safe for cloud and offsite backup.',
+                subtitle: 'A KDBX 4.0 copy protected by a master password. The safe choice for backups.',
                 actionLabel: 'Export KDBX',
                 onAction: _exportKdbx,
               ),
-              const SizedBox(height: 12),
-
               _buildTile(
                 icon: Icons.table_chart_rounded,
                 iconColor: accentColor,
                 title: 'Export CSV Spreadsheet',
                 badge: 'UNENCRYPTED',
                 badgeColor: KeyNestPalette.warningColorFor(isDark),
-                subtitle: 'Plain text CSV table containing titles, logins, passwords, URLs, and TOTP secrets.',
+                subtitle: 'Titles, logins, passwords, URLs and TOTP secrets as plain text.',
                 actionLabel: 'Export CSV',
                 onAction: _exportCsv,
               ),
-              const SizedBox(height: 12),
-
               _buildTile(
                 icon: Icons.code_rounded,
                 iconColor: accentColor,
                 title: 'Export JSON Document',
                 badge: 'UNENCRYPTED',
                 badgeColor: KeyNestPalette.warningColorFor(isDark),
-                subtitle: 'Structured JSON format with all entry fields, custom attributes, and metadata.',
+                subtitle: 'All entry fields and custom attributes as plain text.',
                 actionLabel: 'Export JSON',
                 onAction: _exportJson,
               ),
 
-              const SizedBox(height: 28),
+                ],
+              ),
 
               // SECTION: IMPORT
-              _buildSectionHeader('IMPORT & MIGRATE'),
-              const SizedBox(height: 8),
-
+              KeyNestFieldGroup(
+                title: 'Import',
+                margin: EdgeInsets.zero,
+                children: [
               _buildTile(
                 icon: Icons.folder_zip_rounded,
                 iconColor: accentColor,
@@ -778,8 +777,6 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
                 actionLabel: 'Select .kdbx',
                 onAction: _importKdbx,
               ),
-              const SizedBox(height: 12),
-
               _buildTile(
                 icon: Icons.table_chart_rounded,
                 iconColor: accentColor,
@@ -790,8 +787,6 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
                 actionLabel: 'Import CSV',
                 onAction: _startUnifiedCsvImport,
               ),
-              const SizedBox(height: 12),
-
               _buildTile(
                 icon: Icons.code_rounded,
                 iconColor: accentColor,
@@ -800,8 +795,9 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
                 actionLabel: 'Import JSON',
                 onAction: _importJson,
               ),
-
-              const SizedBox(height: 40),
+                ],
+              ),
+              const SizedBox(height: 16),
             ],
           ),
 
@@ -835,23 +831,6 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
     );
   }
 
-  Widget _buildSectionHeader(String title) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-      child: Text(
-        title,
-        style: TextStyle(
-          fontSize: 12,
-          fontWeight: FontWeight.bold,
-          letterSpacing: 0.8,
-          color: Theme.of(context).brightness == Brightness.dark
-              ? KeyNestPalette.textSecondaryDark
-              : KeyNestPalette.textSecondaryLight,
-        ),
-      ),
-    );
-  }
-
   Widget _buildTile({
     required IconData icon,
     required Color iconColor,
@@ -862,120 +841,49 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
     String? badge,
     Color? badgeColor,
   }) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    return KeyNestCard(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
+      child: Row(
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.only(top: 2, right: 14),
-                child: Icon(icon, color: iconColor, size: 26),
-              ),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+          Icon(icon, color: iconColor, size: 20),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 2,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    Row(
-                      children: [
-                        Flexible(
-                          child: Text(
-                            title,
-                            style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.bold,
-                              color: isDark
-                                  ? KeyNestPalette.textPrimaryDark
-                                  : KeyNestPalette.textPrimaryLight,
-                            ),
-                          ),
+                    Text(title, style: theme.textTheme.titleSmall),
+                    if (badge != null)
+                      Text(
+                        badge,
+                        style: TextStyle(
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w600,
+                          color: badgeColor,
                         ),
-                        if (badge != null) ...[
-                          const SizedBox(width: 8),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 6,
-                              vertical: 2,
-                            ),
-                            decoration: BoxDecoration(
-                              color:
-                                  (badgeColor ??
-                                          (isDark
-                                              ? KeyNestPalette.primaryDark
-                                              : KeyNestPalette.primary))
-                                      .withValues(alpha: isDark ? 0.20 : 0.15),
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: Text(
-                              badge,
-                              style: TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.bold,
-                                color:
-                                    badgeColor ??
-                                    (isDark
-                                        ? KeyNestPalette.primaryDark
-                                        : KeyNestPalette.primary),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      subtitle,
-                      style: TextStyle(
-                        fontSize: 12.5,
-                        color: isDark
-                            ? KeyNestPalette.textSecondaryDark
-                            : KeyNestPalette.textSecondaryLight,
-                        height: 1.35,
                       ),
-                    ),
                   ],
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          Align(
-            alignment: Alignment.centerRight,
-            child: ElevatedButton.icon(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: isDark
-                    ? KeyNestPalette.surfaceDark
-                    : KeyNestPalette.surfaceLight,
-                foregroundColor: iconColor,
-                elevation: 0,
-                side: BorderSide(color: iconColor.withValues(alpha: 0.3)),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 8,
+                const SizedBox(height: 2),
+                Text(
+                  subtitle,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: KeyNestTokens.textSecondaryFor(isDark),
+                  ),
                 ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
-                ),
-              ),
-              onPressed: _isLoading ? null : onAction,
-              icon: Icon(
-                Icons.arrow_forward_rounded,
-                size: 16,
-                color: iconColor,
-              ),
-              label: Text(
-                actionLabel,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.bold,
-                  color: iconColor,
-                ),
-              ),
+              ],
             ),
+          ),
+          const SizedBox(width: 12),
+          OutlinedButton(
+            onPressed: _isLoading ? null : onAction,
+            child: Text(actionLabel),
           ),
         ],
       ),

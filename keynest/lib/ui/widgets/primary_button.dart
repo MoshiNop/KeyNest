@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:keynest/ui/design_system/design_system.dart';
+import 'package:keynest/utils/platform.dart';
 
 class PrimaryButton extends StatelessWidget {
   const PrimaryButton({
@@ -27,60 +28,35 @@ class PrimaryButton extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: <Widget>[
-              icon!,
+              IconTheme.merge(
+                data: const IconThemeData(size: 18),
+                child: icon!,
+              ),
               const SizedBox(width: 8.0),
               ?child,
             ],
           );
 
+    final height = KeyNestPlatform.isDesktopOrWeb
+        ? (large ? 38.0 : 34.0)
+        : (large
+              ? KeyNestTokens.buttonHeightLarge
+              : KeyNestTokens.buttonHeightNormal);
     return KeyNestPressScale(
       onTap: onPressed,
       enabled: onPressed != null,
       animateOnly: true,
-      child: Theme(
-        data: _createMainButtonTheme(
-          theme,
-          large: large,
+      child: ElevatedButton(
+        style: ElevatedButton.styleFrom(
+          foregroundColor: theme.colorScheme.onPrimary,
+          backgroundColor: theme.colorScheme.primary,
+          elevation: 0,
+          minimumSize: Size(0, height),
+          padding: const EdgeInsets.symmetric(horizontal: 20),
         ),
-        child: ElevatedButton(
-          style: ElevatedButton.styleFrom(
-            foregroundColor: theme.colorScheme.onPrimary,
-            backgroundColor: theme.colorScheme.primary,
-            elevation: 0,
-            minimumSize: Size(
-              0,
-              large
-                  ? KeyNestTokens.buttonHeightLarge
-                  : KeyNestTokens.buttonHeightNormal,
-            ),
-            shape: const StadiumBorder(),
-            padding: const EdgeInsets.symmetric(horizontal: 24),
-          ),
-          onPressed: onPressed,
-          child: childWidget,
-        ),
+        onPressed: onPressed,
+        child: childWidget,
       ),
     );
   }
 }
-
-ThemeData _createMainButtonTheme(
-  ThemeData themeData, {
-  bool large = true,
-}) => themeData.copyWith(
-  //       elevatedButtonTheme: themeData.elevatedButtonTheme.style(
-  //         // buttonColor: themeData.primaryColor,
-  //         // textTheme: ButtonTextTheme.primary,
-  // //      disabledColor: KeyNestTheme.disabledPrimaryColor,
-  // //         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-  // //         padding: large
-  // //             ? const EdgeInsets.symmetric(
-  // //                 vertical: 16,
-  // //                 horizontal: 16,
-  // //               )
-  // //             : null,
-  //       ),
-  textTheme: large
-      ? themeData.textTheme.apply(fontSizeFactor: 1.4)
-      : themeData.textTheme,
-);

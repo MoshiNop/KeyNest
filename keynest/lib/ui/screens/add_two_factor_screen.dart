@@ -384,6 +384,7 @@ class _AddTwoFactorScreenState extends State<AddTwoFactorScreen> {
                   file: effectiveFile,
                   group: _selectedGroup ?? effectiveFile.body.rootGroup,
                   onChangeDestination: _onChangeDestination,
+                  margin: const EdgeInsets.fromLTRB(16, 4, 16, 12),
                 ),
 
               // Action row: Scan QR / Paste Code
@@ -393,40 +394,16 @@ class _AddTwoFactorScreenState extends State<AddTwoFactorScreen> {
                   children: [
                     Expanded(
                       child: OutlinedButton.icon(
-                        icon: Icon(
-                          Icons.qr_code_scanner_rounded,
-                          size: 18,
-                          color: isDark
-                              ? KeyNestPalette.primaryDark
-                              : KeyNestPalette.primary,
-                        ),
+                        icon: const Icon(Icons.qr_code_scanner_rounded, size: 18),
                         label: const Text('Scan QR Code'),
-                        style: OutlinedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                        ),
                         onPressed: _onScanQrCode,
                       ),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
                       child: OutlinedButton.icon(
-                        icon: Icon(
-                          Icons.content_paste_rounded,
-                          size: 18,
-                          color: isDark
-                              ? KeyNestPalette.primaryDark
-                              : KeyNestPalette.primary,
-                        ),
+                        icon: const Icon(Icons.content_paste_rounded, size: 18),
                         label: const Text('Paste Key / URI'),
-                        style: OutlinedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                        ),
                         onPressed: _onPasteUri,
                       ),
                     ),
@@ -440,19 +417,6 @@ class _AddTwoFactorScreenState extends State<AddTwoFactorScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      'ACCOUNT DETAILS',
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 0.8,
-                        color: isDark
-                            ? KeyNestPalette.textSecondaryDark
-                            : KeyNestPalette.textSecondaryLight,
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-
                     // Title
                     TextFormField(
                       controller: _titleController,
@@ -548,13 +512,13 @@ class _AddTwoFactorScreenState extends State<AddTwoFactorScreen> {
                                 ? Icons.tune_rounded
                                 : Icons.tune_outlined,
                             size: 20,
-                            color: KeyNestPalette.primary,
+                            color: KeyNestTokens.textSecondaryFor(isDark),
                           ),
                           const SizedBox(width: 10),
                           const Expanded(
                             child: Text(
                               'Advanced TOTP Settings',
-                              style: TextStyle(fontWeight: FontWeight.bold),
+                              style: TextStyle(fontWeight: FontWeight.w500),
                             ),
                           ),
                           Icon(

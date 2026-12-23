@@ -329,11 +329,11 @@ class KeyNestKeyFileCreationSection extends StatelessWidget {
             Row(
               children: [
                 Icon(
-                  Icons.vpn_key_rounded,
-                  size: 20,
+                  Icons.vpn_key_outlined,
+                  size: 18,
                   color: isDark
-                      ? KeyNestPalette.primaryDark
-                      : KeyNestTokens.primary,
+                      ? KeyNestTokens.textSecondaryDark
+                      : KeyNestTokens.textSecondaryLight,
                 ),
                 const SizedBox(width: 10),
                 Expanded(
@@ -343,7 +343,7 @@ class KeyNestKeyFileCreationSection extends StatelessWidget {
                       Text(
                         'Use key file',
                         style: TextStyle(
-                          fontWeight: FontWeight.bold,
+                          fontWeight: FontWeight.w500,
                           fontSize: 13,
                           color: isDark
                               ? KeyNestTokens.textPrimaryDark
@@ -353,7 +353,7 @@ class KeyNestKeyFileCreationSection extends StatelessWidget {
                       Text(
                         'Protect this vault with a key file in addition to the master password.',
                         style: TextStyle(
-                          fontSize: 11,
+                          fontSize: 12,
                           color: isDark
                               ? KeyNestTokens.textSecondaryDark
                               : KeyNestTokens.textSecondaryLight,

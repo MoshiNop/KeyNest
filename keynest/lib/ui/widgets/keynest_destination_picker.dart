@@ -3,6 +3,7 @@ import 'package:kdbx/kdbx.dart';
 import 'package:keynest/bloc/kdbx_bloc.dart';
 import 'package:keynest/services/keynest_preferences_service.dart';
 import 'package:keynest/theme.dart';
+import 'package:keynest/ui/design_system/field_group.dart';
 import 'package:keynest/utils/dialog_utils.dart';
 import 'package:keynest/utils/item_type_helper.dart';
 import 'package:keynest/utils/platform.dart';
@@ -237,11 +238,10 @@ class _KeyNestDestinationPickerSheetState
                   // Vault Selector Section: Dynamically lists all available vaults without limit
                   if (openedFiles.isNotEmpty) ...[
                     Text(
-                      'DESTINATION VAULT',
+                      'Vault',
                       style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 0.8,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
                         color: isDark
                             ? KeyNestPalette.textSecondaryDark
                             : KeyNestPalette.textSecondaryLight,
@@ -326,11 +326,10 @@ class _KeyNestDestinationPickerSheetState
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        'DESTINATION FOLDER',
+                        'Folder',
                         style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 0.8,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
                           color: isDark
                               ? KeyNestPalette.textSecondaryDark
                               : KeyNestPalette.textSecondaryLight,
@@ -450,7 +449,7 @@ class _KeyNestDestinationPickerSheetState
                       ? KeyNestPalette.primaryDark
                       : KeyNestPalette.primary,
                   foregroundColor: isDark
-                      ? const Color(0xFF00315D)
+                      ? KeyNestPalette.onPrimaryDark
                       : Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(
@@ -493,16 +492,16 @@ class KeyNestDestinationTile extends StatelessWidget {
     required this.file,
     required this.group,
     required this.onChangeDestination,
+    this.margin = const EdgeInsets.symmetric(vertical: 8),
   });
 
   final KdbxFile file;
   final KdbxGroup? group;
   final VoidCallback onChangeDestination;
+  final EdgeInsetsGeometry margin;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
     final kdbxBloc = context.read<KdbxBloc>();
 
     final vaultName = KeyNestVaultScope.cleanVaultName(kdbxBloc, file);
@@ -510,105 +509,26 @@ class KeyNestDestinationTile extends StatelessWidget {
         ? 'Root Folder'
         : (group?.name.get() ?? 'Root Folder');
 
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      decoration: BoxDecoration(
-        color: isDark
-            ? KeyNestPalette.surfaceContainerDark
-            : KeyNestPalette.surfaceLight,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: isDark
-              ? KeyNestPalette.entryBorderDark
-              : KeyNestPalette.entryBorderLight,
+    return KeyNestFieldGroup(
+      margin: margin,
+      children: [
+        KeyNestFieldRow(
+          label: 'Saved in',
+          value: Text(
+            '$vaultName / $folderName',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          showCopyHint: false,
+          onTap: onChangeDestination,
+          actions: [
+            TextButton(
+              onPressed: onChangeDestination,
+              child: const Text('Change'),
+            ),
+          ],
         ),
-      ),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color:
-                  (isDark
-                          ? KeyNestPalette.primaryDark
-                          : KeyNestPalette.lightIcon)
-                      .withValues(alpha: isDark ? 0.20 : 0.12),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Icon(
-              Icons.drive_file_move_rounded,
-              size: 18,
-              color: isDark
-                  ? KeyNestPalette.primaryDark
-                  : KeyNestPalette.lightIcon,
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  'SAVE DESTINATION',
-                  style: TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 0.7,
-                    color: isDark
-                        ? KeyNestPalette.textSecondaryDark
-                        : KeyNestPalette.textSecondaryLight,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                RichText(
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  text: TextSpan(
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      fontSize: 13,
-                      color: isDark
-                          ? KeyNestPalette.textPrimaryDark
-                          : KeyNestPalette.textPrimaryLight,
-                    ),
-                    children: [
-                      TextSpan(
-                        text: vaultName,
-                        style: const TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                      const TextSpan(text: ' • '),
-                      TextSpan(
-                        text: folderName,
-                        style: TextStyle(
-                          color: isDark
-                              ? KeyNestPalette.primaryDark
-                              : KeyNestPalette.primary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-          TextButton(
-            onPressed: onChangeDestination,
-            style: TextButton.styleFrom(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-              minimumSize: Size.zero,
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              foregroundColor: isDark
-                  ? KeyNestPalette.primaryDark
-                  : KeyNestPalette.primary,
-            ),
-            child: const Text(
-              'Change',
-              style: TextStyle(fontWeight: FontWeight.bold),
-            ),
-          ),
-        ],
-      ),
+      ],
     );
   }
 }

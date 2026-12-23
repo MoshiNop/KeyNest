@@ -75,7 +75,7 @@ class _AddRecordCatalogScreenState extends State<AddRecordCatalogScreen> {
     RecordTypeItem(
       name: 'Wi-Fi Password',
       icon: Icons.wifi_rounded,
-      category: 'SECURITY',
+      category: 'Security',
       templateFields: {
         'Network SSID': false,
         'Password': true,
@@ -87,7 +87,7 @@ class _AddRecordCatalogScreenState extends State<AddRecordCatalogScreen> {
     RecordTypeItem(
       name: 'SSH Key',
       icon: Icons.terminal_rounded,
-      category: 'SECURITY',
+      category: 'Security',
       templateFields: {
         'Key Name': false,
         'Private Key': true,
@@ -100,7 +100,7 @@ class _AddRecordCatalogScreenState extends State<AddRecordCatalogScreen> {
     RecordTypeItem(
       name: 'Software License',
       icon: Icons.verified_rounded,
-      category: 'SECURITY',
+      category: 'Security',
       templateFields: {
         'Product Name': false,
         'License Key': true,
@@ -112,7 +112,7 @@ class _AddRecordCatalogScreenState extends State<AddRecordCatalogScreen> {
     RecordTypeItem(
       name: 'API Credential',
       icon: Icons.key_rounded,
-      category: 'SECURITY',
+      category: 'Security',
       templateFields: {
         'Service Name': false,
         'API Key': true,
@@ -124,7 +124,7 @@ class _AddRecordCatalogScreenState extends State<AddRecordCatalogScreen> {
     RecordTypeItem(
       name: 'Combination Lock',
       icon: Icons.lock_rounded,
-      category: 'SECURITY',
+      category: 'Security',
       templateFields: {
         'Location / Purpose': false,
         'Combination Code': true,
@@ -136,7 +136,7 @@ class _AddRecordCatalogScreenState extends State<AddRecordCatalogScreen> {
     RecordTypeItem(
       name: 'ID Card',
       icon: Icons.badge_rounded,
-      category: 'PERSONAL',
+      category: 'Personal',
       templateFields: {
         'Full Name': false,
         'ID Number': true,
@@ -149,7 +149,7 @@ class _AddRecordCatalogScreenState extends State<AddRecordCatalogScreen> {
     RecordTypeItem(
       name: 'Passport',
       icon: Icons.public_rounded,
-      category: 'PERSONAL',
+      category: 'Personal',
       templateFields: {
         'Full Name': false,
         'Passport Number': true,
@@ -163,7 +163,7 @@ class _AddRecordCatalogScreenState extends State<AddRecordCatalogScreen> {
     RecordTypeItem(
       name: "Driver's Licence",
       icon: Icons.directions_car_rounded,
-      category: 'PERSONAL',
+      category: 'Personal',
       templateFields: {
         'Full Name': false,
         'Licence Number': true,
@@ -176,7 +176,7 @@ class _AddRecordCatalogScreenState extends State<AddRecordCatalogScreen> {
     RecordTypeItem(
       name: 'Social Security Number',
       icon: Icons.groups_rounded,
-      category: 'PERSONAL',
+      category: 'Personal',
       templateFields: {
         'Full Name': false,
         'SSN Number': true,
@@ -185,7 +185,7 @@ class _AddRecordCatalogScreenState extends State<AddRecordCatalogScreen> {
     RecordTypeItem(
       name: 'National Insurance No',
       icon: Icons.shield_rounded,
-      category: 'PERSONAL',
+      category: 'Personal',
       templateFields: {
         'Full Name': false,
         'NI Number': true,
@@ -194,7 +194,7 @@ class _AddRecordCatalogScreenState extends State<AddRecordCatalogScreen> {
     RecordTypeItem(
       name: 'Tax Number',
       icon: Icons.receipt_long_rounded,
-      category: 'PERSONAL',
+      category: 'Personal',
       templateFields: {
         'Taxpayer / Entity Name': false,
         'Tax ID / TIN': true,
@@ -204,7 +204,7 @@ class _AddRecordCatalogScreenState extends State<AddRecordCatalogScreen> {
     RecordTypeItem(
       name: 'Birth Certificate',
       icon: Icons.face_rounded,
-      category: 'PERSONAL',
+      category: 'Personal',
       templateFields: {
         'Full Name': false,
         'Registration Number': false,
@@ -216,7 +216,7 @@ class _AddRecordCatalogScreenState extends State<AddRecordCatalogScreen> {
     RecordTypeItem(
       name: 'Marriage Certificate',
       icon: Icons.favorite_rounded,
-      category: 'PERSONAL',
+      category: 'Personal',
       templateFields: {
         'Spouse 1': false,
         'Spouse 2': false,
@@ -230,7 +230,7 @@ class _AddRecordCatalogScreenState extends State<AddRecordCatalogScreen> {
     RecordTypeItem(
       name: 'Database',
       icon: Icons.storage_rounded,
-      category: 'TECHNOLOGY / IT',
+      category: 'Technology',
       templateFields: {
         'Database Name': false,
         'Host / Server': false,
@@ -243,7 +243,7 @@ class _AddRecordCatalogScreenState extends State<AddRecordCatalogScreen> {
     RecordTypeItem(
       name: 'Server',
       icon: Icons.dns_rounded,
-      category: 'TECHNOLOGY / IT',
+      category: 'Technology',
       templateFields: {
         'Server Name': false,
         'IP Address / Host': false,
@@ -256,7 +256,7 @@ class _AddRecordCatalogScreenState extends State<AddRecordCatalogScreen> {
     RecordTypeItem(
       name: 'FTP Info',
       icon: Icons.folder_shared_rounded,
-      category: 'TECHNOLOGY / IT',
+      category: 'Technology',
       templateFields: {
         'Host / Server': false,
         'Port': false,
@@ -268,7 +268,7 @@ class _AddRecordCatalogScreenState extends State<AddRecordCatalogScreen> {
     RecordTypeItem(
       name: 'Internet Provider',
       icon: Icons.router_rounded,
-      category: 'TECHNOLOGY / IT',
+      category: 'Technology',
       templateFields: {
         'Provider Name': false,
         'Account Number': false,
@@ -280,7 +280,7 @@ class _AddRecordCatalogScreenState extends State<AddRecordCatalogScreen> {
     RecordTypeItem(
       name: 'Web Hosting',
       icon: Icons.cloud_rounded,
-      category: 'TECHNOLOGY / IT',
+      category: 'Technology',
       templateFields: {
         'Hosting Provider': false,
         'Control Panel URL': false,
@@ -292,7 +292,7 @@ class _AddRecordCatalogScreenState extends State<AddRecordCatalogScreen> {
     RecordTypeItem(
       name: 'Wireless Router',
       icon: Icons.settings_input_antenna_rounded,
-      category: 'TECHNOLOGY / IT',
+      category: 'Technology',
       templateFields: {
         'Router Model': false,
         'Gateway IP (e.g. 192.168.1.1)': false,
@@ -306,7 +306,7 @@ class _AddRecordCatalogScreenState extends State<AddRecordCatalogScreen> {
     RecordTypeItem(
       name: 'Reward Program',
       icon: Icons.card_giftcard_rounded,
-      category: 'MEMBERSHIP & SERVICES',
+      category: 'Memberships and services',
       templateFields: {
         'Program Name': false,
         'Member ID / Number': false,
@@ -317,7 +317,7 @@ class _AddRecordCatalogScreenState extends State<AddRecordCatalogScreen> {
     RecordTypeItem(
       name: 'Membership',
       icon: Icons.military_tech_rounded,
-      category: 'MEMBERSHIP & SERVICES',
+      category: 'Memberships and services',
       templateFields: {
         'Organization Name': false,
         'Member ID': false,
@@ -330,7 +330,7 @@ class _AddRecordCatalogScreenState extends State<AddRecordCatalogScreen> {
     RecordTypeItem(
       name: 'Vehicle',
       icon: Icons.directions_car_rounded,
-      category: 'ASSETS',
+      category: 'Assets',
       templateFields: {
         'Make & Model': false,
         'License Plate': false,
@@ -409,10 +409,7 @@ class _AddRecordCatalogScreenState extends State<AddRecordCatalogScreen> {
     return Scaffold(
       backgroundColor: isDark ? KeyNestPalette.bgDark : KeyNestPalette.bgLight,
       appBar: AppBar(
-        title: const Text(
-          'Add Record',
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
-        ),
+        title: const Text('Add Record'),
         leading: IconButton(
           tooltip: KeyNestPlatform.isDesktopOrWeb ? 'Close' : 'Back',
           icon: Icon(
@@ -448,26 +445,6 @@ class _AddRecordCatalogScreenState extends State<AddRecordCatalogScreen> {
                     return KeyNestSettingsTile(
                       title: type.name,
                       icon: type.icon,
-                      trailing: Container(
-                        width: 32,
-                        height: 32,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color:
-                              (isDark
-                                      ? KeyNestPalette.primaryDark
-                                      : KeyNestPalette.lightIcon)
-                                  .withValues(alpha: isDark ? 0.16 : 0.10),
-                        ),
-                        alignment: Alignment.center,
-                        child: Icon(
-                          Icons.add_rounded,
-                          size: 20,
-                          color: isDark
-                              ? KeyNestPalette.primaryDark
-                              : KeyNestPalette.lightIcon,
-                        ),
-                      ),
                       onTap: () => _onSelectRecordType(type),
                     );
                   }).toList(),

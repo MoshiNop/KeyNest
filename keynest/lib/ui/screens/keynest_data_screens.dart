@@ -13,6 +13,7 @@ import 'package:keynest/ui/screens/entry_details.dart';
 import 'package:keynest/ui/widgets/keynest_card.dart';
 import 'package:keynest/ui/widgets/keynest_category_picker.dart';
 import 'package:keynest/ui/widgets/keynest_popup_menu.dart';
+import 'package:keynest/ui/widgets/keynest_search_bar.dart';
 import 'package:keynest/utils/entry_totp_helper.dart';
 import 'package:keynest/utils/item_type_helper.dart';
 import 'package:keynest/utils/platform.dart';
@@ -460,10 +461,17 @@ class KeyNestManageCategoriesScreen extends StatefulWidget {
 
 class _KeyNestManageCategoriesScreenState
     extends State<KeyNestManageCategoriesScreen> {
+  final _searchController = TextEditingController();
   String _searchQuery = '';
   String _selectedFilter = 'All'; // 'All', 'Custom', 'Default', 'With Items'
   bool _sortByCount = false;
   KdbxFile? _selectedVault;
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   void _showMessage(String text) {
     if (!mounted) return;
@@ -599,34 +607,10 @@ class _KeyNestManageCategoriesScreenState
           elevation: 0,
           backgroundColor: Colors.transparent,
         ),
-        body: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(32),
-            child: KeyNestCard(
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(
-                    Icons.lock_outline_rounded,
-                    size: 48,
-                    color: Colors.grey,
-                  ),
-                  const SizedBox(height: 16),
-                  const Text(
-                    'No Active Vault Open',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 8),
-                  const Text(
-                    'Please open or unlock an encrypted vault to manage categories.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 13, color: Colors.grey),
-                  ),
-                ],
-              ),
-            ),
-          ),
+        body: const KeyNestPlaceholder(
+          icon: Icons.lock_outline_rounded,
+          title: 'No vault open',
+          message: 'Open or unlock a vault to manage its categories.',
         ),
       );
     }
@@ -677,24 +661,27 @@ class _KeyNestManageCategoriesScreenState
             ),
             onPressed: () => setState(() => _sortByCount = !_sortByCount),
           ),
+          if (KeyNestPlatform.isDesktopOrWeb)
+            IconButton(
+              icon: const Icon(Icons.add_rounded),
+              tooltip: 'New Category',
+              onPressed: () => _onCreateCategory(currentFile, kdbxBloc),
+            ),
+          if (KeyNestPlatform.isDesktopOrWeb)
+            IconButton(
+              icon: const Icon(Icons.close_rounded),
+              tooltip: 'Close',
+              onPressed: () => Navigator.of(context).pop(),
+            ),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: isDark
-            ? KeyNestPalette.primaryDark
-            : KeyNestPalette.primary,
-        foregroundColor: isDark ? const Color(0xFF00315D) : Colors.white,
-        shape: const StadiumBorder(),
-        tooltip: 'New Category',
-        onPressed: () => _onCreateCategory(currentFile, kdbxBloc),
-        label: const Text(
-          '+ New',
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 14,
-          ),
-        ),
-      ),
+      floatingActionButton: KeyNestPlatform.isDesktopOrWeb
+          ? null
+          : FloatingActionButton(
+              tooltip: 'New Category',
+              onPressed: () => _onCreateCategory(currentFile, kdbxBloc),
+              child: const Icon(Icons.add_rounded),
+            ),
       body: ListView(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
         children: [
@@ -725,285 +712,80 @@ class _KeyNestManageCategoriesScreenState
             ),
             const SizedBox(height: 12),
           ],
-          // SUMMARY STATS CARD
-          KeyNestCard(
-            padding: const EdgeInsets.all(16),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    children: [
-                      Text(
-                        '${categories.length}',
-                        style: TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.bold,
-                          color: isDark
-                              ? KeyNestPalette.primaryDark
-                              : KeyNestPalette.primary,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      const Text(
-                        'Categories',
-                        style: TextStyle(fontSize: 12, color: Colors.grey),
-                      ),
-                    ],
-                  ),
-                ),
-                Container(
-                  width: 1,
-                  height: 32,
-                  color: Colors.grey.withValues(alpha: 0.3),
-                ),
-                Expanded(
-                  child: Column(
-                    children: [
-                      Text(
-                        '$customCount',
-                        style: const TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.bold,
-                          color: KeyNestPalette.warning,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      const Text(
-                        'Custom',
-                        style: TextStyle(fontSize: 12, color: Colors.grey),
-                      ),
-                    ],
-                  ),
-                ),
-                Container(
-                  width: 1,
-                  height: 32,
-                  color: Colors.grey.withValues(alpha: 0.3),
-                ),
-                Expanded(
-                  child: Column(
-                    children: [
-                      Text(
-                        '$totalCategorized',
-                        style: const TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.bold,
-                          color: KeyNestPalette.accent,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      const Text(
-                        'Items',
-                        style: TextStyle(fontSize: 12, color: Colors.grey),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 14),
-
-          // SEARCH BAR
-          TextField(
+          KeyNestSearchBar(
+            controller: _searchController,
+            hintText: 'Search categories...',
+            padding: EdgeInsets.zero,
             onChanged: (val) => setState(() => _searchQuery = val.trim()),
-            decoration: InputDecoration(
-              hintText: 'Search categories...',
-              prefixIcon: const Icon(Icons.search_rounded, size: 20),
-              suffixIcon: _searchQuery.isNotEmpty
-                  ? IconButton(
-                      tooltip: 'Clear',
-                      icon: const Icon(Icons.clear_rounded, size: 18),
-                      onPressed: () => setState(() => _searchQuery = ''),
-                    )
-                  : null,
-              filled: true,
-              fillColor: isDark ? KeyNestPalette.surfaceDark : Colors.white,
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 16,
-                vertical: 12,
-              ),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16),
-                borderSide: BorderSide.none,
-              ),
-            ),
+            onClear: () => setState(() => _searchQuery = ''),
           ),
           const SizedBox(height: 10),
-
-          // FILTER CHIPS
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Row(
-              children: ['All', 'Custom', 'Default', 'With Items'].map((
-                filter,
-              ) {
-                final isSelected = _selectedFilter == filter;
-                return Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: ChoiceChip(
-                    label: Text(filter),
-                    selected: isSelected,
-                    onSelected: (selected) {
-                      if (selected) setState(() => _selectedFilter = filter);
-                    },
-                    selectedColor:
-                        (isDark
-                                ? KeyNestPalette.primaryDark
-                                : KeyNestPalette.primary)
-                            .withValues(
-                              alpha: isDark ? 0.25 : 0.2,
-                            ),
-                    backgroundColor: isDark
-                        ? KeyNestPalette.surfaceDark
-                        : KeyNestPalette.surfaceLight,
-                    labelStyle: TextStyle(
-                      fontSize: 12,
-                      fontWeight: isSelected
-                          ? FontWeight.bold
-                          : FontWeight.normal,
-                      color: isSelected
-                          ? (isDark
-                                ? KeyNestPalette.primaryDark
-                                : KeyNestPalette.primary)
-                          : (isDark ? Colors.white70 : Colors.black87),
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+              children: [
+                for (final filter in const [
+                  'All',
+                  'Custom',
+                  'Default',
+                  'With Items',
+                ])
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: KeyNestFilterChip(
+                      label: filter,
+                      selected: _selectedFilter == filter,
+                      onClick: () => setState(() => _selectedFilter = filter),
                     ),
                   ),
-                );
-              }).toList(),
+              ],
             ),
           ),
-          const SizedBox(height: 12),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(2, 12, 2, 8),
+            child: Text(
+              '${categories.length} categories, $customCount custom, '
+              '$totalCategorized items',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: KeyNestTokens.textSecondaryFor(isDark),
+              ),
+            ),
+          ),
 
           // CATEGORIES LIST
           if (filtered.isEmpty)
-            Padding(
-              padding: const EdgeInsets.only(top: 40),
-              child: Center(
-                child: Column(
-                  children: [
-                    const Icon(
-                      Icons.category_outlined,
-                      size: 48,
-                      color: Colors.grey,
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      _searchQuery.isNotEmpty
-                          ? 'No categories matching "$_searchQuery"'
-                          : 'No categories in this filter',
-                      style: const TextStyle(color: Colors.grey, fontSize: 14),
-                    ),
-                  ],
-                ),
-              ),
+            KeyNestListMessage(
+              _searchQuery.isNotEmpty
+                  ? 'No categories matching "$_searchQuery"'
+                  : 'No categories in this filter',
             )
           else
-            ...filtered.map((cat) {
-              final count = counts[cat.name] ?? 0;
-              final color =
-                  cat.color ??
-                  (isDark
-                      ? KeyNestPalette.primaryDark
-                      : KeyNestPalette.primary);
-
-              return Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: KeyNestCard(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 12,
-                  ),
-                  onTap: () {
-                    Navigator.of(context)
+            KeyNestFieldGroup(
+              margin: EdgeInsets.zero,
+              children: [
+                for (final cat in filtered)
+                  _DataRow(
+                    icon: cat.icon,
+                    iconColor: cat.color,
+                    title: cat.name,
+                    subtitle: [
+                      if (counts[cat.name] == 1)
+                        '1 item'
+                      else
+                        '${counts[cat.name] ?? 0} items',
+                      if (cat.isCustom) 'custom',
+                    ].join(', '),
+                    onTap: () => Navigator.of(context)
                         .push(
                           KeyNestCategoryDetailScreen.route(
                             category: cat,
                             file: currentFile,
                           ),
                         )
-                        .then((_) => setState(() {}));
-                  },
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 44,
-                        height: 44,
-                        decoration: BoxDecoration(
-                          color: color.withValues(alpha: 0.16),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        alignment: Alignment.center,
-                        child: Icon(cat.icon, color: color, size: 22),
-                      ),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              cat.name,
-                              style: const TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Row(
-                              children: [
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 8,
-                                    vertical: 2,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: isDark
-                                        ? KeyNestPalette.surfaceDark
-                                        : KeyNestPalette.surfaceLight,
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  child: Text(
-                                    '$count item${count == 1 ? '' : 's'}',
-                                    style: const TextStyle(
-                                      fontSize: 11,
-                                      color: Colors.grey,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                ),
-                                if (cat.isCustom) ...[
-                                  const SizedBox(width: 6),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 8,
-                                      vertical: 2,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: KeyNestPalette.warning.withValues(
-                                        alpha: 0.15,
-                                      ),
-                                      borderRadius: BorderRadius.circular(8),
-                                    ),
-                                    child: const Text(
-                                      'Custom',
-                                      style: TextStyle(
-                                        fontSize: 10,
-                                        color: KeyNestPalette.warning,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
+                        .then((_) => setState(() {})),
+                    actions: [
                       IconButton(
-                        icon: const Icon(Icons.edit_outlined, size: 20),
+                        icon: const Icon(Icons.edit_outlined, size: 18),
                         tooltip: 'Edit Category',
                         onPressed: () =>
                             _onEditCategory(currentFile, kdbxBloc, cat),
@@ -1012,26 +794,20 @@ class _KeyNestManageCategoriesScreenState
                         IconButton(
                           icon: const Icon(
                             Icons.delete_outline_rounded,
-                            size: 20,
-                            color: KeyNestPalette.error,
+                            size: 18,
                           ),
                           tooltip: 'Delete Category',
                           onPressed: () => _onDeleteCategory(
                             currentFile,
                             kdbxBloc,
                             cat,
-                            count,
+                            counts[cat.name] ?? 0,
                           ),
                         ),
-                      const Icon(
-                        Icons.chevron_right_rounded,
-                        color: Colors.grey,
-                      ),
                     ],
                   ),
-                ),
-              );
-            }),
+              ],
+            ),
           const SizedBox(height: 70), // Spacing for FAB
         ],
       ),
@@ -1179,10 +955,6 @@ class _KeyNestCategoryDetailScreenState
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: isDark
-            ? KeyNestPalette.primaryDark
-            : KeyNestPalette.primary,
-        foregroundColor: isDark ? const Color(0xFF00315D) : Colors.white,
         onPressed: _addNewItem,
         icon: const Icon(Icons.add_rounded),
         label: const Text('Add Item'),
@@ -1190,173 +962,51 @@ class _KeyNestCategoryDetailScreenState
       body: ListView(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
         children: [
-          // CATEGORY HEADER CARD
-          KeyNestCard(
-            padding: const EdgeInsets.all(20),
-            child: Row(
-              children: [
-                Container(
-                  width: 56,
-                  height: 56,
-                  decoration: BoxDecoration(
-                    color: color.withValues(alpha: 0.18),
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  alignment: Alignment.center,
-                  child: Icon(_category.icon, color: color, size: 28),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        _category.name,
-                        style: const TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        '${entries.length} credential${entries.length == 1 ? '' : 's'} assigned',
-                        style: const TextStyle(
-                          fontSize: 13,
-                          color: Colors.grey,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 18),
-
-          // ENTRIES SECTION
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+            padding: const EdgeInsets.fromLTRB(2, 0, 2, 12),
             child: Row(
               children: [
+                Icon(_category.icon, color: color, size: 22),
+                const SizedBox(width: 12),
                 Text(
-                  'Entries in this Category',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const Spacer(),
-                Text(
-                  '${entries.length}',
-                  style: const TextStyle(fontSize: 13, color: Colors.grey),
+                  '${entries.length} credential${entries.length == 1 ? '' : 's'} assigned',
+                  style: theme.textTheme.bodyMedium,
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 8),
-
           if (entries.isEmpty)
             Padding(
-              padding: const EdgeInsets.only(top: 40),
-              child: Center(
-                child: Column(
-                  children: [
-                    Icon(
-                      Icons.folder_open_rounded,
-                      size: 64,
-                      color: Colors.grey.withValues(alpha: 0.5),
-                    ),
-                    const SizedBox(height: 16),
-                    const Text(
-                      'No items in this category',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      'Add items to "${_category.name}" to organize your vault.',
-                      style: const TextStyle(fontSize: 13, color: Colors.grey),
-                    ),
-                    const SizedBox(height: 20),
-                    OutlinedButton.icon(
-                      onPressed: _addNewItem,
-                      icon: const Icon(Icons.add_rounded),
-                      label: const Text('Add First Item'),
-                    ),
-                  ],
+              padding: const EdgeInsets.only(top: 24),
+              child: KeyNestPlaceholder(
+                icon: Icons.folder_open_rounded,
+                title: 'No items in this category',
+                message:
+                    'Add items to "${_category.name}" to organize your vault.',
+                action: OutlinedButton.icon(
+                  onPressed: _addNewItem,
+                  icon: const Icon(Icons.add_rounded, size: 18),
+                  label: const Text('Add First Item'),
                 ),
               ),
             )
           else
-            ...entries.map((entry) {
-              final label = entry.label?.isNotEmpty == true
-                  ? entry.label!
-                  : 'Untitled';
-              final username =
-                  entry.getString(KdbxKeyCommon.USER_NAME)?.getText() ?? '';
-
-              return Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: KeyNestCard(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 12,
-                  ),
-                  onTap: () {
-                    Navigator.of(context)
-                        .push(
-                          EntryDetailsScreen.route(entry: entry),
-                        )
-                        .then((_) => setState(() {}));
-                  },
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 40,
-                        height: 40,
-                        decoration: BoxDecoration(
-                          color:
-                              (isDark
-                                      ? KeyNestPalette.primaryDark
-                                      : KeyNestPalette.primary)
-                                  .withValues(alpha: isDark ? 0.20 : 0.12),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        alignment: Alignment.center,
-                        child: Icon(
-                          Icons.vpn_key_rounded,
-                          size: 20,
-                          color: isDark
-                              ? KeyNestPalette.primaryDark
-                              : KeyNestPalette.primary,
-                        ),
-                      ),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              label,
-                              style: const TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            if (username.isNotEmpty) ...[
-                              const SizedBox(height: 2),
-                              Text(
-                                username,
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  color: Colors.grey,
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
+            KeyNestFieldGroup(
+              margin: EdgeInsets.zero,
+              children: [
+                for (final entry in entries)
+                  _DataRow(
+                    icon: Icons.vpn_key_outlined,
+                    title: entry.label?.isNotEmpty == true
+                        ? entry.label!
+                        : 'Untitled',
+                    subtitle:
+                        entry.getString(KdbxKeyCommon.USER_NAME)?.getText() ??
+                        '',
+                    onTap: () => Navigator.of(context)
+                        .push(EntryDetailsScreen.route(entry: entry))
+                        .then((_) => setState(() {})),
+                    actions: [
                       KeyNestPopupMenuButton<String>(
                         icon: const Icon(Icons.more_vert_rounded, size: 20),
                         onSelected: (action) {
@@ -1410,9 +1060,8 @@ class _KeyNestCategoryDetailScreenState
                       ),
                     ],
                   ),
-                ),
-              );
-            }),
+              ],
+            ),
           const SizedBox(height: 70), // Spacing for FAB
         ],
       ),
@@ -1552,45 +1201,19 @@ class _KeyNestRecentlyDeletedScreenState
                 ),
               ),
             ),
+          if (KeyNestPlatform.isDesktopOrWeb)
+            IconButton(
+              icon: const Icon(Icons.close_rounded),
+              tooltip: 'Close',
+              onPressed: () => Navigator.of(context).pop(),
+            ),
         ],
       ),
       body: trashEntries.isEmpty
-          ? Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Container(
-                    width: 72,
-                    height: 72,
-                    decoration: BoxDecoration(
-                      color:
-                          (isDark
-                                  ? KeyNestPalette.primaryDark
-                                  : KeyNestPalette.primary)
-                              .withValues(alpha: isDark ? 0.20 : 0.1),
-                      shape: BoxShape.circle,
-                    ),
-                    alignment: Alignment.center,
-                    child: Icon(
-                      Icons.delete_outline_rounded,
-                      size: 36,
-                      color: isDark
-                          ? KeyNestPalette.primaryDark
-                          : KeyNestPalette.primary,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  const Text(
-                    'Trash is Empty',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 6),
-                  const Text(
-                    'Deleted items will appear here before being permanently removed.',
-                    style: TextStyle(fontSize: 13, color: Colors.grey),
-                  ),
-                ],
-              ),
+          ? const KeyNestPlaceholder(
+              icon: Icons.delete_outline_rounded,
+              title: 'Trash is Empty',
+              message: 'Deleted items stay here until you remove them for good.',
             )
           : ListView.builder(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
@@ -1603,54 +1226,15 @@ class _KeyNestRecentlyDeletedScreenState
                     e.getString(KdbxKeyCommon.USER_NAME)?.getText() ?? '';
 
                 return Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: KeyNestCard(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 12,
-                    ),
-                    child: Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(8),
-                          decoration: BoxDecoration(
-                            color: KeyNestPalette.error.withValues(alpha: 0.1),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: const Icon(
-                            Icons.delete_outline_rounded,
-                            color: KeyNestPalette.error,
-                            size: 20,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                title,
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 15,
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              if (username.isNotEmpty)
-                                Text(
-                                  username,
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    color: Colors.grey,
-                                  ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                            ],
-                          ),
-                        ),
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: KeyNestFieldGroup(
+                    margin: EdgeInsets.zero,
+                    children: [
+                      _DataRow(
+                        icon: Icons.delete_outline_rounded,
+                        title: title,
+                        subtitle: username,
+                        actions: [
                         // Restore Button
                         TextButton(
                           onPressed: () async {
@@ -1750,8 +1334,9 @@ class _KeyNestRecentlyDeletedScreenState
                             }
                           },
                         ),
-                      ],
-                    ),
+                        ],
+                      ),
+                    ],
                   ),
                 );
               },
@@ -1807,42 +1392,10 @@ class KeyNestArchivedScreen extends StatelessWidget {
         backgroundColor: Colors.transparent,
       ),
       body: archivedEntries.isEmpty
-          ? Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Container(
-                    width: 72,
-                    height: 72,
-                    decoration: BoxDecoration(
-                      color:
-                          (isDark
-                                  ? KeyNestPalette.primaryDark
-                                  : KeyNestPalette.primary)
-                              .withValues(alpha: isDark ? 0.20 : 0.1),
-                      shape: BoxShape.circle,
-                    ),
-                    alignment: Alignment.center,
-                    child: Icon(
-                      Icons.archive_outlined,
-                      size: 36,
-                      color: isDark
-                          ? KeyNestPalette.primaryDark
-                          : KeyNestPalette.primary,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  const Text(
-                    'No Archived Items',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 6),
-                  const Text(
-                    'Inactive or historical records can be archived to keep your vault organized.',
-                    style: TextStyle(fontSize: 13, color: Colors.grey),
-                  ),
-                ],
-              ),
+          ? const KeyNestPlaceholder(
+              icon: Icons.archive_outlined,
+              title: 'No Archived Items',
+              message: 'Archive items you no longer use to keep your vault tidy.',
             )
           : ListView.builder(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
@@ -1855,39 +1408,15 @@ class KeyNestArchivedScreen extends StatelessWidget {
                     ? KeyNestVaultScope.cleanVaultName(kdbxBloc, e.file)
                     : null;
                 return Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: KeyNestCard(
-                    padding: const EdgeInsets.all(14),
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.archive_rounded,
-                          color: isDark
-                              ? KeyNestPalette.primaryDark
-                              : KeyNestPalette.primary,
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                title,
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                              if (vaultLabel != null)
-                                Text(
-                                  vaultLabel,
-                                  style: const TextStyle(
-                                    fontSize: 11.5,
-                                    color: Colors.grey,
-                                  ),
-                                ),
-                            ],
-                          ),
-                        ),
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: KeyNestFieldGroup(
+                    margin: EdgeInsets.zero,
+                    children: [
+                      _DataRow(
+                        icon: Icons.archive_outlined,
+                        title: title,
+                        subtitle: vaultLabel ?? '',
+                        actions: [
                         TextButton(
                           onPressed: () async {
                             final messenger = ScaffoldMessenger.of(context);
@@ -1914,8 +1443,9 @@ class KeyNestArchivedScreen extends StatelessWidget {
                           },
                           child: const Text('Unarchive'),
                         ),
-                      ],
-                    ),
+                        ],
+                      ),
+                    ],
                   ),
                 );
               },
@@ -2192,7 +1722,7 @@ class _KeyNestReceiveItemSheetState extends State<KeyNestReceiveItemSheet> {
                     ? KeyNestPalette.primaryDark
                     : KeyNestPalette.primary,
                 foregroundColor: isDark
-                    ? const Color(0xFF00315D)
+                    ? KeyNestPalette.onPrimaryDark
                     : Colors.white,
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 shape: RoundedRectangleBorder(
@@ -2243,6 +1773,68 @@ class _KeyNestReceiveItemSheetState extends State<KeyNestReceiveItemSheet> {
                   : const Text('Import Code'),
             ),
             const SizedBox(height: 12),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _DataRow extends StatelessWidget {
+  const _DataRow({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    this.iconColor,
+    this.onTap,
+    this.actions = const [],
+  });
+
+  final IconData icon;
+  final Color? iconColor;
+  final String title;
+  final String subtitle;
+  final VoidCallback? onTap;
+  final List<Widget> actions;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final secondary = KeyNestTokens.textSecondaryFor(
+      theme.brightness == Brightness.dark,
+    );
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 9, 8, 9),
+        child: Row(
+          children: [
+            Icon(icon, size: 20, color: iconColor ?? secondary),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleSmall,
+                  ),
+                  if (subtitle.isNotEmpty)
+                    Text(
+                      subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: secondary,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            ...actions,
           ],
         ),
       ),

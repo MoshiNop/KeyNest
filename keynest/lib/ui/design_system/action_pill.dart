@@ -10,7 +10,7 @@ enum KeyNestActionPillTone {
   destructive,
 }
 
-/// Pill-shaped action button with icon and optional text label.
+/// Compact action button with icon and optional text label.
 class KeyNestActionPillButton extends StatefulWidget {
   const KeyNestActionPillButton({
     super.key,
@@ -77,7 +77,7 @@ class _KeyNestActionPillButtonState extends State<KeyNestActionPillButton> {
     final textStyle =
         (widget.large
             ? theme.textTheme.labelLarge
-            : theme.textTheme.labelSmall) ??
+            : theme.textTheme.titleSmall) ??
         const TextStyle();
 
     // Color resolution based on tone
@@ -100,12 +100,8 @@ class _KeyNestActionPillButtonState extends State<KeyNestActionPillButton> {
     } else {
       switch (widget.tone) {
         case KeyNestActionPillTone.primary:
-          containerColor = isDark
-              ? KeyNestTokens.darkPrimaryContainer
-              : KeyNestTokens.lightPrimaryContainer;
-          contentColor = isDark
-              ? KeyNestTokens.darkOnPrimaryContainer
-              : KeyNestTokens.lightOnPrimaryContainer;
+          containerColor = KeyNestTokens.primaryColorFor(isDark);
+          contentColor = isDark ? KeyNestTokens.darkOnPrimary : Colors.white;
           break;
         case KeyNestActionPillTone.warning:
           containerColor = isDark
@@ -126,11 +122,12 @@ class _KeyNestActionPillButtonState extends State<KeyNestActionPillButton> {
         case KeyNestActionPillTone.neutral:
         default:
           containerColor = isDark
-              ? KeyNestTokens.darkSurfaceVariant.withValues(alpha: 0.55)
-              : KeyNestTokens.lightSurfaceVariant.withValues(alpha: 0.7);
-          contentColor = isDark
-              ? KeyNestTokens.darkOnSurfaceVariant
-              : KeyNestTokens.lightOnSurfaceVariant;
+              ? KeyNestTokens.darkSurface
+              : KeyNestTokens.lightSurface;
+          contentColor = KeyNestTokens.textPrimaryFor(isDark);
+          border = BorderSide(
+            color: isDark ? const Color(0xFF3A414D) : const Color(0xFFCED3DC),
+          );
           break;
       }
     }
@@ -208,7 +205,10 @@ class _KeyNestActionPillButtonState extends State<KeyNestActionPillButton> {
       ),
       decoration: ShapeDecoration(
         color: containerColor,
-        shape: StadiumBorder(side: border ?? BorderSide.none),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
+          side: border ?? BorderSide.none,
+        ),
       ),
       alignment: Alignment.center,
       child: content,

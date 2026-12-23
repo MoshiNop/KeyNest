@@ -28,6 +28,7 @@ class KeyNestHomeShell extends StatefulWidget {
     this.selectedEntry,
     this.isDesktopMaster = false,
     this.onAddNewItem,
+    this.onTabCountChanged,
   });
 
   static const routeSettings = RouteSettings(name: '/home');
@@ -91,6 +92,9 @@ class KeyNestHomeShell extends StatefulWidget {
   final bool isDesktopMaster;
   final VoidCallback? onAddNewItem;
 
+  /// Reports how many items the visible tab lists.
+  final ValueChanged<int>? onTabCountChanged;
+
   @override
   State<KeyNestHomeShell> createState() => _KeyNestHomeShellState();
 }
@@ -104,6 +108,7 @@ class _KeyNestHomeShellState extends State<KeyNestHomeShell>
   late Animation<Offset> _outgoingSlideAnimation;
   bool _isSelectionMode = false;
   final Map<int, int> _tabCounts = {};
+  final Map<int, Widget> _tabPages = {};
   final Map<int, KeyNestTabNavigationHandler> _tabHandlers = {};
   late final Set<int> _activatedTabs;
 
@@ -155,6 +160,9 @@ class _KeyNestHomeShellState extends State<KeyNestHomeShell>
 
   void _updateTabCount(int tabIndex, int count) {
     _tabCounts[tabIndex] = count;
+    if (tabIndex == _currentTabIndex) {
+      widget.onTabCountChanged?.call(count);
+    }
   }
 
   void _handleEntrySelected(KdbxEntry entry, EntrySelectionType type) {
@@ -246,61 +254,6 @@ class _KeyNestHomeShellState extends State<KeyNestHomeShell>
     }
   }
 
-  IconData _tabIcon() {
-    switch (_currentTabIndex) {
-      case 0:
-        return Icons.vpn_key_rounded;
-      case 1:
-        return Icons.badge_rounded;
-      case 2:
-        return Icons.credit_card_rounded;
-      case 3:
-        return Icons.edit_note_rounded;
-      case 4:
-        return Icons.verified_user_rounded;
-      default:
-        return Icons.shield_rounded;
-    }
-  }
-
-  Color _tabColor(bool isDark) {
-    switch (_currentTabIndex) {
-      case 0:
-        return isDark
-            ? const Color(0xFF434657)
-            : KeyNestTokens.lightPrimaryContainer;
-      case 1:
-        return isDark ? const Color(0xFF1E2E42) : const Color(0xFFDCEAFE);
-      case 2:
-        return isDark ? const Color(0xFF14352D) : const Color(0xFFD1FAE5);
-      case 3:
-        return isDark ? const Color(0xFF382A16) : const Color(0xFFFEF3C7);
-      case 4:
-        return isDark ? const Color(0xFF153347) : const Color(0xFFE0F2FE);
-      default:
-        return isDark
-            ? const Color(0xFF434657)
-            : KeyNestTokens.lightPrimaryContainer;
-    }
-  }
-
-  Color _tabIconColor(bool isDark) {
-    switch (_currentTabIndex) {
-      case 0:
-        return isDark ? KeyNestTokens.primaryAccent : KeyNestTokens.lightIcon;
-      case 1:
-        return isDark ? const Color(0xFF93C5FD) : const Color(0xFF1D4ED8);
-      case 2:
-        return isDark ? const Color(0xFF6EE7B7) : const Color(0xFF047857);
-      case 3:
-        return isDark ? const Color(0xFFFCD34D) : const Color(0xFFB45309);
-      case 4:
-        return isDark ? const Color(0xFF7DD3FC) : const Color(0xFF0369A1);
-      default:
-        return isDark ? KeyNestTokens.primaryAccent : KeyNestTokens.lightIcon;
-    }
-  }
-
   String _tabTitle() {
     switch (_currentTabIndex) {
       case 0:
@@ -315,23 +268,6 @@ class _KeyNestHomeShellState extends State<KeyNestHomeShell>
         return 'Authenticator';
       default:
         return 'Secrets';
-    }
-  }
-
-  String _tabSubtitle() {
-    switch (_currentTabIndex) {
-      case 0:
-        return 'Your vault, secured';
-      case 1:
-        return 'Personal records';
-      case 2:
-        return 'Payment cards';
-      case 3:
-        return 'Encrypted notes';
-      case 4:
-        return '2FA & OTP codes';
-      default:
-        return 'Your vault, secured';
     }
   }
 
@@ -353,12 +289,18 @@ class _KeyNestHomeShellState extends State<KeyNestHomeShell>
     final reduceMotion =
         MediaQuery.maybeOf(context)?.disableAnimations ?? false;
 
-    if (reduceMotion) {
+    // On a desktop, sliding whole panes on every tab click reads as lag.
+    if (reduceMotion || widget.isDesktopMaster) {
       _tabAnimationController.stop();
       setState(() {
+        _activatedTabs.add(targetIndex);
         _currentTabIndex = targetIndex;
         _animatingFromIndex = null;
       });
+      final count = _tabCounts[targetIndex];
+      if (count != null) {
+        widget.onTabCountChanged?.call(count);
+      }
       return;
     }
 
@@ -398,9 +340,20 @@ class _KeyNestHomeShellState extends State<KeyNestHomeShell>
     final isOutgoing = index == _animatingFromIndex;
     final isVisible = isCurrent || isOutgoing;
 
+    // A hidden tab keeps its last widget. It listens to the vault itself, so
+    // it stays current without rebuilding along with the shell. Only the 2FA
+    // tab must be told that it is no longer active, to stop its timer.
+    final last = _tabPages[index];
+    final mustDeactivate =
+        last is AuthenticatorTab &&
+        (last.isActive ?? false) &&
+        index != _currentTabIndex;
+    final page = isVisible || last == null || mustDeactivate ? child : last;
+    _tabPages[index] = page;
+
     Widget content = _KeepAlivePage(
       key: PageStorageKey<String>('keynest_tab_page_$index'),
-      child: child,
+      child: page,
     );
 
     if (isOutgoing) {
@@ -539,10 +492,7 @@ class _KeyNestHomeShellState extends State<KeyNestHomeShell>
         _handleShellBack(kdbxBloc);
       },
       child: Scaffold(
-        backgroundColor: isDark
-            ? KeyNestPalette.bgDark
-            : KeyNestPalette.bgLight,
-        extendBody: true,
+        backgroundColor: KeyNestTokens.listPane(isDark),
         body: Stack(
           children: [
             SafeArea(
@@ -553,10 +503,6 @@ class _KeyNestHomeShellState extends State<KeyNestHomeShell>
                   if (!widget.isDesktopMaster)
                     KeyNestHeader(
                       title: _tabTitle(),
-                      subtitle: _tabSubtitle(),
-                      icon: _tabIcon(),
-                      iconBgColor: _tabColor(isDark),
-                      iconColor: _tabIconColor(isDark),
                       onAdd: null,
                     ),
 
@@ -679,39 +625,6 @@ class _KeyNestHomeShellState extends State<KeyNestHomeShell>
                 ],
               ),
             ),
-            // Smooth localized content fade for items approaching bottom navigation area
-            if (!widget.isDesktopMaster)
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: 0,
-                height: 96,
-                child: IgnorePointer(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        (isDark
-                                ? KeyNestPalette.bgDark
-                                : KeyNestPalette.bgLight)
-                            .withValues(alpha: 0.0),
-                        (isDark
-                                ? KeyNestPalette.bgDark
-                                : KeyNestPalette.bgLight)
-                            .withValues(alpha: 0.45),
-                        (isDark
-                                ? KeyNestPalette.bgDark
-                                : KeyNestPalette.bgLight)
-                            .withValues(alpha: 0.90),
-                      ],
-                      stops: const [0.0, 0.45, 1.0],
-                    ),
-                  ),
-                ),
-              ),
-            ),
           ],
         ),
         floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
@@ -719,17 +632,15 @@ class _KeyNestHomeShellState extends State<KeyNestHomeShell>
                 (_currentTabIndex == 0 && _isSelectionMode))
             ? null
             : Padding(
-                padding: const EdgeInsets.only(bottom: 12),
+                padding: EdgeInsets.zero,
                 child: FloatingActionButton(
                   tooltip: 'Add item',
                   backgroundColor: isDark
                       ? KeyNestPalette.primaryDark
                       : KeyNestPalette.primary,
                   foregroundColor: isDark
-                      ? const Color(0xFF00315D)
+                      ? KeyNestPalette.onPrimaryDark
                       : Colors.white,
-                  elevation: 4,
-                  shape: const CircleBorder(),
                   onPressed: _onFabPressed,
                   child: const Icon(Icons.add_rounded, size: 28),
                 ),

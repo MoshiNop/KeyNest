@@ -123,9 +123,8 @@ class _KeyNestMergeVaultsScreenState extends State<KeyNestMergeVaultsScreen> {
 
                 // SECTION 1: Destination Vault
                 _buildSectionHeader(
-                  '1. DESTINATION VAULT (TARGET)',
+                  'Merge into',
                   'The vault that will receive all merged folders and entries.',
-                  Icons.file_download_rounded,
                   isDark,
                 ),
                 const SizedBox(height: 8),
@@ -139,9 +138,8 @@ class _KeyNestMergeVaultsScreenState extends State<KeyNestMergeVaultsScreen> {
 
                 // SECTION 2: Source Vaults
                 _buildSectionHeader(
-                  '2. SOURCE VAULTS (TO MERGE FROM)',
+                  'Merge from',
                   'Select the vaults whose folders and items will be merged into destination.',
-                  Icons.file_upload_rounded,
                   isDark,
                 ),
                 const SizedBox(height: 8),
@@ -155,9 +153,8 @@ class _KeyNestMergeVaultsScreenState extends State<KeyNestMergeVaultsScreen> {
 
                 // SECTION 3: Duplicate & Conflict Strategy
                 _buildSectionHeader(
-                  '3. CONFLICT & DUPLICATE STRATEGY',
+                  'When an entry exists in both',
                   'How to handle entries with identical titles, credentials, or folders.',
-                  Icons.alt_route_rounded,
                   isDark,
                 ),
                 const SizedBox(height: 8),
@@ -166,9 +163,8 @@ class _KeyNestMergeVaultsScreenState extends State<KeyNestMergeVaultsScreen> {
 
                 // SECTION 4: Source Vault Preservation
                 _buildSectionHeader(
-                  '4. SOURCE VAULT PRESERVATION',
+                  'Source vaults',
                   'Source vaults are never modified or deleted.',
-                  Icons.security_rounded,
                   isDark,
                 ),
                 const SizedBox(height: 8),
@@ -200,140 +196,46 @@ class _KeyNestMergeVaultsScreenState extends State<KeyNestMergeVaultsScreen> {
     bool isDark,
     int openedCount,
   ) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(28),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color:
-                    (isDark
-                            ? KeyNestPalette.primaryDark
-                            : KeyNestTokens.primary)
-                        .withValues(alpha: isDark ? 0.20 : 0.1),
-              ),
-              child: Icon(
-                Icons.merge_type_rounded,
-                size: 56,
-                color: isDark
-                    ? KeyNestPalette.primaryDark
-                    : KeyNestTokens.primary,
-              ),
-            ),
-            const SizedBox(height: 18),
-            const Text(
-              'At Least 2 Opened Vaults Needed',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Currently you have $openedCount vault(s) open. '
-              'To merge KDBX files, please open or create another vault first.',
-              textAlign: TextAlign.center,
-              style: const TextStyle(color: Colors.grey),
-            ),
-            const SizedBox(height: 24),
-            KeyNestGlassButton(
-              text: 'Open Vault Manager',
-              icon: Icons.folder_shared_rounded,
-              tone: KeyNestSemanticTone.primary,
-              onClick: () {
-                Navigator.of(context).push(KeyNestVaultManagerScreen.route());
-              },
-            ),
-          ],
-        ),
+    return KeyNestPlaceholder(
+      icon: Icons.merge_type_rounded,
+      title: 'Open a second vault first',
+      message: openedCount == 1
+          ? 'Merging needs two open vaults. You have one open.'
+          : 'Merging needs two open vaults. You have none open.',
+      action: FilledButton(
+        onPressed: () =>
+            Navigator.of(context).push(KeyNestVaultManagerScreen.route()),
+        child: const Text('Open Vault Manager'),
       ),
     );
   }
 
   Widget _buildOverviewCard(bool isDark) {
-    return KeyNestSurfaceCard(
-      padding: const EdgeInsets.all(14),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(
-            Icons.info_outline_rounded,
-            color: isDark ? KeyNestPalette.primaryDark : KeyNestPalette.primary,
-            size: 22,
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Standard KDBX Interoperability',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'Vault merge replicates native folder trees, entries, attachments, and protected fields into the target vault. '
-                  'Source vaults remain untouched.',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: isDark
-                        ? KeyNestPalette.textSecondaryDark
-                        : KeyNestPalette.textSecondaryLight,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
+    return Text(
+      'Copies folders, entries, attachments and protected fields from one or '
+      'more vaults into another. The source vaults are not changed.',
+      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+        color: KeyNestTokens.textSecondaryFor(isDark),
       ),
     );
   }
 
-  Widget _buildSectionHeader(
-    String title,
-    String subtitle,
-    IconData icon,
-    bool isDark,
-  ) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Icon(
-              icon,
-              size: 16,
-              color: isDark
-                  ? KeyNestPalette.primaryDark
-                  : KeyNestPalette.primary,
-            ),
-            const SizedBox(width: 6),
-            Text(
-              title,
-              style: const TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 13,
-                letterSpacing: 0.8,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 2),
-        Padding(
-          padding: const EdgeInsets.only(left: 22),
-          child: Text(
+  Widget _buildSectionHeader(String title, String subtitle, bool isDark) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 2),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title, style: theme.textTheme.titleSmall),
+          Text(
             subtitle,
-            style: TextStyle(
-              fontSize: 12,
-              color: isDark
-                  ? KeyNestPalette.textSecondaryDark
-                  : KeyNestPalette.textSecondaryLight,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: KeyNestTokens.textSecondaryFor(isDark),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -734,14 +636,14 @@ class _KeyNestMergeVaultsScreenState extends State<KeyNestMergeVaultsScreen> {
                     ? KeyNestPalette.primaryDark
                     : KeyNestPalette.primary,
                 foregroundColor: isDarkDialog
-                    ? const Color(0xFF00315D)
+                    ? KeyNestPalette.onPrimaryDark
                     : Colors.white,
               ),
               onPressed: () => Navigator.of(ctx).pop(true),
               child: Text(
                 'Merge Now',
                 style: TextStyle(
-                  color: isDarkDialog ? const Color(0xFF00315D) : Colors.white,
+                  color: isDarkDialog ? KeyNestPalette.onPrimaryDark : Colors.white,
                   fontWeight: FontWeight.bold,
                 ),
               ),

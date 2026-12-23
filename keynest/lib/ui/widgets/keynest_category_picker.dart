@@ -941,7 +941,7 @@ class _CategoryEditorDialogState extends State<_CategoryEditorDialog> {
                           ? KeyNestPalette.primaryDark
                           : KeyNestPalette.primary,
                       foregroundColor: isDark
-                          ? const Color(0xFF00315D)
+                          ? KeyNestPalette.onPrimaryDark
                           : Colors.white,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),

@@ -5,8 +5,10 @@ import 'package:flutter/services.dart';
 import 'package:keynest/bloc/app_data.dart';
 import 'package:keynest/l10n-generated/app_localizations.dart';
 import 'package:keynest/services/security_service.dart';
+import 'package:keynest/theme.dart';
 import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/ui/widgets/password_strength_display.dart';
+import 'package:keynest/ui/widgets/primary_button.dart';
 import 'package:keynest/ui/widgets/slide_hide_widget.dart';
 import 'package:keynest/utils/constants.dart';
 import 'package:keynest/utils/extension_methods.dart';
@@ -53,6 +55,15 @@ class PasswordGeneratorScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(loc.generatePassword),
+        automaticallyImplyLeading: !KeyNestPlatform.isDesktopOrWeb,
+        actions: [
+          if (KeyNestPlatform.isDesktopOrWeb)
+            IconButton(
+              icon: const Icon(Icons.close_rounded),
+              tooltip: 'Close',
+              onPressed: () => Navigator.of(context).pop(),
+            ),
+        ],
       ),
       body: GeneratePassword(
         doneButtonLabel: finishButton == FinishButtonStyle.done
@@ -183,9 +194,9 @@ class _GeneratePasswordState extends State<GeneratePassword> {
                           child: SelectableText(
                             _password ?? CharConstants.empty,
                             style: theme.textTheme.headlineSmall?.copyWith(
-                              fontFamily: 'monospace',
-                              fontWeight: FontWeight.w600,
-                              letterSpacing: 1.2,
+                              fontFamily: KeyNestTheme.monoFontFamily,
+                              fontWeight: FontWeight.w500,
+                              letterSpacing: 0.5,
                             ),
                           ),
                         ),
@@ -195,7 +206,7 @@ class _GeneratePasswordState extends State<GeneratePassword> {
                           onPressed: _generatePassword,
                         ),
                         IconButton(
-                          icon: const Icon(Icons.copy_rounded),
+                          icon: const Icon(Icons.content_copy_rounded),
                           tooltip: loc.shortcutCopyPassword,
                           onPressed: () {
                             if (_password != null && _password!.isNotEmpty) {
@@ -216,7 +227,9 @@ class _GeneratePasswordState extends State<GeneratePassword> {
               ),
             ),
             const SizedBox(height: 8),
-            SimpleGridWidget(
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: SimpleGridWidget(
               children: _characterSets.entries.map<Widget>(
                 (entry) {
                   final isSelected = _selectedCharacterSet.contains(
@@ -225,7 +238,7 @@ class _GeneratePasswordState extends State<GeneratePassword> {
                   final canDisable =
                       !isSelected || _selectedCharacterSet.length > 1;
                   return OptionToggleTile(
-                    label: entry.key.replaceFirst(' (', '\n('), // NON-NLS
+                    label: entry.key,
                     value: isSelected,
                     onChanged: canDisable
                         ? (val) {
@@ -244,6 +257,7 @@ class _GeneratePasswordState extends State<GeneratePassword> {
                   );
                 },
               ).toList(),
+            ),
             ),
             const SizedBox(height: 8),
             Row(
@@ -324,14 +338,9 @@ class _GeneratePasswordState extends State<GeneratePassword> {
                     const SizedBox(height: 16),
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: KeyNestGlassButton(
-                        text: widget.doneButtonLabel,
-                        icon:
-                            widget.doneButtonIcon ??
-                            const Icon(Icons.check_circle_outline),
-                        tone: KeyNestSemanticTone.primary,
-                        fullWidth: true,
-                        onClick: () {
+                      child: PrimaryButton(
+                        icon: widget.doneButtonIcon,
+                        onPressed: () {
                           final appDataBloc = Provider.of<AppDataBloc>(
                             context,
                             listen: false,
@@ -350,6 +359,7 @@ class _GeneratePasswordState extends State<GeneratePassword> {
                           );
                           widget.doneButtonOnPressed!(_password);
                         },
+                        child: Text(widget.doneButtonLabel),
                       ),
                     ),
                   ]),
@@ -425,7 +435,7 @@ class OptionToggleTile extends StatelessWidget {
             Expanded(
               child: Text(
                 label,
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                   color: enabled ? null : Theme.of(context).disabledColor,
                 ),
               ),

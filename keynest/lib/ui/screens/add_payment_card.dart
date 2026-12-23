@@ -7,6 +7,7 @@ import 'package:keynest/bloc/kdbx_bloc.dart';
 import 'package:keynest/theme.dart';
 import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/ui/widgets/keynest_custom_field_sheet.dart';
+import 'package:keynest/ui/widgets/keynest_custom_fields_editor.dart';
 import 'package:keynest/ui/widgets/keynest_destination_picker.dart';
 import 'package:keynest/ui/widgets/keynest_payment_card.dart';
 import 'package:keynest/utils/dialog_utils.dart';
@@ -821,7 +822,7 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
                                     fontWeight: FontWeight.bold,
                                     color: isSelected
                                         ? (isDark
-                                              ? const Color(0xFF00315D)
+                                              ? KeyNestPalette.onPrimaryDark
                                               : Colors.white)
                                         : (isDark
                                               ? KeyNestPalette.textPrimaryDark
@@ -949,7 +950,6 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
         appBar: AppBar(
           title: Text(
             widget.existingEntry != null ? 'Edit Card' : 'Add Card',
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
           ),
           leading: IconButton(
             tooltip: KeyNestPlatform.isDesktopOrWeb ? 'Close' : 'Back',
@@ -963,6 +963,9 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
         ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+        child: Center(
+        child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 600),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -1003,10 +1006,296 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
               onToggleMask: () =>
                   setState(() => _isNumberMasked = !_isNumberMasked),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 20),
+
+            KeyNestFieldGroup(
+              children: [
+                // Card Title Input (Optional — preserves custom card titles)
+                _InputFieldContainer(
+                  label: 'Card Title (Optional)',
+                  child: TextField(
+                    controller: _titleController,
+                    maxLines: 1,
+                    style: theme.textTheme.bodyLarge?.copyWith(
+                      color: isDark
+                          ? KeyNestPalette.textPrimaryDark
+                          : KeyNestPalette.textPrimaryLight,
+                    ),
+                    decoration: keyNestInlineInput('e.g. Personal Amex, Travel Visa'),
+                  ),
+                ),
+
+                // Cardholder Name Input
+                _InputFieldContainer(
+                  label: 'Cardholder Name',
+                  child: TextField(
+                    controller: _nameController,
+                    textCapitalization: TextCapitalization.characters,
+                    minLines: 1,
+                    maxLines: 2,
+                    style: theme.textTheme.bodyLarge?.copyWith(
+                      color: isDark
+                          ? KeyNestPalette.textPrimaryDark
+                          : KeyNestPalette.textPrimaryLight,
+                    ),
+                    onChanged: (_) => setState(() {}),
+                    decoration: keyNestInlineInput('Name on card'),
+                  ),
+                ),
+
+                // Card Number Input (16 digits strictly, non-numeric prevented, single line)
+                _InputFieldContainer(
+                  label: 'Card Number',
+                  trailing: IconButton(
+                    tooltip: _isNumberMasked ? 'Show value' : 'Hide value',
+                    padding: EdgeInsets.zero,
+                    // 18dp glyph, 40dp hit area.
+                    constraints: const BoxConstraints(
+                      minWidth: 40,
+                      minHeight: 40,
+                    ),
+                    iconSize: 18,
+                    icon: Icon(
+                      _isNumberMasked
+                          ? Icons.visibility_off_outlined
+                          : Icons.visibility_outlined,
+                      size: 18,
+                      color: isDark
+                          ? KeyNestPalette.textSecondaryDark
+                          : KeyNestPalette.textSecondaryLight,
+                    ),
+                    onPressed: () =>
+                        setState(() => _isNumberMasked = !_isNumberMasked),
+                  ),
+                  child: TextField(
+                    controller: _numberController,
+                    obscureText: _isNumberMasked,
+                    enableSuggestions: false,
+                    autocorrect: false,
+                    keyboardType: TextInputType.number,
+                    maxLines: 1,
+                    inputFormatters: [
+                      FilteringTextInputFormatter.digitsOnly,
+                      LengthLimitingTextInputFormatter(19),
+                    ],
+                    style: theme.textTheme.bodyLarge?.copyWith(
+                      fontFamily: KeyNestTheme.monoFontFamily,
+                      letterSpacing: _isNumberMasked ? 1.5 : 0.8,
+                      color: isDark
+                          ? KeyNestPalette.textPrimaryDark
+                          : KeyNestPalette.textPrimaryLight,
+                    ),
+                    onChanged: (_) => setState(() {}),
+                    decoration: keyNestInlineInput('13 to 19 digits'),
+                  ),
+                ),
+                // Expiry & CVV Row (Both on single line, MM/YY format with validation)
+                Row(
+                  children: [
+                    Expanded(
+                      child: _InputFieldContainer(
+                        label: 'Expiry Date',
+                        trailing: IconButton(
+                          padding: EdgeInsets.zero,
+                          // 18dp glyph, 40dp hit area.
+                          constraints: const BoxConstraints(
+                            minWidth: 40,
+                            minHeight: 40,
+                          ),
+                          iconSize: 18,
+                          tooltip: 'Select Expiry Date',
+                          icon: Icon(
+                            Icons.edit_calendar_rounded,
+                            size: 18,
+                            color: isDark
+                                ? KeyNestPalette.textSecondaryDark
+                                : KeyNestPalette.textSecondaryLight,
+                          ),
+                          onPressed: () => _showExpiryPicker(context),
+                        ),
+                        child: InkWell(
+                          onTap: () => _showExpiryPicker(context),
+                          child: IgnorePointer(
+                            child: TextField(
+                              controller: _expiryController,
+                              keyboardType: TextInputType.number,
+                              maxLines: 1,
+                              style: theme.textTheme.bodyLarge?.copyWith(
+                                fontFamily: KeyNestTheme.monoFontFamily,
+                                letterSpacing: 0.8,
+                                color: isDark
+                                    ? KeyNestPalette.textPrimaryDark
+                                    : KeyNestPalette.textPrimaryLight,
+                              ),
+                              decoration: keyNestInlineInput('MM/YY'),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    Expanded(
+                      child: _InputFieldContainer(
+                        label: 'CVV / CVC',
+                        trailing: IconButton(
+                          tooltip: _isCvvMasked ? 'Show value' : 'Hide value',
+                          padding: EdgeInsets.zero,
+                          // 18dp glyph, 40dp hit area.
+                          constraints: const BoxConstraints(
+                            minWidth: 40,
+                            minHeight: 40,
+                          ),
+                          iconSize: 18,
+                          icon: Icon(
+                            _isCvvMasked
+                                ? Icons.visibility_off_outlined
+                                : Icons.visibility_outlined,
+                            size: 18,
+                            color: isDark
+                                ? KeyNestPalette.textSecondaryDark
+                                : KeyNestPalette.textSecondaryLight,
+                          ),
+                          onPressed: () =>
+                              setState(() => _isCvvMasked = !_isCvvMasked),
+                        ),
+                        child: TextField(
+                          controller: _cvvController,
+                          obscureText: _isCvvMasked,
+                          enableSuggestions: false,
+                          autocorrect: false,
+                          keyboardType: TextInputType.number,
+                          maxLines: 1,
+                          inputFormatters: [
+                            FilteringTextInputFormatter.digitsOnly,
+                            LengthLimitingTextInputFormatter(4),
+                          ],
+                          style: theme.textTheme.bodyLarge?.copyWith(
+                            fontFamily: KeyNestTheme.monoFontFamily,
+                            letterSpacing: _isCvvMasked ? 1.5 : 0.8,
+                            color: isDark
+                                ? KeyNestPalette.textPrimaryDark
+                                : KeyNestPalette.textPrimaryLight,
+                          ),
+                          onChanged: (_) => setState(() {}),
+                          decoration: keyNestInlineInput('3-4 digits'),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                // Card PIN (optional)
+                _InputFieldContainer(
+                  label: 'Card PIN (optional)',
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(
+                          minWidth: 28,
+                          minHeight: 28,
+                        ),
+                        iconSize: 18,
+                        icon: const Icon(Icons.shuffle_rounded, size: 18),
+                        tooltip: 'Generate Random PIN',
+                        onPressed: () {
+                          final random = Random.secure();
+                          final pin = List.generate(
+                            4,
+                            (_) => random.nextInt(10),
+                          ).join();
+                          setState(() {
+                            _pinController.text = pin;
+                            _isPinMasked = false;
+                          });
+                        },
+                      ),
+                      const SizedBox(width: 4),
+                      IconButton(
+                        tooltip: _isPinMasked ? 'Show value' : 'Hide value',
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(
+                          minWidth: 28,
+                          minHeight: 28,
+                        ),
+                        iconSize: 18,
+                        icon: Icon(
+                          _isPinMasked
+                              ? Icons.visibility_off_outlined
+                              : Icons.visibility_outlined,
+                          size: 18,
+                          color: isDark
+                              ? KeyNestPalette.textSecondaryDark
+                              : KeyNestPalette.textSecondaryLight,
+                        ),
+                        onPressed: () =>
+                            setState(() => _isPinMasked = !_isPinMasked),
+                      ),
+                    ],
+                  ),
+                  child: TextField(
+                    controller: _pinController,
+                    obscureText: _isPinMasked,
+                    enableSuggestions: false,
+                    autocorrect: false,
+                    keyboardType: TextInputType.number,
+                    maxLines: 1,
+                    inputFormatters: [
+                      FilteringTextInputFormatter.digitsOnly,
+                      LengthLimitingTextInputFormatter(6),
+                    ],
+                    style: theme.textTheme.bodyLarge?.copyWith(
+                      fontFamily: KeyNestTheme.monoFontFamily,
+                      letterSpacing: _isPinMasked ? 1.5 : 0.8,
+                      color: isDark
+                          ? KeyNestPalette.textPrimaryDark
+                          : KeyNestPalette.textPrimaryLight,
+                    ),
+                    decoration: keyNestInlineInput('4 to 6 digits'),
+                  ),
+                ),
+                // Optional Notes Field
+                _InputFieldContainer(
+                  label: 'Notes (Optional)',
+                  child: TextField(
+                    controller: _notesController,
+                    minLines: 1,
+                    maxLines: 4,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: isDark
+                          ? KeyNestPalette.textPrimaryDark
+                          : KeyNestPalette.textPrimaryLight,
+                    ),
+                    decoration: keyNestInlineInput('Billing address, customer support number, etc.'),
+                  ),
+                ),
+              ],
+            ),
+
+            // Card Network Chips
+            _SectionLabel(title: 'Network'),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: cardNetworks.map((net) {
+                final isSelected = _selectedNetwork == net;
+                return KeyNestFilterChip(
+                  label: net,
+                  selected: isSelected,
+                  onClick: () => setState(() => _selectedNetwork = net),
+                );
+              }).toList(),
+            ),
+            const SizedBox(height: 20),
+
+            KeyNestCustomFieldsEditor(
+              fields: _customFields,
+              onChange: setState,
+            ),
+            const SizedBox(height: 16),
 
             // Card Colour Swatches
-            _SectionLabel(title: 'Card Colour'),
+            _SectionLabel(title: 'Card colour'),
             const SizedBox(height: 8),
             SizedBox(
               height: 48,
@@ -1059,7 +1348,7 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
             const SizedBox(height: 20),
 
             // Secondary Colour Swatches
-            _SectionLabel(title: 'Secondary Colour'),
+            _SectionLabel(title: 'Secondary colour'),
             const SizedBox(height: 8),
             SizedBox(
               height: 48,
@@ -1111,7 +1400,7 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
             const SizedBox(height: 20),
 
             // Gradient Direction Selector
-            _SectionLabel(title: 'Gradient Direction'),
+            _SectionLabel(title: 'Gradient'),
             const SizedBox(height: 8),
             _SegmentedPills<GradientDirection>(
               values: GradientDirection.values,
@@ -1119,11 +1408,11 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
               labelBuilder: (g) {
                 switch (g) {
                   case GradientDirection.diagonal:
-                    return '⊞ Diagonal';
+                    return 'Diagonal';
                   case GradientDirection.horizontal:
-                    return '⇄ Horizontal';
+                    return 'Horizontal';
                   case GradientDirection.vertical:
-                    return '⇅ Vertical';
+                    return 'Vertical';
                 }
               },
               onSelected: (val) => setState(() => _gradientDirection = val),
@@ -1139,11 +1428,11 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
               labelBuilder: (f) {
                 switch (f) {
                   case CardFinish.matte:
-                    return '○ Matte';
+                    return 'Matte';
                   case CardFinish.metal:
-                    return '⚙ Metal';
+                    return 'Metal';
                   case CardFinish.plastic:
-                    return '💧 Plastic';
+                    return 'Plastic';
                 }
               },
               onSelected: (val) => setState(() => _finish = val),
@@ -1157,13 +1446,13 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
               values: CardOrientation.values,
               selectedValue: _orientation,
               labelBuilder: (o) =>
-                  o == CardOrientation.landscape ? '▭ Landscape' : '▯ Portrait',
+                  o == CardOrientation.landscape ? 'Landscape' : 'Portrait',
               onSelected: (val) => setState(() => _orientation = val),
             ),
             const SizedBox(height: 20),
 
             // Name Position Selector
-            _SectionLabel(title: 'Name Position'),
+            _SectionLabel(title: 'Name position'),
             const SizedBox(height: 8),
             _SegmentedPills<NamePosition>(
               values: NamePosition.values,
@@ -1171,684 +1460,16 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
               labelBuilder: (p) {
                 switch (p) {
                   case NamePosition.left:
-                    return '⫷ Left';
+                    return 'Left';
                   case NamePosition.center:
-                    return '≡ Center';
+                    return 'Center';
                   case NamePosition.right:
-                    return '⫸ Right';
+                    return 'Right';
                 }
               },
               onSelected: (val) => setState(() => _namePosition = val),
             ),
             const SizedBox(height: 24),
-
-            // Card Title Input (Optional — preserves custom card titles)
-            _InputFieldContainer(
-              label: 'Card Title (Optional)',
-              icon: Icons.label_outline_rounded,
-              child: TextField(
-                controller: _titleController,
-                maxLines: 1,
-                style: theme.textTheme.bodyLarge?.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: isDark
-                      ? KeyNestPalette.textPrimaryDark
-                      : KeyNestPalette.textPrimaryLight,
-                ),
-                decoration: InputDecoration(
-                  hintText: 'e.g. Personal Amex, Travel Visa',
-                  isDense: true,
-                  hintStyle: TextStyle(
-                    color:
-                        (isDark
-                                ? KeyNestTokens.darkOnSurface
-                                : KeyNestTokens.lightOnSurface)
-                            .withValues(alpha: 0.38),
-                    fontWeight: FontWeight.normal,
-                  ),
-                  border: InputBorder.none,
-                  enabledBorder: InputBorder.none,
-                  focusedBorder: InputBorder.none,
-                  contentPadding: EdgeInsets.zero,
-                ),
-              ),
-            ),
-            const SizedBox(height: 14),
-
-            // Cardholder Name Input
-            _InputFieldContainer(
-              label: 'Cardholder Name',
-              icon: Icons.person_outline_rounded,
-              child: TextField(
-                controller: _nameController,
-                textCapitalization: TextCapitalization.characters,
-                minLines: 1,
-                maxLines: 2,
-                style: theme.textTheme.bodyLarge?.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: isDark
-                      ? KeyNestPalette.textPrimaryDark
-                      : KeyNestPalette.textPrimaryLight,
-                ),
-                onChanged: (_) => setState(() {}),
-                decoration: InputDecoration(
-                  hintText: 'Name on card',
-                  isDense: true,
-                  hintStyle: TextStyle(
-                    color:
-                        (isDark
-                                ? KeyNestTokens.darkOnSurface
-                                : KeyNestTokens.lightOnSurface)
-                            .withValues(alpha: 0.38),
-                    fontWeight: FontWeight.normal,
-                  ),
-                  border: InputBorder.none,
-                  enabledBorder: InputBorder.none,
-                  focusedBorder: InputBorder.none,
-                  contentPadding: EdgeInsets.zero,
-                ),
-              ),
-            ),
-            const SizedBox(height: 14),
-
-            // Card Number Input (16 digits strictly, non-numeric prevented, single line)
-            _InputFieldContainer(
-              label: 'Card Number',
-              icon: Icons.credit_card_rounded,
-              trailing: IconButton(
-                tooltip: _isNumberMasked ? 'Show value' : 'Hide value',
-                padding: EdgeInsets.zero,
-                // 18dp glyph, 40dp hit area.
-                constraints: const BoxConstraints(
-                  minWidth: 40,
-                  minHeight: 40,
-                ),
-                iconSize: 18,
-                icon: Icon(
-                  _isNumberMasked
-                      ? Icons.visibility_off_rounded
-                      : Icons.visibility_rounded,
-                  size: 18,
-                  color: isDark
-                      ? KeyNestPalette.textSecondaryDark
-                      : KeyNestPalette.textSecondaryLight,
-                ),
-                onPressed: () =>
-                    setState(() => _isNumberMasked = !_isNumberMasked),
-              ),
-              child: TextField(
-                controller: _numberController,
-                obscureText: _isNumberMasked,
-                enableSuggestions: false,
-                autocorrect: false,
-                keyboardType: TextInputType.number,
-                maxLines: 1,
-                inputFormatters: [
-                  FilteringTextInputFormatter.digitsOnly,
-                  LengthLimitingTextInputFormatter(19),
-                ],
-                style: theme.textTheme.bodyLarge?.copyWith(
-                  fontWeight: FontWeight.w600,
-                  fontFamily: KeyNestTheme.monoFontFamily,
-                  letterSpacing: _isNumberMasked ? 1.5 : 0.8,
-                  color: isDark
-                      ? KeyNestPalette.textPrimaryDark
-                      : KeyNestPalette.textPrimaryLight,
-                ),
-                onChanged: (_) => setState(() {}),
-                decoration: InputDecoration(
-                  hintText: '13 to 19 digits',
-                  isDense: true,
-                  hintStyle: TextStyle(
-                    color:
-                        (isDark
-                                ? KeyNestTokens.darkOnSurface
-                                : KeyNestTokens.lightOnSurface)
-                            .withValues(alpha: 0.38),
-                    fontWeight: FontWeight.normal,
-                    letterSpacing: 0,
-                  ),
-                  border: InputBorder.none,
-                  enabledBorder: InputBorder.none,
-                  focusedBorder: InputBorder.none,
-                  contentPadding: EdgeInsets.zero,
-                ),
-              ),
-            ),
-            const SizedBox(height: 20),
-
-            // Card Network Chips
-            _SectionLabel(title: 'Card Network'),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: cardNetworks.map((net) {
-                final isSelected = _selectedNetwork == net;
-                return ChoiceChip(
-                  label: Text(net),
-                  selected: isSelected,
-                  selectedColor: isDark
-                      ? KeyNestPalette.primaryDark
-                      : KeyNestPalette.primary,
-                  backgroundColor: isDark
-                      ? KeyNestPalette.surfaceContainerDark
-                      : KeyNestPalette.surfaceLight,
-                  labelStyle: TextStyle(
-                    color: isSelected
-                        ? (isDark ? const Color(0xFF00315D) : Colors.white)
-                        : (isDark
-                              ? KeyNestPalette.textPrimaryDark
-                              : KeyNestPalette.textPrimaryLight),
-                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                    fontSize: 13,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                    side: BorderSide.none,
-                  ),
-                  onSelected: (val) {
-                    if (val) {
-                      setState(() => _selectedNetwork = net);
-                    }
-                  },
-                );
-              }).toList(),
-            ),
-            const SizedBox(height: 20),
-
-            // Expiry & CVV Row (Both on single line, MM/YY format with validation)
-            Row(
-              children: [
-                Expanded(
-                  child: _InputFieldContainer(
-                    label: 'Expiry Date',
-                    icon: Icons.calendar_today_rounded,
-                    compact: true,
-                    trailing: IconButton(
-                      padding: EdgeInsets.zero,
-                      // 18dp glyph, 40dp hit area.
-                      constraints: const BoxConstraints(
-                        minWidth: 40,
-                        minHeight: 40,
-                      ),
-                      iconSize: 18,
-                      tooltip: 'Select Expiry Date',
-                      icon: Icon(
-                        Icons.edit_calendar_rounded,
-                        size: 18,
-                        color: isDark
-                            ? KeyNestPalette.textSecondaryDark
-                            : KeyNestPalette.textSecondaryLight,
-                      ),
-                      onPressed: () => _showExpiryPicker(context),
-                    ),
-                    child: InkWell(
-                      onTap: () => _showExpiryPicker(context),
-                      child: IgnorePointer(
-                        child: TextField(
-                          controller: _expiryController,
-                          keyboardType: TextInputType.number,
-                          maxLines: 1,
-                          style: theme.textTheme.bodyLarge?.copyWith(
-                            fontWeight: FontWeight.w600,
-                            fontFamily: KeyNestTheme.monoFontFamily,
-                            letterSpacing: 0.8,
-                            fontSize: 13,
-                            color: isDark
-                                ? KeyNestPalette.textPrimaryDark
-                                : KeyNestPalette.textPrimaryLight,
-                          ),
-                          decoration: InputDecoration(
-                            hintText: 'MM/YY',
-                            isDense: true,
-                            hintStyle: TextStyle(
-                              color:
-                                  (isDark
-                                          ? KeyNestTokens.darkOnSurface
-                                          : KeyNestTokens.lightOnSurface)
-                                      .withValues(alpha: 0.38),
-                              fontWeight: FontWeight.normal,
-                              letterSpacing: 0,
-                            ),
-                            border: InputBorder.none,
-                            enabledBorder: InputBorder.none,
-                            focusedBorder: InputBorder.none,
-                            contentPadding: EdgeInsets.zero,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: _InputFieldContainer(
-                    label: 'CVV / CVC',
-                    icon: Icons.security_rounded,
-                    compact: true,
-                    trailing: IconButton(
-                      tooltip: _isCvvMasked ? 'Show value' : 'Hide value',
-                      padding: EdgeInsets.zero,
-                      // 18dp glyph, 40dp hit area.
-                      constraints: const BoxConstraints(
-                        minWidth: 40,
-                        minHeight: 40,
-                      ),
-                      iconSize: 18,
-                      icon: Icon(
-                        _isCvvMasked
-                            ? Icons.visibility_off_rounded
-                            : Icons.visibility_rounded,
-                        size: 18,
-                        color: isDark
-                            ? KeyNestPalette.textSecondaryDark
-                            : KeyNestPalette.textSecondaryLight,
-                      ),
-                      onPressed: () =>
-                          setState(() => _isCvvMasked = !_isCvvMasked),
-                    ),
-                    child: TextField(
-                      controller: _cvvController,
-                      obscureText: _isCvvMasked,
-                      enableSuggestions: false,
-                      autocorrect: false,
-                      keyboardType: TextInputType.number,
-                      maxLines: 1,
-                      inputFormatters: [
-                        FilteringTextInputFormatter.digitsOnly,
-                        LengthLimitingTextInputFormatter(4),
-                      ],
-                      style: theme.textTheme.bodyLarge?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        fontFamily: KeyNestTheme.monoFontFamily,
-                        letterSpacing: _isCvvMasked ? 1.5 : 0.8,
-                        fontSize: 13,
-                        color: isDark
-                            ? KeyNestPalette.textPrimaryDark
-                            : KeyNestPalette.textPrimaryLight,
-                      ),
-                      onChanged: (_) => setState(() {}),
-                      decoration: InputDecoration(
-                        hintText: '3-4 digits',
-                        isDense: true,
-                        hintStyle: TextStyle(
-                          color:
-                              (isDark
-                                      ? KeyNestTokens.darkOnSurface
-                                      : KeyNestTokens.lightOnSurface)
-                                  .withValues(alpha: 0.38),
-                          fontWeight: FontWeight.normal,
-                          letterSpacing: 0,
-                        ),
-                        border: InputBorder.none,
-                        enabledBorder: InputBorder.none,
-                        focusedBorder: InputBorder.none,
-                        contentPadding: EdgeInsets.zero,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 14),
-
-            // Card PIN (optional)
-            _InputFieldContainer(
-              label: 'Card PIN (optional)',
-              icon: Icons.password_rounded,
-              trailing: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  IconButton(
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(
-                      minWidth: 28,
-                      minHeight: 28,
-                    ),
-                    iconSize: 18,
-                    icon: const Icon(Icons.shuffle_rounded, size: 18),
-                    tooltip: 'Generate Random PIN',
-                    onPressed: () {
-                      final random = Random.secure();
-                      final pin = List.generate(
-                        4,
-                        (_) => random.nextInt(10),
-                      ).join();
-                      setState(() {
-                        _pinController.text = pin;
-                        _isPinMasked = false;
-                      });
-                    },
-                  ),
-                  const SizedBox(width: 4),
-                  IconButton(
-                    tooltip: _isPinMasked ? 'Show value' : 'Hide value',
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(
-                      minWidth: 28,
-                      minHeight: 28,
-                    ),
-                    iconSize: 18,
-                    icon: Icon(
-                      _isPinMasked
-                          ? Icons.visibility_off_rounded
-                          : Icons.visibility_rounded,
-                      size: 18,
-                      color: isDark
-                          ? KeyNestPalette.textSecondaryDark
-                          : KeyNestPalette.textSecondaryLight,
-                    ),
-                    onPressed: () =>
-                        setState(() => _isPinMasked = !_isPinMasked),
-                  ),
-                ],
-              ),
-              child: TextField(
-                controller: _pinController,
-                obscureText: _isPinMasked,
-                enableSuggestions: false,
-                autocorrect: false,
-                keyboardType: TextInputType.number,
-                maxLines: 1,
-                inputFormatters: [
-                  FilteringTextInputFormatter.digitsOnly,
-                  LengthLimitingTextInputFormatter(6),
-                ],
-                style: theme.textTheme.bodyLarge?.copyWith(
-                  fontWeight: FontWeight.w600,
-                  fontFamily: KeyNestTheme.monoFontFamily,
-                  letterSpacing: _isPinMasked ? 1.5 : 0.8,
-                  color: isDark
-                      ? KeyNestPalette.textPrimaryDark
-                      : KeyNestPalette.textPrimaryLight,
-                ),
-                decoration: InputDecoration(
-                  hintText: '4 to 6 digits',
-                  isDense: true,
-                  hintStyle: TextStyle(
-                    color:
-                        (isDark
-                                ? KeyNestTokens.darkOnSurface
-                                : KeyNestTokens.lightOnSurface)
-                            .withValues(alpha: 0.38),
-                    fontWeight: FontWeight.normal,
-                    letterSpacing: 0,
-                  ),
-                  border: InputBorder.none,
-                  enabledBorder: InputBorder.none,
-                  focusedBorder: InputBorder.none,
-                  contentPadding: EdgeInsets.zero,
-                ),
-              ),
-            ),
-            const SizedBox(height: 14),
-
-            // Optional Notes Field
-            _InputFieldContainer(
-              label: 'Notes (Optional)',
-              icon: Icons.notes_rounded,
-              child: TextField(
-                controller: _notesController,
-                minLines: 1,
-                maxLines: 4,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: isDark
-                      ? KeyNestPalette.textPrimaryDark
-                      : KeyNestPalette.textPrimaryLight,
-                ),
-                decoration: InputDecoration(
-                  hintText: 'Billing address, customer support number, etc.',
-                  isDense: true,
-                  hintStyle: TextStyle(
-                    color:
-                        (isDark
-                                ? KeyNestTokens.darkOnSurface
-                                : KeyNestTokens.lightOnSurface)
-                            .withValues(alpha: 0.38),
-                    fontWeight: FontWeight.normal,
-                  ),
-                  border: InputBorder.none,
-                  enabledBorder: InputBorder.none,
-                  focusedBorder: InputBorder.none,
-                  contentPadding: EdgeInsets.zero,
-                ),
-              ),
-            ),
-            const SizedBox(height: 24),
-
-            // Custom Fields Section
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                _SectionLabel(title: 'CUSTOM FIELDS'),
-              ],
-            ),
-            const SizedBox(height: 8),
-            for (int i = 0; i < _customFields.length; i++) ...[
-              Builder(
-                builder: (context) {
-                  final field = _customFields[i];
-                  final typeItem = KeyNestCustomFieldSheet.fieldTypes
-                      .firstWhere(
-                        (t) => t.kind == field.kind,
-                        orElse: () => KeyNestCustomFieldSheet.fieldTypes.first,
-                      );
-
-                  if (field.kind == CustomFieldKind.yesNo) {
-                    final isTrue =
-                        KeyNestCustomFieldSheet.isTruthy(field.value);
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: isDark
-                              ? KeyNestPalette.cardDark
-                              : KeyNestPalette.surfaceLight,
-                          borderRadius: BorderRadius.circular(
-                            KeyNestShapes.radiusCard,
-                          ),
-                          border: Border.all(
-                            color: isDark
-                                ? KeyNestPalette.entryBorderDark
-                                : KeyNestPalette.entryBorderLight,
-                          ),
-                        ),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 10,
-                        ),
-                        child: Row(
-                          children: [
-                            Icon(
-                              typeItem.icon,
-                              size: 20,
-                              color: isDark
-                                  ? KeyNestPalette.primaryDark
-                                  : KeyNestPalette.primary,
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    '${field.key} (${typeItem.title})',
-                                    style: TextStyle(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w500,
-                                      color: isDark
-                                          ? KeyNestPalette.textSecondaryDark
-                                          : KeyNestPalette.textSecondaryLight,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    isTrue ? 'On (Enabled)' : 'Off (Disabled)',
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w600,
-                                      color: isDark
-                                          ? KeyNestPalette.textPrimaryDark
-                                          : KeyNestPalette.textPrimaryLight,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            Switch.adaptive(
-                              value: isTrue,
-                              activeThumbColor: isDark
-                                  ? KeyNestPalette.primaryDark
-                                  : KeyNestPalette.primary,
-                              onChanged: (val) {
-                                setState(() {
-                                  _customFields[i].value =
-                                      KeyNestCustomFieldSheet.boolToString(
-                                    val,
-                                    originalValue: field.value,
-                                  );
-                                });
-                              },
-                            ),
-                            IconButton(
-                              tooltip: 'Remove field',
-                              icon: const Icon(
-                                Icons.remove_circle_outline_rounded,
-                                color: Colors.redAccent,
-                                size: 20,
-                              ),
-                              onPressed: () async {
-                                final confirmed =
-                                    await DialogUtils.showConfirmDialog(
-                                  context: context,
-                                  params: ConfirmDialogParams(
-                                    title: 'Delete Field',
-                                    content:
-                                        'Are you sure you want to delete "${field.key}"?',
-                                    positiveButtonText: 'Delete',
-                                    negativeButtonText: 'Cancel',
-                                  ),
-                                );
-                                if (confirmed == true && mounted) {
-                                  setState(() => _customFields.removeAt(i));
-                                }
-                              },
-                            ),
-                          ],
-                        ),
-                      ),
-                    );
-                  }
-
-                  String displayVal;
-                  if (field.kind == CustomFieldKind.hidden) {
-                    displayVal = '••••••••••••';
-                  } else if (field.kind == CustomFieldKind.pin) {
-                    displayVal = '••••';
-                  } else {
-                    displayVal = field.value;
-                  }
-
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(
-                        KeyNestShapes.radiusCard,
-                      ),
-                      onTap: () async {
-                        final updated =
-                            await KeyNestCustomFieldSheet.promptAddField(
-                              context,
-                              existing: field,
-                            );
-                        if (updated != null && mounted) {
-                          setState(() => _customFields[i] = updated);
-                        }
-                      },
-                      child: _InputFieldContainer(
-                        label: '${field.key} (${typeItem.title})',
-                        icon: KeyNestCustomFieldSheet.getIconForField(
-                          field.key,
-                          kind: field.kind,
-                          fallback: typeItem.icon,
-                        ),
-                        trailing: IconButton(
-                          tooltip: 'Remove field',
-                          icon: const Icon(
-                            Icons.remove_circle_outline_rounded,
-                            color: Colors.redAccent,
-                            size: 20,
-                          ),
-                          onPressed: () async {
-                            final confirmed =
-                                await DialogUtils.showConfirmDialog(
-                              context: context,
-                              params: ConfirmDialogParams(
-                                title: 'Delete Field',
-                                content:
-                                    'Are you sure you want to delete "${field.key}"?',
-                                positiveButtonText: 'Delete',
-                                negativeButtonText: 'Cancel',
-                              ),
-                            );
-                            if (confirmed == true && mounted) {
-                              setState(() => _customFields.removeAt(i));
-                            }
-                          },
-                        ),
-                        child: Text(
-                          displayVal,
-                          style: theme.textTheme.bodyLarge?.copyWith(
-                            fontWeight: FontWeight.w600,
-                            letterSpacing:
-                                (field.kind == CustomFieldKind.hidden ||
-                                    field.kind == CustomFieldKind.pin)
-                                ? 2.0
-                                : 0,
-                            color: isDark
-                                ? KeyNestPalette.textPrimaryDark
-                                : KeyNestPalette.textPrimaryLight,
-                          ),
-                        ),
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ],
-            OutlinedButton.icon(
-              onPressed: () async {
-                final existingKeys = _customFields.map((f) => f.key).toSet();
-                final field = await KeyNestCustomFieldSheet.promptAddField(
-                  context,
-                  existingKeys: existingKeys,
-                );
-                if (field != null && mounted) {
-                  setState(() => _customFields.add(field));
-                }
-              },
-              icon: const Icon(Icons.add_rounded, size: 20),
-              label: const Text('Add Field'),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: isDark
-                    ? KeyNestPalette.primaryDark
-                    : KeyNestPalette.primary,
-                side: BorderSide(
-                  color: isDark
-                      ? KeyNestPalette.primaryDark
-                      : KeyNestPalette.primary,
-                  width: 1.2,
-                ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(
-                    KeyNestShapes.radiusButton,
-                  ),
-                ),
-                padding: const EdgeInsets.symmetric(vertical: 14),
-              ),
-            ),
-            const SizedBox(height: 32),
 
             // Save Card Button
             ElevatedButton(
@@ -1858,7 +1479,7 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
                     ? KeyNestPalette.primaryDark
                     : KeyNestPalette.primary,
                 foregroundColor: isDark
-                    ? const Color(0xFF00315D)
+                    ? KeyNestPalette.onPrimaryDark
                     : Colors.white,
                 elevation: 0,
                 padding: const EdgeInsets.symmetric(vertical: 16),
@@ -1875,7 +1496,7 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
                         valueColor: AlwaysStoppedAnimation<Color>(
-                          isDark ? const Color(0xFF00315D) : Colors.white,
+                          isDark ? KeyNestPalette.onPrimaryDark : Colors.white,
                         ),
                       ),
                     )
@@ -1890,6 +1511,8 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
             const SizedBox(height: 32),
           ],
         ),
+        ),
+        ),
       ),
       ),
     );
@@ -1901,20 +1524,7 @@ class _SectionLabel extends StatelessWidget {
   final String title;
 
   @override
-  Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return Text(
-      title,
-      style: TextStyle(
-        fontSize: 13,
-        fontWeight: FontWeight.w700,
-        letterSpacing: 0.5,
-        color: isDark
-            ? KeyNestPalette.textSecondaryDark
-            : KeyNestPalette.textSecondaryLight,
-      ),
-    );
-  }
+  Widget build(BuildContext context) => KeyNestSectionLabel(title);
 }
 
 class CardExpiryInputFormatter extends TextInputFormatter {
@@ -1972,87 +1582,17 @@ class CardExpiryInputFormatter extends TextInputFormatter {
 class _InputFieldContainer extends StatelessWidget {
   const _InputFieldContainer({
     required this.label,
-    required this.icon,
     required this.child,
     this.trailing,
-    this.compact = false,
   });
 
   final String label;
-  final IconData icon;
   final Widget child;
   final Widget? trailing;
-  final bool compact;
 
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-
-    final bg = isDark ? KeyNestPalette.cardDark : KeyNestPalette.surfaceLight;
-    final borderColor = isDark
-        ? KeyNestPalette.entryBorderDark
-        : KeyNestPalette.entryBorderLight;
-
-    return Container(
-      padding: compact
-          ? const EdgeInsets.symmetric(horizontal: 10, vertical: 10)
-          : const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(KeyNestShapes.radiusCard),
-        border: Border.all(color: borderColor, width: 1.0),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: compact ? 20 : 24,
-            height: compact ? 20 : 24,
-            child: Center(
-              child: Icon(
-                icon,
-                size: compact ? 17 : 22,
-                color: isDark
-                    ? KeyNestPalette.primaryDark
-                    : KeyNestPalette.primary,
-              ),
-            ),
-          ),
-          SizedBox(width: compact ? 8 : 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: isDark
-                        ? KeyNestPalette.textSecondaryDark
-                        : KeyNestPalette.textSecondaryLight,
-                    fontSize: compact ? 11 : 12,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                child,
-              ],
-            ),
-          ),
-          if (trailing != null) ...[
-            const SizedBox(width: 8),
-            Padding(
-              padding: const EdgeInsets.only(top: 2),
-              child: trailing!,
-            ),
-          ],
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) =>
+      KeyNestFieldRow(label: label, value: child, actions: [?trailing]);
 }
 
 class _SegmentedPills<T> extends StatelessWidget {
@@ -2069,60 +1609,13 @@ class _SegmentedPills<T> extends StatelessWidget {
   final ValueChanged<T> onSelected;
 
   @override
-  Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    return Row(
-      children: values.map((val) {
-        final isSelected = val == selectedValue;
-        return Expanded(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 3),
-            child: Material(
-              color: isSelected
-                  ? (isDark
-                        ? KeyNestPalette.primaryDark
-                        : KeyNestPalette.primary)
-                  : (isDark
-                        ? KeyNestPalette.surfaceContainerDark
-                        : KeyNestPalette.surfaceLight),
-              borderRadius: BorderRadius.circular(16),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(16),
-                onTap: () => onSelected(val),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(vertical: 10),
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(16),
-                    border: isSelected
-                        ? null
-                        : Border.all(
-                            color: isDark
-                                ? KeyNestPalette.entryBorderDark
-                                : KeyNestPalette.entryBorderLight,
-                          ),
-                  ),
-                  child: Text(
-                    labelBuilder(val),
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: isSelected
-                          ? FontWeight.w700
-                          : FontWeight.w500,
-                      color: isSelected
-                          ? (isDark ? const Color(0xFF00315D) : Colors.white)
-                          : (isDark
-                                ? KeyNestPalette.textPrimaryDark
-                                : KeyNestPalette.textPrimaryLight),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        );
-      }).toList(),
-    );
-  }
+  Widget build(BuildContext context) => SegmentedButton<T>(
+    showSelectedIcon: false,
+    segments: [
+      for (final value in values)
+        ButtonSegment(value: value, label: Text(labelBuilder(value))),
+    ],
+    selected: {selectedValue},
+    onSelectionChanged: (selection) => onSelected(selection.first),
+  );
 }

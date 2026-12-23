@@ -4,25 +4,25 @@ import 'package:flutter/material.dart';
 /// and motion physics across the application.
 class KeyNestTokens {
   // Brand Colors
-  static const Color brandBlue = Color(0xFF384476);
-  static const Color brandTeal = Color(0xFF384476);
+  static const Color brandBlue = Color(0xFF2F56D9);
+  static const Color brandTeal = Color(0xFF2F56D9);
 
   // Light Theme Colors
-  static const Color lightPrimary = Color(0xFF384476);
+  static const Color lightPrimary = Color(0xFF2F56D9);
   static const Color lightOnPrimary = Color(0xFFFFFFFF);
-  static const Color lightPrimaryContainer = Color(0xFFDFE1F6);
-  static const Color lightOnPrimaryContainer = Color(0xFF434657);
-  static const Color lightSecondary = Color(0xFF434657);
+  static const Color lightPrimaryContainer = Color(0xFFE6ECFD);
+  static const Color lightOnPrimaryContainer = Color(0xFF1F3C9E);
+  static const Color lightSecondary = Color(0xFF545C6B);
   static const Color lightOnSecondary = Color(0xFFFFFFFF);
-  static const Color lightSecondaryContainer = Color(0xFFDFE1F6);
-  static const Color lightOnSecondaryContainer = Color(0xFF434657);
-  static const Color lightIcon = Color(0xFF384476);
+  static const Color lightSecondaryContainer = Color(0xFFE9ECF2);
+  static const Color lightOnSecondaryContainer = Color(0xFF333A47);
+  static const Color lightIcon = Color(0xFF545C6B);
   static const Color lightTertiary = Color(0xFF6D5677);
   static const Color lightOnTertiary = Color(0xFFFFFFFF);
   static const Color lightTertiaryContainer = Color(0xFFF6D9FF);
   static const Color lightOnTertiaryContainer = Color(0xFF271430);
-  static const Color lightError = Color(0xFFBA1A1A);
-  static const Color lightErrorContainer = Color(0xFFFFDAD6);
+  static const Color lightError = Color(0xFFC4262E);
+  static const Color lightErrorContainer = Color(0xFFFCE5E5);
   static const Color lightOnError = Color(0xFFFFFFFF);
   static const Color lightOnErrorContainer = Color(0xFF410002);
   static const Color lightWarning = Color(0xFF7C5800);
@@ -31,30 +31,30 @@ class KeyNestTokens {
   static const Color lightSuccess = Color(0xFF286C2A);
   static const Color lightSuccessContainer = Color(0xFFABF5A3);
   static const Color lightOnSuccessContainer = Color(0xFF002204);
-  static const Color lightBackground = Color(0xFFFDFCFF);
-  static const Color lightOnBackground = Color(0xFF1A1C1E);
-  static const Color lightSurface = Color(0xFFFDFCFF);
-  static const Color lightOnSurface = Color(0xFF1A1C1E);
-  static const Color lightSurfaceVariant = Color(0xFFDFE2EB);
-  static const Color lightOnSurfaceVariant = Color(0xFF43474E);
-  static const Color lightOutline = Color(0xFF73777F);
-  static const Color lightOutlineVariant = Color(0x0F000000);
+  static const Color lightBackground = Color(0xFFF6F7F9);
+  static const Color lightOnBackground = Color(0xFF171A21);
+  static const Color lightSurface = Color(0xFFFFFFFF);
+  static const Color lightOnSurface = Color(0xFF171A21);
+  static const Color lightSurfaceVariant = Color(0xFFECEEF3);
+  static const Color lightOnSurfaceVariant = Color(0xFF545C6B);
+  static const Color lightOutline = Color(0xFF6B7382);
+  static const Color lightOutlineVariant = Color(0xFFE3E6EC);
   static const Color lightInverseSurface = Color(0xFF2F3033);
   static const Color lightInverseOnSurface = Color(0xFFF1F0F4);
   static const Color lightInversePrimary = Color(0xFFA8C7FA);
 
   // Primary Accent Color (#A8C7FA)
-  static const Color primaryAccent = Color(0xFFA8C7FA);
+  static const Color primaryAccent = Color(0xFF93AAFF);
 
   // Dark Theme Colors
-  static const Color darkPrimary = Color(0xFFA8C7FA);
-  static const Color darkOnPrimary = Color(0xFF00315D);
-  static const Color darkPrimaryContainer = Color(0xFF004884);
-  static const Color darkOnPrimaryContainer = Color(0xFFD4E3FF);
+  static const Color darkPrimary = Color(0xFF93AAFF);
+  static const Color darkOnPrimary = Color(0xFF0D1A48);
+  static const Color darkPrimaryContainer = Color(0xFF26325C);
+  static const Color darkOnPrimaryContainer = Color(0xFFDCE4FF);
   static const Color darkSecondary = Color(0xFFBCC7DB);
   static const Color darkOnSecondary = Color(0xFF263141);
-  static const Color darkSecondaryContainer = Color(0xFF434657);
-  static const Color darkOnSecondaryContainer = Color(0xFFDFE1F6);
+  static const Color darkSecondaryContainer = Color(0xFF282D37);
+  static const Color darkOnSecondaryContainer = Color(0xFFD5D9E2);
   static const Color darkTertiary = Color(0xFFD9BDE3);
   static const Color darkOnTertiary = Color(0xFF3D2946);
   static const Color darkTertiaryContainer = Color(0xFF543F5E);
@@ -69,21 +69,21 @@ class KeyNestTokens {
   static const Color darkSuccess = Color(0xFF90D889);
   static const Color darkSuccessContainer = Color(0xFF0D5316);
   static const Color darkOnSuccessContainer = Color(0xFFABF5A3);
-  static const Color darkBackground = Color(0xFF0E121A);
-  static const Color darkOnBackground = Color(0xFFE4E6EC);
-  static const Color darkSurface = Color(0xFF161B26);
-  static const Color darkOnSurface = Color(0xFFE4E6EC);
-  static const Color darkSurfaceVariant = Color(0xFF1F2636);
-  static const Color darkOnSurfaceVariant = Color(0xFF94A3B8);
-  static const Color darkOutline = Color(0xFF64748B);
-  static const Color darkOutlineVariant = Color(0xFF2E384D);
+  static const Color darkBackground = Color(0xFF111318);
+  static const Color darkOnBackground = Color(0xFFE7E9EE);
+  static const Color darkSurface = Color(0xFF191C22);
+  static const Color darkOnSurface = Color(0xFFE7E9EE);
+  static const Color darkSurfaceVariant = Color(0xFF22262E);
+  static const Color darkOnSurfaceVariant = Color(0xFF9FA7B5);
+  static const Color darkOutline = Color(0xFF808896);
+  static const Color darkOutlineVariant = Color(0xFF2B3039);
   static const Color darkInverseSurface = Color(0xFFE4E6EC);
-  static const Color darkInverseOnSurface = Color(0xFF0E121A);
+  static const Color darkInverseOnSurface = Color(0xFF111318);
   static const Color darkInversePrimary = Color(0xFF005FAC);
 
   // Entry & Container Outlines
-  static const Color entryBorderLight = Color(0x0F000000);
-  static const Color entryBorderDark = Color(0x14FFFFFF);
+  static const Color entryBorderLight = Color(0xFFE3E6EC);
+  static const Color entryBorderDark = Color(0xFF2B3039);
 
   // Semantic & Convenience Color Aliases
   static const Color primary = lightPrimary;
@@ -149,19 +149,45 @@ class KeyNestTokens {
   static const Color borderLight = entryBorderLight;
   static const Color borderDark = entryBorderDark;
 
+  // Desktop shell planes. The window is built from three tonal steps
+  // (sidebar, list, detail) instead of floating cards.
+  static const Color sidebarLight = Color(0xFFEBEDF2);
+  static const Color sidebarDark = Color(0xFF0C0E12);
+  static const Color listPaneLight = Color(0xFFFFFFFF);
+  static const Color listPaneDark = Color(0xFF15181D);
+  static const Color hoverLight = Color(0x0D171A21);
+  static const Color hoverDark = Color(0x0FFFFFFF);
+  static const Color favorite = Color(0xFFE0A100);
+
+  static Color sidebar(bool isDark) => isDark ? sidebarDark : sidebarLight;
+  static Color listPane(bool isDark) => isDark ? listPaneDark : listPaneLight;
+  static Color hover(bool isDark) => isDark ? hoverDark : hoverLight;
+  static Color hairline(bool isDark) =>
+      isDark ? darkOutlineVariant : lightOutlineVariant;
+
+  /// Fill behind the selected row. Tinted rather than solid so the row's own
+  /// text and icon keep their colors.
+  static Color selection(bool isDark) =>
+      isDark ? darkPrimaryContainer : lightPrimaryContainer;
+  static Color textPrimaryFor(bool isDark) =>
+      isDark ? darkOnSurface : lightOnSurface;
+  static Color textSecondaryFor(bool isDark) =>
+      isDark ? darkOnSurfaceVariant : lightOnSurfaceVariant;
+  static Color textTertiaryFor(bool isDark) => isDark ? darkOutline : lightOutline;
+
   // Pure Black Theme Surfaces
   static const Color pureBlackBackground = Color(0xFF000000);
   static const Color pureBlackSurface = Color(0xFF0B0C10);
   static const Color pureBlackCard = Color(0xFF131418);
 
   // Corner Radii
-  static const double radiusCard = 18.0;
-  static const double radiusCompact = 12.0;
-  static const double radiusSettings = 18.0;
-  static const double radiusSection = 18.0;
+  static const double radiusCard = 10.0;
+  static const double radiusCompact = 8.0;
+  static const double radiusSettings = 10.0;
+  static const double radiusSection = 10.0;
   static const double radiusPill = 999.0;
-  static const double radiusSheet = 24.0;
-  static const double radiusDialog = 22.0;
+  static const double radiusSheet = 16.0;
+  static const double radiusDialog = 14.0;
 
   // Touch Targets & Component Heights
   static const double minTouchTarget = 48.0;
@@ -185,7 +211,7 @@ class KeyNestTokens {
   static const double itemSpacing = 12.0;
   static const double compactCardSpacing = 6.0;
   static const double sheetSideInset = 8.0;
-  static const double contentMaxWidth = 560.0;
+  static const double contentMaxWidth = 640.0;
 
   // Border & Outline Constants
   static const double borderWidth = 1.0;

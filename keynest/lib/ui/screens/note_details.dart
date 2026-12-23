@@ -2,7 +2,6 @@ import 'package:file_picker_writable/file_picker_writable.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:intl/intl.dart';
 import 'package:kdbx/kdbx.dart';
 import 'package:kdbx/src/kdbx_entry.dart'; // ignore: implementation_imports
 import 'package:keynest/bloc/kdbx_bloc.dart';
@@ -13,10 +12,11 @@ import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/ui/screens/entry_details.dart';
 import 'package:keynest/ui/screens/group_list.dart';
 import 'package:keynest/ui/widgets/keynest_custom_field_sheet.dart';
+import 'package:keynest/ui/widgets/keynest_custom_fields_editor.dart';
 import 'package:keynest/ui/widgets/keynest_destination_picker.dart';
+import 'package:keynest/ui/widgets/keynest_item_detail.dart';
 import 'package:keynest/ui/widgets/keynest_password_history_sheet.dart';
 import 'package:keynest/ui/widgets/keynest_popup_menu.dart';
-import 'package:keynest/ui/widgets/keynest_totp_tile.dart';
 import 'package:keynest/utils/dialog_utils.dart';
 import 'package:keynest/utils/item_type_helper.dart';
 import 'package:keynest/utils/platform.dart';
@@ -580,7 +580,6 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
       return AppBar(
         title: Text(
           isNew ? 'New Note' : 'Edit Note',
-          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 19),
         ),
         leading: IconButton(
           icon: const Icon(Icons.close_rounded),
@@ -603,50 +602,26 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
       );
     }
 
-    final title = entry?.label?.isNotEmpty == true
-        ? entry!.label!
-        : 'Untitled Note';
-
-    return AppBar(
-      title: Text(
-        title,
-        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 19),
-      ),
-      leading: IconButton(
-        icon: const Icon(Icons.arrow_back_rounded),
-        tooltip: 'Back',
-        onPressed: _handleBack,
-      ),
+    return keyNestDetailAppBar(
+      context: context,
+      entry: entry!,
+      onBack: _handleBack,
+      onMove: () => _showMoveToGroup(entry),
       actions: [
-        if (entry != null)
-          IconButton(
-            tooltip: KeyNestItemTypeHelper.isFavorite(entry)
-                ? 'Remove from Favorites'
-                : 'Add to Favorites',
-            icon: Icon(
-              KeyNestItemTypeHelper.isFavorite(entry)
-                  ? Icons.star_rounded
-                  : Icons.star_outline_rounded,
-              color: KeyNestItemTypeHelper.isFavorite(entry)
-                  ? Colors.amber
-                  : (isDark
-                        ? KeyNestPalette.textSecondaryDark
-                        : KeyNestPalette.textSecondaryLight),
-            ),
-            onPressed: () async {
-              final kdbxBloc = context.read<KdbxBloc>();
-              await KeyNestItemTypeHelper.toggleFavorite(entry, kdbxBloc);
-              if (mounted) {
-                setState(() {});
-              }
-            },
-          ),
+        KeyNestFavoriteAction(
+          entry: entry,
+          onChanged: () {
+            if (mounted) {
+              setState(() {});
+            }
+          },
+        ),
         // View -> Edit toggle
         Padding(
           padding: const EdgeInsets.only(right: 8),
           child: Center(
             child: KeyNestActionPillButton(
-              icon: const Icon(Icons.edit_rounded, size: 16),
+              icon: const Icon(Icons.edit_outlined, size: 16),
               label: 'Edit',
               onClick: () {
                 setState(() {
@@ -661,11 +636,11 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
         KeyNestPopupMenuButton<String>(
           icon: const Icon(Icons.more_vert_rounded),
           onSelected: (val) async {
-            if (val == 'move' && entry != null) {
+            if (val == 'move') {
               await _showMoveToGroup(entry);
-            } else if (val == 'duplicate' && entry != null) {
+            } else if (val == 'duplicate') {
               await _showDuplicateToGroup(entry);
-            } else if (val == 'delete' && entry != null) {
+            } else if (val == 'delete') {
               final kdbxBloc = context.read<KdbxBloc>();
               final navigator = Navigator.of(context);
               final scaffoldMessenger = ScaffoldMessenger.of(context);
@@ -704,7 +679,7 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
                   );
                 }
               }
-            } else if (val == 'history' && entry != null) {
+            } else if (val == 'history') {
               await KeyNestPasswordHistorySheet.show(context, entry);
               if (mounted) {
                 setState(() {});
@@ -756,8 +731,8 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
                   const Icon(Icons.history_rounded, size: 20),
                   const SizedBox(width: 10),
                   Text(
-                    (entry?.history.isNotEmpty == true)
-                        ? 'History (${entry!.history.length})'
+                    entry.history.isNotEmpty
+                        ? 'History (${entry.history.length})'
                         : 'History',
                   ),
                 ],
@@ -782,12 +757,7 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
         entry.getString(KdbxKey('Notes')) is ProtectedValue;
     final isNotesMasked = isNotesProtected && !_showNotes;
     final body = entry.getString(KdbxKey('Notes'))?.getText() ?? '';
-    final folderName = entry.parent?.name.get() ?? 'Root Folder';
-
-    final modifiedTime = entry.times.lastModificationTime.get();
-    final formattedDate = modifiedTime != null
-        ? DateFormat('MMMM d, y • h:mm a').format(modifiedTime)
-        : null;
+    final tags = keyNestTagsOf(entry);
 
     final customFields = entry.stringEntries
         .where(
@@ -799,779 +769,90 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
 
     final binaryEntries = entry.binaryEntries.toList();
 
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(
-          maxWidth: KeyNestTokens.contentMaxWidth,
-        ),
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 40),
+    return KeyNestDetailBody(
+      children: [
+        KeyNestDetailHeader(entry: entry, title: title, kind: 'Secure note'),
+        KeyNestFieldGroup(
           children: [
-            // Folder Location Header Tile
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              decoration: BoxDecoration(
-                color: isDark
-                    ? KeyNestPalette.surfaceContainerDark
-                    : KeyNestPalette.surfaceLight,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: isDark
-                      ? KeyNestPalette.entryBorderDark
-                      : KeyNestPalette.entryBorderLight,
-                ),
-              ),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.folder_rounded,
-                    size: 18,
-                    color: isDark
-                        ? KeyNestPalette.primaryDark
-                        : KeyNestPalette.lightIcon,
+            KeyNestFieldRow(
+              onTap: body.isNotEmpty && !isNotesMasked
+                  ? () => _copyToClipboard('Note content', body)
+                  : null,
+              actions: [
+                if (isNotesProtected)
+                  KeyNestRowAction(
+                    icon: isNotesMasked
+                        ? Icons.visibility_outlined
+                        : Icons.visibility_off_outlined,
+                    tooltip: isNotesMasked ? 'Reveal note' : 'Hide note',
+                    onPressed: () => setState(() => _showNotes = !_showNotes),
                   ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Folder / Group',
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: isDark
-                                ? KeyNestPalette.textSecondaryDark
-                                : KeyNestPalette.textSecondaryLight,
-                          ),
-                        ),
-                        Text(
-                          folderName,
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                            color: isDark
-                                ? KeyNestPalette.textPrimaryDark
-                                : KeyNestPalette.textPrimaryLight,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  TextButton(
-                    onPressed: () => _showMoveToGroup(entry),
-                    style: TextButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 6,
-                      ),
-                      minimumSize: Size.zero,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      foregroundColor: isDark
-                          ? KeyNestPalette.primaryDark
-                          : KeyNestPalette.primary,
-                    ),
-                    child: const Text(
-                      'Move',
-                      style: TextStyle(fontWeight: FontWeight.bold),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 16),
-
-            // Title Display Card (Clickable to Copy)
-            Material(
-              color: isDark
-                  ? KeyNestPalette.cardDark
-                  : KeyNestPalette.surfaceLight,
-              borderRadius: BorderRadius.circular(KeyNestShapes.radiusCard),
-              child: InkWell(
-                onTap: () => _copyToClipboard('Title', title),
-                borderRadius: BorderRadius.circular(KeyNestShapes.radiusCard),
-                child: Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(
-                      KeyNestShapes.radiusCard,
-                    ),
-                    border: Border.all(
-                      color: isDark
-                          ? KeyNestPalette.entryBorderDark
-                          : KeyNestPalette.entryBorderLight,
-                    ),
-                  ),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 40,
-                        height: 40,
-                        decoration: BoxDecoration(
-                          color:
-                              (isDark
-                                      ? KeyNestPalette.primaryDark
-                                      : KeyNestPalette.lightIcon)
-                                  .withValues(alpha: isDark ? 0.20 : 0.12),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        alignment: Alignment.center,
-                        child: Icon(
-                          Icons.sticky_note_2_rounded,
-                          color: isDark
-                              ? KeyNestPalette.primaryDark
-                              : KeyNestPalette.primary,
-                          size: 22,
-                        ),
-                      ),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Title',
-                              style: TextStyle(
-                                fontSize: 11,
-                                color: isDark
-                                    ? KeyNestPalette.textSecondaryDark
-                                    : KeyNestPalette.textSecondaryLight,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              title,
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                                color: isDark
-                                    ? KeyNestPalette.textPrimaryDark
-                                    : KeyNestPalette.textPrimaryLight,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-
-            // Note Content Area (Clickable to Copy)
-            Text(
-              'Note Content',
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: isDark
-                    ? KeyNestPalette.textPrimaryDark
-                    : KeyNestPalette.textPrimaryLight,
-              ),
-            ),
-            const SizedBox(height: 8),
-
-            Material(
-              color: isDark
-                  ? KeyNestPalette.cardDark
-                  : KeyNestPalette.surfaceLight,
-              borderRadius: BorderRadius.circular(KeyNestShapes.radiusCard),
-              child: InkWell(
-                onTap: (body.isNotEmpty && !isNotesMasked)
-                    ? () => _copyToClipboard('Note content', body)
-                    : null,
-                borderRadius: BorderRadius.circular(KeyNestShapes.radiusCard),
-                child: Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(18),
-                  constraints: const BoxConstraints(minHeight: 180),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(
-                      KeyNestShapes.radiusCard,
-                    ),
-                    border: Border.all(
-                      color: isDark
-                          ? KeyNestPalette.entryBorderDark
-                          : KeyNestPalette.entryBorderLight,
-                    ),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            isNotesMasked
-                                ? 'Protected note (tap eye to reveal)'
-                                : 'Tap anywhere to copy note',
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: isDark
-                                  ? KeyNestPalette.textSecondaryDark.withValues(
-                                      alpha: 0.7,
-                                    )
-                                  : KeyNestPalette.textSecondaryLight
-                                        .withValues(alpha: 0.7),
-                              fontStyle: FontStyle.italic,
-                            ),
-                          ),
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              if (isNotesProtected)
-                                IconButton(
-                                  icon: Icon(
-                                    isNotesMasked
-                                        ? Icons.visibility_off_rounded
-                                        : Icons.visibility_rounded,
-                                    size: 18,
-                                    color: isDark
-                                        ? KeyNestPalette.textSecondaryDark
-                                        : KeyNestPalette.textSecondaryLight,
-                                  ),
-                                  padding: EdgeInsets.zero,
-                                  // 18dp glyph, 40dp hit area.
-                                  constraints: const BoxConstraints(
-                                    minWidth: 40,
-                                    minHeight: 40,
-                                  ),
-                                  tooltip: isNotesMasked
-                                      ? 'Reveal note'
-                                      : 'Hide note',
-                                  onPressed: () =>
-                                      setState(() => _showNotes = !_showNotes),
-                                ),
-                            ],
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      SelectableText(
-                        isNotesMasked
-                            ? '••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••'
-                            : (body.isNotEmpty ? body : 'This note is empty.'),
-                        style: TextStyle(
-                          fontSize: 15,
-                          height: 1.5,
-                          letterSpacing: isNotesMasked ? 2.0 : 0,
-                          color: body.isNotEmpty
-                              ? (isDark
-                                    ? KeyNestPalette.textPrimaryDark
-                                    : KeyNestPalette.textPrimaryLight)
-                              : (isDark
-                                    ? KeyNestPalette.textSecondaryDark
-                                    : KeyNestPalette.textSecondaryLight),
-                        ),
-                        onTap: () => _copyToClipboard('Note content', body),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-
-            // Tags Section
-            if ((entry.getString(KdbxKey('Tags'))?.getText()?.trim().isNotEmpty == true) ||
-                (entry.tags.get()?.trim().isNotEmpty == true)) ...[
-              const SizedBox(height: 16),
-              Text(
-                'Tags',
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: isDark
-                      ? KeyNestPalette.textPrimaryDark
-                      : KeyNestPalette.textPrimaryLight,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Builder(
-                builder: (context) {
-                  final tagsStr = (entry.getString(KdbxKey('Tags'))?.getText()?.trim().isNotEmpty == true)
-                      ? entry.getString(KdbxKey('Tags'))!.getText()!.trim()
-                      : entry.tags.get()!.trim();
-                  final tagList = tagsStr
-                      .split(RegExp(r'[;,]'))
-                      .map((t) => t.trim())
-                      .where((t) => t.isNotEmpty)
-                      .toList();
-                  return Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: isDark
-                          ? KeyNestPalette.cardDark
-                          : KeyNestPalette.surfaceLight,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: isDark
-                            ? KeyNestPalette.entryBorderDark
-                            : KeyNestPalette.entryBorderLight,
-                      ),
-                    ),
-                    child: Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        Icon(
-                          Icons.tag_rounded,
-                          size: 18,
-                          color: isDark
-                              ? KeyNestPalette.primaryDark
-                              : KeyNestPalette.primary,
-                        ),
-                        ...tagList.map(
-                          (tag) => Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: (isDark
-                                      ? KeyNestPalette.primaryDark
-                                      : KeyNestPalette.primary)
-                                  .withValues(alpha: isDark ? 0.20 : 0.12),
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(
-                                color: (isDark
-                                        ? KeyNestPalette.primaryDark
-                                        : KeyNestPalette.primary)
-                                    .withValues(alpha: 0.35),
-                                width: 0.8,
-                              ),
-                            ),
-                            child: Text(
-                              tag,
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                                color: isDark
-                                    ? KeyNestPalette.primaryDark
-                                    : KeyNestPalette.primary,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  );
-                },
-              ),
-            ],
-
-            // Custom Fields Section
-            if (customFields.where((f) => f.key.key != 'Tags').isNotEmpty) ...[
-              const SizedBox(height: 20),
-              Text(
-                'Custom Fields',
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: isDark
-                      ? KeyNestPalette.textPrimaryDark
-                      : KeyNestPalette.textPrimaryLight,
-                ),
-              ),
-              const SizedBox(height: 8),
-              ...customFields.where((f) => f.key.key != 'Tags').map((field) {
-                final fieldKey = field.key.key;
-                final fieldValue = field.value?.getText() ?? '';
-                final isProtected = field.value is ProtectedValue;
-                final kind = KeyNestCustomFieldSheet.resolveFieldKind(
-                  entry,
-                  fieldKey,
-                  value: fieldValue,
-                  isProtected: isProtected,
-                );
-                final isRevealed = _revealedCustomFields.contains(fieldKey);
-                final isMasked =
-                    (kind == CustomFieldKind.hidden ||
-                        kind == CustomFieldKind.pin ||
-                        kind == CustomFieldKind.authenticator ||
-                        isProtected) &&
-                    !isRevealed;
-
-                final typeItem = KeyNestCustomFieldSheet.fieldTypes.firstWhere(
-                  (t) => t.kind == kind,
-                  orElse: () => KeyNestCustomFieldSheet.fieldTypes.first,
-                );
-
-                if (kind == CustomFieldKind.authenticator) {
-                  final authLabel = fieldKey.toLowerCase() == 'authenticator'
-                      ? 'Authenticator (2FA)'
-                      : '$fieldKey (Authenticator)';
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: KeyNestTotpTile(
-                      entry: entry,
-                      secret: fieldValue,
-                      label: authLabel,
-                      isMasked: isMasked,
-                      onToggleMask: () {
-                        setState(() {
-                          if (isRevealed) {
-                            _revealedCustomFields.remove(fieldKey);
-                          } else {
-                            _revealedCustomFields.add(fieldKey);
-                          }
-                        });
-                      },
-                    ),
-                  );
-                }
-
-                String displayVal;
-                if (isMasked) {
-                  displayVal = kind == CustomFieldKind.pin
-                      ? '••••'
-                      : '••••••••••••';
-                } else {
-                  displayVal = fieldValue;
-                }
-
-                if (kind == CustomFieldKind.yesNo) {
-                  final isTrue =
-                      KeyNestCustomFieldSheet.isTruthy(fieldValue);
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: Material(
-                      color: isDark
-                          ? KeyNestPalette.cardDark
-                          : KeyNestPalette.surfaceLight,
-                      borderRadius: BorderRadius.circular(12),
-                      child: InkWell(
-                        onTap: () => _copyToClipboard(
-                          fieldKey,
-                          isTrue ? 'Yes' : 'No',
-                        ),
-                        borderRadius: BorderRadius.circular(12),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 12,
-                          ),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                              color: isDark
-                                  ? KeyNestPalette.entryBorderDark
-                                  : KeyNestPalette.entryBorderLight,
-                            ),
-                          ),
-                          child: Row(
-                            children: [
-                              Icon(
-                                typeItem.icon,
-                                size: 18,
-                                color: isDark
-                                    ? KeyNestPalette.primaryDark
-                                    : KeyNestPalette.primary,
-                              ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      '$fieldKey (${typeItem.title})',
-                                      style: TextStyle(
-                                        fontSize: 11,
-                                        color: isDark
-                                            ? KeyNestPalette
-                                                .textSecondaryDark
-                                            : KeyNestPalette
-                                                .textSecondaryLight,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      isTrue
-                                          ? 'On (Enabled)'
-                                          : 'Off (Disabled)',
-                                      style: TextStyle(
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w600,
-                                        color: isDark
-                                            ? KeyNestPalette
-                                                .textPrimaryDark
-                                            : KeyNestPalette
-                                                .textPrimaryLight,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              IgnorePointer(
-                                child: Switch.adaptive(
-                                  value: isTrue,
-                                  activeThumbColor: isDark
-                                      ? KeyNestPalette.primaryDark
-                                      : KeyNestPalette.primary,
-                                  onChanged: null,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  );
-                }
-
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Material(
-                    color: isDark
-                        ? KeyNestPalette.cardDark
-                        : KeyNestPalette.surfaceLight,
-                    borderRadius: BorderRadius.circular(12),
-                    child: InkWell(
-                      onTap: () => _copyToClipboard(fieldKey, fieldValue),
-                      borderRadius: BorderRadius.circular(12),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 12,
-                        ),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: isDark
-                                ? KeyNestPalette.entryBorderDark
-                                : KeyNestPalette.entryBorderLight,
-                          ),
-                        ),
-                        child: Row(
-                          children: [
-                            Icon(
-                              KeyNestCustomFieldSheet.getIconForField(
-                                fieldKey,
-                                kind: kind,
-                                fallback: typeItem.icon,
-                              ),
-                              size: 18,
-                              color: isDark
-                                  ? KeyNestPalette.primaryDark
-                                  : KeyNestPalette.lightIcon,
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    '$fieldKey (${typeItem.title})',
-                                    style: TextStyle(
-                                      fontSize: 11,
-                                      color: isDark
-                                          ? KeyNestPalette.textSecondaryDark
-                                          : KeyNestPalette.textSecondaryLight,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    displayVal,
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w600,
-                                      letterSpacing: isMasked ? 2.0 : 0,
-                                      fontFamily: kind == CustomFieldKind.pin
-                                          ? 'monospace'
-                                          : null,
-                                      color: isDark
-                                          ? KeyNestPalette.textPrimaryDark
-                                          : KeyNestPalette.textPrimaryLight,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            if (isProtected ||
-                                kind == CustomFieldKind.hidden ||
-                                kind == CustomFieldKind.pin ||
-                                kind == CustomFieldKind.authenticator)
-                              IconButton(
-                                icon: Icon(
-                                  isMasked
-                                      ? Icons.visibility_off_rounded
-                                      : Icons.visibility_rounded,
-                                  size: 18,
-                                  color: isDark
-                                      ? KeyNestPalette.textSecondaryDark
-                                      : KeyNestPalette.textSecondaryLight,
-                                ),
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 6,
-                                ),
-                                // 18dp glyph, 40dp hit area.
-                                constraints: const BoxConstraints(
-                                  minWidth: 40,
-                                  minHeight: 40,
-                                ),
-                                tooltip: isMasked
-                                    ? 'Reveal field'
-                                    : 'Hide field',
-                                onPressed: () {
-                                  setState(() {
-                                    if (isRevealed) {
-                                      _revealedCustomFields.remove(fieldKey);
-                                    } else {
-                                      _revealedCustomFields.add(fieldKey);
-                                    }
-                                  });
-                                },
-                              ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                );
-              }),
-            ],
-
-            // Binary Attachments Section
-            const SizedBox(height: 20),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  binaryEntries.isNotEmpty
-                      ? 'Attachments (${binaryEntries.length})'
-                      : 'Attachments',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: isDark
-                        ? KeyNestPalette.textPrimaryDark
-                        : KeyNestPalette.textPrimaryLight,
-                  ),
-                ),
-                TextButton.icon(
-                  onPressed: _attachFile,
-                  icon: const Icon(Icons.attach_file_rounded, size: 18),
-                  label: const Text(
-                    'Add File',
-                    style: TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                ),
               ],
-            ),
-            if (binaryEntries.isEmpty)
-              Padding(
+              value: Container(
+                constraints: const BoxConstraints(minHeight: 120),
                 padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Text(
-                  'No attachments yet.',
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: isDark
-                        ? KeyNestPalette.textSecondaryDark
-                        : KeyNestPalette.textSecondaryLight,
-                  ),
-                ),
-              )
-            else
-              ...binaryEntries.map((attachment) {
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Material(
-                    color: isDark
-                        ? KeyNestPalette.cardDark
-                        : KeyNestPalette.surfaceLight,
-                    borderRadius: BorderRadius.circular(12),
-                    child: InkWell(
-                      onTap: () async {
-                        await showModalBottomSheet<void>(
-                          context: context,
-                          builder: (ctx) => AttachmentBottomSheet(
-                            entry: entry,
-                            attachment: attachment,
-                          ),
-                        );
-                        if (mounted) {
-                          setState(() {});
-                        }
-                      },
-                      borderRadius: BorderRadius.circular(12),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 12,
-                        ),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: isDark
-                                ? KeyNestPalette.entryBorderDark
-                                : KeyNestPalette.entryBorderLight,
-                          ),
-                        ),
-                        child: Row(
-                          children: [
-                            Icon(
-                              Icons.attach_file_rounded,
-                              color: isDark
-                                  ? KeyNestPalette.primaryDark
-                                  : KeyNestPalette.lightIcon,
-                              size: 20,
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    attachment.key.key,
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: 14,
-                                      color: isDark
-                                          ? KeyNestPalette.textPrimaryDark
-                                          : KeyNestPalette.textPrimaryLight,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    _formatBytes(attachment.value.value.length),
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color: isDark
-                                          ? KeyNestPalette.textSecondaryDark
-                                          : KeyNestPalette.textSecondaryLight,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            const Icon(Icons.more_horiz_rounded, size: 18),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                );
-              }),
-
-            if (formattedDate != null) ...[
-              const SizedBox(height: 28),
-              Center(
-                child: Text(
-                  'Last modified: $formattedDate',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: isDark
-                        ? KeyNestPalette.textSecondaryDark.withValues(
-                            alpha: 0.6,
-                          )
-                        : KeyNestPalette.textSecondaryLight.withValues(
-                            alpha: 0.6,
-                          ),
+                child: SelectableText(
+                  isNotesMasked
+                      ? '•' * 24
+                      : (body.isNotEmpty ? body : 'This note is empty.'),
+                  style: theme.textTheme.bodyLarge?.copyWith(
+                    height: 1.6,
+                    letterSpacing: isNotesMasked ? 2 : null,
+                    color: body.isEmpty
+                        ? KeyNestTokens.textSecondaryFor(isDark)
+                        : null,
                   ),
                 ),
               ),
-            ],
+            ),
           ],
         ),
-      ),
+        if (tags.isNotEmpty)
+          KeyNestFieldGroup(children: [KeyNestTagsRow(tags: tags)]),
+        KeyNestCustomFieldsGroup(
+          entry: entry,
+          title: 'More details',
+          fields: customFields,
+          isRevealed: _revealedCustomFields.contains,
+          onToggle: (key) => setState(() {
+            if (!_revealedCustomFields.remove(key)) {
+              _revealedCustomFields.add(key);
+            }
+          }),
+        ),
+        KeyNestFieldGroup(
+          title: 'Attachments',
+          children: [
+            for (final attachment in binaryEntries)
+              KeyNestAttachmentRow(
+                name: attachment.key.key,
+                size: _formatBytes(attachment.value.value.length),
+                onTap: () async {
+                  await showModalBottomSheet<void>(
+                    context: context,
+                    builder: (ctx) => AttachmentBottomSheet(
+                      entry: entry,
+                      attachment: attachment,
+                    ),
+                  );
+                  if (mounted) {
+                    setState(() {});
+                  }
+                },
+              ),
+          ],
+        ),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton.icon(
+            onPressed: _attachFile,
+            icon: const Icon(Icons.attach_file_rounded, size: 17),
+            label: const Text('Attach file'),
+          ),
+        ),
+        const SizedBox(height: 12),
+        KeyNestDetailFooter(entry: entry),
+      ],
     );
   }
 
@@ -1611,523 +892,96 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
                   }
                 },
               ),
-            const SizedBox(height: 16),
-
-            // Title Input Field
-            Text(
-              'Note Title',
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: isDark
-                    ? KeyNestPalette.textSecondaryDark
-                    : KeyNestPalette.textSecondaryLight,
-              ),
-            ),
-            const SizedBox(height: 6),
-            TextFormField(
-              controller: _titleController,
-              decoration: InputDecoration(
-                hintText: 'e.g. Wi-Fi Passwords, Recovery Codes',
-                filled: true,
-                fillColor: isDark
-                    ? KeyNestPalette.cardDark
-                    : KeyNestPalette.surfaceLight,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(
-                    color: isDark
-                        ? KeyNestPalette.entryBorderDark
-                        : KeyNestPalette.entryBorderLight,
-                  ),
-                ),
-                prefixIcon: Icon(
-                  Icons.title_rounded,
-                  color: isDark
-                      ? KeyNestPalette.primaryDark
-                      : KeyNestPalette.lightIcon,
-                ),
-              ),
-            ),
-            const SizedBox(height: 20),
-
-            // Note Body Input Field
-            Text(
-              'Note Content',
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: isDark
-                    ? KeyNestPalette.textSecondaryDark
-                    : KeyNestPalette.textSecondaryLight,
-              ),
-            ),
-            const SizedBox(height: 6),
-            TextFormField(
-              controller: _bodyController,
-              minLines: 8,
-              maxLines: null,
-              keyboardType: TextInputType.multiline,
-              decoration: InputDecoration(
-                hintText: 'Type your secure note here...',
-                filled: true,
-                fillColor: isDark
-                    ? KeyNestPalette.cardDark
-                    : KeyNestPalette.surfaceLight,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(
-                    color: isDark
-                        ? KeyNestPalette.cardBorderDark
-                        : KeyNestPalette.cardBorderLight,
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 24),
-
-            // Custom Fields
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            const SizedBox(height: 8),
+            KeyNestFieldGroup(
               children: [
-                Text(
-                  'Custom Fields',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: isDark
-                        ? KeyNestPalette.textPrimaryDark
-                        : KeyNestPalette.textPrimaryLight,
+                KeyNestFieldRow(
+                  label: 'Title',
+                  value: TextFormField(
+                    controller: _titleController,
+                    style: theme.textTheme.bodyLarge,
+                    decoration: keyNestInlineInput('Recovery codes, door code'),
                   ),
                 ),
-                TextButton.icon(
-                  onPressed: () async {
-                    final existingKeys = _customFields
-                        .map((f) => f.key)
-                        .toSet();
-                    final field = await KeyNestCustomFieldSheet.promptAddField(
-                      context,
-                      existingKeys: existingKeys,
-                    );
-                    if (field != null && mounted) {
-                      setState(() {
-                        _customFields.add(field);
-                        _isDirty = true;
-                      });
-                    }
-                  },
-                  icon: const Icon(Icons.add_rounded, size: 18),
-                  label: const Text(
-                    'Add Field',
-                    style: TextStyle(fontWeight: FontWeight.bold),
+                KeyNestFieldRow(
+                  label: 'Note',
+                  value: TextFormField(
+                    controller: _bodyController,
+                    minLines: 10,
+                    maxLines: null,
+                    keyboardType: TextInputType.multiline,
+                    style: theme.textTheme.bodyLarge?.copyWith(height: 1.5),
+                    decoration: keyNestInlineInput('Write your note'),
                   ),
                 ),
               ],
             ),
-            if (_customFields.isEmpty)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Text(
-                  'No custom fields added yet.',
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: isDark
-                        ? KeyNestPalette.textSecondaryDark
-                        : KeyNestPalette.textSecondaryLight,
-                  ),
-                ),
-              )
-            else
-              ..._customFields.asMap().entries.map((item) {
-                final idx = item.key;
-                final field = item.value;
-                final typeItem = KeyNestCustomFieldSheet.fieldTypes.firstWhere(
-                  (t) => t.kind == field.kind,
-                  orElse: () => KeyNestCustomFieldSheet.fieldTypes.first,
-                );
-
-                final fieldIcon = KeyNestCustomFieldSheet.getIconForField(
-                  field.key,
-                  kind: field.kind,
-                  fallback: typeItem.icon,
-                );
-
-                if (field.kind == CustomFieldKind.yesNo) {
-                  final isTrue =
-                      KeyNestCustomFieldSheet.isTruthy(field.value);
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: Material(
-                      color: isDark
-                          ? KeyNestPalette.cardDark
-                          : KeyNestPalette.surfaceLight,
-                      borderRadius: BorderRadius.circular(12),
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(12),
-                        onTap: () async {
-                          final updated =
-                              await KeyNestCustomFieldSheet.promptAddField(
-                            context,
-                            existing: field,
+            KeyNestCustomFieldsEditor(
+              fields: _customFields,
+              onChange: (mutation) => setState(() {
+                mutation();
+                _isDirty = true;
+              }),
+            ),
+            const SizedBox(height: 12),
+            KeyNestFieldGroup(
+              title: 'Attachments',
+              margin: const EdgeInsets.only(bottom: 4),
+              children: [
+                for (final attachment in binaryEntries)
+                  KeyNestFieldRow(
+                    value: Text(
+                      attachment.key.key,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    actions: [
+                      Text(
+                        _formatBytes(attachment.value.value.length),
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: KeyNestTokens.textSecondaryFor(isDark),
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      KeyNestRowAction(
+                        icon: Icons.delete_outline_rounded,
+                        tooltip: 'Remove attachment',
+                        onPressed: () async {
+                          final confirm = await DialogUtils.showConfirmDialog(
+                            context: context,
+                            params: ConfirmDialogParams(
+                              title: 'Remove Attachment',
+                              content:
+                                  'Remove "${attachment.key.key}" from note?',
+                              positiveButtonText: 'Remove',
+                            ),
                           );
-                          if (updated != null && mounted) {
-                            setState(() {
-                              _customFields[idx] = updated;
-                              _isDirty = true;
-                            });
+                          if (confirm == true && mounted) {
+                            entry!.removeBinary(attachment.key);
+                            setState(() => _isDirty = true);
                           }
                         },
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 6,
-                          ),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                              color: isDark
-                                  ? KeyNestPalette.cardBorderDark
-                                  : KeyNestPalette.cardBorderLight,
-                            ),
-                          ),
-                          child: Row(
-                            children: [
-                              Icon(
-                                fieldIcon,
-                                size: 18,
-                                color: isDark
-                                    ? KeyNestPalette.primaryDark
-                                    : KeyNestPalette.primary,
-                              ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      '${field.key} (${typeItem.title})',
-                                      style: TextStyle(
-                                        fontSize: 11,
-                                        color: isDark
-                                            ? KeyNestPalette.textSecondaryDark
-                                            : KeyNestPalette.textSecondaryLight,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      isTrue ? 'On (Enabled)' : 'Off (Disabled)',
-                                      style: TextStyle(
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w600,
-                                        color: isDark
-                                            ? KeyNestPalette.textPrimaryDark
-                                            : KeyNestPalette.textPrimaryLight,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              Switch.adaptive(
-                                value: isTrue,
-                                activeThumbColor: isDark
-                                    ? KeyNestPalette.primaryDark
-                                    : KeyNestPalette.primary,
-                                onChanged: (val) {
-                                  setState(() {
-                                    field.value =
-                                        KeyNestCustomFieldSheet.boolToString(
-                                      val,
-                                      originalValue: field.value,
-                                    );
-                                    _isDirty = true;
-                                  });
-                                },
-                              ),
-                              IconButton(
-                                icon: const Icon(
-                                  Icons.delete_outline_rounded,
-                                  size: 18,
-                                ),
-                                color: KeyNestPalette.error,
-                                tooltip: 'Remove field',
-                                onPressed: () async {
-                                  final confirmed =
-                                      await DialogUtils.showConfirmDialog(
-                                    context: context,
-                                    params: ConfirmDialogParams(
-                                      title: 'Delete Field',
-                                      content:
-                                          'Are you sure you want to delete "${field.key}"?',
-                                      positiveButtonText: 'Delete',
-                                      negativeButtonText: 'Cancel',
-                                    ),
-                                  );
-                                  if (confirmed == true && mounted) {
-                                    setState(() {
-                                      _customFields.removeAt(idx);
-                                      _isDirty = true;
-                                    });
-                                  }
-                                },
-                              ),
-                            ],
-                          ),
-                        ),
                       ),
-                    ),
-                  );
-                }
-
-                String displayVal;
-                if (field.kind == CustomFieldKind.hidden) {
-                  displayVal = '••••••••••••';
-                } else if (field.kind == CustomFieldKind.pin) {
-                  displayVal = '••••';
-                } else {
-                  displayVal = field.value;
-                }
-
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Material(
-                    color: isDark
-                        ? KeyNestPalette.cardDark
-                        : KeyNestPalette.surfaceLight,
-                    borderRadius: BorderRadius.circular(12),
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(12),
-                      onTap: () async {
-                        final updated =
-                            await KeyNestCustomFieldSheet.promptAddField(
-                          context,
-                          existing: field,
-                        );
-                        if (updated != null && mounted) {
-                          setState(() {
-                            _customFields[idx] = updated;
-                            _isDirty = true;
-                          });
-                        }
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 8,
-                        ),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: isDark
-                                ? KeyNestPalette.cardBorderDark
-                                : KeyNestPalette.cardBorderLight,
-                          ),
-                        ),
-                        child: Row(
-                          children: [
-                            Icon(
-                              fieldIcon,
-                              size: 18,
-                              color: isDark
-                                  ? KeyNestPalette.primaryDark
-                                  : KeyNestPalette.primary,
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    '${field.key} (${typeItem.title})',
-                                    style: TextStyle(
-                                      fontSize: 11,
-                                      color: isDark
-                                          ? KeyNestPalette.textSecondaryDark
-                                          : KeyNestPalette.textSecondaryLight,
-                                    ),
-                                  ),
-                                  Text(
-                                    displayVal,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w600,
-                                      letterSpacing:
-                                          (field.kind == CustomFieldKind.hidden ||
-                                                  field.kind == CustomFieldKind.pin)
-                                              ? 2.0
-                                              : 0,
-                                      fontFamily:
-                                          field.kind == CustomFieldKind.pin
-                                              ? 'monospace'
-                                              : null,
-                                      color: isDark
-                                          ? KeyNestPalette.textPrimaryDark
-                                          : KeyNestPalette.textPrimaryLight,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            IconButton(
-                              icon: const Icon(
-                                Icons.delete_outline_rounded,
-                                size: 18,
-                              ),
-                              color: KeyNestPalette.error,
-                              tooltip: 'Remove field',
-                              onPressed: () async {
-                                final confirmed =
-                                    await DialogUtils.showConfirmDialog(
-                                  context: context,
-                                  params: ConfirmDialogParams(
-                                    title: 'Delete Field',
-                                    content:
-                                        'Are you sure you want to delete "${field.key}"?',
-                                    positiveButtonText: 'Delete',
-                                    negativeButtonText: 'Cancel',
-                                  ),
-                                );
-                                if (confirmed == true && mounted) {
-                                  setState(() {
-                                    _customFields.removeAt(idx);
-                                    _isDirty = true;
-                                  });
-                                }
-                              },
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
+                    ],
                   ),
-                );
-              }),
-
-            // Attachments
-            const SizedBox(height: 20),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  binaryEntries.isNotEmpty
-                      ? 'Attachments (${binaryEntries.length})'
-                      : 'Attachments',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: isDark
-                        ? KeyNestPalette.textPrimaryDark
-                        : KeyNestPalette.textPrimaryLight,
-                  ),
-                ),
-                TextButton.icon(
-                  onPressed: _attachFile,
-                  icon: const Icon(Icons.attach_file_rounded, size: 18),
-                  label: const Text(
-                    'Add File',
-                    style: TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                ),
               ],
             ),
-            if (binaryEntries.isEmpty)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Text(
-                  entry == null
-                      ? 'Save note to attach binary files.'
-                      : 'No attachments yet.',
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: isDark
-                        ? KeyNestPalette.textSecondaryDark
-                        : KeyNestPalette.textSecondaryLight,
-                  ),
+            if (entry == null)
+              Text(
+                'Save the note first to attach files.',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: KeyNestTokens.textSecondaryFor(isDark),
                 ),
               )
             else
-              ...binaryEntries.map((attachment) {
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 10,
-                    ),
-                    decoration: BoxDecoration(
-                      color: isDark
-                          ? KeyNestPalette.cardDark
-                          : KeyNestPalette.surfaceLight,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: isDark
-                            ? KeyNestPalette.cardBorderDark
-                            : KeyNestPalette.cardBorderLight,
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.attach_file_rounded,
-                          color: isDark
-                              ? KeyNestPalette.primaryDark
-                              : KeyNestPalette.primary,
-                          size: 20,
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                attachment.key.key,
-                                style: TextStyle(
-                                  fontWeight: FontWeight.w600,
-                                  fontSize: 14,
-                                  color: isDark
-                                      ? KeyNestPalette.textPrimaryDark
-                                      : KeyNestPalette.textPrimaryLight,
-                                ),
-                              ),
-                              Text(
-                                _formatBytes(attachment.value.value.length),
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: isDark
-                                      ? KeyNestPalette.textSecondaryDark
-                                      : KeyNestPalette.textSecondaryLight,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        IconButton(
-                          icon: const Icon(
-                            Icons.delete_outline_rounded,
-                            size: 18,
-                          ),
-                          color: KeyNestPalette.error,
-                          tooltip: 'Remove attachment',
-                          onPressed: () async {
-                            final confirm = await DialogUtils.showConfirmDialog(
-                              context: context,
-                              params: ConfirmDialogParams(
-                                title: 'Remove Attachment',
-                                content:
-                                    'Remove "${attachment.key.key}" from note?',
-                                positiveButtonText: 'Remove',
-                              ),
-                            );
-                            if (confirm == true && mounted) {
-                              entry!.removeBinary(attachment.key);
-                              setState(() => _isDirty = true);
-                            }
-                          },
-                        ),
-                      ],
-                    ),
-                  ),
-                );
-              }),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  onPressed: _attachFile,
+                  icon: const Icon(Icons.attach_file_rounded, size: 17),
+                  label: const Text('Add File'),
+                ),
+              ),
           ],
         ),
       ),

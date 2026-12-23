@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:keynest/l10n-generated/app_localizations.dart';
 
 /// Password input field which by default is obscured, but displays
@@ -55,8 +54,8 @@ class _PasswordInputFieldState extends State<PasswordInputField> {
         labelText: widget.labelText,
         suffixIcon: IconButton(
           icon: _obscureText
-              ? const FaIcon(FontAwesomeIcons.eye)
-              : const FaIcon(FontAwesomeIcons.eyeSlash),
+              ? const Icon(Icons.visibility_outlined, size: 20)
+              : const Icon(Icons.visibility_off_outlined, size: 20),
           onPressed: () {
             setState(() {
               _obscureText = !_obscureText;

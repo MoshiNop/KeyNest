@@ -767,18 +767,18 @@ Server1,admin,pass1,1234
         // Quick Import is default
         expect(find.text('Quick Import'), findsOneWidget);
         expect(find.text('Custom Mapping'), findsOneWidget);
-        expect(find.text('AUTOMATICALLY DETECTED COLUMNS (4)'), findsOneWidget);
+        expect(find.text('Detected columns (4)'), findsOneWidget);
 
         // Switch to Custom Mapping
         await tester.tap(find.text('Custom Mapping'));
         await tester.pumpAndSettle();
 
-        expect(find.text('COLUMN ASSIGNMENTS (4)'), findsOneWidget);
+        expect(find.text('Column assignments (4)'), findsOneWidget);
         expect(find.text('Col 1'), findsOneWidget);
         expect(find.text('Col 2'), findsOneWidget);
         expect(find.text('Col 3'), findsOneWidget);
         expect(find.text('Col 4'), findsOneWidget);
-        expect(find.text('LIVE RECORD PREVIEW'), findsOneWidget);
+        expect(find.text('Record preview'), findsOneWidget);
       },
     );
 

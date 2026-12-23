@@ -8,6 +8,8 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:kdbx/kdbx.dart';
 import 'package:keynest/l10n-generated/app_localizations.dart';
+import 'package:keynest/ui/design_system/design_tokens.dart';
+import 'package:keynest/ui/design_system/list_row.dart';
 import 'package:keynest/ui/widgets/centered_icon.dart';
 import 'package:keynest/utils/constants.dart';
 import 'package:keynest/utils/dialog_utils.dart';
@@ -306,10 +308,11 @@ class IconSelectorFormField extends StatelessWidget {
         final theme = Theme.of(context);
         final value = formFieldState.value!;
 
-        const iconSize = 48.0;
-        return Card(
-          elevation: 8,
+        const iconSize = 26.0;
+        return Tooltip(
+          message: 'Change icon',
           child: InkWell(
+            borderRadius: BorderRadius.circular(12),
             onTap: () async {
               final newIcon = await IconSelectorDialog.show(
                 context,
@@ -322,18 +325,15 @@ class IconSelectorFormField extends StatelessWidget {
                 onChanged?.call(change);
               }
             },
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: SizedBox(
-                height: 64,
-                width: 64,
-                child: Align(
-                  alignment: Alignment.center,
+            child: KeyNestItemAvatar(
+              size: 52,
                   child: value.map(
                     predefined: (predefined) => CenteredIcon(
                       icon: PredefinedIcons.iconFor(predefined.icon).data,
                       size: iconSize,
-                      color: theme.primaryColor,
+                      color: KeyNestTokens.textSecondaryFor(
+                        theme.brightness == Brightness.dark,
+                      ),
                     ),
                     custom: (custom) => Image.memory(
                       custom.custom.data,
@@ -345,8 +345,6 @@ class IconSelectorFormField extends StatelessWidget {
                       fit: BoxFit.contain,
                     ),
                   ),
-                ),
-              ),
             ),
           ),
         );

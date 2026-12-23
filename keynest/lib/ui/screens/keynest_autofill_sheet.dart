@@ -1509,7 +1509,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                                                     ? KeyNestPalette.primaryDark
                                                     : KeyNestPalette.primary,
                                                 foregroundColor: isDark
-                                                    ? const Color(0xFF00315D)
+                                                    ? KeyNestPalette.onPrimaryDark
                                                     : Colors.white,
                                                 shape: RoundedRectangleBorder(
                                                   borderRadius:
@@ -3112,7 +3112,9 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                       children: usernameSuggestions.map((suggestion) {
                         return ActionChip(
                           visualDensity: VisualDensity.compact,
-                          shape: const StadiumBorder(),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
                           side: BorderSide(
                             color: isDark
                                 ? Colors.white.withValues(alpha: 0.10)
@@ -3296,7 +3298,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
                           color: isDark
-                              ? const Color(0xFF00315D)
+                              ? KeyNestPalette.onPrimaryDark
                               : Colors.white,
                         ),
                       )
@@ -3309,7 +3311,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                       ? KeyNestPalette.primaryDark
                       : KeyNestPalette.primary,
                   foregroundColor: isDark
-                      ? const Color(0xFF00315D)
+                      ? KeyNestPalette.onPrimaryDark
                       : Colors.white,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 22,
@@ -3378,7 +3380,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
               backgroundColor: isDark
                   ? KeyNestPalette.primaryDark
                   : KeyNestPalette.primary,
-              foregroundColor: isDark ? const Color(0xFF00315D) : Colors.white,
+              foregroundColor: isDark ? KeyNestPalette.onPrimaryDark : Colors.white,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
               ),
@@ -3456,7 +3458,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                     ? KeyNestPalette.primaryDark
                     : KeyNestPalette.primary,
                 foregroundColor: isDark
-                    ? const Color(0xFF00315D)
+                    ? KeyNestPalette.onPrimaryDark
                     : Colors.white,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),

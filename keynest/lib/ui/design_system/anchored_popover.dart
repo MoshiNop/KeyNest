@@ -135,8 +135,8 @@ Future<T?> showAnchoredPopover<T>({
     context: anchorContext,
     barrierDismissible: true,
     barrierLabel: 'Dismiss',
-    barrierColor: Colors.black.withValues(alpha: isDark ? 0.30 : 0.12),
-    transitionDuration: const Duration(milliseconds: 160),
+    barrierColor: Colors.transparent,
+    transitionDuration: const Duration(milliseconds: 100),
     pageBuilder: (dialogContext, animation, secondaryAnimation) {
       final curved = CurvedAnimation(
         parent: animation,
@@ -166,9 +166,9 @@ Future<T?> showAnchoredPopover<T>({
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withValues(
-                    alpha: isDark ? 0.40 : 0.12,
+                    alpha: isDark ? 0.50 : 0.18,
                   ),
-                  blurRadius: 18,
+                  blurRadius: 24,
                   offset: const Offset(0, 6),
                 ),
               ],
@@ -182,7 +182,7 @@ Future<T?> showAnchoredPopover<T>({
       );
 
       final animatedCard = ScaleTransition(
-        scale: Tween<double>(begin: 0.94, end: 1.0).animate(curved),
+        scale: Tween<double>(begin: 0.98, end: 1.0).animate(curved),
         alignment: centerOnAnchor
             ? Alignment.center
             : (placeBelow ? Alignment.topCenter : Alignment.bottomCenter),

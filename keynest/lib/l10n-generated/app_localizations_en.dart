@@ -77,7 +77,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get selectItem => 'Select';
 
   @override
-  String get selectKeepassFile => 'KeyNest - Select KeePass File';
+  String get selectKeepassFile => 'Open a vault';
 
   @override
   String get selectKeepassFileLabel => 'Please select a KeePass (.kdbx) file.';
@@ -86,7 +86,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get createNewFile => 'Create New File';
 
   @override
-  String get openLocalFile => 'Open\nLocal File';
+  String get openLocalFile => 'Open Local File';
 
   @override
   String get openFile => 'Open File';
@@ -161,10 +161,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'You can you can fill field of other application by enabling autofill!';
 
   @override
-  String get dismissAutofillSuggestionBannerButton => 'DISMISS';
+  String get dismissAutofillSuggestionBannerButton => 'Dismiss';
 
   @override
-  String get enableAutofillSuggestionBannerButton => 'ENABLE!';
+  String get enableAutofillSuggestionBannerButton => 'Enable';
 
   @override
   String get preferenceAutoFillDescription =>
@@ -868,10 +868,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingNoCreate => 'I\'m all new! Get me started.';
 
   @override
-  String get backupButton => 'SAVE TO CLOUD';
+  String get backupButton => 'Save to cloud';
 
   @override
-  String get dismissBackupButton => 'DISMISS';
+  String get dismissBackupButton => 'Dismiss';
 
   @override
   String backupWarningMessage(Object databasename) {

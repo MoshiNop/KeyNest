@@ -3,11 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:kdbx/kdbx.dart';
 import 'package:keynest/bloc/kdbx_bloc.dart';
 import 'package:keynest/services/keynest_preferences_service.dart';
-import 'package:keynest/theme.dart';
 import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/ui/screens/add_record_catalog.dart';
 import 'package:keynest/ui/screens/entry_details.dart';
-import 'package:keynest/ui/widgets/keynest_card.dart';
 import 'package:keynest/ui/widgets/keynest_empty_state.dart';
 import 'package:keynest/ui/widgets/keynest_entry_count_header.dart';
 import 'package:keynest/ui/widgets/keynest_search_highlight.dart';
@@ -113,8 +111,12 @@ class _RecordsTabState extends State<RecordsTab> with WidgetsBindingObserver {
     }
   }
 
+  int _seenRevision = KeyNestVaultScope.instance.contentRevision;
+
   void _onVaultScopeChanged() {
-    if (mounted) {
+    final revision = KeyNestVaultScope.instance.contentRevision;
+    if (mounted && revision != _seenRevision) {
+      _seenRevision = revision;
       setState(() {});
     }
   }
@@ -264,27 +266,15 @@ class _RecordsTabState extends State<RecordsTab> with WidgetsBindingObserver {
                     },
                   )
                 : displayedRecordEntries.isEmpty
-                ? Center(
-                    child: Text(
+                ? KeyNestListMessage(
                       effectiveQuery.isNotEmpty
                           ? 'No records found for "$effectiveQuery"'
                           : (scope.favoritesOnly
                                 ? 'No favorite records found'
                                 : 'No records found'),
-                      style: TextStyle(
-                        color: Theme.of(
-                          context,
-                        ).textTheme.bodyMedium?.color?.withValues(alpha: 0.6),
-                      ),
-                    ),
                   )
-                : Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(
-                        maxWidth: KeyNestTokens.contentMaxWidth,
-                      ),
-                      child: ListView.builder(
-                        padding: const EdgeInsets.fromLTRB(20, 4, 20, 96),
+                : ListView.builder(
+                    padding: const EdgeInsets.fromLTRB(0, 0, 0, 96),
                         itemCount: displayedRecordEntries.length + 1,
                         itemBuilder: (context, index) {
                           if (index == 0) {
@@ -292,7 +282,7 @@ class _RecordsTabState extends State<RecordsTab> with WidgetsBindingObserver {
                               count: displayedRecordEntries.length,
                               singularLabel: 'record',
                               pluralLabel: 'records',
-                              padding: const EdgeInsets.fromLTRB(0, 4, 0, 10),
+                              padding: const EdgeInsets.fromLTRB(20, 4, 20, 6),
                             );
                           }
                           final entry = displayedRecordEntries[index - 1];
@@ -342,92 +332,31 @@ class _RecordsTabState extends State<RecordsTab> with WidgetsBindingObserver {
                             recordType,
                           );
 
-                          return Padding(
-                            padding: const EdgeInsets.only(bottom: 12),
-                            child: KeyNestCard(
-                              isSelected: widget.selectedEntry == entry,
-                              onTap: () {
-                                if (widget.onEntrySelected != null) {
-                                  widget.onEntrySelected!(entry);
-                                } else {
-                                  Navigator.of(context).push(
-                                    EntryDetailsScreen.route(entry: entry),
-                                  );
-                                }
-                              },
-                              child: Row(
-                                children: [
-                                  Container(
-                                    width: 44,
-                                    height: 44,
-                                    decoration: BoxDecoration(
-                                      color: isDark
-                                          ? const Color(0xFF434657)
-                                          : KeyNestPalette
-                                                .primaryContainerLight,
-                                      borderRadius: BorderRadius.circular(14),
-                                    ),
-                                    alignment: Alignment.center,
-                                    child: Icon(
-                                      typeIcon,
-                                      size: 22,
-                                      color: isDark
-                                          ? KeyNestPalette.primaryDark
-                                          : KeyNestPalette.lightIcon,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 14),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        KeyNestSearchHighlight.text(
-                                          text: title,
-                                          query: effectiveQuery,
-                                          isDark: isDark,
-                                          style: theme.textTheme.titleMedium
-                                              ?.copyWith(
-                                                fontWeight: FontWeight.bold,
-                                                color: isDark
-                                                    ? KeyNestPalette
-                                                          .textPrimaryDark
-                                                    : KeyNestPalette
-                                                          .textPrimaryLight,
-                                              ),
-                                        ),
-                                        const SizedBox(height: 2),
-                                        KeyNestSearchHighlight.text(
-                                          text: subtitle,
-                                          query: effectiveQuery,
-                                          isDark: isDark,
-                                          style: theme.textTheme.bodySmall
-                                              ?.copyWith(
-                                                color: isDark
-                                                    ? KeyNestPalette
-                                                          .textSecondaryDark
-                                                    : KeyNestPalette
-                                                          .textSecondaryLight,
-                                              ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  Icon(
-                                    Icons.chevron_right_rounded,
-                                    size: 20,
-                                    color: isDark
-                                        ? KeyNestPalette.textTertiaryDark
-                                        : KeyNestPalette.textTertiaryLight,
-                                  ),
-                                ],
-                              ),
+                          return KeyNestListRow(
+                            isSelected: widget.selectedEntry == entry,
+                            leading: KeyNestItemAvatar(icon: typeIcon),
+                            title: KeyNestSearchHighlight.text(
+                              text: title,
+                              query: effectiveQuery,
+                              isDark: isDark,
                             ),
+                            subtitle: KeyNestSearchHighlight.text(
+                              text: subtitle,
+                              query: effectiveQuery,
+                              isDark: isDark,
+                            ),
+                            onTap: () {
+                              if (widget.onEntrySelected != null) {
+                                widget.onEntrySelected!(entry);
+                              } else {
+                                Navigator.of(context).push(
+                                  EntryDetailsScreen.route(entry: entry),
+                                );
+                              }
+                            },
                           );
                         },
                       ),
-                    ),
-                  ),
           ),
         ],
       ),

@@ -12,7 +12,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_async_utils/flutter_async_utils.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:intl/intl.dart';
 import 'package:kdbx/kdbx.dart';
 import 'package:kdbx/src/kdbx_entry.dart'; // ignore: implementation_imports
 import 'package:keynest/bloc/analytics.dart';
@@ -34,15 +33,14 @@ import 'package:keynest/ui/screens/password_list.dart';
 import 'package:keynest/ui/widgets/icon_selector.dart';
 import 'package:keynest/ui/widgets/keyboard_handler.dart';
 import 'package:keynest/ui/widgets/keynest_add_field_sheet.dart';
-import 'package:keynest/ui/widgets/keynest_card.dart';
 import 'package:keynest/ui/widgets/keynest_category_picker.dart';
 import 'package:keynest/ui/widgets/keynest_custom_field_sheet.dart';
 import 'package:keynest/ui/widgets/keynest_destination_picker.dart';
 import 'package:keynest/ui/widgets/keynest_duplicate_warning_sheet.dart';
+import 'package:keynest/ui/widgets/keynest_item_detail.dart';
 import 'package:keynest/ui/widgets/keynest_password_history_sheet.dart';
 import 'package:keynest/ui/widgets/keynest_popup_menu.dart';
 import 'package:keynest/ui/widgets/keynest_totp_tile.dart';
-import 'package:keynest/ui/widgets/link_button.dart';
 import 'package:keynest/ui/widgets/primary_button.dart';
 import 'package:keynest/ui/widgets/shortcut/keynest_intents.dart';
 import 'package:keynest/ui/widgets/shortcut/shortcuts.dart';
@@ -51,8 +49,6 @@ import 'package:keynest/utils/constants.dart';
 import 'package:keynest/utils/dialog_utils.dart';
 import 'package:keynest/utils/duplicate_detector.dart';
 import 'package:keynest/utils/entry_totp_helper.dart';
-import 'package:keynest/utils/extension_methods.dart';
-import 'package:keynest/utils/format_utils.dart';
 import 'package:keynest/utils/item_type_helper.dart';
 import 'package:keynest/utils/otpauth.dart';
 import 'package:keynest/utils/password_generator.dart';
@@ -484,51 +480,28 @@ class _EntryDetailsScreenState extends State<EntryDetailsScreen>
     final isDark = theme.brightness == Brightness.dark;
     return Scaffold(
       backgroundColor: isDark ? KeyNestPalette.bgDark : KeyNestPalette.bgLight,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        leading: BackButton(
-          onPressed: () {
-            if (_isEditing || (_isNew && !_isSaved)) {
-              Navigator.of(context).maybePop();
-            } else {
-              Navigator.of(context).pop(_isSaved);
-            }
-          },
-        ),
-        title: Text(
-          entry.label?.isNotEmpty == true
-              ? entry.label!
-              : (vm.label?.takeUnlessBlank() ?? loc.noTitle),
-          style: theme.textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.bold,
-            color: isDark
-                ? KeyNestPalette.textPrimaryDark
-                : KeyNestPalette.textPrimaryLight,
-          ),
-        ),
+      appBar: keyNestDetailAppBar(
+        context: context,
+        entry: entry,
+        onBack: () {
+          if (_isEditing || (_isNew && !_isSaved)) {
+            Navigator.of(context).maybePop();
+          } else {
+            Navigator.of(context).pop(_isSaved);
+          }
+        },
+        onMove: () => _showMoveToGroup(entry),
         actions: <Widget>[
           if (!_isEditing) ...[
-            IconButton(
-              tooltip: KeyNestItemTypeHelper.isFavorite(entry)
-                  ? 'Remove from Favorites'
-                  : 'Add to Favorites',
-              icon: Icon(
-                KeyNestItemTypeHelper.isFavorite(entry)
-                    ? Icons.star_rounded
-                    : Icons.star_outline_rounded,
-                color: KeyNestItemTypeHelper.isFavorite(entry)
-                    ? Colors.amber
-                    : (isDark
-                          ? KeyNestPalette.textSecondaryDark
-                          : KeyNestPalette.textSecondaryLight),
-              ),
-              onPressed: () async {
-                final kdbxBloc = context.read<KdbxBloc>();
-                await KeyNestItemTypeHelper.toggleFavorite(entry, kdbxBloc);
+            KeyNestFavoriteAction(
+              entry: entry,
+              onChanged: () {
                 if (mounted) {
                   setState(() {
-                    entryViewModel = EntryViewModel(entry, kdbxBloc);
+                    entryViewModel = EntryViewModel(
+                      entry,
+                      context.read<KdbxBloc>(),
+                    );
                   });
                 }
               },
@@ -537,7 +510,7 @@ class _EntryDetailsScreenState extends State<EntryDetailsScreen>
               padding: const EdgeInsets.only(right: 8),
               child: Center(
                 child: KeyNestActionPillButton(
-                  icon: const Icon(Icons.edit_rounded, size: 16),
+                  icon: const Icon(Icons.edit_outlined, size: 16),
                   label: 'Edit',
                   onClick: () {
                     setState(() {
@@ -751,40 +724,6 @@ class _EntryDetailsScreenState extends State<EntryDetailsScreen>
                 ),
                 entry: widget.entry,
                 commonFields: Provider.of<CommonFields>(context),
-                onEdit: () => setState(() {
-                  _entrySnapshot = _EntrySnapshot.capture(widget.entry);
-                  _isEditing = true;
-                }),
-                onMoveToGroup: () async {
-                  final entryDetails = entryDetailsKey.currentState;
-                  if (entryDetails != null) {
-                    await entryDetails._showMoveToGroup(loc, vm.entry);
-                  } else {
-                    final newGroup = (await Navigator.of(context).push(
-                      GroupListFlat.route(
-                        {if (entry.parent != null) entry.parent!},
-                        groupListMode: GroupListMode.singleSelect,
-                      ),
-                    ))?.firstOrNull;
-                    if (newGroup != null && newGroup != entry.parent) {
-                      final isCrossVault = newGroup.file != entry.file;
-                      final moved =
-                          await KeyNestItemTypeHelper.promptAndMoveOrCopyEntry(
-                            context: context,
-                            entry: entry,
-                            targetGroup: newGroup,
-                            kdbxBloc: context.read<KdbxBloc>(),
-                          );
-                      if (mounted) {
-                        if (moved && isCrossVault) {
-                          Navigator.of(context).pop();
-                        } else {
-                          setState(() {});
-                        }
-                      }
-                    }
-                  }
-                },
               ),
       ),
     );
@@ -1336,12 +1275,9 @@ class _EntryDetailsState extends State<EntryDetails>
 
   @override
   Widget build(BuildContext context) {
-    final kdbxBloc = Provider.of<KdbxBloc>(context);
     final commonFields = Provider.of<CommonFields>(context);
     final vm = widget.entry;
     final entry = widget.entry.entry;
-    final formatUtils = Provider.of<FormatUtils>(context);
-    final theme = Theme.of(context);
     final loc = AppLocalizations.of(context);
 
     return SingleChildScrollView(
@@ -1351,16 +1287,46 @@ class _EntryDetailsState extends State<EntryDetails>
             maxWidth: KeyNestTokens.contentMaxWidth,
           ),
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 16.0),
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
             child: SafeArea(
               top: false,
               left: false,
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
-                  KeyNestDestinationTile(
-                    file: entry.file,
-                    group: entry.parent,
-                    onChangeDestination: () async {
+                  Row(
+                    children: [
+                      EntryIcon(
+                        vm: vm,
+                        size: 34,
+                        frame: (image) => KeyNestItemAvatar(
+                          size: 52,
+                          isImage: true,
+                          child: image,
+                        ),
+                        fallback: (context) => IconSelectorFormField(
+                          initialValue: SelectedIcon.fromObject(entry),
+                          onSaved: (icon) {
+                            icon?.when(
+                              predefined: (predefined) {
+                                entry.customIcon = null;
+                                entry.icon.set(predefined);
+                              },
+                              custom: (custom) {
+                                entry.customIcon = custom;
+                              },
+                            );
+                          },
+                          kdbxFile: entry.file,
+                        ),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: KeyNestDestinationTile(
+                          file: entry.file,
+                          group: entry.parent,
+                          margin: EdgeInsets.zero,
+                          onChangeDestination: () async {
                       final dest = await KeyNestDestinationPickerSheet.show(
                         context,
                         initialFile: entry.file,
@@ -1385,111 +1351,26 @@ class _EntryDetailsState extends State<EntryDetails>
                           }
                         } else {
                           entry.file.move(entry, dest.group);
+                          context
+                                  .findAncestorStateOfType<
+                                    KdbxObjectSavableStateMixin
+                                  >()
+                                  ?.isFormDirty =
+                              true;
                           setState(() {});
                         }
                       }
                     },
-                  ),
-                  const SizedBox(height: 8),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: KeyNestCard(
-                      padding: const EdgeInsets.all(16),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: <Widget>[
-                          EntryIcon(
-                            vm: vm,
-                            size: 56,
-                            fallback: (context) => IconSelectorFormField(
-                              initialValue: SelectedIcon.fromObject(entry),
-                              onSaved: (icon) {
-                                icon?.when(
-                                  predefined: (predefined) {
-                                    entry.customIcon = null;
-                                    entry.icon.set(predefined);
-                                  },
-                                  custom: (custom) {
-                                    entry.customIcon = custom;
-                                  },
-                                );
-                              },
-                              kdbxFile: entry.file,
-                            ),
-                          ),
-                          const SizedBox(width: 16),
-                          Expanded(
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: <Widget>[
-                                EntryMetaInfo(
-                                  label: loc.entryInfoFile,
-                                  value: KeyNestVaultScope.cleanVaultName(
-                                    kdbxBloc,
-                                    entry.file,
-                                  ),
-                                ),
-                                EntryMetaInfo(
-                                  label: loc.entryInfoGroup,
-                                  value: vm.groupNames.join(' » '), // NON-NLS
-                                  onTap: () async {
-                                    await _showMoveToGroup(loc, vm.entry);
-                                  },
-                                ),
-                                EntryMetaInfo(
-                                  label: 'Category',
-                                  value: KeyNestItemTypeHelper.getCategory(
-                                    entry,
-                                  ),
-                                  onTap: () async {
-                                    final currentCat =
-                                        KeyNestItemTypeHelper.getCategory(
-                                          entry,
-                                        );
-                                    final selected =
-                                        await KeyNestCategoryPicker.show(
-                                          context,
-                                          selectedCategory: currentCat,
-                                          showAllOption: false,
-                                        );
-                                    if (selected != null &&
-                                        selected != currentCat &&
-                                        selected != 'All') {
-                                      setState(() {
-                                        KeyNestItemTypeHelper.setCategory(
-                                          entry,
-                                          selected,
-                                        );
-                                        final parentState = context
-                                            .findAncestorStateOfType<
-                                              KdbxObjectSavableStateMixin
-                                            >();
-                                        parentState?.isFormDirty = true;
-                                      });
-                                    }
-                                  },
-                                ),
-                                if (vm.entry.times.lastModificationTime.get() !=
-                                    null)
-                                  EntryMetaInfo(
-                                    label: loc.entryInfoLastModified,
-                                    value: formatUtils.formatDateFull(
-                                      vm.entry.times.lastModificationTime
-                                          .get()!,
-                                    ),
-                                  ),
-                              ],
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
-                    ),
+                    ],
                   ),
-                  const SizedBox(height: 32),
-                  ..._fieldKeys!
-                      .map(
-                        (f) => EntryField(
+                  const SizedBox(height: 16),
+                  KeyNestFieldGroup(
+                    margin: const EdgeInsets.only(bottom: 8),
+                    children: [
+                      for (final f in _fieldKeys!)
+                        EntryField(
                           fieldType: commonFields.isTotp(f.item2)
                               ? FieldType.otp
                               : FieldType.string,
@@ -1506,8 +1387,37 @@ class _EntryDetailsState extends State<EntryDetails>
                             );
                           }),
                         ),
-                      )
-                      .expand((el) => [el, const SizedBox(height: 8)]),
+                      _CategoryRow(
+                        category: KeyNestItemTypeHelper.getCategory(entry),
+                        onTap: () async {
+                          final currentCat = KeyNestItemTypeHelper.getCategory(
+                            entry,
+                          );
+                          final selected = await KeyNestCategoryPicker.show(
+                            context,
+                            selectedCategory: currentCat,
+                            showAllOption: false,
+                          );
+                          if (selected != null &&
+                              selected != currentCat &&
+                              selected != 'All') {
+                            setState(() {
+                              KeyNestItemTypeHelper.setCategory(
+                                entry,
+                                selected,
+                              );
+                              context
+                                      .findAncestorStateOfType<
+                                        KdbxObjectSavableStateMixin
+                                      >()
+                                      ?.isFormDirty =
+                                  true;
+                            });
+                          }
+                        },
+                      ),
+                    ],
+                  ),
                   AddFieldButton(
                     onAddField: (result) async {
                       final key = result.key;
@@ -1568,61 +1478,42 @@ class _EntryDetailsState extends State<EntryDetails>
                       setState(() {});
                     },
                   ),
-                  const Divider(),
-                  ...entry.binaryEntries.map((e) {
-                    return InkWell(
-                      onTap: () async {
-                        await showModalBottomSheet<void>(
-                          context: context,
-                          builder: (context) => AttachmentBottomSheet(
-                            entry: entry,
-                            attachment: e,
-                          ),
-                        );
-                      },
-                      child: Container(
-                        constraints: const BoxConstraints(minWidth: 500),
-                        padding: const EdgeInsets.symmetric(
-                          vertical: 8,
-                          horizontal: 8,
-                        ),
-                        child: Row(
-                          children: <Widget>[
-                            const Icon(Icons.attach_file),
-                            const SizedBox(width: 4),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisSize: MainAxisSize.min,
-                                children: <Widget>[
-                                  Text(
-                                    e.key.key,
-                                    style: theme.textTheme.titleMedium,
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    loc.sizeBytes(e.value.value.length),
-                                    style: theme.textTheme.bodySmall,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    );
-                  }),
-                  LinkButton(
-                    icon: const Icon(Icons.attach_file),
-                    onPressed: _attachFile,
-                    child: Text(loc.entryAddAttachment),
-                  ),
                   const SizedBox(height: 16),
-                  PrimaryButton(
-                    icon: const Icon(Icons.save),
-                    onPressed: widget.onSavedPressed,
-                    child: Text(loc.saveButtonLabel),
+                  KeyNestFieldGroup(
+                    title: 'Attachments',
+                    margin: const EdgeInsets.only(bottom: 8),
+                    children: [
+                      for (final attachment in entry.binaryEntries)
+                        KeyNestAttachmentRow(
+                          name: attachment.key.key,
+                          size: loc.sizeBytes(attachment.value.value.length),
+                          onTap: () => showModalBottomSheet<void>(
+                            context: context,
+                            builder: (context) => AttachmentBottomSheet(
+                              entry: entry,
+                              attachment: attachment,
+                            ),
+                          ),
+                        ),
+                    ],
                   ),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton.icon(
+                      icon: const Icon(Icons.attach_file_rounded, size: 17),
+                      onPressed: _attachFile,
+                      label: Text(loc.entryAddAttachment),
+                    ),
+                  ),
+                  // Desktop keeps Save in view in the toolbar.
+                  if (!KeyNestPlatform.isDesktopOrWeb) ...[
+                    const SizedBox(height: 16),
+                    PrimaryButton(
+                      icon: const Icon(Icons.check_rounded),
+                      onPressed: widget.onSavedPressed,
+                      child: Text(loc.saveButtonLabel),
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -1630,51 +1521,6 @@ class _EntryDetailsState extends State<EntryDetails>
         ),
       ),
     );
-  }
-
-  Future<KdbxGroup?> _showMoveToGroup(
-    AppLocalizations loc,
-    KdbxEntry entry, {
-    final KdbxGroup? toGroup,
-  }) async {
-    final newGroup =
-        toGroup ??
-        (await Navigator.of(context).push(
-          GroupListFlat.route(
-            {if (entry.parent != null) entry.parent!},
-            groupListMode: GroupListMode.singleSelect,
-          ),
-        ))?.firstOrNull;
-    if (newGroup != null) {
-      final isCrossVault = newGroup.file != entry.file;
-      final moved = await KeyNestItemTypeHelper.promptAndMoveOrCopyEntry(
-        context: context,
-        entry: entry,
-        targetGroup: newGroup,
-        kdbxBloc: context.read<KdbxBloc>(),
-      );
-      if (mounted) {
-        if (moved && isCrossVault) {
-          Navigator.of(context).pop();
-        } else {
-          final parentState = context
-              .findAncestorStateOfType<KdbxObjectSavableStateMixin>();
-          parentState?.isFormDirty = true;
-          setState(() {});
-          ScaffoldMessenger.of(context)
-            ..clearSnackBars()
-            ..showSnackBar(
-              SnackBar(
-                content: Text(
-                  'Item placed in "${newGroup.name.get() ?? 'Folder'}"',
-                ),
-                duration: const Duration(milliseconds: 2000),
-              ),
-            );
-        }
-      }
-    }
-    return newGroup;
   }
 
   Future<void> _attachFile() async {
@@ -1953,59 +1799,30 @@ class AttachmentBottomSheet extends StatelessWidget {
   }
 }
 
-class EntryMetaInfo extends StatelessWidget {
-  const EntryMetaInfo({
-    super.key,
-    this.label,
-    this.value,
-    this.onTap,
-  });
+class _CategoryRow extends StatelessWidget {
+  const _CategoryRow({required this.category, required this.onTap});
 
-  final String? label;
-  final String? value;
-  final VoidCallback? onTap;
+  final String category;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return InkWell(
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return KeyNestFieldRow(
+      label: 'Category',
+      value: Text(category),
+      showCopyHint: false,
       onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.all(4.0),
-        child: Row(
-          mainAxisSize: MainAxisSize.max,
-          children: <Widget>[
-            ...?onTap == null
-                ? null
-                : [
-                    Icon(
-                      Icons.edit,
-                      size: 16,
-                      color: theme.brightness == Brightness.dark
-                          ? KeyNestPalette.textSecondaryDark
-                          : KeyNestPalette.textSecondaryLight,
-                    ),
-                    const SizedBox(width: 8),
-                  ],
-            Expanded(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(label!, style: theme.textTheme.bodySmall),
-                  Text(
-                    value!,
-                    style: theme.textTheme.bodyLarge!.copyWith(
-                      color: theme.textTheme.bodySmall!.color,
-                    ),
-                    maxLines: 2,
-                  ),
-                ],
-              ),
-            ),
-          ],
+      actions: [
+        Padding(
+          padding: const EdgeInsets.only(right: 8),
+          child: Icon(
+            Icons.expand_more_rounded,
+            size: 18,
+            color: KeyNestTokens.textSecondaryFor(isDark),
+          ),
         ),
-      ),
+      ],
     );
   }
 }
@@ -2017,28 +1834,11 @@ class AddFieldButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      child: OutlinedButton.icon(
-        style: OutlinedButton.styleFrom(
-          foregroundColor: isDark
-              ? KeyNestPalette.primaryDark
-              : KeyNestPalette.primary,
-          side: BorderSide(
-            color: isDark ? KeyNestPalette.primaryDark : KeyNestPalette.primary,
-            width: 1.2,
-          ),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        ),
-        icon: const Icon(Icons.add_circle_outline_rounded, size: 20),
-        label: const Text(
-          'Add Field',
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
-        ),
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: TextButton.icon(
+        icon: const Icon(Icons.add_rounded, size: 17),
+        label: const Text('Add Field'),
         onPressed: () async {
           final result = await KeyNestAddFieldSheet.show(context);
           if (result != null) {
@@ -2247,128 +2047,20 @@ class _EntryFieldState extends State<EntryField>
               .apply(fontSizeFactor: 1.2),
         ),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-          child: Material(
-            color: theme.brightness == Brightness.dark
-                ? KeyNestPalette.cardDark
-                : KeyNestPalette.surfaceLight,
-            borderRadius: BorderRadius.circular(KeyNestShapes.radiusCard),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-              decoration: BoxDecoration(
-                color: theme.brightness == Brightness.dark
-                    ? KeyNestPalette.cardDark
-                    : KeyNestPalette.surfaceLight,
-                borderRadius: BorderRadius.circular(KeyNestShapes.radiusCard),
-                border: Border.all(
-                  color: theme.brightness == Brightness.dark
-                      ? KeyNestPalette.entryBorderDark
-                      : KeyNestPalette.entryBorderLight,
-                  width: 1,
-                ),
-              ),
+              padding: const EdgeInsets.fromLTRB(16, 9, 8, 7),
               child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: <Widget>[
-                  SizedBox(
-                    width: 24,
-                    height: 24,
-                    child: Center(
-                      child: Icon(
-                        _customKind == CustomFieldKind.yesNo
-                            ? Icons.toggle_on_rounded
-                            : _iconForFieldKey(widget.fieldKey, widget.commonField),
-                        size: 22,
-                        color: theme.brightness == Brightness.dark
-                            ? KeyNestPalette.primaryDark
-                            : KeyNestPalette.lightIcon,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 14),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        if (widget.fieldType != FieldType.otp) ...[
-                          Row(
-                            children: [
-                              Text(
-                                widget.commonField?.displayName ??
-                                    widget.fieldKey.key,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  color: theme.brightness == Brightness.dark
-                                      ? KeyNestPalette.textSecondaryDark
-                                      : KeyNestPalette.textSecondaryLight,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                              if (_isProtected) ...[
-                                const SizedBox(width: 8),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 6,
-                                    vertical: 2,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color:
-                                        (theme.brightness == Brightness.dark
-                                                ? KeyNestPalette.primaryDark
-                                                : KeyNestPalette.primary)
-                                            .withValues(
-                                              alpha:
-                                                  theme.brightness ==
-                                                      Brightness.dark
-                                                  ? 0.20
-                                                  : 0.12,
-                                            ),
-                                    borderRadius: BorderRadius.circular(6),
-                                    border: Border.all(
-                                      color:
-                                          (theme.brightness == Brightness.dark
-                                                  ? KeyNestPalette.primaryDark
-                                                  : KeyNestPalette.primary)
-                                              .withValues(
-                                                alpha: 0.35,
-                                              ),
-                                      width: 0.8,
-                                    ),
-                                  ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Icon(
-                                        Icons.lock_rounded,
-                                        size: 10,
-                                        color:
-                                            theme.brightness == Brightness.dark
-                                            ? KeyNestPalette.primaryDark
-                                            : KeyNestPalette.primary,
-                                      ),
-                                      const SizedBox(width: 4),
-                                      Text(
-                                        'PROTECTED',
-                                        style: TextStyle(
-                                          fontSize: 9,
-                                          fontWeight: FontWeight.bold,
-                                          color:
-                                              theme.brightness ==
-                                                  Brightness.dark
-                                              ? KeyNestPalette.primaryDark
-                                              : KeyNestPalette.primary,
-                                          letterSpacing: 0.5,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ],
-                          ),
+                        if (widget.fieldType != FieldType.otp &&
+                            _customKind != null &&
+                            (_customKind == CustomFieldKind.yesNo ||
+                                _customKind == CustomFieldKind.date)) ...[
+                          _buildFieldLabel(theme),
                           const SizedBox(height: 2),
                         ],
                         _buildEntryFieldEditor(),
@@ -2378,7 +2070,6 @@ class _EntryFieldState extends State<EntryField>
                   Container(
                     width: 36,
                     height: 36,
-                    margin: const EdgeInsets.only(top: 2),
                     alignment: Alignment.center,
                     child: AnimatedCrossFade(
                       duration: const Duration(milliseconds: 300),
@@ -2406,12 +2097,41 @@ class _EntryFieldState extends State<EntryField>
                   ),
                 ],
               ),
-            ),
-          ),
         ),
       ),
     );
   }
+
+  Widget _buildFieldLabel(ThemeData theme) => Row(
+        children: [
+          Flexible(
+            child: Text(
+              widget.commonField?.displayName ??
+                  widget.fieldKey.key,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: KeyNestTokens.textSecondaryFor(
+                  theme.brightness == Brightness.dark,
+                ),
+              ),
+            ),
+          ),
+          if (_isProtected) ...[
+            const SizedBox(width: 5),
+            Tooltip(
+              message: 'Protected',
+              child: Icon(
+                Icons.lock_outline_rounded,
+                size: 12,
+                color: KeyNestTokens.textTertiaryFor(
+                  theme.brightness == Brightness.dark,
+                ),
+              ),
+            ),
+          ],
+        ],
+      );
 
   Future<void> _handleMenuEntrySelected(EntryAction entryAction) async {
     switch (entryAction) {
@@ -2845,6 +2565,7 @@ class _EntryFieldState extends State<EntryField>
 
   Widget _buildStringEntryFieldEditor() {
     return StringEntryFieldEditor(
+      label: _buildFieldLabel(Theme.of(context)),
       onSaved: (value) {
         final trimmed = value?.trim();
         final isRecordEntry =
@@ -2907,14 +2628,6 @@ class _EntryFieldState extends State<EntryField>
     _controller.dispose();
     _focusNode.dispose();
     super.dispose();
-  }
-
-  static IconData _iconForFieldKey(KdbxKey fieldKey, CommonField? commonField) {
-    final commonIcon = commonField?.icon;
-    if (commonIcon != null) {
-      return commonIcon;
-    }
-    return KeyNestCustomFieldSheet.getIconForField(fieldKey.key);
   }
 }
 
@@ -3077,11 +2790,8 @@ class _OtpEntryFieldState extends _EntryFieldState with WidgetsBindingObserver {
           ),
         ),
         IconButton(
-          icon: const Icon(Icons.edit_outlined, size: 20),
+          icon: const Icon(Icons.edit_outlined, size: 18),
           tooltip: 'Edit TOTP Settings',
-          color: Theme.of(context).brightness == Brightness.dark
-              ? KeyNestPalette.primaryDark
-              : KeyNestPalette.primary,
           onPressed: _showEditTotpDialog,
         ),
       ],
@@ -3440,8 +3150,11 @@ class StringEntryFieldEditor extends StatelessWidget {
     this.isProtected = false,
     this.isObscured = false,
     this.onToggleObscured,
+    this.label,
   });
 
+  /// Shown above the input; the trailing actions centre on both.
+  final Widget? label;
   final Key formFieldKey;
   final FocusNode focusNode;
   final CommonField? commonField;
@@ -3478,10 +3191,17 @@ class StringEntryFieldEditor extends StatelessWidget {
     final effectiveObscured = isObscured && !isMultiline;
 
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: isMultiline
+          ? CrossAxisAlignment.start
+          : CrossAxisAlignment.center,
       children: [
         Expanded(
-          child: TextFormField(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ?label,
+              TextFormField(
             key: formFieldKey,
             obscureText: effectiveObscured,
             maxLines: effectiveObscured ? 1 : (isMultiline ? null : 4),
@@ -3493,7 +3213,6 @@ class StringEntryFieldEditor extends StatelessWidget {
                 : TextInputAction.next,
             focusNode: focusNode,
             style: theme.textTheme.bodyLarge?.copyWith(
-              fontWeight: FontWeight.w600,
               fontFamily: isMonospace ? KeyNestTheme.monoFontFamily : null,
               color: isDark
                   ? KeyNestPalette.textPrimaryDark
@@ -3509,8 +3228,8 @@ class StringEntryFieldEditor extends StatelessWidget {
               focusedBorder: InputBorder.none,
               errorBorder: InputBorder.none,
               focusedErrorBorder: InputBorder.none,
-              contentPadding: const EdgeInsets.symmetric(vertical: 4),
-              hintText: 'Enter ${commonField?.displayName ?? fieldKey.key}...',
+              contentPadding: const EdgeInsets.symmetric(vertical: 3),
+              hintText: 'Add ${(commonField?.displayName ?? fieldKey.key).toLowerCase()}',
               hintStyle: TextStyle(
                 color:
                     (isDark
@@ -3519,7 +3238,6 @@ class StringEntryFieldEditor extends StatelessWidget {
                         .withValues(alpha: 0.38),
                 fontWeight: FontWeight.normal,
                 letterSpacing: 0,
-                fontSize: 15,
               ),
             ),
             keyboardType: (isMultiline && !effectiveObscured)
@@ -3543,15 +3261,17 @@ class StringEntryFieldEditor extends StatelessWidget {
             },
             onSaved: onSaved,
           ),
+            ],
+          ),
         ),
         if (isProtected && !isMultiline && onToggleObscured != null)
           Padding(
-            padding: const EdgeInsets.only(top: 2),
+            padding: EdgeInsets.zero,
             child: IconButton(
               padding: EdgeInsets.zero,
               constraints: const BoxConstraints(
-                minWidth: 40,
-                minHeight: 40,
+                minWidth: 36,
+                minHeight: 36,
               ),
               iconSize: 20,
               tooltip: effectiveObscured
@@ -3559,8 +3279,8 @@ class StringEntryFieldEditor extends StatelessWidget {
                   : 'Hide field',
               icon: Icon(
                 effectiveObscured
-                    ? Icons.visibility_rounded
-                    : Icons.visibility_off_rounded,
+                    ? Icons.visibility_outlined
+                    : Icons.visibility_off_outlined,
                 color: isDark
                     ? KeyNestPalette.textSecondaryDark
                     : KeyNestPalette.textSecondaryLight,
@@ -3573,21 +3293,16 @@ class StringEntryFieldEditor extends StatelessWidget {
           builder: (context, value, child) {
             if (fieldKey == commonFields.password.key) {
               return Padding(
-                padding: const EdgeInsets.only(top: 2),
+                padding: EdgeInsets.zero,
                 child: IconButton(
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints(
-                    minWidth: 40,
-                    minHeight: 40,
+                    minWidth: 36,
+                    minHeight: 36,
                   ),
                   iconSize: 20,
                   tooltip: '${loc.menuItemGeneratePassword} (cmd+g)',
-                  icon: Icon(
-                    Icons.refresh_rounded,
-                    color: isDark
-                        ? KeyNestPalette.primaryDark
-                        : KeyNestPalette.primary,
-                  ),
+                  icon: const Icon(Icons.refresh_rounded),
                   onPressed: delegate.generatePassword,
                 ),
               );
@@ -3595,19 +3310,16 @@ class StringEntryFieldEditor extends StatelessWidget {
             if (fieldKey == commonFields.url.key &&
                 controller!.text.isNotEmpty) {
               return Padding(
-                padding: const EdgeInsets.only(top: 2),
+                padding: EdgeInsets.zero,
                 child: IconButton(
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints(
-                    minWidth: 40,
-                    minHeight: 40,
+                    minWidth: 36,
+                    minHeight: 36,
                   ),
                   iconSize: 18,
                   tooltip: '${loc.actionOpenUrl} (shift+cmd+U)',
                   icon: const Icon(Icons.open_in_new_rounded),
-                  color: isDark
-                      ? KeyNestPalette.primaryDark
-                      : KeyNestPalette.primary,
                   onPressed: delegate.openUrl,
                 ),
               );
@@ -3672,8 +3384,6 @@ class HighlightWidgetState extends State<HighlightWidget>
             children: [
               widget.child!,
               Positioned.fill(
-                top: -4,
-                bottom: -4,
                 child: FadeTransition(
                   opacity: _opacity,
                   child: DecoratedBoxTransition(
@@ -3694,11 +3404,9 @@ class HighlightWidgetState extends State<HighlightWidget>
     final tween = DecorationTween(
       begin: BoxDecoration(
         color: accent.withValues(alpha: 0.85),
-        borderRadius: BorderRadius.circular(KeyNestShapes.radiusCard),
       ),
       end: BoxDecoration(
         color: accent.withValues(alpha: 0.95),
-        borderRadius: BorderRadius.circular(KeyNestShapes.radiusCard),
       ),
     );
     setState(() {
@@ -3720,14 +3428,10 @@ class _EntryViewMode extends StatefulWidget {
     super.key,
     required this.entry,
     required this.commonFields,
-    required this.onEdit,
-    required this.onMoveToGroup,
   });
 
   final KdbxEntry entry;
   final CommonFields commonFields;
-  final VoidCallback onEdit;
-  final VoidCallback onMoveToGroup;
 
   @override
   State<_EntryViewMode> createState() => _EntryViewModeState();
@@ -3757,6 +3461,9 @@ class _EntryViewModeState extends State<_EntryViewMode> {
       'URL',
       'Notes',
       'RecordType',
+      'ItemType',
+      'KeyNest_ItemType',
+      'KeyNest.ItemType',
       'ItemCategory',
       'IsDeleted',
       'CardColorHex',
@@ -3778,24 +3485,17 @@ class _EntryViewModeState extends State<_EntryViewMode> {
   @override
   Widget build(BuildContext context) {
     final entry = widget.entry;
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-
     final title = entry.label?.isNotEmpty == true
         ? entry.label!
         : 'Untitled Item';
-    final username = entry.getString(KdbxKeyCommon.USER_NAME)?.getText() ?? '';
-    final email = entry.getString(KdbxKey('Email'))?.getText() ?? '';
-    final password = entry.getString(KdbxKeyCommon.PASSWORD)?.getText() ?? '';
-    final url = entry.getString(KdbxKeyCommon.URL)?.getText() ?? '';
-    final notes = entry.getString(KdbxKey('Notes'))?.getText() ?? '';
-    final folderName = entry.parent?.name.get() ?? 'Root Group';
-
-    // 2FA / TOTP calculation
     final hasTotp = EntryTotpHelper.hasTotp(entry);
     final isOtpProtected = EntryTotpHelper.isTotpProtected(entry);
+    final notesValue = entry.getString(KdbxKey('Notes'));
+    final notes = notesValue?.getText() ?? '';
+    final areNotesMasked =
+        notesValue is ProtectedValue && !_isFieldRevealed('Notes');
+    final tags = keyNestTagsOf(entry);
 
-    // Custom fields
     final customFields = entry.stringEntries
         .where(
           (e) =>
@@ -3805,731 +3505,113 @@ class _EntryViewModeState extends State<_EntryViewMode> {
         )
         .toList();
 
-    final itemType = KeyNestItemTypeHelper.getItemType(entry);
-    final modified = entry.times.lastModificationTime.get();
-    final modifiedStr = modified != null
-        ? DateFormat('MMMM d, y • h:mm a').format(modified)
-        : null;
-
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(
-          maxWidth: KeyNestTokens.contentMaxWidth,
+    final credentials = <Widget>[
+      ?_storedField(KdbxKeyCommon.USER_NAME, 'Username'),
+      ?_storedField(KdbxKey('Email'), 'Email'),
+      ?_storedField(KdbxKeyCommon.PASSWORD, 'Password', isPassword: true),
+      if (hasTotp)
+        KeyNestTotpTile(
+          entry: entry,
+          isMasked: isOtpProtected && !_isFieldRevealed('TOTP'),
+          onToggleMask: isOtpProtected
+              ? () => _toggleFieldReveal('TOTP')
+              : null,
+          isGrouped: true,
         ),
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 80),
-          children: [
-            Container(
-              padding: const EdgeInsets.all(18),
-              decoration: BoxDecoration(
-                color: isDark
-                    ? KeyNestPalette.surfaceContainerDark
-                    : KeyNestPalette.surfaceLight,
-                borderRadius: BorderRadius.circular(KeyNestShapes.radiusCard),
-                border: Border.all(
-                  color: isDark
-                      ? KeyNestPalette.entryBorderDark
-                      : KeyNestPalette.entryBorderLight,
-                ),
-              ),
-              child: Row(
-                children: [
-                  Container(
-                    width: 48,
-                    height: 48,
-                    decoration: BoxDecoration(
-                      color:
-                          (isDark
-                                  ? KeyNestPalette.primaryDark
-                                  : KeyNestPalette.lightIcon)
-                              .withValues(alpha: isDark ? 0.20 : 0.12),
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    alignment: Alignment.center,
-                    child: EntryIcon(
-                      entry: entry,
-                      size: 26,
-                      fallback: (ctx) => EntryIcon.defaultIconForEntry(
-                        entry,
-                        isDark
-                            ? KeyNestPalette.primaryDark
-                            : KeyNestPalette.primary,
-                        theme,
-                        26,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          title,
-                          style: theme.textTheme.titleLarge?.copyWith(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 18,
-                            color: isDark
-                                ? KeyNestPalette.textPrimaryDark
-                                : KeyNestPalette.textPrimaryLight,
-                          ),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        const SizedBox(height: 4),
-                        Row(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 2,
-                              ),
-                              decoration: BoxDecoration(
-                                color:
-                                    (isDark
-                                            ? KeyNestPalette.primaryDark
-                                            : KeyNestPalette.primary)
-                                        .withValues(
-                                          alpha: isDark ? 0.20 : 0.1,
-                                        ),
-                                borderRadius: BorderRadius.circular(6),
-                              ),
-                              child: Text(
-                                itemType.name.toUpperCase(),
-                                style: TextStyle(
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.bold,
-                                  color: isDark
-                                      ? KeyNestPalette.primaryDark
-                                      : KeyNestPalette.primary,
-                                  letterSpacing: 0.5,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Text(
-                              '• Tap any field to copy',
-                              style: TextStyle(
-                                fontSize: 11,
-                                color: isDark
-                                    ? KeyNestPalette.textSecondaryDark
-                                          .withValues(
-                                            alpha: 0.7,
-                                          )
-                                    : KeyNestPalette.textSecondaryLight
-                                          .withValues(
-                                            alpha: 0.7,
-                                          ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 14),
+      ?_storedField(
+        KdbxKeyCommon.URL,
+        'Website',
+        actions: (url) => [
+          KeyNestRowAction(
+            icon: Icons.open_in_new_rounded,
+            tooltip: 'Open website',
+            onPressed: () => DialogUtils.openUrl(url),
+          ),
+        ],
+      ),
+    ];
 
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              decoration: BoxDecoration(
-                color: isDark
-                    ? KeyNestPalette.surfaceContainerDark
-                    : KeyNestPalette.surfaceLight,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: isDark
-                      ? KeyNestPalette.entryBorderDark
-                      : KeyNestPalette.entryBorderLight,
-                ),
-              ),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.folder_rounded,
-                    size: 18,
-                    color: isDark
-                        ? KeyNestPalette.primaryDark
-                        : KeyNestPalette.lightIcon,
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Folder / Group',
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: isDark
-                                ? KeyNestPalette.textSecondaryDark
-                                : KeyNestPalette.textSecondaryLight,
-                          ),
-                        ),
-                        Text(
-                          folderName,
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                            color: isDark
-                                ? KeyNestPalette.textPrimaryDark
-                                : KeyNestPalette.textPrimaryLight,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  TextButton(
-                    onPressed: widget.onMoveToGroup,
-                    style: TextButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 6,
-                      ),
-                      minimumSize: Size.zero,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      foregroundColor: isDark
-                          ? KeyNestPalette.primaryDark
-                          : KeyNestPalette.primary,
-                    ),
-                    child: const Text(
-                      'Move',
-                      style: TextStyle(fontWeight: FontWeight.bold),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 16),
-
-            if (username.isNotEmpty ||
-                email.isNotEmpty ||
-                password.isNotEmpty ||
-                url.isNotEmpty ||
-                hasTotp) ...[
-              Text(
-                'Credentials & Details',
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: isDark
-                      ? KeyNestPalette.textPrimaryDark
-                      : KeyNestPalette.textPrimaryLight,
-                ),
-              ),
-              const SizedBox(height: 10),
-            ],
-
-            if (username.isNotEmpty)
-              _ViewFieldTile(
-                label: 'Username',
-                value: username,
-                icon: Icons.person_outline_rounded,
-                isMasked:
-                    (entry.getString(KdbxKeyCommon.USER_NAME)
-                        is ProtectedValue) &&
-                    !_isFieldRevealed('UserName'),
-                onToggleMask:
-                    (entry.getString(KdbxKeyCommon.USER_NAME) is ProtectedValue)
-                    ? () => _toggleFieldReveal('UserName')
-                    : null,
-              ),
-
-            if (email.isNotEmpty)
-              _ViewFieldTile(
-                label: 'Email',
-                value: email,
-                icon: Icons.alternate_email_rounded,
-                isMasked:
-                    (entry.getString(KdbxKey('Email')) is ProtectedValue) &&
-                    !_isFieldRevealed('Email'),
-                onToggleMask:
-                    (entry.getString(KdbxKey('Email')) is ProtectedValue)
-                    ? () => _toggleFieldReveal('Email')
-                    : null,
-              ),
-
-            if (password.isNotEmpty)
-              _ViewFieldTile(
-                label: 'Password',
-                value: password,
-                icon: Icons.lock_outline_rounded,
-                isMonospace: true,
-                isMasked: !_isFieldRevealed('Password'),
-                onToggleMask: () => _toggleFieldReveal('Password'),
-              ),
-
-            if (hasTotp)
-              KeyNestTotpTile(
-                entry: entry,
-                isMasked: isOtpProtected && !_isFieldRevealed('TOTP'),
-                onToggleMask: isOtpProtected
-                    ? () => _toggleFieldReveal('TOTP')
-                    : null,
-              ),
-
-            if (url.isNotEmpty)
-              _ViewFieldTile(
-                label: 'Website / URL',
-                value: url,
-                icon: Icons.language_rounded,
-                isMasked:
-                    (entry.getString(KdbxKeyCommon.URL) is ProtectedValue) &&
-                    !_isFieldRevealed('URL'),
-                onToggleMask:
-                    (entry.getString(KdbxKeyCommon.URL) is ProtectedValue)
-                    ? () => _toggleFieldReveal('URL')
-                    : null,
-                customAction: () => DialogUtils.openUrl(url),
-                customActionIcon: Icons.open_in_new_rounded,
-                customActionTooltip: 'Open website',
-              ),
-
-            if (notes.isNotEmpty) ...[
-              const SizedBox(height: 10),
-              Text(
-                'Notes',
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: isDark
-                      ? KeyNestPalette.textPrimaryDark
-                      : KeyNestPalette.textPrimaryLight,
-                ),
-              ),
-              const SizedBox(height: 8),
-              _ViewFieldTile(
+    return KeyNestDetailBody(
+      children: [
+        KeyNestDetailHeader(entry: entry, title: title, kind: _kind(entry)),
+        KeyNestFieldGroup(children: credentials),
+        KeyNestCustomFieldsGroup(
+          entry: entry,
+          // Records consist of these fields, so they need no heading there.
+          title: credentials.isEmpty ? null : 'More details',
+          fields: customFields,
+          isRevealed: (key) => _isFieldRevealed('custom_$key'),
+          onToggle: (key) => _toggleFieldReveal('custom_$key'),
+          masksByKind: false,
+        ),
+        if (notes.isNotEmpty)
+          KeyNestFieldGroup(
+            children: [
+              KeyNestDetailField(
                 label: 'Notes',
                 value: notes,
-                icon: Icons.notes_rounded,
                 maxLines: null,
-                isMasked:
-                    (entry.getString(KdbxKey('Notes')) is ProtectedValue) &&
-                    !_isFieldRevealed('Notes'),
-                onToggleMask:
-                    (entry.getString(KdbxKey('Notes')) is ProtectedValue)
+                isMasked: areNotesMasked,
+                onToggleMask: notesValue is ProtectedValue
                     ? () => _toggleFieldReveal('Notes')
                     : null,
               ),
             ],
-
-            if ((entry.getString(KdbxKey('Tags'))?.getText()?.trim().isNotEmpty == true) ||
-                (entry.tags.get()?.trim().isNotEmpty == true)) ...[
-              const SizedBox(height: 10),
-              Text(
-                'Tags',
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: isDark
-                      ? KeyNestPalette.textPrimaryDark
-                      : KeyNestPalette.textPrimaryLight,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Builder(
-                builder: (context) {
-                  final tagsStr = (entry.getString(KdbxKey('Tags'))?.getText()?.trim().isNotEmpty == true)
-                      ? entry.getString(KdbxKey('Tags'))!.getText()!.trim()
-                      : entry.tags.get()!.trim();
-                  final tagList = tagsStr
-                      .split(RegExp(r'[;,]'))
-                      .map((t) => t.trim())
-                      .where((t) => t.isNotEmpty)
-                      .toList();
-                  return Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: isDark
-                          ? KeyNestPalette.cardDark
-                          : KeyNestPalette.surfaceLight,
-                      borderRadius:
-                          BorderRadius.circular(KeyNestShapes.radiusCard),
-                      border: Border.all(
-                        color: isDark
-                            ? KeyNestPalette.entryBorderDark
-                            : KeyNestPalette.entryBorderLight,
-                      ),
-                    ),
-                    child: Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        Icon(
-                          Icons.tag_rounded,
-                          size: 20,
-                          color: isDark
-                              ? KeyNestPalette.primaryDark
-                              : KeyNestPalette.primary,
-                        ),
-                        ...tagList.map(
-                          (tag) => Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: (isDark
-                                      ? KeyNestPalette.primaryDark
-                                      : KeyNestPalette.primary)
-                                  .withValues(alpha: isDark ? 0.20 : 0.12),
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(
-                                color: (isDark
-                                        ? KeyNestPalette.primaryDark
-                                        : KeyNestPalette.primary)
-                                    .withValues(alpha: 0.35),
-                                width: 0.8,
-                              ),
-                            ),
-                            child: Text(
-                              tag,
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                                color: isDark
-                                    ? KeyNestPalette.primaryDark
-                                    : KeyNestPalette.primary,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  );
-                },
-              ),
-            ],
-
-            if (customFields.where((f) => f.key.key != 'Tags').isNotEmpty) ...[
-              const SizedBox(height: 10),
-              Text(
-                'Custom Fields',
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: isDark
-                      ? KeyNestPalette.textPrimaryDark
-                      : KeyNestPalette.textPrimaryLight,
-                ),
-              ),
-              const SizedBox(height: 8),
-              ...customFields.where((f) => f.key.key != 'Tags').map((field) {
-                final fKey = field.key.key;
-                final fVal = field.value?.getText() ?? '';
-                final isFieldProtected = field.value is ProtectedValue;
-                final kind = KeyNestCustomFieldSheet.resolveFieldKind(
-                  entry,
-                  fKey,
-                  value: fVal,
-                  isProtected: isFieldProtected,
-                );
-                if (kind == CustomFieldKind.yesNo) {
-                  final isTrue = KeyNestCustomFieldSheet.isTruthy(fVal);
-                  return _ViewFieldTile(
-                    label: '$fKey (Switch)',
-                    value: isTrue ? 'On (Enabled)' : 'Off (Disabled)',
-                    icon: Icons.toggle_on_rounded,
-                    trailing: IgnorePointer(
-                      child: Switch.adaptive(
-                        value: isTrue,
-                        activeThumbColor: isDark
-                            ? KeyNestPalette.primaryDark
-                            : KeyNestPalette.primary,
-                        onChanged: null,
-                      ),
-                    ),
-                  );
-                }
-                if (kind == CustomFieldKind.authenticator) {
-                  final authLabel = fKey.toLowerCase() == 'authenticator'
-                      ? 'Authenticator (2FA)'
-                      : '$fKey (Authenticator (2FA))';
-                  return KeyNestTotpTile(
+          ),
+        if (tags.isNotEmpty)
+          KeyNestFieldGroup(children: [KeyNestTagsRow(tags: tags)]),
+        KeyNestFieldGroup(
+          title: 'Attachments',
+          children: [
+            for (final attachment in entry.binaryEntries)
+              KeyNestAttachmentRow(
+                name: attachment.key.key,
+                onTap: () => showModalBottomSheet<void>(
+                  context: context,
+                  builder: (context) => AttachmentBottomSheet(
                     entry: entry,
-                    secret: fVal,
-                    label: authLabel,
-                    isMasked:
-                        isFieldProtected && !_isFieldRevealed('custom_$fKey'),
-                    onToggleMask: isFieldProtected
-                        ? () => _toggleFieldReveal('custom_$fKey')
-                        : null,
-                  );
-                }
-                return _ViewFieldTile(
-                  label: fKey,
-                  value: fVal,
-                  icon: KeyNestCustomFieldSheet.getIconForField(fKey, kind: kind),
-                  isMasked:
-                      isFieldProtected && !_isFieldRevealed('custom_$fKey'),
-                  onToggleMask: isFieldProtected
-                      ? () => _toggleFieldReveal('custom_$fKey')
-                      : null,
-                );
-              }),
-            ],
-
-            if (entry.binaryEntries.isNotEmpty) ...[
-              const SizedBox(height: 10),
-              Text(
-                'Attachments (${entry.binaryEntries.length})',
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: isDark
-                      ? KeyNestPalette.textPrimaryDark
-                      : KeyNestPalette.textPrimaryLight,
-                ),
-              ),
-              const SizedBox(height: 8),
-              ...entry.binaryEntries.map((b) {
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(12),
-                    onTap: () async {
-                      await showModalBottomSheet<void>(
-                        context: context,
-                        builder: (context) => AttachmentBottomSheet(
-                          entry: entry,
-                          attachment: b,
-                        ),
-                      );
-                    },
-                    child: Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: isDark
-                            ? KeyNestPalette.cardDark
-                            : KeyNestPalette.surfaceLight,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: isDark
-                              ? KeyNestPalette.entryBorderDark
-                              : KeyNestPalette.entryBorderLight,
-                        ),
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(
-                            Icons.attach_file_rounded,
-                            size: 20,
-                            color: isDark
-                                ? KeyNestPalette.primaryDark
-                                : KeyNestPalette.lightIcon,
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Text(
-                              b.key.key,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w600,
-                                fontSize: 13,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                );
-              }),
-            ],
-
-            if (entry.history.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                icon: const Icon(Icons.history_rounded, size: 18),
-                label: Text('View Revisions History (${entry.history.length})'),
-                onPressed: () =>
-                    KeyNestPasswordHistorySheet.show(context, entry),
-              ),
-            ],
-
-            const SizedBox(height: 16),
-
-            if (modifiedStr != null) ...[
-              const SizedBox(height: 16),
-              Center(
-                child: Text(
-                  'Last modified: $modifiedStr',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: isDark
-                        ? KeyNestPalette.textSecondaryDark.withValues(
-                            alpha: 0.6,
-                          )
-                        : KeyNestPalette.textSecondaryLight.withValues(
-                            alpha: 0.6,
-                          ),
+                    attachment: attachment,
                   ),
                 ),
               ),
-            ],
           ],
         ),
-      ),
+        KeyNestDetailFooter(entry: entry),
+      ],
     );
   }
-}
 
-class _ViewFieldTile extends StatelessWidget {
-  const _ViewFieldTile({
-    required this.label,
-    required this.value,
-    required this.icon,
-    this.isMonospace = false,
-    this.isMasked = false,
-    this.onToggleMask,
-    this.trailing,
-    this.customAction,
-    this.customActionIcon,
-    this.customActionTooltip,
-    this.maxLines = 4,
-  });
+  static String _kind(KdbxEntry entry) {
+    final category = KeyNestItemTypeHelper.getCategory(entry);
+    return switch (KeyNestItemTypeHelper.getItemType(entry)) {
+      KeyNestItemType.login =>
+        category == 'General' || category == 'Login'
+            ? 'Login'
+            : 'Login · $category',
+      _ => category,
+    };
+  }
 
-  final String label;
-  final String value;
-  final IconData icon;
-  final bool isMonospace;
-  final bool isMasked;
-  final VoidCallback? onToggleMask;
-  final Widget? trailing;
-  final VoidCallback? customAction;
-  final IconData? customActionIcon;
-  final String? customActionTooltip;
-  final int? maxLines;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-
-    final VoidCallback? copyCallback = value.isNotEmpty
-        ? () {
-            HapticFeedback.lightImpact();
-            if (isMasked ||
-                onToggleMask != null ||
-                KeyNestItemTypeHelper.isSensitiveFieldKey(label)) {
-              SecurityService.copySensitive(context, value, label: label);
-            } else {
-              SecurityService.copyNonSensitive(context, value, label: label);
-            }
-          }
-        : null;
-
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: KeyNestPressScale(
-        onTap: copyCallback,
-        child: Material(
-          color: isDark ? KeyNestPalette.cardDark : KeyNestPalette.surfaceLight,
-          borderRadius: BorderRadius.circular(KeyNestShapes.radiusCard),
-          child: InkWell(
-            onTap: copyCallback,
-            borderRadius: BorderRadius.circular(KeyNestShapes.radiusCard),
-            child: Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(KeyNestShapes.radiusCard),
-                border: Border.all(
-                  color: isDark
-                      ? KeyNestPalette.entryBorderDark
-                      : KeyNestPalette.entryBorderLight,
-                  width: 1,
-                ),
-              ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SizedBox(
-                    width: 24,
-                    height: 24,
-                    child: Center(
-                      child: Icon(
-                        icon,
-                        size: 22,
-                        color: isDark
-                            ? KeyNestPalette.primaryDark
-                            : KeyNestPalette.lightIcon,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          label,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: isDark
-                                ? KeyNestPalette.textSecondaryDark
-                                : KeyNestPalette.textSecondaryLight,
-                            fontSize: 12,
-                          ),
-                        ),
-                        const SizedBox(height: 3),
-                        Text(
-                          isMasked ? '••••••••••••' : value,
-                          style: theme.textTheme.bodyLarge?.copyWith(
-                            fontWeight: FontWeight.w600,
-                            fontFamily: isMonospace
-                                ? KeyNestTheme.monoFontFamily
-                                : null,
-                            color: isDark
-                                ? KeyNestPalette.textPrimaryDark
-                                : KeyNestPalette.textPrimaryLight,
-                            letterSpacing: isMasked
-                                ? 2.0
-                                : (isMonospace ? 0.8 : 0),
-                          ),
-                          maxLines: maxLines,
-                          overflow: maxLines != null
-                              ? TextOverflow.ellipsis
-                              : null,
-                        ),
-                      ],
-                    ),
-                  ),
-                  if (onToggleMask != null)
-                    IconButton(
-                      tooltip: isMasked ? 'Show value' : 'Hide value',
-                      icon: Icon(
-                        isMasked
-                            ? Icons.visibility_off_rounded
-                            : Icons.visibility_rounded,
-                        size: 20,
-                        color: isDark
-                            ? KeyNestPalette.textSecondaryDark
-                            : KeyNestPalette.textSecondaryLight,
-                      ),
-                      onPressed: onToggleMask,
-                    ),
-                  if (customAction != null && customActionIcon != null)
-                    IconButton(
-                      icon: Icon(
-                        customActionIcon,
-                        size: 20,
-                        color: isDark
-                            ? KeyNestPalette.primaryDark
-                            : KeyNestPalette.primary,
-                      ),
-                      tooltip: customActionTooltip,
-                      onPressed: customAction,
-                    ),
-                  if (trailing != null) ...[trailing!],
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
+  /// A row for the field stored under [key], or null when it is empty.
+  Widget? _storedField(
+    KdbxKey key,
+    String label, {
+    bool isPassword = false,
+    List<Widget> Function(String value)? actions,
+  }) {
+    final stored = widget.entry.getString(key);
+    final value = stored?.getText() ?? '';
+    if (value.isEmpty) {
+      return null;
+    }
+    final isMaskable = isPassword || stored is ProtectedValue;
+    return KeyNestDetailField(
+      label: label,
+      value: value,
+      isSecret: isPassword,
+      isMasked: isMaskable && !_isFieldRevealed(key.key),
+      onToggleMask: isMaskable ? () => _toggleFieldReveal(key.key) : null,
+      actions: actions?.call(value) ?? const [],
     );
   }
 }

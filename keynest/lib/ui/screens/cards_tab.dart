@@ -7,7 +7,6 @@ import 'package:keynest/theme.dart';
 import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/ui/screens/add_payment_card.dart';
 import 'package:keynest/ui/screens/card_details.dart';
-import 'package:keynest/ui/widgets/keynest_card.dart';
 import 'package:keynest/ui/widgets/keynest_chips.dart';
 import 'package:keynest/ui/widgets/keynest_empty_state.dart';
 import 'package:keynest/ui/widgets/keynest_entry_count_header.dart';
@@ -118,8 +117,12 @@ class _CardsTabState extends State<CardsTab> with WidgetsBindingObserver {
     }
   }
 
+  int _seenRevision = KeyNestVaultScope.instance.contentRevision;
+
   void _onVaultScopeChanged() {
-    if (mounted) {
+    final revision = KeyNestVaultScope.instance.contentRevision;
+    if (mounted && revision != _seenRevision) {
+      _seenRevision = revision;
       setState(() {});
     }
   }
@@ -304,7 +307,7 @@ class _CardsTabState extends State<CardsTab> with WidgetsBindingObserver {
           if (KeyNestPlatform.isDesktopOrWeb &&
               (allCardEntries.isNotEmpty || _cardTypeFilter != null))
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 4),
+              padding: const EdgeInsets.fromLTRB(18, 2, 18, 6),
               child: Row(
                 children: [
                   KeyNestChip(
@@ -365,19 +368,12 @@ class _CardsTabState extends State<CardsTab> with WidgetsBindingObserver {
                     },
                   )
                 : displayedCardEntries.isEmpty
-                ? Center(
-                    child: Text(
+                ? KeyNestListMessage(
                       effectiveQuery.isNotEmpty
                           ? 'No cards found matching "$effectiveQuery"'
                           : (scope.favoritesOnly
                                 ? 'No favorite cards found'
                                 : 'No cards found'),
-                      style: TextStyle(
-                        color: Theme.of(
-                          context,
-                        ).textTheme.bodyMedium?.color?.withValues(alpha: 0.6),
-                      ),
-                    ),
                   )
                 : Center(
                     child: ConstrainedBox(
@@ -385,7 +381,9 @@ class _CardsTabState extends State<CardsTab> with WidgetsBindingObserver {
                         maxWidth: KeyNestTokens.contentMaxWidth,
                       ),
                       child: ListView.builder(
-                        padding: const EdgeInsets.fromLTRB(20, 4, 20, 96),
+                        padding: KeyNestPlatform.isDesktopOrWeb
+                            ? const EdgeInsets.only(bottom: 24)
+                            : const EdgeInsets.fromLTRB(16, 0, 16, 96),
                         itemCount: displayedCardEntries.length + 1,
                         itemBuilder: (context, index) {
                           if (index == 0) {
@@ -393,7 +391,7 @@ class _CardsTabState extends State<CardsTab> with WidgetsBindingObserver {
                               count: displayedCardEntries.length,
                               singularLabel: 'card',
                               pluralLabel: 'cards',
-                              padding: const EdgeInsets.fromLTRB(0, 4, 0, 10),
+                              padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
                             );
                           }
                           final entry = displayedCardEntries[index - 1];
@@ -430,181 +428,37 @@ class _CardsTabState extends State<CardsTab> with WidgetsBindingObserver {
                             final last4 = cleanNumber.length >= 4
                                 ? cleanNumber.substring(cleanNumber.length - 4)
                                 : (cleanNumber.isNotEmpty ? cleanNumber : '••••');
-                            final maskedDisplay = '•••• $last4';
+                            final hasHolder =
+                                holder.isNotEmpty &&
+                                holder.toLowerCase() != 'cardholder name';
                             final effectiveTitle = title.isNotEmpty
                                 ? title
-                                : (holder.isNotEmpty && holder.toLowerCase() != 'cardholder name'
-                                    ? holder
-                                    : 'Payment Card');
+                                : (hasHolder ? holder : 'Payment Card');
+                            final subtitle = [
+                              if (network != 'Auto') network,
+                              '•••• $last4',
+                              if (expiry.isNotEmpty && expiry != 'MM/YY')
+                                expiry,
+                            ].join('  ');
 
-                            return Padding(
-                              padding: const EdgeInsets.only(bottom: 8),
-                              child: KeyNestCard(
-                                isSelected: isSelected,
-                                onTap: () {
-                                  if (widget.onEntrySelected != null) {
-                                    widget.onEntrySelected!(entry);
-                                  } else {
-                                    Navigator.of(context).push(
-                                      CardDetailsScreen.route(entry: entry),
-                                    );
-                                  }
-                                },
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                                  child: Row(
-                                    children: [
-                                      // Mini stylized card preview
-                                      Container(
-                                        width: 44,
-                                        height: 30,
-                                        decoration: BoxDecoration(
-                                          color: color,
-                                          borderRadius: BorderRadius.circular(6),
-                                          border: Border.all(
-                                            color: Colors.white.withValues(alpha: 0.15),
-                                            width: 1,
-                                          ),
-                                          boxShadow: [
-                                            BoxShadow(
-                                              color: color.withValues(alpha: 0.35),
-                                              blurRadius: 4,
-                                              offset: const Offset(0, 2),
-                                            ),
-                                          ],
-                                        ),
-                                        child: Stack(
-                                          children: [
-                                            Positioned(
-                                              left: 4,
-                                              top: 5,
-                                              child: Container(
-                                                width: 10,
-                                                height: 7,
-                                                decoration: BoxDecoration(
-                                                  color: const Color(0xFFEAB308),
-                                                  borderRadius: BorderRadius.circular(1.5),
-                                                ),
-                                              ),
-                                            ),
-                                            Positioned(
-                                              right: 4,
-                                              bottom: 3,
-                                              child: Icon(
-                                                Icons.credit_card_rounded,
-                                                color: Colors.white.withValues(alpha: 0.8),
-                                                size: 14,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                      const SizedBox(width: 12),
-                                      // Details
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            KeyNestSearchHighlight.text(
-                                              text: effectiveTitle,
-                                              query: effectiveQuery,
-                                              isDark: isDark,
-                                              style: theme.textTheme.titleSmall?.copyWith(
-                                                fontWeight: FontWeight.w600,
-                                                fontSize: 14,
-                                                color: isDark
-                                                    ? KeyNestPalette.textPrimaryDark
-                                                    : KeyNestPalette.textPrimaryLight,
-                                              ),
-                                            ),
-                                            const SizedBox(height: 3),
-                                            Row(
-                                              children: [
-                                                Text(
-                                                  maskedDisplay,
-                                                  style: TextStyle(
-                                                    fontFamily: KeyNestTheme.monoFontFamily,
-                                                    fontSize: 12,
-                                                    color: isDark
-                                                        ? KeyNestPalette.textSecondaryDark
-                                                        : KeyNestPalette.textSecondaryLight,
-                                                  ),
-                                                ),
-                                                if (expiry.isNotEmpty && expiry != 'MM/YY') ...[
-                                                  Text(
-                                                    ' • ',
-                                                    style: TextStyle(
-                                                      fontSize: 12,
-                                                      color: isDark
-                                                          ? KeyNestPalette.textSecondaryDark
-                                                          : KeyNestPalette.textSecondaryLight,
-                                                    ),
-                                                  ),
-                                                  Text(
-                                                    expiry,
-                                                    style: TextStyle(
-                                                      fontSize: 12,
-                                                      color: isDark
-                                                          ? KeyNestPalette.textSecondaryDark
-                                                          : KeyNestPalette.textSecondaryLight,
-                                                    ),
-                                                  ),
-                                                ],
-                                                if (holder.isNotEmpty &&
-                                                    holder != effectiveTitle &&
-                                                    holder.toLowerCase() != 'cardholder name') ...[
-                                                  Text(
-                                                    ' • ',
-                                                    style: TextStyle(
-                                                      fontSize: 12,
-                                                      color: isDark
-                                                          ? KeyNestPalette.textSecondaryDark
-                                                          : KeyNestPalette.textSecondaryLight,
-                                                    ),
-                                                  ),
-                                                  Flexible(
-                                                    child: Text(
-                                                      holder,
-                                                      overflow: TextOverflow.ellipsis,
-                                                      style: TextStyle(
-                                                        fontSize: 12,
-                                                        color: isDark
-                                                            ? KeyNestPalette.textSecondaryDark
-                                                            : KeyNestPalette.textSecondaryLight,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ],
-                                              ],
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                      const SizedBox(width: 8),
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-                                        decoration: BoxDecoration(
-                                          color: isDark
-                                              ? Colors.white.withValues(alpha: 0.08)
-                                              : Colors.black.withValues(alpha: 0.05),
-                                          borderRadius: BorderRadius.circular(6),
-                                        ),
-                                        child: Text(
-                                          network != 'Auto' ? network : 'Card',
-                                          style: TextStyle(
-                                            fontSize: 11,
-                                            fontWeight: FontWeight.w600,
-                                            color: isDark
-                                                ? KeyNestPalette.textSecondaryDark
-                                                : KeyNestPalette.textSecondaryLight,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
+                            return KeyNestListRow(
+                              isSelected: isSelected,
+                              leading: _MiniCard(color: color),
+                              title: KeyNestSearchHighlight.text(
+                                text: effectiveTitle,
+                                query: effectiveQuery,
+                                isDark: isDark,
                               ),
+                              subtitle: Text(subtitle),
+                              onTap: () {
+                                if (widget.onEntrySelected != null) {
+                                  widget.onEntrySelected!(entry);
+                                } else {
+                                  Navigator.of(context).push(
+                                    CardDetailsScreen.route(entry: entry),
+                                  );
+                                }
+                              },
                             );
                           }
 
@@ -699,6 +553,33 @@ class _CardsTabState extends State<CardsTab> with WidgetsBindingObserver {
         }
       },
       child: childContent,
+    );
+  }
+}
+
+/// The card's own color, so cards can be told apart at a glance.
+class _MiniCard extends StatelessWidget {
+  const _MiniCard({required this.color});
+
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 34,
+      height: 23,
+      alignment: Alignment.bottomLeft,
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(4),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.16)),
+      ),
+      child: Container(
+        width: 11,
+        height: 2,
+        color: Colors.white.withValues(alpha: 0.7),
+      ),
     );
   }
 }

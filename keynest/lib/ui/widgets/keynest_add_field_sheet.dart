@@ -26,8 +26,6 @@ class KeyNestFieldOption {
     required this.title,
     required this.subtitle,
     required this.icon,
-    required this.iconColor,
-    required this.iconBg,
     this.fixedKey,
     this.promptLabel,
     this.defaultName,
@@ -38,8 +36,6 @@ class KeyNestFieldOption {
   final String title;
   final String subtitle;
   final IconData icon;
-  final Color iconColor;
-  final Color iconBg;
   final KdbxKey? fixedKey;
   final String? promptLabel;
   final String? defaultName;
@@ -145,8 +141,6 @@ class KeyNestAddFieldSheet extends StatelessWidget {
       title: 'Authenticator (2FA / TOTP)',
       subtitle: 'Live 6-digit verification code token',
       icon: Icons.timer_outlined,
-      iconColor: Color(0xFF8B5CF6),
-      iconBg: Color(0xFFF3E8FF),
       fixedKey: KdbxKeyCommon.OTP,
       isProtected: true,
       customKind: CustomFieldKind.authenticator,
@@ -155,8 +149,6 @@ class KeyNestAddFieldSheet extends StatelessWidget {
       title: 'Secret / Hidden Field',
       subtitle: 'Masked value for API keys, recovery phrases',
       icon: Icons.lock_outline_rounded,
-      iconColor: KeyNestTokens.primaryAccent,
-      iconBg: Color(0xFFD4E3FF),
       promptLabel: 'Field Label (e.g. API Secret, Security Key)',
       defaultName: 'Secret',
       isProtected: true,
@@ -166,8 +158,6 @@ class KeyNestAddFieldSheet extends StatelessWidget {
       title: 'PIN Code',
       subtitle: 'Numeric security PIN or pass-code',
       icon: Icons.pin_rounded,
-      iconColor: const Color(0xFFF59E0B),
-      iconBg: const Color(0xFFFEF3C7),
       fixedKey: KdbxKey('PIN'),
       isProtected: true,
       customKind: CustomFieldKind.pin,
@@ -176,8 +166,6 @@ class KeyNestAddFieldSheet extends StatelessWidget {
       title: 'Text Field',
       subtitle: 'Custom single-line text (e.g. Account Number)',
       icon: Icons.text_fields_rounded,
-      iconColor: Color(0xFF3B82F6),
-      iconBg: Color(0xFFDBEAFE),
       promptLabel: 'Field Label (e.g. Account No, Member ID)',
       defaultName: 'Custom Field',
       isProtected: false,
@@ -187,8 +175,6 @@ class KeyNestAddFieldSheet extends StatelessWidget {
       title: 'Notes',
       subtitle: 'Additional notes or remarks',
       icon: Icons.notes_rounded,
-      iconColor: const Color(0xFF64748B),
-      iconBg: const Color(0xFFF1F5F9),
       fixedKey: KdbxKey('Notes'),
       isProtected: false,
     ),
@@ -196,8 +182,6 @@ class KeyNestAddFieldSheet extends StatelessWidget {
       title: 'Secondary URL / Website',
       subtitle: 'Alternative login or portal address',
       icon: Icons.link_rounded,
-      iconColor: const Color(0xFF06B6D4),
-      iconBg: const Color(0xFFCFFAFE),
       fixedKey: KdbxKey('URL 2'),
       isProtected: false,
     ),
@@ -205,8 +189,6 @@ class KeyNestAddFieldSheet extends StatelessWidget {
       title: 'Date / Expiration',
       subtitle: 'Renewal date or milestone calendar timestamp',
       icon: Icons.calendar_today_rounded,
-      iconColor: Color(0xFF10B981),
-      iconBg: Color(0xFFD1FAE5),
       promptLabel: 'Date Field Label (e.g. Expires, Renew Date)',
       defaultName: 'Expires',
       isProtected: false,
@@ -216,8 +198,6 @@ class KeyNestAddFieldSheet extends StatelessWidget {
       title: 'Switch / Boolean',
       subtitle: 'On / off toggle switch for boolean settings',
       icon: Icons.toggle_on_rounded,
-      iconColor: Color(0xFF10B981),
-      iconBg: Color(0xFFD1FAE5),
       promptLabel: 'Field Label (e.g. 2FA Enabled, Auto-Pay)',
       defaultName: '',
       isProtected: false,
@@ -227,8 +207,6 @@ class KeyNestAddFieldSheet extends StatelessWidget {
       title: 'Tags / Labels',
       subtitle: 'Semicolon-separated tags (e.g. Personal; Finance)',
       icon: Icons.tag_rounded,
-      iconColor: const Color(0xFFEC4899),
-      iconBg: const Color(0xFFFCE7F3),
       fixedKey: KdbxKey('Tags'),
       isProtected: false,
     ),
@@ -361,36 +339,10 @@ class KeyNestAddFieldSheet extends StatelessWidget {
                           ),
                           child: Row(
                             children: [
-                              Container(
-                                width: 44,
-                                height: 44,
-                                decoration: BoxDecoration(
-                                  color: isDark
-                                      ? (option.iconColor ==
-                                                KeyNestTokens.primaryAccent
-                                            ? KeyNestTokens.primaryAccent
-                                                  .withValues(alpha: 0.18)
-                                            : option.iconColor.withValues(
-                                                alpha: 0.18,
-                                              ))
-                                      : (option.iconColor ==
-                                                KeyNestTokens.primaryAccent
-                                            ? KeyNestTokens.lightPrimary
-                                                  .withValues(alpha: 0.12)
-                                            : option.iconBg),
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                alignment: Alignment.center,
-                                child: Icon(
-                                  option.icon,
-                                  color:
-                                      (!isDark &&
-                                          option.iconColor ==
-                                              KeyNestTokens.primaryAccent)
-                                      ? KeyNestTokens.lightPrimary
-                                      : option.iconColor,
-                                  size: 22,
-                                ),
+                              Icon(
+                                option.icon,
+                                size: 22,
+                                color: KeyNestTokens.textSecondaryFor(isDark),
                               ),
                               const SizedBox(width: 16),
                               Expanded(
@@ -519,7 +471,7 @@ class KeyNestAddFieldSheet extends StatelessWidget {
                           ? KeyNestPalette.primaryDark
                           : KeyNestPalette.primary,
                       foregroundColor: isDark
-                          ? const Color(0xFF00315D)
+                          ? KeyNestPalette.onPrimaryDark
                           : Colors.white,
                       disabledBackgroundColor: isDark
                           ? Colors.white12
@@ -665,7 +617,7 @@ class KeyNestAddFieldSheet extends StatelessWidget {
                           ? KeyNestPalette.primaryDark
                           : KeyNestPalette.primary,
                       foregroundColor: isDark
-                          ? const Color(0xFF00315D)
+                          ? KeyNestPalette.onPrimaryDark
                           : Colors.white,
                       disabledBackgroundColor: isDark
                           ? Colors.white12
@@ -727,7 +679,9 @@ class KeyNestAddFieldSheet extends StatelessWidget {
                 title: KeyNestDialogTitle(
                   title: 'Add Date / Expiration',
                   icon: Icons.calendar_today_rounded,
-                  iconColor: const Color(0xFF10B981),
+                  iconColor: isDark
+                      ? KeyNestPalette.primaryDark
+                      : KeyNestPalette.primary,
                 ),
                 content: SingleChildScrollView(
                   child: Column(
@@ -816,7 +770,7 @@ class KeyNestAddFieldSheet extends StatelessWidget {
                           ? KeyNestPalette.primaryDark
                           : KeyNestPalette.primary,
                       foregroundColor: isDark
-                          ? const Color(0xFF00315D)
+                          ? KeyNestPalette.onPrimaryDark
                           : Colors.white,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(8),

@@ -1,4 +1,3 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:keynest/ui/design_system/design_tokens.dart';
 import 'package:keynest/utils/platform.dart';
@@ -120,8 +119,7 @@ class KeyNestBottomSheet extends StatelessWidget {
 
     final bg =
         backgroundColor ??
-        (isDark ? KeyNestTokens.darkSurface : KeyNestTokens.lightSurface)
-            .withValues(alpha: isDark ? 0.86 : 0.92);
+        (isDark ? KeyNestTokens.darkSurface : KeyNestTokens.lightSurface);
     final effectiveBorderColor =
         borderColor ??
         (accentColor != null
@@ -139,9 +137,7 @@ class KeyNestBottomSheet extends StatelessWidget {
 
     return ClipRRect(
       borderRadius: borderRadius,
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-        child: Container(
+      child: Container(
           decoration: BoxDecoration(
             color: bg,
             borderRadius: borderRadius,
@@ -208,7 +204,6 @@ class KeyNestBottomSheet extends StatelessWidget {
             ),
           ),
         ),
-      ),
     );
   }
 }

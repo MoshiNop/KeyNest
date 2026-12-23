@@ -3,8 +3,8 @@ import 'package:keynest/theme.dart';
 import 'package:keynest/ui/design_system/animations.dart';
 import 'package:keynest/ui/design_system/design_tokens.dart';
 
-/// Clean styled Card container for KeyNest, featuring 16dp radii,
-/// subtle 1dp border, and spring press-scale feedback.
+/// Flat surface with a hairline border. Selection is shown by fill and border
+/// color.
 class KeyNestCard extends StatelessWidget {
   const KeyNestCard({
     super.key,
@@ -79,7 +79,7 @@ class KeyNestCard extends StatelessWidget {
         (isSelected
             ? Border.all(
                 color: selectedBorderColor,
-                width: 2.0,
+                width: KeyNestTokens.borderWidth,
               )
             : Border.all(
                 color: effectiveBorderColor,
@@ -92,13 +92,6 @@ class KeyNestCard extends StatelessWidget {
         color: effectiveBg,
         borderRadius: r,
         border: effectiveBorder,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.04),
-            blurRadius: 12,
-            offset: const Offset(0, 3),
-          ),
-        ],
       ),
       child: Material(
         color: Colors.transparent,

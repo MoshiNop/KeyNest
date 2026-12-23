@@ -230,7 +230,7 @@ abstract class AppLocalizations {
   /// No description provided for @selectKeepassFile.
   ///
   /// In en, this message translates to:
-  /// **'KeyNest - Select KeePass File'**
+  /// **'Open a vault'**
   String get selectKeepassFile;
 
   /// No description provided for @selectKeepassFileLabel.
@@ -248,7 +248,7 @@ abstract class AppLocalizations {
   /// No description provided for @openLocalFile.
   ///
   /// In en, this message translates to:
-  /// **'Open\nLocal File'**
+  /// **'Open Local File'**
   String get openLocalFile;
 
   /// Displayed as placeholder in password list when no file is open.
@@ -386,13 +386,13 @@ abstract class AppLocalizations {
   /// Button that is displayed in autofill suggestion warnings to dismiss the warning
   ///
   /// In en, this message translates to:
-  /// **'DISMISS'**
+  /// **'Dismiss'**
   String get dismissAutofillSuggestionBannerButton;
 
   /// Button that is displayed in autofill suggestion warnings to enable autofill
   ///
   /// In en, this message translates to:
-  /// **'ENABLE!'**
+  /// **'Enable'**
   String get enableAutofillSuggestionBannerButton;
 
   /// No description provided for @preferenceAutoFillDescription.
@@ -1605,13 +1605,13 @@ abstract class AppLocalizations {
   /// Button that is displayed in backup warnings
   ///
   /// In en, this message translates to:
-  /// **'SAVE TO CLOUD'**
+  /// **'Save to cloud'**
   String get backupButton;
 
   /// Button that is displayed in backup warnings to dismiss the warning
   ///
   /// In en, this message translates to:
-  /// **'DISMISS'**
+  /// **'Dismiss'**
   String get dismissBackupButton;
 
   /// Warning message that is displayed in backup warnings

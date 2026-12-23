@@ -498,8 +498,7 @@ class _KeyNestPopupMenuCard<T> extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final baseBg = isDark ? KeyNestPalette.surfaceDark : Colors.white;
-    final cardColor = (color ?? theme.popupMenuTheme.color ?? baseBg)
-        .withValues(alpha: isDark ? 0.84 : 0.90);
+    final cardColor = color ?? theme.popupMenuTheme.color ?? baseBg;
     final borderColor = isDark
         ? Colors.white.withValues(alpha: 0.12)
         : Colors.black.withValues(alpha: 0.08);
@@ -507,7 +506,7 @@ class _KeyNestPopupMenuCard<T> extends StatelessWidget {
         shape ??
         theme.popupMenuTheme.shape ??
         RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(10),
           side: BorderSide(
             color: borderColor,
             width: 1,
@@ -535,19 +534,13 @@ class _KeyNestPopupMenuCard<T> extends StatelessWidget {
     );
 
     final Widget card = RepaintBoundary(
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(16),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-          child: Material(
-            type: MaterialType.card,
-            color: cardColor,
-            elevation: elevation ?? 8.0,
-            shape: cardShape,
-            clipBehavior: clipBehavior,
-            child: menuContent,
-          ),
-        ),
+      child: Material(
+        type: MaterialType.card,
+        color: cardColor,
+        elevation: elevation ?? 8.0,
+        shape: cardShape,
+        clipBehavior: clipBehavior == Clip.none ? Clip.antiAlias : clipBehavior,
+        child: menuContent,
       ),
     );
 

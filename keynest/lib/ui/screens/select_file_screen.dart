@@ -46,6 +46,7 @@ import 'package:keynest/ui/screens/main_app_scaffold.dart';
 import 'package:keynest/ui/widgets/keynest_cloud_connect_modal.dart';
 import 'package:keynest/ui/widgets/keynest_desktop_key_file_dialog.dart';
 import 'package:keynest/ui/widgets/keynest_progress_indicator.dart';
+import 'package:keynest/ui/widgets/keynest_settings_tile.dart';
 import 'package:keynest/ui/widgets/link_button.dart';
 import 'package:keynest/ui/widgets/password_input_field.dart';
 import 'package:keynest/ui/widgets/primary_button.dart';
@@ -115,7 +116,7 @@ class SelectFileScreen extends StatelessWidget {
           ),
         ],
       ),
-      body: Provider<CloudStorageBloc>.value(
+      body: ChangeNotifierProvider<CloudStorageBloc>.value(
         value: cloudBloc,
         child: SizedBox(
           width: double.infinity,
@@ -387,208 +388,71 @@ class _SelectFileWidgetState extends State<SelectFileWidget>
                   : null),
               const SizedBox(height: 16),
               ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxWidth: KeyNestPlatform.isDesktopOrWeb ? 620 : 480,
-                ),
+                constraints: const BoxConstraints(maxWidth: 480),
                 child: Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: KeyNestPlatform.isDesktopOrWeb ? 28 : 20,
-                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Center(
-                        child: Container(
-                          width: 64,
-                          height: 64,
-                          decoration: BoxDecoration(
-                            color:
-                                (theme.brightness == Brightness.dark
-                                        ? KeyNestPalette.primaryDark
-                                        : KeyNestPalette.primary)
-                                    .withValues(
-                                      alpha: theme.brightness == Brightness.dark
-                                          ? 0.20
-                                          : 0.12,
-                                    ),
-                            shape: BoxShape.circle,
-                          ),
-                          child: Icon(
-                            Icons.shield_rounded,
-                            size: 34,
-                            color: theme.brightness == Brightness.dark
-                                ? KeyNestPalette.primaryDark
-                                : KeyNestPalette.primary,
-                          ),
+                        child: Image.asset(
+                          'assets/images/logo_icon.png',
+                          width: 52,
+                          height: 52,
+                          filterQuality: FilterQuality.medium,
                         ),
                       ),
                       const SizedBox(height: 14),
                       Text(
-                        'KeyNest Vaults',
+                        'KeyNest',
                         textAlign: TextAlign.center,
-                        style: theme.textTheme.headlineSmall?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
+                        style: theme.textTheme.headlineSmall,
                       ),
-                      const SizedBox(height: 6),
+                      const SizedBox(height: 4),
                       Text(
-                        'Open a KeePass (.kdbx) file or create a new encrypted database.',
+                        'Open a KeePass (.kdbx) vault or create a new one.',
                         textAlign: TextAlign.center,
                         style: theme.textTheme.bodyMedium?.copyWith(
-                          color: theme.brightness == Brightness.dark
-                              ? KeyNestPalette.textSecondaryDark
-                              : KeyNestPalette.textSecondaryLight,
+                          color: KeyNestTokens.textSecondaryFor(
+                            theme.brightness == Brightness.dark,
+                          ),
                         ),
                       ),
-                      const SizedBox(height: 20),
-
-                      KeyNestSurfaceCard(
-                        onClick: () => _openLocalOrInternalFile(context),
-                        margin: const EdgeInsets.only(bottom: 12),
-                        padding: const EdgeInsets.all(16),
-                        child: Row(
-                          children: [
-                            KeyNestCompactIconTile(
-                              size: 44,
-                              cornerRadius: 12,
-                              containerColor:
-                                  (theme.brightness == Brightness.dark
-                                          ? KeyNestPalette.primaryDark
-                                          : KeyNestPalette.primary)
-                                      .withValues(
-                                        alpha:
-                                            theme.brightness == Brightness.dark
-                                            ? 0.20
-                                            : 0.12,
-                                      ),
-                              contentColor: theme.brightness == Brightness.dark
-                                  ? KeyNestPalette.primaryDark
-                                  : KeyNestPalette.primary,
-                              child: Icon(
-                                Icons.folder_open_rounded,
-                                color: theme.brightness == Brightness.dark
-                                    ? KeyNestPalette.primaryDark
-                                    : KeyNestPalette.primary,
-                                size: 24,
-                              ),
-                            ),
-                            const SizedBox(width: 14),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    loc.openLocalFile,
-                                    style: theme.textTheme.titleMedium
-                                        ?.copyWith(
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    KeyNestPlatform.isDesktopOrWeb
-                                        ? 'Open a .kdbx file from local disk, documents, or cloud storage'
-                                        : 'Open a .kdbx file from phone storage or documents',
-                                    style: theme.textTheme.bodySmall?.copyWith(
-                                      color: theme.brightness == Brightness.dark
-                                          ? KeyNestPalette.textSecondaryDark
-                                          : KeyNestPalette.textSecondaryLight,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            Icon(
-                              Icons.arrow_forward_ios_rounded,
-                              size: 16,
-                              color: theme.brightness == Brightness.dark
-                                  ? KeyNestTokens.darkOutline
-                                  : KeyNestTokens.lightOutline,
-                            ),
-                          ],
-                        ),
-                      ),
-
-                      KeyNestSurfaceCard(
-                        onClick: () =>
-                            Navigator.of(context).push(CreateFile.route()),
-                        margin: const EdgeInsets.only(bottom: 12),
-                        padding: const EdgeInsets.all(16),
-                        child: Row(
-                          children: [
-                            KeyNestCompactIconTile(
-                              size: 44,
-                              cornerRadius: 12,
-                              containerColor: KeyNestPalette.successColorFor(
-                                theme.brightness == Brightness.dark,
-                              ).withValues(alpha: 0.12),
-                              contentColor: KeyNestPalette.successColorFor(
-                                theme.brightness == Brightness.dark,
-                              ),
-                              child: Icon(
-                                Icons.add_circle_outline_rounded,
-                                color: KeyNestPalette.successColorFor(
+                      const SizedBox(height: 24),
+                      KeyNestFieldGroup(
+                        margin: EdgeInsets.zero,
+                        children: [
+                          KeyNestSettingsTile(
+                            icon: Icons.folder_open_rounded,
+                            title: loc.openLocalFile,
+                            subtitle: KeyNestPlatform.isDesktopOrWeb
+                                ? 'A .kdbx file on this computer'
+                                : 'A .kdbx file from phone storage or documents',
+                            onTap: () => _openLocalOrInternalFile(context),
+                          ),
+                          KeyNestSettingsTile(
+                            icon: Icons.add_rounded,
+                            title: loc.createNewFile,
+                            subtitle: KeyNestPlatform.isDesktopOrWeb
+                                ? 'A new encrypted database on your computer'
+                                : 'A new encrypted database on your device',
+                            onTap: () =>
+                                Navigator.of(context).push(CreateFile.route()),
+                          ),
+                          for (final cs
+                              in cloudStorageBloc.availableCloudStorage)
+                            KeyNestSettingsTile(
+                              icon: cs.displayIcon.iconData.widget(
+                                size: 18,
+                                color: KeyNestTokens.textSecondaryFor(
                                   theme.brightness == Brightness.dark,
                                 ),
-                                size: 24,
                               ),
+                              title: cs.displayName,
+                              onTap: () => _loadFromCloudStorage(context, cs),
                             ),
-                            const SizedBox(width: 14),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    loc.createNewFile,
-                                    style: theme.textTheme.titleMedium
-                                        ?.copyWith(
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    KeyNestPlatform.isDesktopOrWeb
-                                        ? 'Create a new encrypted database on your computer'
-                                        : 'Create a new encrypted database on your device',
-                                    style: theme.textTheme.bodySmall?.copyWith(
-                                      color: theme.brightness == Brightness.dark
-                                          ? KeyNestPalette.textSecondaryDark
-                                          : KeyNestPalette.textSecondaryLight,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            Icon(
-                              Icons.arrow_forward_ios_rounded,
-                              size: 16,
-                              color: theme.brightness == Brightness.dark
-                                  ? KeyNestTokens.darkOutline
-                                  : KeyNestTokens.lightOutline,
-                            ),
-                          ],
-                        ),
+                        ],
                       ),
-
-                      if (cloudStorageBloc
-                          .availableCloudStorage
-                          .isNotEmpty) ...[
-                        const SizedBox(height: 16),
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
-                          children: cloudStorageBloc.availableCloudStorage.map((
-                            cs,
-                          ) {
-                            return ActionChip(
-                              avatar: cs.displayIcon.iconData.widget(size: 16),
-                              label: Text(cs.displayName),
-                              onPressed: () =>
-                                  _loadFromCloudStorage(context, cs),
-                            );
-                          }).toList(),
-                        ),
-                      ],
                     ],
                   ),
                 ),
@@ -601,18 +465,7 @@ class _SelectFileWidgetState extends State<SelectFileWidget>
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Text(
-                        'RECENT VAULTS',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 0.8,
-                          color: theme.brightness == Brightness.dark
-                              ? KeyNestPalette.textSecondaryDark
-                              : KeyNestPalette.textSecondaryLight,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
+                      const KeyNestSectionLabel('Recent vaults'),
                       if (appData.previousFiles.isNotEmpty)
                         Builder(
                           builder: (context) {
@@ -646,7 +499,8 @@ class _SelectFileWidgetState extends State<SelectFileWidget>
                                 ),
                               );
                             }
-                            return Column(
+                            return KeyNestFieldGroup(
+                              margin: EdgeInsets.zero,
                               children: validFiles.map((f) {
                                 final source = f.toFileSource(cloudStorageBloc);
                                 return OpenedFileTile(
@@ -1086,64 +940,51 @@ class OpenedFileTile extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    return KeyNestCompactCard(
-      onClick: onPressed,
+    return InkWell(
+      onTap: onPressed,
       onLongPress: onLongPressed,
-      margin: const EdgeInsets.symmetric(vertical: 4),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      child: Row(
-        children: <Widget>[
-          KeyNestCompactIconTile(
-            containerColor: color?.withValues(alpha: isDark ? 0.25 : 0.15),
-            contentColor: color,
-            child: openedFile.displayIcon.iconData.widget(
-              color:
-                  color ??
-                  (isDark
-                      ? KeyNestTokens.darkPrimary
-                      : KeyNestTokens.lightPrimary),
+      onSecondaryTap: onLongPressed,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 9, 8, 9),
+        child: Row(
+          children: <Widget>[
+            openedFile.displayIcon.iconData.widget(
+              size: 18,
+              color: color ?? KeyNestTokens.textSecondaryFor(isDark),
             ),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  openedFile.displayName,
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.bold,
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    openedFile.displayName,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w500,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  _displayPath,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: isDark
-                        ? KeyNestTokens.darkOnSurfaceVariant
-                        : KeyNestTokens.lightOnSurfaceVariant,
+                  const SizedBox(height: 1),
+                  Text(
+                    _displayPath,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: KeyNestTokens.textSecondaryFor(isDark),
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                    maxLines: 1,
                   ),
-                  overflow: TextOverflow.ellipsis,
-                  maxLines: 1,
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-          IconButton(
-            onPressed: onLongPressed,
-            icon: Icon(
-              Icons.more_vert_rounded,
-              size: 20,
-              color: isDark
-                  ? KeyNestTokens.darkOutline
-                  : KeyNestTokens.lightOutline,
+            KeyNestRowAction(
+              icon: Icons.more_vert_rounded,
+              tooltip: 'Vault options',
+              onPressed: onLongPressed,
             ),
-            tooltip: 'Vault options',
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -1487,9 +1328,7 @@ class _CredentialsScreenState extends State<CredentialsScreen> {
       ),
       body: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            maxWidth: KeyNestTokens.contentMaxWidth,
-          ),
+          constraints: const BoxConstraints(maxWidth: 420),
           child: SingleChildScrollView(
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
             child: Form(
@@ -1498,54 +1337,31 @@ class _CredentialsScreenState extends State<CredentialsScreen> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
-                  KeyNestSurfaceCard(
-                    padding: const EdgeInsets.all(18),
-                    child: Row(
-                      children: [
-                        KeyNestCompactIconTile(
-                          size: 48,
-                          cornerRadius: KeyNestTokens.radiusCompact,
-                          child: const Icon(Icons.shield_rounded, size: 26),
-                        ),
-                        const SizedBox(width: 14),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                loc.credentialLabel,
-                                style: theme.textTheme.labelSmall?.copyWith(
-                                  color: isDark
-                                      ? KeyNestTokens.darkOnSurfaceVariant
-                                      : KeyNestTokens.lightOnSurfaceVariant,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                widget.kdbxFilePath.displayName,
-                                style: theme.textTheme.titleMedium?.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                widget.kdbxFilePath.displayPath,
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  color: isDark
-                                      ? KeyNestTokens.darkOnSurfaceVariant
-                                      : KeyNestTokens.lightOnSurfaceVariant,
-                                ),
-                                overflow: TextOverflow.ellipsis,
-                                maxLines: 1,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
+                  Center(
+                    child: Image.asset(
+                      'assets/images/logo_icon.png',
+                      width: 44,
+                      height: 44,
+                      filterQuality: FilterQuality.medium,
                     ),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    widget.kdbxFilePath.displayName,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.headlineSmall,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    widget.kdbxFilePath.displayPath,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: KeyNestTokens.textSecondaryFor(isDark),
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                    maxLines: 1,
                   ),
                   const SizedBox(height: 24),
                   PasswordInputField(

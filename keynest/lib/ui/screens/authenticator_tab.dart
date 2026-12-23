@@ -15,7 +15,6 @@ import 'package:keynest/ui/screens/barcodescan_screen.dart';
 import 'package:keynest/ui/screens/card_details.dart';
 import 'package:keynest/ui/screens/entry_details.dart';
 import 'package:keynest/ui/screens/note_details.dart';
-import 'package:keynest/ui/widgets/keynest_card.dart';
 import 'package:keynest/ui/widgets/keynest_empty_state.dart';
 import 'package:keynest/ui/widgets/keynest_entry_count_header.dart';
 import 'package:keynest/ui/widgets/keynest_search_highlight.dart';
@@ -209,7 +208,6 @@ class AuthenticatorTab extends StatefulWidget {
                 content: Text(
                   'Scanned code could not be fully parsed. You can edit the fields manually.',
                 ),
-                backgroundColor: Colors.orangeAccent,
               ),
             );
           }
@@ -342,9 +340,13 @@ class _AuthenticatorTabState extends State<AuthenticatorTab>
     }
   }
 
+  int _seenRevision = KeyNestVaultScope.instance.contentRevision;
+
   void _onVaultScopeChanged() {
     _checkTimerState();
-    if (mounted) {
+    final revision = KeyNestVaultScope.instance.contentRevision;
+    if (mounted && revision != _seenRevision) {
+      _seenRevision = revision;
       setState(() {});
     }
   }
@@ -523,27 +525,15 @@ class _AuthenticatorTabState extends State<AuthenticatorTab>
                     onAction: _onAddTotp,
                   )
                 : displayedEntries.isEmpty
-                ? Center(
-                    child: Text(
+                ? KeyNestListMessage(
                       effectiveQuery.isNotEmpty
                           ? 'No 2FA accounts found for "$effectiveQuery"'
                           : (scope.favoritesOnly
                                 ? 'No favorite 2FA accounts found'
                                 : 'No 2FA accounts found'),
-                      style: TextStyle(
-                        color: Theme.of(
-                          context,
-                        ).textTheme.bodyMedium?.color?.withValues(alpha: 0.6),
-                      ),
-                    ),
                   )
-                : Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(
-                        maxWidth: KeyNestTokens.contentMaxWidth,
-                      ),
-                      child: ListView.builder(
-                        padding: const EdgeInsets.fromLTRB(20, 4, 20, 96),
+                : ListView.builder(
+                    padding: const EdgeInsets.fromLTRB(0, 0, 0, 96),
                         itemCount: displayedEntries.length + 1,
                         itemBuilder: (context, index) {
                           if (index == 0) {
@@ -551,7 +541,7 @@ class _AuthenticatorTabState extends State<AuthenticatorTab>
                               count: displayedEntries.length,
                               singularLabel: 'account',
                               pluralLabel: 'accounts',
-                              padding: const EdgeInsets.fromLTRB(0, 4, 0, 10),
+                              padding: const EdgeInsets.fromLTRB(20, 4, 20, 6),
                             );
                           }
                           final entry = displayedEntries[index - 1];
@@ -570,8 +560,6 @@ class _AuthenticatorTabState extends State<AuthenticatorTab>
                           );
                         },
                       ),
-                    ),
-                  ),
           ),
         ],
       ),
@@ -736,129 +724,99 @@ class _KeyNestTotpCardItemState extends State<KeyNestTotpCardItem> {
         final remaining = _cachedPeriod - (nowSec % _cachedPeriod);
         final percent = (remaining / _cachedPeriod).clamp(0.0, 1.0);
 
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 12),
-          child: KeyNestCard(
-            isSelected: widget.isSelected,
-            onTap: () {
-              if (KeyNestPlatform.isDesktopOrWeb && widget.onSelect != null) {
-                widget.onSelect!();
-              }
-              final cleanCode = _cachedCode.replaceAll(' ', '');
-              if (cleanCode.isNotEmpty &&
-                  cleanCode != '------' &&
-                  cleanCode != '--- ---') {
-                HapticFeedback.lightImpact();
-                SecurityService.copySensitive(
-                  context,
-                  cleanCode,
-                  label: 'OTP code',
-                );
-              }
-            },
-            child: Row(
-              children: [
-                // Circular Countdown indicator
-                CircularPercentIndicator(
-                  radius: 24.0,
-                  lineWidth: 3.5,
-                  percent: percent,
-                  center: Text(
-                    '$remaining',
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.bold,
-                      color: remaining <= 5
-                          ? KeyNestPalette.error
-                          : (widget.isDark
-                                ? KeyNestPalette.textSecondaryDark
-                                : KeyNestPalette.textSecondaryLight),
-                    ),
-                  ),
-                  progressColor: remaining <= 5
-                      ? KeyNestPalette.error
-                      : (widget.isDark
-                            ? KeyNestPalette.primaryDark
-                            : KeyNestPalette.primary),
-                  backgroundColor: widget.isDark
-                      ? KeyNestPalette.entryBorderDark
-                      : KeyNestPalette.entryBorderLight,
-                  circularStrokeCap: CircularStrokeCap.round,
-                ),
-                const SizedBox(width: 16),
-                // Title & Subtitle & Code
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
+        final isDesktop = KeyNestPlatform.isDesktopOrWeb;
+        final isEnding = remaining <= 5;
+        final accent = isEnding
+            ? KeyNestTokens.errorColorFor(widget.isDark)
+            : KeyNestTokens.primaryColorFor(widget.isDark);
+        final code = Text(
+          _cachedCode,
+          style: TextStyle(
+            fontFamily: KeyNestTheme.monoFontFamily,
+            fontSize: isDesktop ? 17 : 24,
+            fontWeight: FontWeight.w600,
+            letterSpacing: isDesktop ? 0.5 : 1,
+            height: 1.2,
+            color: isEnding
+                ? accent
+                : KeyNestTokens.textPrimaryFor(widget.isDark),
+          ),
+        );
+
+        return KeyNestListRow(
+          isSelected: widget.isSelected,
+          minHeight: isDesktop ? 54 : 84,
+          onTap: () {
+            if (isDesktop && widget.onSelect != null) {
+              widget.onSelect!();
+            }
+            final cleanCode = _cachedCode.replaceAll(' ', '');
+            if (cleanCode.isNotEmpty && cleanCode != '------') {
+              HapticFeedback.lightImpact();
+              SecurityService.copySensitive(
+                context,
+                cleanCode,
+                label: 'OTP code',
+              );
+            }
+          },
+          leading: CircularPercentIndicator(
+            radius: isDesktop ? 15 : 19,
+            lineWidth: isDesktop ? 2 : 2.5,
+            percent: percent,
+            center: Text(
+              '$remaining',
+              textScaler: TextScaler.noScaling,
+              style: TextStyle(
+                fontSize: isDesktop ? 10.5 : 12,
+                fontWeight: FontWeight.w600,
+                fontFeatures: const [FontFeature.tabularFigures()],
+                color: isEnding
+                    ? accent
+                    : KeyNestTokens.textSecondaryFor(widget.isDark),
+              ),
+            ),
+            progressColor: accent,
+            backgroundColor: KeyNestTokens.hairline(widget.isDark),
+            circularStrokeCap: CircularStrokeCap.round,
+          ),
+          title: KeyNestSearchHighlight.text(
+            text: title,
+            query: widget.searchQuery,
+            isDark: widget.isDark,
+          ),
+          subtitle: isDesktop && username.isEmpty
+              ? null
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (username.isNotEmpty)
                       KeyNestSearchHighlight.text(
-                        text: title,
+                        text: username,
                         query: widget.searchQuery,
                         isDark: widget.isDark,
-                        style: widget.theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: widget.isDark
-                              ? KeyNestPalette.textPrimaryDark
-                              : KeyNestPalette.textPrimaryLight,
-                        ),
                       ),
-                      if (username.isNotEmpty) ...[
-                        const SizedBox(height: 2),
-                        KeyNestSearchHighlight.text(
-                          text: username,
-                          query: widget.searchQuery,
-                          isDark: widget.isDark,
-                          style: widget.theme.textTheme.bodySmall?.copyWith(
-                            color: widget.isDark
-                                ? KeyNestPalette.textSecondaryDark
-                                : KeyNestPalette.textSecondaryLight,
-                          ),
-                        ),
-                      ],
-                      const SizedBox(height: 8),
-                      Text(
-                        _cachedCode,
-                        style: TextStyle(
-                          fontSize: 24,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 2.0,
-                          fontFamily: 'JetBrainsMono',
-                          color: widget.isDark
-                              ? KeyNestPalette.primaryDark
-                              : KeyNestPalette.primary,
-                        ),
-                      ),
-                    ],
-                  ),
+                    if (!isDesktop) ...[const SizedBox(height: 4), code],
+                  ],
                 ),
-                if (!KeyNestPlatform.isDesktopOrWeb)
-                  // Edit button (Android/Mobile)
-                  KeyNestPressScale(
-                    onTap: () => _openEntryEditor(context),
-                    child: IconButton(
-                      tooltip: 'Edit entry',
-                      icon: const Icon(Icons.edit_outlined, size: 20),
-                      color: widget.isDark
-                          ? KeyNestPalette.textSecondaryDark
-                          : KeyNestPalette.textSecondaryLight,
-                      onPressed: () => _openEntryEditor(context),
-                    ),
-                  )
-                else
-                  // View details action button (Desktop/Web)
-                  KeyNestPressScale(
-                    onTap: () => _openEntryDetails(context),
-                    child: IconButton(
-                      tooltip: 'View details',
-                      icon: const Icon(Icons.visibility_outlined, size: 20),
-                      color: widget.isDark
-                          ? KeyNestPalette.textSecondaryDark
-                          : KeyNestPalette.textSecondaryLight,
-                      onPressed: () => _openEntryDetails(context),
-                    ),
-                  ),
-              ],
-            ),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (isDesktop) ...[code, const SizedBox(width: 4)],
+              if (isDesktop)
+                KeyNestRowAction(
+                  icon: Icons.visibility_outlined,
+                  tooltip: 'View details',
+                  onPressed: () => _openEntryDetails(context),
+                )
+              else
+                KeyNestRowAction(
+                  icon: Icons.edit_outlined,
+                  tooltip: 'Edit entry',
+                  onPressed: () => _openEntryEditor(context),
+                ),
+            ],
           ),
         );
       },

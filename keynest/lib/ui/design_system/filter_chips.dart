@@ -25,18 +25,11 @@ class KeyNestFilterChip extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
 
     final containerColor = selected
-        ? (isDark
-              ? const Color(0xFF434657)
-              : KeyNestTokens.lightPrimaryContainer)
-        : (isDark ? const Color(0xFF222938) : const Color(0xFFEDEBF2));
-
+        ? KeyNestTokens.selection(isDark)
+        : (isDark ? KeyNestTokens.darkSurface : KeyNestTokens.lightSurface);
     final contentColor = selected
-        ? (isDark
-              ? KeyNestTokens.primaryAccent
-              : KeyNestTokens.lightOnPrimaryContainer)
-        : (isDark
-              ? KeyNestTokens.darkOnSurfaceVariant
-              : KeyNestTokens.lightOnSurfaceVariant);
+        ? theme.colorScheme.primary
+        : KeyNestTokens.textPrimaryFor(isDark);
 
     return KeyNestPressScale(
       onTap: onClick,
@@ -52,7 +45,12 @@ class KeyNestFilterChip extends StatelessWidget {
             ),
             decoration: BoxDecoration(
               color: containerColor,
-              borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(
+                color: selected
+                    ? Colors.transparent
+                    : KeyNestTokens.hairline(isDark),
+              ),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -71,7 +69,7 @@ class KeyNestFilterChip extends StatelessWidget {
                   label,
                   style: theme.textTheme.labelMedium?.copyWith(
                     color: contentColor,
-                    fontWeight: selected ? FontWeight.bold : FontWeight.w500,
+                    fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
                   ),
                 ),
               ],
@@ -143,7 +141,9 @@ class KeyNestStatusBadge extends StatelessWidget {
       padding: resolvedPadding,
       decoration: ShapeDecoration(
         color: bg,
-        shape: const StadiumBorder(),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(6),
+        ),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

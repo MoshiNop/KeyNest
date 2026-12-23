@@ -25,6 +25,7 @@ import 'package:keynest/ui/widgets/keynest_cloud_connect_modal.dart';
 import 'package:keynest/ui/widgets/keynest_key_file_creation_section.dart';
 import 'package:keynest/ui/widgets/password_input_field.dart';
 import 'package:keynest/ui/widgets/password_strength_display.dart';
+import 'package:keynest/ui/widgets/primary_button.dart';
 import 'package:keynest/utils/constants.dart';
 import 'package:keynest/utils/dialog_utils.dart';
 import 'package:keynest/utils/key_file_handler.dart';
@@ -290,7 +291,7 @@ class _CreateFileState extends State<CreateFile> with FutureTaskStateMixin {
       body: Center(
         child: ConstrainedBox(
           constraints: BoxConstraints(
-            maxWidth: KeyNestPlatform.isDesktopOrWeb ? 640 : double.infinity,
+            maxWidth: KeyNestPlatform.isDesktopOrWeb ? 560 : double.infinity,
           ),
           child: SingleChildScrollView(
             padding: EdgeInsets.symmetric(
@@ -308,50 +309,6 @@ class _CreateFileState extends State<CreateFile> with FutureTaskStateMixin {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
-                  // Hero Banner Card
-                  KeyNestSurfaceCard(
-                    padding: const EdgeInsets.all(18),
-                    child: Row(
-                      children: [
-                        KeyNestCompactIconTile(
-                          icon: Icons.shield_rounded,
-                          tint: isDark
-                              ? KeyNestPalette.primaryDark
-                              : KeyNestTokens.primary,
-                          size: 46,
-                        ),
-                        const SizedBox(width: 14),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'New Encrypted Vault',
-                                style: theme.textTheme.titleMedium?.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                  color: isDark
-                                      ? KeyNestTokens.textPrimaryDark
-                                      : KeyNestTokens.textPrimaryLight,
-                                ),
-                              ),
-                              const SizedBox(height: 3),
-                              Text(
-                                'Standard KDBX 4.0 database with Argon2/AES key derivation.',
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  color: isDark
-                                      ? KeyNestTokens.textSecondaryDark
-                                      : KeyNestTokens.textSecondaryLight,
-                                  fontSize: 12,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 18),
-
                   TextFormField(
                     controller: _databaseName,
                     decoration: InputDecoration(
@@ -475,35 +432,13 @@ class _CreateFileState extends State<CreateFile> with FutureTaskStateMixin {
                   ],
                   const SizedBox(height: 20),
 
-                  // Storage Location Selection Card
-                  KeyNestSurfaceCard(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Icon(
-                              Icons.folder_special_rounded,
-                              size: 20,
-                              color: isDark
-                                  ? KeyNestPalette.primaryDark
-                                  : KeyNestTokens.primary,
-                            ),
-                            const SizedBox(width: 8),
-                            Text(
-                              'Storage Destination',
-                              style: theme.textTheme.titleSmall?.copyWith(
-                                fontWeight: FontWeight.bold,
-                                color: isDark
-                                    ? KeyNestTokens.textPrimaryDark
-                                    : KeyNestTokens.textPrimaryLight,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 12),
-
+                  KeyNestFieldGroup(
+                    title: 'Where to save it',
+                    margin: EdgeInsets.zero,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 6),
+                        child:
                         RadioGroup<_StorageLocationType>(
                           groupValue: _storageType,
                           onChanged: (val) {
@@ -527,15 +462,15 @@ class _CreateFileState extends State<CreateFile> with FutureTaskStateMixin {
                                 value: _StorageLocationType.customPath,
                                 title: Text(
                                   KeyNestPlatform.isDesktopOrWeb
-                                      ? 'Local Disk / Custom Folder (Default)'
-                                      : 'Phone Folder / Custom Path (Default)',
+                                      ? 'This computer'
+                                      : 'Phone folder',
                                 ),
                                 subtitle: Text(
                                   _customPathLabel != null
                                       ? 'Selected: $_customPathLabel'
                                       : (KeyNestPlatform.isDesktopOrWeb
-                                            ? 'Save directly to Documents, Desktop, or a custom folder.'
-                                            : 'Save directly to your phone storage, Documents, or SD card.'),
+                                            ? 'Documents, Desktop or any folder you choose'
+                                            : 'Phone storage, Documents or SD card'),
                                   style: TextStyle(
                                     fontSize: 12,
                                     color: _customPathLabel != null
@@ -548,7 +483,7 @@ class _CreateFileState extends State<CreateFile> with FutureTaskStateMixin {
                                         : FontWeight.normal,
                                   ),
                                 ),
-                                contentPadding: EdgeInsets.zero,
+                                contentPadding: const EdgeInsets.symmetric(horizontal: 8),
                                 activeColor: isDark
                                     ? KeyNestPalette.primaryDark
                                     : KeyNestPalette.primary,
@@ -557,7 +492,8 @@ class _CreateFileState extends State<CreateFile> with FutureTaskStateMixin {
                                   _StorageLocationType.customPath) ...[
                                 Padding(
                                   padding: const EdgeInsets.only(
-                                    left: 36,
+                                    left: 48,
+                                    right: 16,
                                     top: 4,
                                     bottom: 8,
                                   ),
@@ -649,12 +585,12 @@ class _CreateFileState extends State<CreateFile> with FutureTaskStateMixin {
                               // Option 2: App Internal Storage
                               RadioListTile<_StorageLocationType>(
                                 value: _StorageLocationType.appStorage,
-                                title: const Text('App Storage'),
+                                title: const Text('App storage'),
                                 subtitle: const Text(
-                                  'Internal sandboxed storage (hidden from external file managers).',
+                                  'Kept inside KeyNest, hidden from file managers',
                                   style: TextStyle(fontSize: 12),
                                 ),
-                                contentPadding: EdgeInsets.zero,
+                                contentPadding: const EdgeInsets.symmetric(horizontal: 8),
                                 activeColor: isDark
                                     ? KeyNestPalette.primaryDark
                                     : KeyNestPalette.primary,
@@ -666,13 +602,11 @@ class _CreateFileState extends State<CreateFile> with FutureTaskStateMixin {
                                   .isNotEmpty) ...[
                                 RadioListTile<_StorageLocationType>(
                                   value: _StorageLocationType.cloudStorage,
-                                  title: const Text(
-                                    'Cloud Storage (Nextcloud, Dropbox, WebDAV)',
-                                  ),
+                                  title: const Text('Cloud storage'),
                                   subtitle: Text(
                                     _cloudTarget != null
                                         ? 'Target: ${_cloudTarget!.provider.displayName}${_cloudTarget!.parent != null ? ' > ${_cloudTarget!.parent!.pathOrBaseName}' : ''}'
-                                        : 'Save directly to Dropbox, WebDAV, Nextcloud, or Google Drive.',
+                                        : 'Dropbox, Google Drive, Nextcloud or WebDAV',
                                     style: TextStyle(
                                       fontSize: 12,
                                       color: _cloudTarget != null
@@ -685,7 +619,7 @@ class _CreateFileState extends State<CreateFile> with FutureTaskStateMixin {
                                           : FontWeight.normal,
                                     ),
                                   ),
-                                  contentPadding: EdgeInsets.zero,
+                                  contentPadding: const EdgeInsets.symmetric(horizontal: 8),
                                   activeColor: isDark
                                       ? KeyNestPalette.primaryDark
                                       : KeyNestPalette.primary,
@@ -694,7 +628,8 @@ class _CreateFileState extends State<CreateFile> with FutureTaskStateMixin {
                                     _StorageLocationType.cloudStorage) ...[
                                   Padding(
                                     padding: const EdgeInsets.only(
-                                      left: 36,
+                                      left: 48,
+                                      right: 16,
                                       top: 4,
                                       bottom: 8,
                                     ),
@@ -729,8 +664,8 @@ class _CreateFileState extends State<CreateFile> with FutureTaskStateMixin {
                             ],
                           ),
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
 
                   const SizedBox(height: 24),
@@ -742,56 +677,9 @@ class _CreateFileState extends State<CreateFile> with FutureTaskStateMixin {
                                 ? KeyNestPalette.primaryDark
                                 : KeyNestTokens.primary,
                           )
-                        : KeyNestPressScale(
-                            onTap: _submitCallback(),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 24,
-                                vertical: 14,
-                              ),
-                              decoration: BoxDecoration(
-                                color: isDark
-                                    ? KeyNestPalette.primaryDark
-                                    : KeyNestTokens.primary,
-                                borderRadius: BorderRadius.circular(
-                                  KeyNestTokens.radiusCard,
-                                ),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color:
-                                        (isDark
-                                                ? KeyNestPalette.primaryDark
-                                                : KeyNestTokens.primary)
-                                            .withValues(alpha: 0.3),
-                                    blurRadius: 10,
-                                    offset: const Offset(0, 4),
-                                  ),
-                                ],
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    Icons.check_circle_outline_rounded,
-                                    color: isDark
-                                        ? const Color(0xFF00315D)
-                                        : Colors.white,
-                                    size: 20,
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Text(
-                                    loc.createDatabaseAction,
-                                    style: TextStyle(
-                                      color: isDark
-                                          ? const Color(0xFF00315D)
-                                          : Colors.white,
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 15,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
+                        : PrimaryButton(
+                            onPressed: _submitCallback(),
+                            child: Text(loc.createDatabaseAction),
                           ),
                   ),
                   const SizedBox(height: 32),

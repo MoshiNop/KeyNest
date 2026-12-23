@@ -6,7 +6,8 @@ import 'package:keynest/l10n-generated/app_localizations.dart';
 import 'package:keynest/services/keynest_github_service.dart';
 import 'package:keynest/services/keynest_support_service.dart';
 import 'package:keynest/theme.dart';
-import 'package:keynest/ui/design_system/design_tokens.dart';
+import 'package:keynest/ui/design_system/design_system.dart';
+import 'package:keynest/ui/widgets/keynest_settings_tile.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -28,7 +29,7 @@ class _AboutScreenState extends State<AboutScreen> {
   PackageInfo? _packageInfo;
   bool _isRefreshing = false;
 
-  static const Color _accentColor = Color(0xFFA8C7FA);
+
 
   @override
   void initState() {
@@ -97,19 +98,11 @@ class _AboutScreenState extends State<AboutScreen> {
     final bgColor = isDark
         ? KeyNestTokens.darkBackground
         : KeyNestTokens.lightBackground;
-    final cardBg = (isDark ? const Color(0xFF161B26) : Colors.white).withValues(
-      alpha: isDark ? 0.90 : 0.96,
-    );
-    final borderColor = isDark
-        ? Colors.white.withValues(alpha: 0.08)
-        : Colors.black.withValues(alpha: 0.06);
-
     return Scaffold(
       backgroundColor: bgColor,
       appBar: AppBar(
         title: const Text(
           'About KeyNest',
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
         ),
         centerTitle: false,
         backgroundColor: Colors.transparent,
@@ -139,12 +132,12 @@ class _AboutScreenState extends State<AboutScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           child: Center(
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 720),
+              constraints: const BoxConstraints(maxWidth: 600),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   // App Identity Card
-                  _buildAppIdentityCard(isDark, cardBg, borderColor),
+                  _buildAppIdentityCard(isDark),
                   const SizedBox(height: 16),
 
                   // Dynamic GitHub Content
@@ -181,21 +174,21 @@ class _AboutScreenState extends State<AboutScreen> {
                           ],
 
                           // Project Information
-                          _buildProjectInfoCard(data.repo, isDark, cardBg, borderColor),
+                          _buildProjectInfoCard(data.repo, isDark),
                           const SizedBox(height: 16),
 
                           // Latest Release
                           if (data.latestRelease != null) ...[
-                            _buildReleaseCard(data.latestRelease!, isDark, cardBg, borderColor),
+                            _buildReleaseCard(data.latestRelease!, isDark),
                             const SizedBox(height: 16),
                           ],
 
                           // Open-Source Licenses & Legal
-                          _buildLicensesCard(data.repo, isDark, cardBg, borderColor),
+                          _buildLicensesCard(data.repo, isDark),
                           const SizedBox(height: 16),
 
                           // Contact & Support
-                          _buildSupportCard(isDark, cardBg, borderColor),
+                          _buildSupportCard(isDark),
                           const SizedBox(height: 28),
 
                           // Footer
@@ -226,131 +219,40 @@ class _AboutScreenState extends State<AboutScreen> {
     );
   }
 
-  Widget _buildAppIdentityCard(bool isDark, Color cardBg, Color borderColor) {
+  Widget _buildAppIdentityCard(bool isDark) {
     final versionStr = _packageInfo != null
         ? 'v${_packageInfo!.version} (Build ${_packageInfo!.buildNumber})'
         : 'v1.0.1 (Build 2)';
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 22),
-      decoration: BoxDecoration(
-        color: cardBg,
-        borderRadius: BorderRadius.circular(KeyNestShapes.radiusSection),
-        border: Border.all(color: borderColor),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.04),
-            blurRadius: 16,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
+    final theme = Theme.of(context);
+    final secondary = theme.textTheme.bodyMedium?.copyWith(
+      color: KeyNestTokens.textSecondaryFor(isDark),
+    );
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 16),
       child: Column(
         children: [
-          Container(
-            width: 72,
-            height: 72,
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: (isDark ? const Color(0xFF1E2638) : const Color(0xFFEBF2FD)),
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: _accentColor.withValues(alpha: 0.35),
-                width: 1.5,
-              ),
-            ),
-            child: Image.asset(
-              'assets/images/logo_icon.png',
-              fit: BoxFit.contain,
-              errorBuilder: (_, _, _) => const Icon(
-                Icons.shield_rounded,
-                size: 38,
-                color: _accentColor,
-              ),
-            ),
+          Image.asset(
+            'assets/images/logo_icon.png',
+            width: 56,
+            height: 56,
+            filterQuality: FilterQuality.medium,
           ),
-          const SizedBox(height: 14),
-          const Text(
-            'KeyNest',
-            style: TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
-              letterSpacing: 0.2,
-            ),
+          const SizedBox(height: 12),
+          Text('KeyNest', style: theme.textTheme.headlineSmall),
+          const SizedBox(height: 2),
+          Text(versionStr, style: secondary),
+          const SizedBox(height: 10),
+          Text(
+            'Free, open-source, cross-platform password manager built on the KeePass KDBX format.',
+            textAlign: TextAlign.center,
+            style: secondary,
           ),
           const SizedBox(height: 4),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-            decoration: BoxDecoration(
-              color: _accentColor.withValues(alpha: isDark ? 0.16 : 0.2),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Text(
-              versionStr,
-              style: TextStyle(
-                fontSize: 12.5,
-                fontWeight: FontWeight.w600,
-                color: isDark ? _accentColor : const Color(0xFF185ABC),
-              ),
-            ),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            'Free, open-source, cross-platform password manager powered by the KeePass KDBX format.',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 13.5,
-              height: 1.4,
-              color: isDark
-                  ? KeyNestPalette.textSecondaryDark
-                  : KeyNestPalette.textSecondaryLight,
-            ),
-          ),
-          const SizedBox(height: 12),
-          InkWell(
-            borderRadius: BorderRadius.circular(20),
-            onTap: () => _safeLaunchUrl('https://github.com/MoshiNop'),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              decoration: BoxDecoration(
-                color: (isDark
-                    ? Colors.white.withValues(alpha: 0.06)
-                    : Colors.black.withValues(alpha: 0.04)),
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(
-                  color: isDark ? Colors.white12 : Colors.black12,
-                  width: 0.8,
-                ),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  FaIcon(
-                    FontAwesomeIcons.github,
-                    size: 13,
-                    color: isDark ? _accentColor : const Color(0xFF185ABC),
-                  ),
-                  const SizedBox(width: 7),
-                  Text(
-                    'Moshiur Rahman',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: isDark ? _accentColor : const Color(0xFF185ABC),
-                      letterSpacing: 0.1,
-                    ),
-                  ),
-                  const SizedBox(width: 5),
-                  Icon(
-                    Icons.arrow_outward_rounded,
-                    size: 12,
-                    color: isDark
-                        ? _accentColor.withValues(alpha: 0.75)
-                        : const Color(0xFF185ABC).withValues(alpha: 0.75),
-                  ),
-                ],
-              ),
-            ),
+          TextButton.icon(
+            onPressed: () => _safeLaunchUrl('https://github.com/MoshiNop'),
+            icon: const FaIcon(FontAwesomeIcons.github, size: 14),
+            label: const Text('Moshiur Rahman'),
           ),
         ],
       ),
@@ -408,15 +310,9 @@ class _AboutScreenState extends State<AboutScreen> {
   Widget _buildProjectInfoCard(
     GitHubRepoInfo repo,
     bool isDark,
-    Color cardBg,
-    Color borderColor,
   ) {
     return _buildSectionCard(
       title: 'Project Information',
-      icon: Icons.folder_open_rounded,
-      isDark: isDark,
-      cardBg: cardBg,
-      borderColor: borderColor,
       children: [
         _buildListRow(
           icon: FontAwesomeIcons.github,
@@ -424,21 +320,18 @@ class _AboutScreenState extends State<AboutScreen> {
           subtitle: repo.fullName,
           onTap: () => _safeLaunchUrl(repo.htmlUrl),
         ),
-        _buildDivider(isDark),
         _buildListRow(
           icon: Icons.menu_book_rounded,
           title: 'User Guide & Documentation',
           subtitle: 'Read the official handbook',
           onTap: () => _safeLaunchUrl(KeyNestSupportService.officialUserGuideUrl),
         ),
-        _buildDivider(isDark),
         _buildListRow(
           icon: Icons.bug_report_outlined,
           title: 'Issue Tracker',
           subtitle: 'Report bugs and feature requests',
           onTap: () => _safeLaunchUrl('${repo.htmlUrl}/issues'),
         ),
-        _buildDivider(isDark),
         _buildListRow(
           icon: Icons.volunteer_activism_outlined,
           title: 'Contribution Guidelines',
@@ -452,15 +345,9 @@ class _AboutScreenState extends State<AboutScreen> {
   Widget _buildReleaseCard(
     GitHubRelease release,
     bool isDark,
-    Color cardBg,
-    Color borderColor,
   ) {
     return _buildSectionCard(
       title: 'Latest Release',
-      icon: Icons.new_releases_outlined,
-      isDark: isDark,
-      cardBg: cardBg,
-      borderColor: borderColor,
       children: [
         Padding(
           padding: const EdgeInsets.all(16.0),
@@ -482,7 +369,7 @@ class _AboutScreenState extends State<AboutScreen> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                     decoration: BoxDecoration(
-                      color: _accentColor.withValues(alpha: 0.2),
+                      color: KeyNestTokens.hover(isDark),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(
@@ -490,7 +377,7 @@ class _AboutScreenState extends State<AboutScreen> {
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: isDark ? _accentColor : const Color(0xFF185ABC),
+                        color: KeyNestPalette.primaryColorFor(isDark),
                       ),
                     ),
                   ),
@@ -518,7 +405,7 @@ class _AboutScreenState extends State<AboutScreen> {
                     icon: const Icon(Icons.open_in_new_rounded, size: 16),
                     label: const Text('Release Notes'),
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: isDark ? _accentColor : const Color(0xFF185ABC),
+                      foregroundColor: KeyNestPalette.primaryColorFor(isDark),
                       side: BorderSide(
                         color: isDark ? Colors.white24 : Colors.black12,
                       ),
@@ -534,8 +421,8 @@ class _AboutScreenState extends State<AboutScreen> {
                       icon: const Icon(Icons.download_rounded, size: 16),
                       label: const Text('APK Asset'),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: isDark ? _accentColor : const Color(0xFF185ABC),
-                        foregroundColor: isDark ? const Color(0xFF00315D) : Colors.white,
+                        backgroundColor: KeyNestPalette.primaryColorFor(isDark),
+                        foregroundColor: isDark ? KeyNestPalette.onPrimaryDark : Colors.white,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(10),
                         ),
@@ -555,15 +442,9 @@ class _AboutScreenState extends State<AboutScreen> {
   Widget _buildLicensesCard(
     GitHubRepoInfo repo,
     bool isDark,
-    Color cardBg,
-    Color borderColor,
   ) {
     return _buildSectionCard(
       title: 'Open-Source Licenses',
-      icon: Icons.policy_outlined,
-      isDark: isDark,
-      cardBg: cardBg,
-      borderColor: borderColor,
       children: [
         _buildListRow(
           icon: Icons.shield_outlined,
@@ -571,7 +452,6 @@ class _AboutScreenState extends State<AboutScreen> {
           subtitle: '${repo.licenseName} (GNU GPL v3.0)',
           onTap: () => _safeLaunchUrl('${repo.htmlUrl}/blob/main/LICENSE'),
         ),
-        _buildDivider(isDark),
         _buildListRow(
           icon: Icons.privacy_tip_outlined,
           title: 'Privacy Policy',
@@ -580,7 +460,6 @@ class _AboutScreenState extends State<AboutScreen> {
             'https://github.com/MoshiNop/keynest/blob/main/PRIVACY.md',
           ),
         ),
-        _buildDivider(isDark),
         _buildListRow(
           icon: Icons.source_outlined,
           title: 'Third-Party Dependency Licenses',
@@ -601,7 +480,7 @@ class _AboutScreenState extends State<AboutScreen> {
                   errorBuilder: (_, _, _) => const Icon(
                     Icons.shield_rounded,
                     size: 36,
-                    color: _accentColor,
+                    color: KeyNestPalette.primary,
                   ),
                 ),
               ),
@@ -613,13 +492,9 @@ class _AboutScreenState extends State<AboutScreen> {
     );
   }
 
-  Widget _buildSupportCard(bool isDark, Color cardBg, Color borderColor) {
+  Widget _buildSupportCard(bool isDark) {
     return _buildSectionCard(
       title: 'Help & Contact',
-      icon: Icons.support_agent_rounded,
-      isDark: isDark,
-      cardBg: cardBg,
-      borderColor: borderColor,
       children: [
         _buildListRow(
           icon: Icons.mail_outline_rounded,
@@ -627,7 +502,6 @@ class _AboutScreenState extends State<AboutScreen> {
           subtitle: KeyNestSupportService.supportEmail,
           onTap: () => KeyNestSupportService.contactSupport(context),
         ),
-        _buildDivider(isDark),
         _buildListRow(
           icon: Icons.article_outlined,
           title: 'Send Diagnostic Logs',
@@ -640,62 +514,12 @@ class _AboutScreenState extends State<AboutScreen> {
 
   Widget _buildSectionCard({
     required String title,
-    required IconData icon,
-    required bool isDark,
-    required Color cardBg,
-    required Color borderColor,
     required List<Widget> children,
   }) {
-    return Container(
-      decoration: BoxDecoration(
-        color: cardBg,
-        borderRadius: BorderRadius.circular(KeyNestShapes.radiusSection),
-        border: Border.all(color: borderColor),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.03),
-            blurRadius: 16,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
-            child: Row(
-              children: [
-                Icon(
-                  icon,
-                  size: 20,
-                  color: isDark ? _accentColor : const Color(0xFF185ABC),
-                ),
-                const SizedBox(width: 10),
-                Text(
-                  title,
-                  style: TextStyle(
-                    fontSize: 14.5,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 0.1,
-                    color: isDark
-                        ? KeyNestPalette.textPrimaryDark
-                        : KeyNestPalette.textPrimaryLight,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Divider(
-            height: 1,
-            thickness: 1,
-            color: isDark
-                ? Colors.white.withValues(alpha: 0.06)
-                : Colors.black.withValues(alpha: 0.05),
-          ),
-          ...children,
-        ],
-      ),
+    return KeyNestFieldGroup(
+      title: title,
+      margin: EdgeInsets.zero,
+      children: children,
     );
   }
 
@@ -705,74 +529,11 @@ class _AboutScreenState extends State<AboutScreen> {
     required String subtitle,
     required VoidCallback onTap,
   }) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-
-    Widget iconWidget;
-    final color = isDark ? _accentColor : const Color(0xFF185ABC);
-    if (icon is IconData) {
-      iconWidget = Icon(icon, size: 20, color: color);
-    } else if (icon is FaIconData) {
-      iconWidget = FaIcon(icon, size: 18, color: color);
-    } else {
-      iconWidget = const SizedBox();
-    }
-
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
-          child: Row(
-            children: [
-              SizedBox(width: 26, child: Center(child: iconWidget)),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      subtitle,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: isDark
-                            ? KeyNestPalette.textSecondaryDark
-                            : KeyNestPalette.textSecondaryLight,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Icon(
-                Icons.chevron_right_rounded,
-                size: 20,
-                color: isDark ? Colors.white38 : Colors.black38,
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildDivider(bool isDark) {
-    return Divider(
-      height: 1,
-      thickness: 1,
-      indent: 56,
-      endIndent: 16,
-      color: isDark
-          ? Colors.white.withValues(alpha: 0.06)
-          : Colors.black.withValues(alpha: 0.05),
+    return KeyNestSettingsTile(
+      icon: icon,
+      title: title,
+      subtitle: subtitle,
+      onTap: onTap,
     );
   }
 

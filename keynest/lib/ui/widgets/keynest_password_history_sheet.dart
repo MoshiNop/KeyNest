@@ -371,7 +371,7 @@ class _KeyNestPasswordHistorySheetState
                   ? KeyNestPalette.primaryDark
                   : KeyNestPalette.primary,
               foregroundColor: Theme.of(context).brightness == Brightness.dark
-                  ? const Color(0xFF00315D)
+                  ? KeyNestPalette.onPrimaryDark
                   : Colors.white,
             ),
             onPressed: () => Navigator.of(context).pop(true),

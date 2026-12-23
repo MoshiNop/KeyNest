@@ -24,12 +24,11 @@ import 'package:keynest/ui/screens/password_list.dart';
 import 'package:keynest/ui/screens/preferences.dart';
 import 'package:keynest/ui/widgets/keyboard_handler.dart';
 import 'package:keynest/ui/widgets/keynest_category_picker.dart';
-import 'package:keynest/ui/widgets/keynest_chips.dart';
 import 'package:keynest/ui/widgets/keynest_desktop_nav_rail.dart';
 import 'package:keynest/ui/widgets/keynest_nav_bar.dart';
 import 'package:keynest/ui/widgets/keynest_top_chips_bar.dart';
 import 'package:keynest/ui/widgets/utils/back_button_navigator_delegate.dart';
-import 'package:keynest/utils/constants.dart';
+import 'package:keynest/utils/entry_totp_helper.dart';
 import 'package:keynest/utils/item_type_helper.dart';
 import 'package:keynest/utils/platform.dart';
 import 'package:logging/logging.dart';
@@ -49,13 +48,11 @@ class MainAppScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final mediaQuery = MediaQuery.of(context);
     final systemWideShortcuts = context.select<AppData, bool>(
       (appData) => appData.systemWideShortcuts,
     );
-    _logger.finer('size.width: ${mediaQuery.size.width}');
     if (KeyNestPlatform.isDesktopOrWeb ||
-        mediaQuery.size.width >= Breakpoints.TABLET_WIDTH) {
+        MediaQuery.sizeOf(context).width >= Breakpoints.TABLET_WIDTH) {
       return KeyboardHandler(
         systemWideShortcuts: systemWideShortcuts,
         child: MainAppTabletScaffold(),
@@ -141,8 +138,10 @@ class _MainAppTabletScaffoldState extends State<MainAppTabletScaffold> {
   final List<KdbxEntry> _history = [];
   int _historyIndex = -1;
   KdbxEntry? _selectedEntry;
-  double _listPaneWidth = 380.0;
-  bool _isDraggingSplitter = false;
+  final ValueNotifier<double> _listPaneWidth = ValueNotifier(340);
+  Map<int, int>? _sidebarCounts;
+  String _lastSearchQuery = '';
+  int _listedCount = 0;
   int _activeRailIndex = 0;
   bool _isNarrowLayout = false;
   late final _DetailPaneRouteObserver _detailPaneObserver;
@@ -178,6 +177,7 @@ class _MainAppTabletScaffoldState extends State<MainAppTabletScaffold> {
     KeyNestVaultScope.instance.removeListener(_onVaultScopeChanged);
     _searchController.dispose();
     _searchFocusNode.dispose();
+    _listPaneWidth.dispose();
     super.dispose();
   }
 
@@ -190,6 +190,11 @@ class _MainAppTabletScaffoldState extends State<MainAppTabletScaffold> {
     if (_searchController.text != q) {
       _searchController.text = q;
     }
+    // Typing in the search field does not change what the vault contains.
+    if (q == _lastSearchQuery) {
+      _sidebarCounts = null;
+    }
+    _lastSearchQuery = q;
 
     if (_selectedEntry != null &&
         (KeyNestItemTypeHelper.isEntryInTrash(_selectedEntry!) ||
@@ -490,50 +495,140 @@ class _MainAppTabletScaffoldState extends State<MainAppTabletScaffold> {
     }
   }
 
-  Widget _buildSplitterHandle(BuildContext context, bool isDark) {
-    final normalBorder = isDark
-        ? KeyNestPalette.cardBorderDark
-        : KeyNestPalette.cardBorderLight;
-    final activeBorder = isDark
-        ? KeyNestPalette.primaryDark
-        : KeyNestPalette.primary;
+  Widget _buildSplitterHandle(bool isDark, double maxWidth) {
+    return _SplitterHandle(
+      isDark: isDark,
+      onDrag: (delta) => _listPaneWidth.value = (_listPaneWidth.value + delta)
+          .clamp(_minListWidth, maxWidth),
+    );
+  }
 
-    return MouseRegion(
-      cursor: SystemMouseCursors.resizeColumn,
-      child: GestureDetector(
-        behavior: HitTestBehavior.translucent,
-        onHorizontalDragStart: (_) {
-          setState(() => _isDraggingSplitter = true);
-        },
-        onHorizontalDragUpdate: (details) {
-          setState(() {
-            _listPaneWidth = (_listPaneWidth + details.delta.dx).clamp(
-              280.0,
-              1600.0,
-            );
-          });
-        },
-        onHorizontalDragEnd: (_) {
-          setState(() => _isDraggingSplitter = false);
-        },
-        onHorizontalDragCancel: () {
-          setState(() => _isDraggingSplitter = false);
-        },
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 150),
-          width: 8,
-          color: _isDraggingSplitter
-              ? activeBorder.withValues(alpha: 0.15)
-              : Colors.transparent,
-          child: Center(
-            child: Container(
-              width: 1,
-              color: _isDraggingSplitter ? activeBorder : normalBorder,
-            ),
-          ),
-        ),
+  static const double _minListWidth = 280;
+  static const double _minDetailWidth = 380;
+
+  /// Item totals per type for the sidebar. Recomputed only after the vault or
+  /// its scope changed, not on every rebuild.
+  Map<int, int> _countsFor(KdbxBloc kdbxBloc) {
+    final cached = _sidebarCounts;
+    if (cached != null) {
+      return cached;
+    }
+    final scope = KeyNestVaultScope.instance;
+    final perFile = <KdbxFile, List<int>>{};
+    List<int> countFile(KdbxFile file) => perFile.putIfAbsent(file, () {
+      final counts = List.filled(5, 0);
+      for (final entry in file.body.rootGroup.getAllEntries()) {
+        if (KeyNestItemTypeHelper.isEntryInTrash(entry)) {
+          continue;
+        }
+        counts[0]++;
+        switch (KeyNestItemTypeHelper.getItemType(entry)) {
+          case KeyNestItemType.record:
+            counts[1]++;
+          case KeyNestItemType.card:
+            counts[2]++;
+          case KeyNestItemType.note:
+            counts[3]++;
+          case KeyNestItemType.login:
+          case KeyNestItemType.twoFactor:
+            break;
+        }
+        if (EntryTotpHelper.hasTotp(entry)) {
+          counts[4]++;
+        }
+      }
+      return counts;
+    });
+    const tabs = [
+      KeyNestTab.secrets,
+      KeyNestTab.records,
+      KeyNestTab.cards,
+      KeyNestTab.notes,
+      KeyNestTab.twoFactor,
+    ];
+    final result = <int, int>{};
+    for (var i = 0; i < tabs.length; i++) {
+      final vault = scope.getSelectedVault(kdbxBloc, tabs[i]);
+      final files = vault != null ? [vault] : kdbxBloc.openedFilesKdbx;
+      // With one vault open, Secrets lists its root and leaves folders to the
+      // folder list; the other types always span all folders.
+      result[i] = i == 0 && vault != null
+          ? vault.body.rootGroup.entries
+                .where((e) => !KeyNestItemTypeHelper.isEntryInTrash(e))
+                .length
+          : files.fold(0, (sum, file) => sum + countFile(file)[i]);
+    }
+    return _sidebarCounts = result;
+  }
+
+  /// Vault whose folders the sidebar lists: the selected one, or the only one.
+  KdbxFile? _sidebarVault(KdbxBloc kdbxBloc) {
+    final selected = KeyNestVaultScope.instance.getSelectedVault(kdbxBloc);
+    if (selected != null) {
+      return selected;
+    }
+    final opened = kdbxBloc.openedFilesKdbx;
+    return opened.length == 1 ? opened.first : null;
+  }
+
+  String _vaultLabel(KdbxBloc kdbxBloc) {
+    final vault = _sidebarVault(kdbxBloc);
+    return vault == null
+        ? 'All vaults'
+        : KeyNestVaultScope.cleanVaultName(kdbxBloc, vault);
+  }
+
+  List<KeyNestSidebarFolder> _sidebarFolders(KdbxBloc kdbxBloc) {
+    final scope = KeyNestVaultScope.instance;
+    final vault = _sidebarVault(kdbxBloc);
+    if (vault == null) {
+      return const [];
+    }
+    final root = vault.body.rootGroup;
+    final current = scope.getCurrentFolder(kdbxBloc) ?? root;
+    bool containsCurrent(KdbxGroup group) {
+      for (KdbxGroup? g = current; g != null; g = g.parent) {
+        if (g == group) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    final groups = KeyNestItemTypeHelper.sortGroupsWithTrashLast(
+      root.groups.where(
+        (g) =>
+            g == vault.recycleBin ||
+            !KeyNestItemTypeHelper.isTrashOrRecycleBin(g),
       ),
     );
+    return [
+      for (final group in groups)
+        KeyNestSidebarFolder(
+          name: group.name.get() ?? 'Folder',
+          isTrash: KeyNestItemTypeHelper.isTrashOrRecycleBin(group),
+          isSelected: containsCurrent(group),
+          // Clicking the open folder again returns to the vault root.
+          onTap: () => scope.setSelectedVaultAndFolder(
+            kdbxBloc,
+            vault,
+            current == group ? root : group,
+            targetTab: scope.activeTabIndex ?? _activeRailIndex,
+            tab: scope.currentActiveTab,
+          ),
+        ),
+    ];
+  }
+
+  /// Leaves the open folder when the active item type is clicked again.
+  void _resetFolder() {
+    final scope = KeyNestVaultScope.instance;
+    final kdbxBloc = context.read<KdbxBloc>();
+    final vault = scope.getSelectedVault(kdbxBloc);
+    final folder = scope.getCurrentFolder(kdbxBloc);
+    if (vault != null && folder != null && folder != vault.body.rootGroup) {
+      scope.setCurrentFolder(vault.body.rootGroup);
+    }
   }
 
   void _onEntrySelected(KdbxEntry entry, EntrySelectionType type) {
@@ -596,254 +691,118 @@ class _MainAppTabletScaffoldState extends State<MainAppTabletScaffold> {
     bool isNarrow = false,
     bool isVeryNarrow = false,
   }) {
-    final kdbxBloc = context.watch<KdbxBloc>();
-    final scope = KeyNestVaultScope.instance;
-    final selectedVault = scope.getSelectedVault(kdbxBloc);
-    final vaultName = selectedVault?.body.meta.databaseName.get() ??
-        (selectedVault != null ? 'Active Vault' : 'All Vaults');
-
     final canGoBack = _canGoBack;
     final canGoForward = _canGoForward;
 
-    final borderColor = isDark
-        ? KeyNestPalette.cardBorderDark
-        : KeyNestPalette.cardBorderLight;
-    final topBarBg = isDark
-        ? KeyNestPalette.surfaceContainerDark
-        : KeyNestPalette.surfaceLight;
-
     return Container(
-      height: 44,
-      padding: const EdgeInsets.symmetric(horizontal: 10),
+      height: 52,
+      padding: const EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(
-        color: topBarBg,
+        color: KeyNestTokens.listPane(isDark),
         border: Border(
-          bottom: BorderSide(color: borderColor, width: 1),
+          bottom: BorderSide(color: KeyNestTokens.hairline(isDark)),
         ),
       ),
       child: Row(
         children: [
-          // Navigation History
-          IconButton(
-            icon: const Icon(Icons.arrow_back_rounded, size: 19),
-            onPressed: canGoBack ? _navigateBack : null,
+          KeyNestRowAction(
+            icon: Icons.arrow_back_rounded,
             tooltip: 'Back',
-            splashRadius: 16,
-            visualDensity: VisualDensity.compact,
-            color: canGoBack
-                ? (isDark ? Colors.white : Colors.black87)
-                : (isDark ? Colors.white24 : Colors.black26),
+            onPressed: canGoBack ? _navigateBack : null,
           ),
-          IconButton(
-            icon: const Icon(Icons.arrow_forward_rounded, size: 19),
-            onPressed: canGoForward ? _navigateForward : null,
+          KeyNestRowAction(
+            icon: Icons.arrow_forward_rounded,
             tooltip: 'Forward',
-            splashRadius: 16,
-            visualDensity: VisualDensity.compact,
-            color: canGoForward
-                ? (isDark ? Colors.white : Colors.black87)
-                : (isDark ? Colors.white24 : Colors.black26),
+            onPressed: canGoForward ? _navigateForward : null,
           ),
-          const SizedBox(width: 6),
-          // Search Pill
+          const SizedBox(width: 8),
           Expanded(
-            child: Center(
+            child: Align(
+              alignment: Alignment.centerLeft,
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 480),
-                child: Container(
-                  height: 32,
-                  decoration: BoxDecoration(
-                    color: isDark
-                        ? const Color(0xFF1E212B)
-                        : const Color(0xFFF1F3F5),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color: isDark
-                          ? const Color(0xFF333846)
-                          : const Color(0xFFE2E4E8),
-                      width: 1,
-                    ),
-                  ),
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.search_rounded,
-                        size: 16,
-                        color: isDark
-                            ? KeyNestPalette.textSecondaryDark
-                            : KeyNestPalette.textSecondaryLight,
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: TextField(
-                          controller: _searchController,
-                          focusNode: _searchFocusNode,
-                          onChanged: (val) {
-                            KeyNestVaultScope.instance.setSearchQuery(val);
-                          },
-                          style: TextStyle(
-                            fontSize: 12.5,
-                            color: isDark ? Colors.white : Colors.black87,
-                          ),
-                          decoration: InputDecoration(
-                            isDense: true,
-                            contentPadding:
-                                const EdgeInsets.symmetric(vertical: 6),
-                            border: InputBorder.none,
-                            hintText: 'Search in $vaultName',
-                            hintStyle: TextStyle(
-                              fontSize: 12.5,
-                              color: isDark
-                                  ? KeyNestPalette.textSecondaryDark
-                                  : KeyNestPalette.textSecondaryLight,
-                            ),
-                          ),
-                        ),
-                      ),
-                      if (_searchController.text.isNotEmpty)
-                        GestureDetector(
-                          onTap: () {
-                            _searchController.clear();
-                            KeyNestVaultScope.instance.setSearchQuery('');
-                          },
-                          child: Icon(
-                            Icons.close_rounded,
-                            size: 15,
-                            color: isDark
-                                ? KeyNestPalette.textSecondaryDark
-                                : KeyNestPalette.textSecondaryLight,
-                          ),
-                        ),
-                    ],
-                  ),
+                constraints: const BoxConstraints(maxWidth: 460),
+                child: _DesktopSearchField(
+                  controller: _searchController,
+                  focusNode: _searchFocusNode,
+                  hintText: 'Search ${_vaultLabel(context.watch<KdbxBloc>())}',
+                  isDark: isDark,
                 ),
               ),
             ),
           ),
-          const SizedBox(width: 10),
-          // Prominent / Compact New Item Button
-          isNarrow
-              ? IconButton.filled(
-                  onPressed: _handleAddNewItem,
-                  icon: const Icon(Icons.add_rounded, size: 18),
-                  tooltip: 'New Item',
-                  style: IconButton.styleFrom(
-                    backgroundColor: isDark
-                        ? KeyNestPalette.primaryDark
-                        : KeyNestPalette.primary,
-                    foregroundColor: isDark
-                        ? const Color(0xFF00315D)
-                        : Colors.white,
-                    visualDensity: VisualDensity.compact,
-                  ),
-                )
-              : FilledButton.icon(
-                  onPressed: _handleAddNewItem,
-                  icon: const Icon(Icons.add_rounded, size: 17),
-                  label: const Text(
-                    'New Item',
-                    style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12.5),
-                  ),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: isDark
-                        ? KeyNestPalette.primaryDark
-                        : KeyNestPalette.primary,
-                    foregroundColor: isDark
-                        ? const Color(0xFF00315D)
-                        : Colors.white,
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    elevation: 0,
-                  ),
+          const SizedBox(width: 12),
+          if (isNarrow)
+            IconButton.filled(
+              onPressed: _handleAddNewItem,
+              icon: const Icon(Icons.add_rounded, size: 18),
+              tooltip: 'New Item',
+              style: IconButton.styleFrom(
+                backgroundColor: KeyNestTokens.primaryColorFor(isDark),
+                foregroundColor: isDark
+                    ? KeyNestPalette.onPrimaryDark
+                    : Colors.white,
+                visualDensity: VisualDensity.compact,
+              ),
+            )
+          else
+            Tooltip(
+              message: 'New Item (Ctrl+N)',
+              child: FilledButton.icon(
+                onPressed: _handleAddNewItem,
+                icon: const Icon(Icons.add_rounded, size: 17),
+                label: const Text('New item'),
+                style: FilledButton.styleFrom(
+                  padding: const EdgeInsets.fromLTRB(12, 0, 16, 0),
                 ),
+              ),
+            ),
           if (isNarrow) ...[
             const SizedBox(width: 4),
             if (isVeryNarrow)
               PopupMenuButton<VoidCallback>(
                 icon: const Icon(Icons.more_vert_rounded, size: 19),
                 tooltip: 'More actions',
-                splashRadius: 16,
                 padding: EdgeInsets.zero,
-                color: isDark ? KeyNestPalette.surfaceDark : Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
-                  side: BorderSide(color: borderColor, width: 1),
-                ),
                 onSelected: (action) => action(),
                 itemBuilder: (ctx) => [
-                  PopupMenuItem(
-                    value: () => Navigator.of(context).push(
-                      KeyNestVaultManagerScreen.route(),
-                    ),
-                    child: const ListTile(
-                      leading: Icon(Icons.folder_outlined),
-                      title: Text('Manage Vaults'),
-                      contentPadding: EdgeInsets.zero,
-                      visualDensity: VisualDensity.compact,
-                    ),
+                  _overflowItem(
+                    Icons.inventory_2_outlined,
+                    'Manage Vaults',
+                    () => Navigator.of(
+                      context,
+                    ).push(KeyNestVaultManagerScreen.route()),
                   ),
-                  PopupMenuItem(
-                    value: () => Navigator.of(context).push(
-                      PreferencesScreen.route(),
-                    ),
-                    child: const ListTile(
-                      leading: Icon(Icons.settings_outlined),
-                      title: Text('Settings'),
-                      contentPadding: EdgeInsets.zero,
-                      visualDensity: VisualDensity.compact,
-                    ),
+                  _overflowItem(
+                    Icons.settings_outlined,
+                    'Settings',
+                    () =>
+                        Navigator.of(context).push(PreferencesScreen.route()),
                   ),
-                  PopupMenuItem(
-                    value: () => _lockVault(context),
-                    child: ListTile(
-                      leading: Icon(
-                        Icons.lock_outline_rounded,
-                        color: isDark ? KeyNestTokens.darkError : KeyNestPalette.error,
-                      ),
-                      title: Text(
-                        'Lock Vault',
-                        style: TextStyle(
-                          color: isDark ? KeyNestTokens.darkError : KeyNestPalette.error,
-                        ),
-                      ),
-                      contentPadding: EdgeInsets.zero,
-                      visualDensity: VisualDensity.compact,
-                    ),
+                  _overflowItem(
+                    Icons.lock_outline_rounded,
+                    'Lock Vault',
+                    () => _lockVault(context),
                   ),
                 ],
               )
             else ...[
-              IconButton(
-                icon: const Icon(Icons.folder_outlined, size: 19),
-                onPressed: () => Navigator.of(context).push(
-                  KeyNestVaultManagerScreen.route(),
-                ),
+              KeyNestRowAction(
+                icon: Icons.inventory_2_outlined,
                 tooltip: 'Manage Vaults',
-                splashRadius: 16,
-                visualDensity: VisualDensity.compact,
-                color: isDark ? Colors.white : Colors.black87,
+                onPressed: () => Navigator.of(
+                  context,
+                ).push(KeyNestVaultManagerScreen.route()),
               ),
-              IconButton(
-                icon: const Icon(Icons.settings_outlined, size: 19),
-                onPressed: () => Navigator.of(context).push(
-                  PreferencesScreen.route(),
-                ),
+              KeyNestRowAction(
+                icon: Icons.settings_outlined,
                 tooltip: 'Settings',
-                splashRadius: 16,
-                visualDensity: VisualDensity.compact,
-                color: isDark ? Colors.white : Colors.black87,
+                onPressed: () =>
+                    Navigator.of(context).push(PreferencesScreen.route()),
               ),
-              IconButton(
-                icon: const Icon(Icons.lock_outline_rounded, size: 19),
-                onPressed: () => _lockVault(context),
+              KeyNestRowAction(
+                icon: Icons.lock_outline_rounded,
                 tooltip: 'Lock Vault',
-                splashRadius: 16,
-                visualDensity: VisualDensity.compact,
-                color: isDark ? KeyNestTokens.darkError : KeyNestPalette.error,
+                onPressed: () => _lockVault(context),
               ),
             ],
           ],
@@ -852,112 +811,138 @@ class _MainAppTabletScaffoldState extends State<MainAppTabletScaffold> {
     );
   }
 
-  Widget _buildDesktopChipsBar(BuildContext context, bool isDark) {
-    return ListenableBuilder(
-      listenable: KeyNestVaultScope.instance,
-      builder: (context, _) {
-        final kdbxBloc = context.watch<KdbxBloc>();
-        final scope = KeyNestVaultScope.instance;
-        final selectedVault = scope.getSelectedVault(kdbxBloc);
-        final borderColor = isDark
-            ? KeyNestPalette.cardBorderDark
-            : KeyNestPalette.cardBorderLight;
-        final currentTab = scope.activeTabIndex ?? _activeRailIndex;
+  PopupMenuItem<VoidCallback> _overflowItem(
+    IconData icon,
+    String label,
+    VoidCallback action,
+  ) => PopupMenuItem(
+    value: action,
+    height: 40,
+    child: Row(
+      children: [
+        Icon(icon, size: 18),
+        const SizedBox(width: 12),
+        Text(label),
+      ],
+    ),
+  );
 
-        return Container(
-      height: 42,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      decoration: BoxDecoration(
-        color: isDark ? KeyNestPalette.surfaceDark : Colors.white,
-        border: Border(
-          bottom: BorderSide(color: borderColor, width: 1),
-        ),
-      ),
-      alignment: Alignment.centerLeft,
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
+  static const _tabTitles = ['Secrets', 'Records', 'Cards', 'Notes', '2FA'];
+
+  /// Title, count and filters above the list.
+  Widget _buildListToolbar(
+    BuildContext context,
+    bool isDark, {
+    required bool showVaultPicker,
+  }) {
+    final kdbxBloc = context.watch<KdbxBloc>();
+    final scope = KeyNestVaultScope.instance;
+    final currentTab = scope.activeTabIndex ?? _activeRailIndex;
+    final theme = Theme.of(context);
+    final category = scope.selectedCategory;
+    final hasFilter = category != null || scope.favoritesOnly;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(18, 10, 12, 4),
+      child: SizedBox(
+        height: 32,
         child: Row(
           children: [
-            // 1. Vault Chip
-            Builder(
-              builder: (chipCtx) => KeyNestChip(
-                label: selectedVault == null
-                    ? 'All Vault Items'
-                    : KeyNestVaultScope.cleanVaultName(kdbxBloc, selectedVault),
-                icon: Icons.keyboard_arrow_down_rounded,
-                isSelected: selectedVault != null,
-                onTap: () => KeyNestTopChipsBar.showVaultSelectionSheet(
-                  chipCtx,
-                  kdbxBloc,
-                  tab: scope.currentActiveTab,
-                ),
+            Expanded(
+              child: Row(
+                children: [
+                  Flexible(
+                    child: showVaultPicker
+                        ? Builder(
+                            builder: (chipCtx) => _ToolbarTextButton(
+                              label: _vaultLabel(kdbxBloc),
+                              tooltip: 'Switch vault',
+                              isActive: false,
+                              onTap: () => _showVaultPicker(chipCtx),
+                            ),
+                          )
+                        : Text(
+                            _tabTitles[currentTab.clamp(0, 4)],
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.titleMedium,
+                          ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    '$_listedCount',
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w400,
+                      color: KeyNestTokens.textTertiaryFor(isDark),
+                    ),
+                  ),
+                ],
               ),
             ),
-            const SizedBox(width: 8),
-
-            // 2. Sort Chip
-            Builder(
-              builder: (chipCtx) => KeyNestChip(
-                label: KeyNestTopChipsBar.sortLabel(scope.sortMode),
-                icon: Icons.sort_rounded,
-                isSelected: scope.sortMode != VaultSortMode.alphabeticalAsc,
-                onTap: () => _showDesktopSortDialog(chipCtx, scope),
-              ),
-            ),
-            const SizedBox(width: 8),
-
-            // 3. Category Chip (for secrets/passwords tab)
-            if (currentTab == 0) ...[
+            if (currentTab == 0)
               Builder(
-                builder: (chipCtx) => KeyNestChip(
-                  label: scope.selectedCategory ?? 'Category',
-                  icon: Icons.keyboard_arrow_down_rounded,
-                  isSelected: scope.selectedCategory != null,
+                builder: (chipCtx) => _ToolbarTextButton(
+                  label: category ?? 'Category',
+                  tooltip: 'Filter by category',
+                  isActive: category != null,
                   onTap: () async {
                     final cat = await KeyNestCategoryPicker.show(
                       chipCtx,
                       selectedCategory: scope.selectedCategory,
                     );
-                    if (cat == null || cat == 'All') {
-                      scope.setSelectedCategory(null);
-                    } else {
-                      scope.setSelectedCategory(cat);
-                    }
+                    scope.setSelectedCategory(cat == 'All' ? null : cat);
                   },
                 ),
               ),
-              const SizedBox(width: 8),
-            ],
-
-            // 4. Favorites Chip
-            KeyNestChip(
-              label: 'Favorites',
-              icon: Icons.star_rounded,
-              isSelected: scope.favoritesOnly,
-              onTap: () {
-                scope.setFavoritesOnly(!scope.favoritesOnly);
-              },
+            Builder(
+              builder: (chipCtx) => KeyNestRowAction(
+                icon: Icons.swap_vert_rounded,
+                tooltip: KeyNestTopChipsBar.sortLabel(scope.sortMode),
+                isActive: scope.sortMode != VaultSortMode.alphabeticalAsc,
+                onPressed: () => _showDesktopSortDialog(chipCtx, scope),
+              ),
             ),
-
-            // 5. Clear Filter Chip if active
-            if (scope.selectedCategory != null || scope.favoritesOnly) ...[
-              const SizedBox(width: 8),
-              KeyNestChip(
-                label: 'Clear filter',
+            KeyNestRowAction(
+              icon: scope.favoritesOnly
+                  ? Icons.star_rounded
+                  : Icons.star_outline_rounded,
+              tooltip: scope.favoritesOnly
+                  ? 'Show all items'
+                  : 'Show favorites only',
+              isActive: scope.favoritesOnly,
+              onPressed: () => scope.setFavoritesOnly(!scope.favoritesOnly),
+            ),
+            if (hasFilter)
+              KeyNestRowAction(
                 icon: Icons.close_rounded,
-                onTap: () {
+                tooltip: 'Clear filter',
+                onPressed: () {
                   scope.setSelectedCategory(null);
                   scope.setFavoritesOnly(false);
                 },
               ),
-            ],
           ],
         ),
       ),
     );
-  },
-);
-}
+  }
+
+  void _showVaultPicker(BuildContext anchorContext) {
+    KeyNestTopChipsBar.showVaultSelectionSheet(
+      anchorContext,
+      context.read<KdbxBloc>(),
+      tab: KeyNestVaultScope.instance.currentActiveTab,
+    );
+  }
+
+  void _onListCountChanged(int count) {
+    if (_listedCount != count && mounted) {
+      setState(() {
+        _listedCount = count;
+        _sidebarCounts = null;
+      });
+    }
+  }
 
   void _showDesktopSortDialog(
     BuildContext anchorContext,
@@ -1045,47 +1030,69 @@ class _MainAppTabletScaffoldState extends State<MainAppTabletScaffold> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     if (isDesktopOrWeb) {
+      // Created outside the LayoutBuilder so that resizing the window lays the
+      // panes out again without rebuilding what is in them.
+      final masterPane = ScaffoldMessenger(
+        key: _masterPaneKey,
+        child: KeyNestHomeShell(
+          selectedEntry: _selectedEntry,
+          isDesktopMaster: true,
+          onEntrySelected: _onEntrySelected,
+          onAddNewItem: _handleAddNewItem,
+          onTabCountChanged: _onListCountChanged,
+        ),
+      );
+
+      final detailPane = ScaffoldMessenger(
+        key: _detailPaneKey,
+        child: Navigator(
+          key: _navigatorKey,
+          requestFocus: false,
+          observers: [_detailPaneObserver],
+          onGenerateRoute: (settings) {
+            assert(settings.name == Navigator.defaultRouteName);
+            return MaterialPageRoute<void>(
+              settings: settings,
+              builder: (context) => EmptyStateInitialRoute(
+                onAddNewItem: _handleAddNewItem,
+              ),
+            );
+          },
+        ),
+      );
+
       return LayoutBuilder(
         builder: (context, constraints) {
           final isNarrow = constraints.maxWidth < 780.0;
           final isVeryNarrow = constraints.maxWidth < 520.0;
+          final isCompactSidebar = constraints.maxWidth < 1040.0;
           _isNarrowLayout = isNarrow;
 
-          final maxAllowedListWidth =
-              (constraints.maxWidth - 340.0).clamp(280.0, 1600.0);
-          final effectiveListWidth =
-              _listPaneWidth.clamp(280.0, maxAllowedListWidth);
+          final sidebarWidth = isCompactSidebar
+              ? KeyNestDesktopNavRail.compactWidth
+              : KeyNestDesktopNavRail.width;
+          final maxListWidth =
+              (constraints.maxWidth - sidebarWidth - _minDetailWidth).clamp(
+                _minListWidth,
+                720.0,
+              );
 
           void switchToTab(int index) {
+            if (index == _activeRailIndex) {
+              _resetFolder();
+              return;
+            }
             setState(() => _activeRailIndex = index);
             KeyNestVaultScope.instance.setActiveTab(index);
           }
 
-          final masterPane = ScaffoldMessenger(
-            key: _masterPaneKey,
-            child: KeyNestHomeShell(
-              selectedEntry: _selectedEntry,
-              isDesktopMaster: true,
-              onEntrySelected: _onEntrySelected,
-              onAddNewItem: _handleAddNewItem,
-            ),
-          );
-
-          final detailPane = ScaffoldMessenger(
-            key: _detailPaneKey,
-            child: Navigator(
-              key: _navigatorKey,
-              requestFocus: false,
-              observers: [_detailPaneObserver],
-              onGenerateRoute: (settings) {
-                assert(settings.name == Navigator.defaultRouteName);
-                return MaterialPageRoute<void>(
-                  settings: settings,
-                  builder: (context) => EmptyStateInitialRoute(
-                    onAddNewItem: _handleAddNewItem,
-                  ),
-                );
-              },
+          final listPane = ColoredBox(
+            color: KeyNestTokens.listPane(isDark),
+            child: Column(
+              children: [
+                _buildListToolbar(context, isDark, showVaultPicker: isNarrow),
+                Expanded(child: masterPane),
+              ],
             ),
           );
 
@@ -1124,63 +1131,90 @@ class _MainAppTabletScaffoldState extends State<MainAppTabletScaffold> {
                 _handleAddNewItem();
               },
             },
-            child: Scaffold(
-              backgroundColor:
-                  isDark ? KeyNestPalette.bgDark : KeyNestPalette.bgLight,
-              body: Row(
-                children: <Widget>[
-                  // 1. Desktop & Web Navigation Rail (Leftmost) - hidden in narrow mode
-                  if (!isNarrow)
-                    KeyNestDesktopNavRail(
-                      currentIndex: _activeRailIndex,
-                      onTap: switchToTab,
-                    ),
-                  // 2. Right of Rail: Top Bar + Chips Bar + List & Detail Panes
-                  Expanded(
-                    child: Column(
-                      children: [
-                        _buildDesktopTopBar(
-                          context,
-                          isDark,
-                          isNarrow: isNarrow,
-                          isVeryNarrow: isVeryNarrow,
-                        ),
-                        _buildDesktopChipsBar(context, isDark),
-                        Expanded(
-                          child: Row(
-                            children: [
-                              if (isNarrow)
-                                Expanded(child: masterPane)
-                              else
-                                SizedBox(
-                                  width: effectiveListWidth,
-                                  child: masterPane,
-                                ),
-                              if (!isNarrow) _buildSplitterHandle(context, isDark),
-                              if (isNarrow)
-                                Offstage(
-                                  offstage: true,
-                                  child: SizedBox(
-                                    width: 340,
-                                    child: detailPane,
-                                  ),
-                                )
-                              else
-                                Expanded(child: detailPane),
-                            ],
+            child: KeyNestShellScope(
+              hasDetailPane: !isNarrow,
+              sidebarShowsFolders: !isNarrow && !isCompactSidebar,
+              toolbarShowsCount: true,
+              child: Scaffold(
+                backgroundColor: isDark
+                    ? KeyNestPalette.bgDark
+                    : KeyNestPalette.bgLight,
+                body: Row(
+                  children: <Widget>[
+                    if (!isNarrow)
+                      ListenableBuilder(
+                        listenable: KeyNestVaultScope.instance,
+                        builder: (context, _) {
+                          final kdbxBloc = context.watch<KdbxBloc>();
+                          return KeyNestDesktopNavRail(
+                            currentIndex: _activeRailIndex,
+                            onTap: switchToTab,
+                            isCompact: isCompactSidebar,
+                            counts: isCompactSidebar
+                                ? const {}
+                                : _countsFor(kdbxBloc),
+                            vaultName: _vaultLabel(kdbxBloc),
+                            onVaultTap: _showVaultPicker,
+                            folders: isCompactSidebar
+                                ? const []
+                                : _sidebarFolders(kdbxBloc),
+                          );
+                        },
+                      ),
+                    Expanded(
+                      child: Column(
+                        children: [
+                          _buildDesktopTopBar(
+                            context,
+                            isDark,
+                            isNarrow: isNarrow,
+                            isVeryNarrow: isVeryNarrow,
                           ),
-                        ),
-                      ],
+                          Expanded(
+                            child: Row(
+                              children: [
+                                if (isNarrow)
+                                  Expanded(child: listPane)
+                                else
+                                  ValueListenableBuilder<double>(
+                                    valueListenable: _listPaneWidth,
+                                    child: listPane,
+                                    builder: (context, width, child) =>
+                                        SizedBox(
+                                          width: width.clamp(
+                                            _minListWidth,
+                                            maxListWidth,
+                                          ),
+                                          child: child,
+                                        ),
+                                  ),
+                                if (!isNarrow)
+                                  _buildSplitterHandle(isDark, maxListWidth),
+                                if (isNarrow)
+                                  Offstage(
+                                    offstage: true,
+                                    child: SizedBox(
+                                      width: 340,
+                                      child: detailPane,
+                                    ),
+                                  )
+                                else
+                                  Expanded(child: detailPane),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
+                bottomNavigationBar: isNarrow
+                    ? KeyNestBottomNav(
+                        currentIndex: _activeRailIndex,
+                        onTap: switchToTab,
+                      )
+                    : null,
               ),
-              bottomNavigationBar: isNarrow
-                  ? KeyNestBottomNav(
-                      currentIndex: _activeRailIndex,
-                      onTap: switchToTab,
-                    )
-                  : null,
             ),
           );
         },
@@ -1277,72 +1311,213 @@ class EmptyStateInitialRoute extends StatelessWidget {
         }
 
         return Scaffold(
-          backgroundColor:
-              isDark ? KeyNestPalette.bgDark : KeyNestPalette.bgLight,
           body: Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Container(
-                  width: 84,
-                  height: 84,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: (isDark
-                            ? KeyNestPalette.primaryDark
-                            : KeyNestPalette.primary)
-                        .withValues(alpha: isDark ? 0.16 : 0.10),
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    _emptyIcon(activeTab),
+                    size: 36,
+                    color: KeyNestTokens.textTertiaryFor(
+                      isDark,
+                    ).withValues(alpha: 0.6),
                   ),
-                  padding: const EdgeInsets.all(16),
-                  child: Image.asset(
-                    AssetConstants.logoIcon,
-                    fit: BoxFit.contain,
-                  ),
-                ),
-                const SizedBox(height: 20),
-                Text(
-                  AppConstants.keyNest,
-                  style: theme.textTheme.headlineMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: isDark ? Colors.white : Colors.black87,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  typeDescription,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: isDark
-                        ? KeyNestPalette.textSecondaryDark
-                        : KeyNestPalette.textSecondaryLight,
-                  ),
-                ),
-                const SizedBox(height: 28),
-                FilledButton.icon(
-                  onPressed: onAddNewItem,
-                  icon: const Icon(Icons.add_rounded, size: 20),
-                  label: Text(buttonLabel),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: isDark
-                        ? KeyNestPalette.primaryDark
-                        : KeyNestPalette.primary,
-                    foregroundColor: isDark
-                        ? const Color(0xFF00315D)
-                        : Colors.white,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 22,
-                      vertical: 14,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                  const SizedBox(height: 14),
+                  Text(
+                    typeDescription,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodyLarge?.copyWith(
+                      color: KeyNestTokens.textSecondaryFor(isDark),
                     ),
                   ),
-                ),
-              ],
+                  const SizedBox(height: 16),
+                  OutlinedButton.icon(
+                    onPressed: onAddNewItem,
+                    icon: const Icon(Icons.add_rounded, size: 17),
+                    label: Text(buttonLabel),
+                  ),
+                ],
+              ),
             ),
           ),
         );
       },
+    );
+  }
+
+  static IconData _emptyIcon(int tab) => switch (tab) {
+    1 => Icons.badge_outlined,
+    2 => Icons.credit_card_outlined,
+    3 => Icons.sticky_note_2_outlined,
+    4 => Icons.shield_outlined,
+    _ => Icons.key_outlined,
+  };
+}
+
+class _SplitterHandle extends StatefulWidget {
+  const _SplitterHandle({required this.isDark, required this.onDrag});
+
+  final bool isDark;
+  final ValueChanged<double> onDrag;
+
+  @override
+  State<_SplitterHandle> createState() => _SplitterHandleState();
+}
+
+class _SplitterHandleState extends State<_SplitterHandle> {
+  bool _active = false;
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final highlighted = _active || _hovered;
+    return MouseRegion(
+      cursor: SystemMouseCursors.resizeColumn,
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: GestureDetector(
+        behavior: HitTestBehavior.translucent,
+        onHorizontalDragStart: (_) => setState(() => _active = true),
+        onHorizontalDragUpdate: (details) => widget.onDrag(details.delta.dx),
+        onHorizontalDragEnd: (_) => setState(() => _active = false),
+        onHorizontalDragCancel: () => setState(() => _active = false),
+        child: Container(
+          width: 5,
+          alignment: Alignment.centerLeft,
+          child: Container(
+            width: highlighted ? 2 : 1,
+            color: highlighted
+                ? KeyNestTokens.primaryColorFor(widget.isDark)
+                : KeyNestTokens.hairline(widget.isDark),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DesktopSearchField extends StatelessWidget {
+  const _DesktopSearchField({
+    required this.controller,
+    required this.focusNode,
+    required this.hintText,
+    required this.isDark,
+  });
+
+  final TextEditingController controller;
+  final FocusNode focusNode;
+  final String hintText;
+  final bool isDark;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final tertiary = KeyNestTokens.textTertiaryFor(isDark);
+    OutlineInputBorder border(Color color) => OutlineInputBorder(
+      borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
+      borderSide: BorderSide(color: color),
+    );
+    return ListenableBuilder(
+      listenable: controller,
+      builder: (context, _) => SizedBox(
+        height: 34,
+        child: TextField(
+          controller: controller,
+          focusNode: focusNode,
+          onChanged: KeyNestVaultScope.instance.setSearchQuery,
+          style: theme.textTheme.bodyMedium?.copyWith(height: 1.2),
+          textAlignVertical: TextAlignVertical.center,
+          decoration: InputDecoration(
+            isDense: true,
+            visualDensity: VisualDensity.standard,
+            constraints: const BoxConstraints.tightFor(height: 34),
+            contentPadding: const EdgeInsets.symmetric(vertical: 9),
+            fillColor: isDark
+                ? KeyNestTokens.darkSurfaceVariant
+                : KeyNestTokens.lightBackground,
+            hintText: hintText,
+            hintMaxLines: 1,
+            hintStyle: theme.textTheme.bodyMedium?.copyWith(
+              color: tertiary,
+              height: 1.2,
+            ),
+            prefixIcon: Icon(Icons.search_rounded, size: 17, color: tertiary),
+            prefixIconConstraints: const BoxConstraints(minWidth: 34),
+            suffixIcon: controller.text.isEmpty
+                ? null
+                : KeyNestRowAction(
+                    icon: Icons.close_rounded,
+                    tooltip: 'Clear search',
+                    size: 26,
+                    onPressed: () {
+                      controller.clear();
+                      KeyNestVaultScope.instance.setSearchQuery('');
+                    },
+                  ),
+            suffixIconConstraints: const BoxConstraints(minWidth: 32),
+            enabledBorder: border(KeyNestTokens.hairline(isDark)),
+            focusedBorder: border(KeyNestTokens.primaryColorFor(isDark)),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ToolbarTextButton extends StatelessWidget {
+  const _ToolbarTextButton({
+    required this.label,
+    required this.tooltip,
+    required this.isActive,
+    required this.onTap,
+  });
+
+  final String label;
+  final String tooltip;
+  final bool isActive;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final color = isActive
+        ? KeyNestTokens.primaryColorFor(isDark)
+        : KeyNestTokens.textSecondaryFor(isDark);
+    return Tooltip(
+      message: tooltip,
+      child: Material(
+        color: isActive ? KeyNestTokens.selection(isDark) : Colors.transparent,
+        borderRadius: BorderRadius.circular(6),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(6),
+          onTap: onTap,
+          child: Container(
+            height: 30,
+            constraints: const BoxConstraints(maxWidth: 170),
+            padding: const EdgeInsets.fromLTRB(8, 0, 4, 0),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      color: color,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+                Icon(Icons.expand_more_rounded, size: 16, color: color),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

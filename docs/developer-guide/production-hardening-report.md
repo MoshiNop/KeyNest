@@ -18,10 +18,13 @@ in `keynest/test/production_hardening_regression_test.dart`.
 Not verified by running the app: everything below was checked by tests and code
 reading only. No change has been exercised on a device or in a desktop window.
 
-No Android build was produced: `flutter build apk` failed on this machine
-before Gradle started (the Flutter tool could not read a stale Android Studio
-`.home` file). The 16 KB alignment fix for `libargon2_ffi.so` is therefore
-**unconfirmed**; check a release APK/AAB before uploading to Play.
+A signed release APK was built on 2026-12-23 (`flutter build apk --release
+--flavor playstore`, universal, 92.6 MB). `apksigner verify` passes with the
+release certificate (APK Signature Scheme v2), `zipalign -c -P 16` passes, and
+every 64-bit native library, including `libargon2_ffi.so`, has 16 KB (or
+larger) ELF LOAD alignment. The APK has not been installed or run on a device.
+The build needs JDK 21 (`flutter config --jdk-dir`); Java 25 fails with
+Gradle 8.14.5.
 
 ## Fixed
 
@@ -100,7 +103,7 @@ before Gradle started (the Flutter tool could not read a stale Android Studio
 Verification after this pass: `flutter analyze` clean; `flutter test` 559
 passed (was 458); `autofill_shared` 64 and `autofill_module` 6 passed.
 `flutter build windows --debug` succeeded and the single-instance guard was
-run live. No Android build (toolchain problem, see above). One existing
+run live. The Android release build is described above. One existing
 wall-clock benchmark (`keynest_biometric_transition_benchmark_test.dart`,
 "< 5 ms") fails intermittently under load.
 
@@ -157,7 +160,7 @@ wall-clock benchmark (`keynest_biometric_transition_benchmark_test.dart`,
 
 ### Still open after this pass
 - Autofill web-domain verification and the Play APK button (left by request).
-- **Localization** and **UI redesign**: not started.
+- **Localization**: not started. The UI redesign is described below.
 - Windows session lock/sleep does not lock (idle timer covers inactivity).
 - Lock screen appears only after pending saves finish.
 - `main.dart`: silent unlock runs before the first frame; unhandled-error
@@ -166,7 +169,52 @@ wall-clock benchmark (`keynest_biometric_transition_benchmark_test.dart`,
 - A failed external KDBX merge has no rollback; Bitwarden JSON folders are
   not mapped.
 - Apple team id / Google client ids in iOS/macOS projects need the owner.
-- Text scaling at 1.3-2.0x was not checked; nothing was run on a device.
+- Text scaling was checked up to 1.6x on the main screens only; nothing was
+  run on a phone.
+
+## UI redesign (2026-12-23)
+
+Scope: every screen, desktop first. No change to storage, sync, autofill
+matching or TOTP code.
+
+- **Layout**: three-pane desktop shell (sidebar, list, detail) that collapses
+  as the window narrows; secondary screens open as centered dialogs.
+- **System**: one accent color, neutral icons, hairlines, one corner scale,
+  Inter with a real semibold, JetBrains Mono for secrets. Tokens live in
+  `design_tokens.dart`; shared parts are `KeyNestFieldGroup`,
+  `KeyNestFieldRow`, `KeyNestSectionLabel`, `KeyNestPlaceholder` and
+  `KeyNestItemDetail`.
+- **Removed**: gradients, glow blobs, blur behind menus and sheets, tinted
+  icon tiles, all-caps headings, nested cards, press-scale on desktop.
+- **Speed**: no backdrop blur and short desktop fades. Resizing the window no
+  longer rebuilds the panes, hidden tabs no longer rebuild with the shell, and
+  switching tabs no longer rescans the vault for every tab.
+- **Fixes found on the way**: the open-file screen failed a provider
+  assertion in debug builds; the category search "clear" button did not clear
+  the text; the generator, categories and trash dialogs had no close button
+  on desktop.
+- **Tests**: four expected headings were updated to the new wording in
+  `keynest_unified_csv_import_test.dart` and
+  `master_password_change_test.dart`. No assertion was removed.
+
+Frame times, Windows profile build in a real window, demo vault with 1,000+
+entries, one quiet run each (same script before and after; runs on a busy
+machine were several times slower):
+
+| Action | Before | After |
+| :--- | :--- | :--- |
+| Scroll the list, slowest build | 4.8 ms | 4.9 ms |
+| Open items, slowest build | 13.1 ms | 8.4 ms |
+| Switch tabs, slowest build | 60.2 ms | 21.1 ms |
+| Switch tabs, frames over 16 ms | 14 of 106 | 1 of 139 |
+| Resize the window, frames over 16 ms | 61 of 433 | 6 of 681 |
+
+Verification: `dart analyze` clean; 563 tests passed (4 new in
+`desktop_tab_refresh_test.dart`); the main window, add-card and create-vault
+screens showed no overflow from 480 to 1900 px wide at 100-160 % text size.
+Light and dark screens were reviewed as rendered images, because the Windows
+runner blocks screen capture of the real window. Not checked: a physical phone,
+macOS, Linux and screen readers.
 
 The two sections below are the state after the first pass and are kept for
 reference; items listed there and fixed above are done.

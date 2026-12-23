@@ -11,7 +11,7 @@ final _logger = Logger('theme');
 class KeyNestPalette {
   // Brand Colors
   static const Color primary = KeyNestTokens.lightPrimary;
-  static const Color primaryHover = Color(0xFF2B355E);
+  static const Color primaryHover = Color(0xFF294CC2);
   static const Color primaryLight = KeyNestTokens.lightPrimary;
   static const Color primaryContainerLight =
       KeyNestTokens.lightPrimaryContainer;
@@ -38,6 +38,7 @@ class KeyNestPalette {
   static const Color cardBorderDark = KeyNestTokens.darkOutlineVariant;
   static const Color entryBorderDark = KeyNestTokens.entryBorderDark;
   static const Color primaryDark = KeyNestTokens.darkPrimary;
+  static const Color onPrimaryDark = KeyNestTokens.darkOnPrimary;
   static const Color primaryContainerDark = KeyNestTokens.darkPrimaryContainer;
   static const Color onPrimaryContainerDark =
       KeyNestTokens.darkOnPrimaryContainer;
@@ -129,7 +130,7 @@ class KeyNestTheme {
   @NonNls
   static const monoFontFamily = 'JetBrainsMono';
 
-  static const int _primaryColorValue = 0xFF384476;
+  static const int _primaryColorValue = 0xFF2F56D9;
   static const Color primaryColor = KeyNestPalette.primary;
   static const Color linkColor = primaryColor;
   static const MaterialColor primarySwatch = MaterialColor(
@@ -140,11 +141,11 @@ class KeyNestTheme {
       200: Color(0xFFC3CDFE),
       300: Color(0xFFA1B2FD),
       400: Color(0xFF778DF0),
-      500: Color(0xFF384476),
-      600: Color(0xFF323D6A),
-      700: Color(0xFF2B355E),
-      800: Color(0xFF232B4D),
-      900: Color(0xFF1A203B),
+      500: Color(0xFF2F56D9),
+      600: Color(0xFF294CC2),
+      700: Color(0xFF2341A6),
+      800: Color(0xFF1C3483),
+      900: Color(0xFF142558),
     },
   );
 
@@ -186,14 +187,37 @@ abstract class Breakpoints {
 final keyNestLightTheme = createTheme();
 final keyNestDarkTheme = createDarkTheme();
 
+/// A short fade for desktop. Phones keep the platform transition, but on a
+/// desktop a page that zooms or slides in reads as lag.
+class _DesktopFadeTransitionsBuilder extends PageTransitionsBuilder {
+  const _DesktopFadeTransitionsBuilder();
+
+  @override
+  Duration get transitionDuration => const Duration(milliseconds: 110);
+
+  @override
+  Duration get reverseTransitionDuration => const Duration(milliseconds: 90);
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) => FadeTransition(opacity: animation, child: child);
+}
+
 ThemeData _customize(ThemeData base) {
-  final pageTransitionBuilders = {...const PageTransitionsTheme().builders};
-  pageTransitionBuilders[TargetPlatform.macOS] =
-      const FadeUpwardsPageTransitionsBuilder();
+  const desktopFade = _DesktopFadeTransitionsBuilder();
   return base.copyWith(
-    // androidOverscrollIndicator: AndroidOverscrollIndicator.stretch,
     pageTransitionsTheme: PageTransitionsTheme(
-      builders: pageTransitionBuilders,
+      builders: {
+        ...const PageTransitionsTheme().builders,
+        TargetPlatform.windows: desktopFade,
+        TargetPlatform.linux: desktopFade,
+        TargetPlatform.macOS: desktopFade,
+      },
     ),
   );
 }
@@ -252,356 +276,274 @@ bool _isDarwinVersion({required int minimumMajor, required int minimumMinor}) {
       (major == minimumMajor && minor >= minimumMinor);
 }
 
-ThemeData createTheme() {
-  final colorScheme = ColorScheme.light(
-    primary: KeyNestPalette.primary,
-    onPrimary: Colors.white,
-    primaryContainer: KeyNestPalette.primaryContainerLight,
-    onPrimaryContainer: KeyNestPalette.onPrimaryContainerLight,
-    surface: KeyNestPalette.surfaceLight,
-    onSurface: KeyNestPalette.textPrimaryLight,
-    outline: KeyNestPalette.cardBorderLight,
-    outlineVariant: KeyNestPalette.dividerLight,
-    error: KeyNestPalette.error,
-    onError: Colors.white,
-  );
-  return _customize(
-    ThemeData(
-      useMaterial3: true,
-      fontFamily: nonNls('Inter'),
-      colorScheme: colorScheme,
-      primarySwatch: KeyNestTheme.primarySwatch,
-      primaryColor: KeyNestPalette.primary,
-      scaffoldBackgroundColor: KeyNestPalette.bgLight,
-      typography: _getTypography(),
-      iconTheme: const IconThemeData(
-        color: KeyNestPalette.lightIcon,
-      ),
-      chipTheme: ChipThemeData(
-        side: BorderSide.none,
-        backgroundColor: KeyNestTokens.lightPrimaryContainer,
-        labelStyle: const TextStyle(
-          color: KeyNestTokens.lightOnPrimaryContainer,
-          fontWeight: FontWeight.w500,
-        ),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(KeyNestShapes.radiusChip),
-        ),
-      ),
-      cardTheme: CardThemeData(
-        color: KeyNestPalette.surfaceLight,
-        elevation: 0,
-        margin: EdgeInsets.zero,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(KeyNestShapes.radiusCard),
-          side: const BorderSide(
-            color: KeyNestPalette.cardBorderLight,
-            width: 1,
-          ),
-        ),
-      ),
-      appBarTheme: const AppBarTheme(
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        backgroundColor: Colors.transparent,
-        foregroundColor: KeyNestPalette.textPrimaryLight,
-        centerTitle: false,
-      ),
-      floatingActionButtonTheme: const FloatingActionButtonThemeData(
-        backgroundColor: KeyNestPalette.primary,
-        foregroundColor: Colors.white,
-        elevation: 3,
-        shape: CircleBorder(),
-      ),
-      dialogTheme: DialogThemeData(
-        backgroundColor: KeyNestPalette.surfaceLight.withValues(alpha: 0.90),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(KeyNestShapes.radiusDialog),
-          side: const BorderSide(
-            color: KeyNestPalette.entryBorderLight,
-            width: 1,
-          ),
-        ),
-      ),
-      popupMenuTheme: PopupMenuThemeData(
-        color: Colors.white.withValues(alpha: 0.88),
-        surfaceTintColor: Colors.transparent,
-        elevation: 8,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(KeyNestShapes.radiusCard),
-          side: const BorderSide(
-            color: KeyNestPalette.entryBorderLight,
-            width: 1,
-          ),
-        ),
-      ),
-      bottomSheetTheme: BottomSheetThemeData(
-        backgroundColor: KeyNestPalette.surfaceLight.withValues(alpha: 0.90),
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(
-            top: Radius.circular(KeyNestShapes.radiusSheet),
-          ),
-        ),
-      ),
-      snackBarTheme: SnackBarThemeData(
-        behavior: SnackBarBehavior.floating,
-        width: KeyNestPlatform.isDesktopOrWeb ? 380 : null,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(
-            KeyNestPlatform.isDesktopOrWeb ? 10 : KeyNestShapes.radiusCard,
-          ),
-          side: KeyNestPlatform.isDesktopOrWeb
-              ? const BorderSide(color: Color(0xFFE2E4E8), width: 1)
-              : BorderSide.none,
-        ),
-        elevation: KeyNestPlatform.isDesktopOrWeb ? 3 : 4,
-        insetPadding: KeyNestPlatform.isDesktopOrWeb
-            ? const EdgeInsets.only(bottom: 24)
-            : const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-        showCloseIcon: true,
-      ),
-      inputDecorationTheme: InputDecorationTheme(
-        filled: true,
-        fillColor: KeyNestTokens.lightSurfaceVariant.withValues(alpha: 0.35),
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 14,
-        ),
-        hintStyle: TextStyle(
-          color: KeyNestTokens.lightOnSurface.withValues(alpha: 0.38),
-          fontSize: 14.5,
-          fontWeight: FontWeight.normal,
-        ),
-        labelStyle: TextStyle(
-          color: KeyNestTokens.lightOnSurface.withValues(alpha: 0.65),
-          fontSize: 14.5,
-        ),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(KeyNestShapes.radiusInput),
-          borderSide: const BorderSide(
-            color: KeyNestPalette.cardBorderLight,
-            width: 1,
-          ),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(KeyNestShapes.radiusInput),
-          borderSide: const BorderSide(
-            color: KeyNestPalette.cardBorderLight,
-            width: 1,
-          ),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(KeyNestShapes.radiusInput),
-          borderSide: const BorderSide(
-            color: KeyNestPalette.primary,
-            width: 1.5,
-          ),
-        ),
-      ),
-      switchTheme: SwitchThemeData(
-        thumbIcon: WidgetStateProperty.resolveWith<Icon?>((states) {
-          if (states.contains(WidgetState.selected)) {
-            return const Icon(
-              Icons.check_rounded,
-              size: 14,
-              color: Colors.white,
-            );
-          }
-          return const Icon(
-            Icons.close_rounded,
-            size: 14,
-            color: Color(0xFF73777F),
-          );
-        }),
-        thumbColor: WidgetStateProperty.resolveWith<Color?>((states) {
-          if (states.contains(WidgetState.selected)) {
-            return Colors.white;
-          }
-          return const Color(0xFF73777F);
-        }),
-        trackColor: WidgetStateProperty.resolveWith<Color?>((states) {
-          if (states.contains(WidgetState.selected)) {
-            return KeyNestPalette.primary;
-          }
-          return const Color(0xFFE2E6EF);
-        }),
-      ),
-      elevatedButtonTheme: ElevatedButtonThemeData(
-        style: ElevatedButton.styleFrom(
-          backgroundColor: KeyNestPalette.primary,
-          foregroundColor: Colors.white,
-          textStyle: const TextStyle(fontWeight: FontWeight.w600),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(KeyNestShapes.radiusButton),
-          ),
-        ),
-      ),
-      filledButtonTheme: FilledButtonThemeData(
-        style: FilledButton.styleFrom(
-          backgroundColor: KeyNestPalette.primary,
-          foregroundColor: Colors.white,
-          textStyle: const TextStyle(fontWeight: FontWeight.w600),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(KeyNestShapes.radiusButton),
-          ),
-        ),
-      ),
-      outlinedButtonTheme: OutlinedButtonThemeData(
-        style: OutlinedButton.styleFrom(
-          foregroundColor: KeyNestPalette.primary,
-          side: const BorderSide(color: KeyNestPalette.primary, width: 1.2),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(KeyNestShapes.radiusButton),
-          ),
-        ),
-      ),
-      textButtonTheme: TextButtonThemeData(
-        style: TextButton.styleFrom(
-          foregroundColor: KeyNestPalette.primary,
-        ),
-      ),
-      checkboxTheme: CheckboxThemeData(
-        checkColor: WidgetStateProperty.all(Colors.white),
-        fillColor: WidgetStateProperty.resolveWith<Color?>((states) {
-          if (states.contains(WidgetState.disabled)) {
-            return const Color(0xFFC3C6CF);
-          }
-          if (states.contains(WidgetState.selected)) {
-            return KeyNestPalette.primary;
-          }
-          return Colors.transparent;
-        }),
-        side: WidgetStateBorderSide.resolveWith((states) {
-          if (states.contains(WidgetState.disabled)) {
-            return const BorderSide(
-              color: Color(0xFFC3C6CF),
-              width: 2.0,
-            );
-          }
-          if (states.contains(WidgetState.selected)) {
-            return const BorderSide(
-              color: KeyNestPalette.primary,
-              width: 2.0,
-            );
-          }
-          return const BorderSide(
-            color: Color(0xFF73777F),
-            width: 2.0,
-          );
-        }),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
-      ),
-      radioTheme: RadioThemeData(
-        fillColor: WidgetStateProperty.resolveWith<Color?>((states) {
-          if (states.contains(WidgetState.disabled)) {
-            return const Color(0xFFC3C6CF);
-          }
-          if (states.contains(WidgetState.selected)) {
-            return KeyNestPalette.primary;
-          }
-          return const Color(0xFF73777F);
-        }),
-      ),
-      progressIndicatorTheme: const ProgressIndicatorThemeData(
-        color: KeyNestPalette.primary,
-      ),
-      sliderTheme: const SliderThemeData(
-        activeTrackColor: KeyNestPalette.primary,
-        thumbColor: KeyNestPalette.primary,
-      ),
-    ),
+ThemeData createTheme() => _buildTheme(Brightness.light);
+
+ThemeData createDarkTheme() => _buildTheme(Brightness.dark);
+
+@NonNls
+const _uiFontFamily = 'Inter';
+
+/// Component text styles replace the inherited style instead of merging with
+/// it, so they have to name the font themselves. Without it button and chip
+/// labels fall back to the system font.
+TextStyle _label(double size, [FontWeight weight = FontWeight.w600]) =>
+    TextStyle(
+      fontFamily: _uiFontFamily,
+      fontSize: size,
+      fontWeight: weight,
+      letterSpacing: 0,
+      height: 1.25,
+    );
+
+/// Type scale. Material's defaults are tracked out for phones; at desktop
+/// densities Inter reads better with neutral to slightly negative tracking.
+TextTheme _textTheme() {
+  TextStyle s(double size, FontWeight weight, double height, double tracking) =>
+      TextStyle(
+        fontFamily: _uiFontFamily,
+        fontSize: size,
+        fontWeight: weight,
+        height: height,
+        letterSpacing: tracking,
+      );
+  final bump = KeyNestPlatform.isDesktopOrWeb ? 0.0 : 1.0;
+  return TextTheme(
+    displaySmall: s(30, FontWeight.w600, 1.2, -0.6),
+    headlineLarge: s(26, FontWeight.w600, 1.2, -0.5),
+    headlineMedium: s(22, FontWeight.w600, 1.25, -0.4),
+    headlineSmall: s(20, FontWeight.w600, 1.25, -0.3),
+    titleLarge: s(17 + bump, FontWeight.w600, 1.3, -0.2),
+    titleMedium: s(14 + bump, FontWeight.w600, 1.35, -0.05),
+    titleSmall: s(13 + bump, FontWeight.w600, 1.35, 0),
+    bodyLarge: s(14 + bump, FontWeight.w400, 1.45, 0),
+    bodyMedium: s(13.5 + bump / 2, FontWeight.w400, 1.45, 0),
+    bodySmall: s(12 + bump / 2, FontWeight.w400, 1.4, 0),
+    labelLarge: s(13 + bump, FontWeight.w600, 1.3, 0),
+    labelMedium: s(12 + bump / 2, FontWeight.w500, 1.3, 0),
+    labelSmall: s(11, FontWeight.w500, 1.3, 0),
   );
 }
 
-ThemeData createDarkTheme() {
-  final colorScheme = ColorScheme.dark(
-    primary: KeyNestPalette.primaryDark,
-    onPrimary: const Color(0xFF00315D),
-    primaryContainer: KeyNestPalette.primaryContainerDark,
-    onPrimaryContainer: KeyNestPalette.onPrimaryContainerDark,
-    surface: KeyNestPalette.surfaceDark,
-    onSurface: KeyNestPalette.textPrimaryDark,
-    outline: KeyNestPalette.cardBorderDark,
-    outlineVariant: KeyNestPalette.cardBorderDark,
-    error: KeyNestPalette.errorDark,
-    onError: KeyNestTokens.darkOnError,
-    errorContainer: KeyNestPalette.errorContainerDark,
-    onErrorContainer: KeyNestTokens.darkOnErrorContainer,
+ThemeData _buildTheme(Brightness brightness) {
+  final isDark = brightness == Brightness.dark;
+  final isDesktop = KeyNestPlatform.isDesktopOrWeb;
+
+  final primary = KeyNestTokens.primaryColorFor(isDark);
+  final onPrimary = isDark ? KeyNestTokens.darkOnPrimary : Colors.white;
+  final background = isDark ? KeyNestPalette.bgDark : KeyNestPalette.bgLight;
+  final surface = isDark
+      ? KeyNestPalette.surfaceDark
+      : KeyNestPalette.surfaceLight;
+  final surfaceVariant = isDark
+      ? KeyNestPalette.surfaceContainerDark
+      : KeyNestPalette.surfaceContainerLight;
+  final text = KeyNestTokens.textPrimaryFor(isDark);
+  final textSecondary = KeyNestTokens.textSecondaryFor(isDark);
+  final textTertiary = KeyNestTokens.textTertiaryFor(isDark);
+  final hairline = KeyNestTokens.hairline(isDark);
+  // One step stronger than the hairline, for controls that must read as
+  // operable: inputs, outlined buttons.
+  final controlBorder = isDark
+      ? const Color(0xFF3A414D)
+      : const Color(0xFFCED3DC);
+  final raised = isDark ? const Color(0xFF1F232A) : Colors.white;
+
+  final colorScheme =
+      (isDark ? const ColorScheme.dark() : const ColorScheme.light()).copyWith(
+        primary: primary,
+        onPrimary: onPrimary,
+        primaryContainer: isDark
+            ? KeyNestPalette.primaryContainerDark
+            : KeyNestPalette.primaryContainerLight,
+        onPrimaryContainer: isDark
+            ? KeyNestPalette.onPrimaryContainerDark
+            : KeyNestPalette.onPrimaryContainerLight,
+        secondary: primary,
+        onSecondary: onPrimary,
+        secondaryContainer: isDark
+            ? KeyNestPalette.primaryContainerDark
+            : KeyNestPalette.primaryContainerLight,
+        onSecondaryContainer: isDark
+            ? KeyNestPalette.onPrimaryContainerDark
+            : KeyNestPalette.onPrimaryContainerLight,
+        surface: surface,
+        onSurface: text,
+        onSurfaceVariant: textSecondary,
+        surfaceContainerLowest: background,
+        surfaceContainerLow: surface,
+        surfaceContainer: raised,
+        surfaceContainerHigh: raised,
+        surfaceContainerHighest: surfaceVariant,
+        surfaceTint: Colors.transparent,
+        outline: hairline,
+        outlineVariant: hairline,
+        error: KeyNestTokens.errorColorFor(isDark),
+        onError: isDark ? KeyNestTokens.darkOnError : Colors.white,
+        errorContainer: isDark
+            ? KeyNestPalette.errorContainerDark
+            : KeyNestPalette.errorContainer,
+        onErrorContainer: isDark
+            ? KeyNestTokens.darkOnErrorContainer
+            : KeyNestTokens.lightOnErrorContainer,
+      );
+
+  final buttonShape = RoundedRectangleBorder(
+    borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
   );
+  // Desktop density is compact, which takes 8 px off the height below.
+  final buttonSize = Size(64, isDesktop ? 42 : 46);
+  final buttonPadding = EdgeInsets.symmetric(horizontal: isDesktop ? 16 : 20);
+  final buttonText = _label(isDesktop ? 13 : 14.5);
+
+  OutlineInputBorder inputBorder(Color color, [double width = 1]) =>
+      OutlineInputBorder(
+        borderRadius: BorderRadius.circular(KeyNestShapes.radiusInput),
+        borderSide: BorderSide(color: color, width: width),
+      );
+
+  Color? selected(Set<WidgetState> states, Color on, Color off, Color dis) =>
+      states.contains(WidgetState.disabled)
+      ? dis
+      : (states.contains(WidgetState.selected) ? on : off);
+  final disabledFill = isDark
+      ? const Color(0xFF2E384D)
+      : const Color(0xFFC3C6CF);
+  final uncheckedOutline = isDark
+      ? const Color(0xFF94A3B8)
+      : const Color(0xFF73777F);
+
   return _customize(
     ThemeData(
       useMaterial3: true,
-      fontFamily: nonNls('Inter'),
+      brightness: brightness,
+      fontFamily: _uiFontFamily,
       colorScheme: colorScheme,
       primarySwatch: KeyNestTheme.primarySwatch,
-      primaryColor: KeyNestPalette.primaryDark,
-      scaffoldBackgroundColor: KeyNestPalette.bgDark,
+      primaryColor: primary,
+      scaffoldBackgroundColor: background,
+      canvasColor: surface,
+      dividerColor: hairline,
       typography: _getTypography(),
-      textSelectionTheme: const TextSelectionThemeData(
-        cursorColor: KeyNestPalette.primaryDark,
-        selectionColor: Color(0x55A8C7FA),
-        selectionHandleColor: KeyNestPalette.primaryDark,
+      textTheme: _textTheme(),
+      // Ink ripples are a touch idiom. Desktop gets instant hover and press
+      // fills instead.
+      splashFactory: isDesktop ? NoSplash.splashFactory : null,
+      hoverColor: KeyNestTokens.hover(isDark),
+      highlightColor: isDesktop ? KeyNestTokens.hover(isDark) : null,
+      focusColor: primary.withValues(alpha: 0.12),
+      iconTheme: IconThemeData(color: textSecondary),
+      textSelectionTheme: TextSelectionThemeData(
+        cursorColor: primary,
+        selectionColor: primary.withValues(alpha: isDark ? 0.32 : 0.22),
+        selectionHandleColor: primary,
+      ),
+      dividerTheme: DividerThemeData(color: hairline, thickness: 1, space: 1),
+      scrollbarTheme: ScrollbarThemeData(
+        thickness: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.hovered) ? 8 : 6,
+        ),
+        radius: const Radius.circular(4),
+        crossAxisMargin: 2,
+        mainAxisMargin: 2,
+        thumbColor: WidgetStateProperty.resolveWith(
+          (states) => textTertiary.withValues(
+            alpha: states.contains(WidgetState.hovered) ? 0.6 : 0.35,
+          ),
+        ),
+      ),
+      tooltipTheme: TooltipThemeData(
+        waitDuration: const Duration(milliseconds: 500),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+        decoration: BoxDecoration(
+          color: isDark ? const Color(0xFF343A45) : const Color(0xFF252A34),
+          borderRadius: BorderRadius.circular(6),
+        ),
+        textStyle: _label(12, FontWeight.w500).copyWith(color: Colors.white),
+      ),
+      listTileTheme: ListTileThemeData(
+        iconColor: textSecondary,
+        titleTextStyle: _label(
+          isDesktop ? 13.5 : 15,
+          FontWeight.w500,
+        ).copyWith(color: text, height: 1.35),
+        subtitleTextStyle: _label(
+          isDesktop ? 12 : 13,
+          FontWeight.w400,
+        ).copyWith(color: textSecondary, height: 1.35),
       ),
       chipTheme: ChipThemeData(
-        side: BorderSide.none,
-        backgroundColor: KeyNestTokens.darkSecondaryContainer,
-        labelStyle: const TextStyle(
-          color: KeyNestTokens.primaryAccent,
-          fontWeight: FontWeight.w500,
-        ),
+        side: BorderSide(color: hairline),
+        backgroundColor: surfaceVariant,
+        selectedColor: colorScheme.primaryContainer,
+        labelStyle: _label(12.5, FontWeight.w500).copyWith(color: text),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(KeyNestShapes.radiusChip),
         ),
       ),
       cardTheme: CardThemeData(
-        color: KeyNestPalette.surfaceDark,
+        color: surface,
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(KeyNestShapes.radiusCard),
-          side: const BorderSide(
-            color: KeyNestPalette.entryBorderDark,
-            width: 1,
-          ),
+          side: BorderSide(color: hairline),
         ),
       ),
-      appBarTheme: const AppBarTheme(
+      appBarTheme: AppBarTheme(
         elevation: 0,
         scrolledUnderElevation: 0,
         backgroundColor: Colors.transparent,
-        foregroundColor: KeyNestPalette.textPrimaryDark,
+        foregroundColor: text,
         centerTitle: false,
+        toolbarHeight: isDesktop ? 52 : null,
+        titleTextStyle: _label(
+          isDesktop ? 16 : 19,
+        ).copyWith(color: text, letterSpacing: -0.2),
+        iconTheme: IconThemeData(color: textSecondary, size: isDesktop ? 20 : 24),
+        actionsIconTheme: IconThemeData(
+          color: textSecondary,
+          size: isDesktop ? 20 : 24,
+        ),
       ),
-      floatingActionButtonTheme: const FloatingActionButtonThemeData(
-        backgroundColor: KeyNestPalette.primaryDark,
-        foregroundColor: Color(0xFF00315D),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: primary,
+        foregroundColor: onPrimary,
         elevation: 3,
-        shape: CircleBorder(),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       ),
       dialogTheme: DialogThemeData(
-        backgroundColor: KeyNestPalette.surfaceDark.withValues(alpha: 0.86),
+        backgroundColor: raised,
+        surfaceTintColor: Colors.transparent,
+        elevation: 16,
+        shadowColor: Colors.black.withValues(alpha: isDark ? 0.7 : 0.35),
+        titleTextStyle: _label(
+          isDesktop ? 16 : 18,
+        ).copyWith(color: text, letterSpacing: -0.2),
+        contentTextStyle: _label(
+          isDesktop ? 13.5 : 14.5,
+          FontWeight.w400,
+        ).copyWith(color: textSecondary, height: 1.45),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(KeyNestShapes.radiusDialog),
-          side: const BorderSide(
-            color: KeyNestPalette.entryBorderDark,
-            width: 1,
-          ),
+          side: BorderSide(color: hairline),
         ),
       ),
       popupMenuTheme: PopupMenuThemeData(
-        color: KeyNestPalette.surfaceDark.withValues(alpha: 0.84),
+        color: raised,
         surfaceTintColor: Colors.transparent,
         elevation: 8,
+        shadowColor: Colors.black.withValues(alpha: isDark ? 0.6 : 0.25),
+        labelTextStyle: WidgetStatePropertyAll(
+          _label(isDesktop ? 13 : 14.5, FontWeight.w500).copyWith(color: text),
+        ),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(KeyNestShapes.radiusCard),
-          side: const BorderSide(
-            color: KeyNestPalette.entryBorderDark,
-            width: 1,
-          ),
+          side: BorderSide(color: hairline),
         ),
       ),
       bottomSheetTheme: BottomSheetThemeData(
-        backgroundColor: KeyNestPalette.surfaceDark.withValues(alpha: 0.86),
+        backgroundColor: raised,
+        surfaceTintColor: Colors.transparent,
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(
             top: Radius.circular(KeyNestShapes.radiusSheet),
@@ -610,183 +552,166 @@ ThemeData createDarkTheme() {
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
-        width: KeyNestPlatform.isDesktopOrWeb ? 380 : null,
+        width: isDesktop ? 380 : null,
+        backgroundColor: isDark
+            ? const Color(0xFF343A45)
+            : const Color(0xFF252A34),
+        contentTextStyle: _label(
+          13,
+          FontWeight.w500,
+        ).copyWith(color: Colors.white, height: 1.4),
+        actionTextColor: const Color(0xFFB4C4FF),
+        closeIconColor: Colors.white70,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(
-            KeyNestPlatform.isDesktopOrWeb ? 10 : KeyNestShapes.radiusCard,
-          ),
-          side: KeyNestPlatform.isDesktopOrWeb
-              ? const BorderSide(color: Color(0xFF383C4A), width: 1)
-              : BorderSide.none,
+          borderRadius: BorderRadius.circular(KeyNestShapes.radiusCard),
         ),
-        elevation: KeyNestPlatform.isDesktopOrWeb ? 3 : 4,
-        insetPadding: KeyNestPlatform.isDesktopOrWeb
+        elevation: isDesktop ? 6 : 4,
+        insetPadding: isDesktop
             ? const EdgeInsets.only(bottom: 24)
             : const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
         showCloseIcon: true,
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: KeyNestTokens.darkSurfaceVariant.withValues(alpha: 0.28),
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 14,
+        fillColor: isDark ? const Color(0xFF14171C) : Colors.white,
+        hoverColor: Colors.transparent,
+        contentPadding: EdgeInsets.symmetric(
+          horizontal: isDesktop ? 12 : 16,
+          vertical: isDesktop ? 13 : 15,
         ),
-        hintStyle: TextStyle(
-          color: KeyNestTokens.darkOnSurface.withValues(alpha: 0.38),
-          fontSize: 14.5,
-          fontWeight: FontWeight.normal,
-        ),
-        labelStyle: TextStyle(
-          color: KeyNestTokens.darkOnSurface.withValues(alpha: 0.65),
-          fontSize: 14.5,
-        ),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(KeyNestShapes.radiusInput),
-          borderSide: const BorderSide(
-            color: KeyNestPalette.entryBorderDark,
-            width: 1,
-          ),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(KeyNestShapes.radiusInput),
-          borderSide: const BorderSide(
-            color: KeyNestPalette.entryBorderDark,
-            width: 1,
-          ),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(KeyNestShapes.radiusInput),
-          borderSide: const BorderSide(
-            color: KeyNestPalette.primaryDark,
-            width: 1.5,
-          ),
-        ),
+        hintStyle: _label(
+          isDesktop ? 13.5 : 15,
+          FontWeight.w400,
+        ).copyWith(color: textTertiary),
+        labelStyle: _label(
+          isDesktop ? 13.5 : 15,
+          FontWeight.w400,
+        ).copyWith(color: textSecondary),
+        helperStyle: _label(
+          12,
+          FontWeight.w400,
+        ).copyWith(color: textSecondary),
+        errorStyle: _label(
+          12,
+          FontWeight.w400,
+        ).copyWith(color: colorScheme.error),
+        prefixIconColor: textSecondary,
+        suffixIconColor: textSecondary,
+        border: inputBorder(controlBorder),
+        enabledBorder: inputBorder(controlBorder),
+        disabledBorder: inputBorder(hairline),
+        focusedBorder: inputBorder(primary, 1.5),
+        errorBorder: inputBorder(colorScheme.error),
+        focusedErrorBorder: inputBorder(colorScheme.error, 1.5),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: KeyNestPalette.primaryDark,
-          foregroundColor: const Color(0xFF00315D),
-          textStyle: const TextStyle(fontWeight: FontWeight.w600),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(KeyNestShapes.radiusButton),
-          ),
+          backgroundColor: primary,
+          foregroundColor: onPrimary,
+          elevation: 0,
+          shadowColor: Colors.transparent,
+          minimumSize: buttonSize,
+          padding: buttonPadding,
+          textStyle: buttonText,
+          shape: buttonShape,
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: KeyNestPalette.primaryDark,
-          foregroundColor: const Color(0xFF00315D),
-          textStyle: const TextStyle(fontWeight: FontWeight.w600),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(KeyNestShapes.radiusButton),
-          ),
+          backgroundColor: primary,
+          foregroundColor: onPrimary,
+          minimumSize: buttonSize,
+          padding: buttonPadding,
+          textStyle: buttonText,
+          shape: buttonShape,
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: KeyNestPalette.primaryDark,
-          side: const BorderSide(color: KeyNestPalette.primaryDark, width: 1.2),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(KeyNestShapes.radiusButton),
-          ),
+          foregroundColor: text,
+          backgroundColor: surface,
+          side: BorderSide(color: controlBorder),
+          minimumSize: buttonSize,
+          padding: buttonPadding,
+          textStyle: buttonText,
+          shape: buttonShape,
         ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: KeyNestPalette.primaryDark,
+          foregroundColor: primary,
+          textStyle: buttonText,
+          shape: buttonShape,
+        ),
+      ),
+      iconButtonTheme: IconButtonThemeData(
+        style: IconButton.styleFrom(
+          foregroundColor: textSecondary,
+          shape: buttonShape,
+        ),
+      ),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: SegmentedButton.styleFrom(
+          textStyle: buttonText,
+          selectedBackgroundColor: colorScheme.primaryContainer,
+          selectedForegroundColor: colorScheme.onPrimaryContainer,
+          side: BorderSide(color: controlBorder),
+          shape: buttonShape,
         ),
       ),
       checkboxTheme: CheckboxThemeData(
-        checkColor: WidgetStateProperty.all(const Color(0xFF00315D)),
-        fillColor: WidgetStateProperty.resolveWith<Color?>((
-          Set<WidgetState> states,
-        ) {
-          if (states.contains(WidgetState.disabled)) {
-            return const Color(0xFF2E384D);
-          }
-          if (states.contains(WidgetState.selected)) {
-            return KeyNestPalette.primaryDark;
-          }
-          return Colors.transparent;
-        }),
-        side: WidgetStateBorderSide.resolveWith((states) {
-          if (states.contains(WidgetState.disabled)) {
-            return const BorderSide(
-              color: Color(0xFF43474E),
-              width: 2.0,
-            );
-          }
-          if (states.contains(WidgetState.selected)) {
-            return const BorderSide(
-              color: KeyNestPalette.primaryDark,
-              width: 2.0,
-            );
-          }
-          return const BorderSide(
-            color: Color(0xFF94A3B8),
-            width: 2.0,
-          );
-        }),
+        checkColor: WidgetStatePropertyAll(onPrimary),
+        fillColor: WidgetStateProperty.resolveWith(
+          (states) =>
+              selected(states, primary, Colors.transparent, disabledFill),
+        ),
+        side: WidgetStateBorderSide.resolveWith(
+          (states) => BorderSide(
+            color: selected(
+              states,
+              primary,
+              uncheckedOutline,
+              isDark ? const Color(0xFF43474E) : disabledFill,
+            )!,
+            width: 2,
+          ),
+        ),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
       ),
       radioTheme: RadioThemeData(
-        fillColor: WidgetStateProperty.resolveWith<Color?>((
-          Set<WidgetState> states,
-        ) {
-          if (states.contains(WidgetState.disabled)) {
-            return const Color(0xFF2E384D);
-          }
-          if (states.contains(WidgetState.selected)) {
-            return KeyNestPalette.primaryDark;
-          }
-          return const Color(0xFF94A3B8);
-        }),
+        fillColor: WidgetStateProperty.resolveWith(
+          (states) =>
+              selected(states, primary, uncheckedOutline, disabledFill),
+        ),
       ),
-      progressIndicatorTheme: const ProgressIndicatorThemeData(
-        color: KeyNestPalette.primaryDark,
-        linearTrackColor: Color(0xFF1F2636),
-        circularTrackColor: Color(0xFF1F2636),
+      progressIndicatorTheme: ProgressIndicatorThemeData(
+        color: primary,
+        linearTrackColor: surfaceVariant,
+        circularTrackColor: surfaceVariant,
       ),
       sliderTheme: SliderThemeData(
-        activeTrackColor: KeyNestPalette.primaryDark,
-        inactiveTrackColor: const Color(0xFF2E384D),
-        thumbColor: KeyNestPalette.primaryDark,
-        overlayColor: const Color(0xFFA8C7FA).withValues(alpha: 0.15),
+        activeTrackColor: primary,
+        inactiveTrackColor: isDark
+            ? const Color(0xFF343A45)
+            : const Color(0xFFD9DDE5),
+        thumbColor: primary,
+        overlayColor: primary.withValues(alpha: 0.12),
+        activeTickMarkColor: Colors.transparent,
+        inactiveTickMarkColor: Colors.transparent,
+        trackHeight: 4,
       ),
       switchTheme: SwitchThemeData(
-        thumbIcon: WidgetStateProperty.resolveWith<Icon?>((states) {
-          if (states.contains(WidgetState.selected)) {
-            return const Icon(
-              Icons.check_rounded,
-              size: 14,
-              color: Color(0xFF00315D),
-            );
-          }
-          return const Icon(
-            Icons.close_rounded,
-            size: 14,
-            color: Color(0xFF161B26),
-          );
-        }),
-        thumbColor: WidgetStateProperty.resolveWith<Color?>((states) {
-          if (states.contains(WidgetState.selected)) {
-            return const Color(0xFF00315D);
-          }
-          return const Color(0xFF8D9199);
-        }),
-        trackColor: WidgetStateProperty.resolveWith<Color?>((states) {
-          if (states.contains(WidgetState.selected)) {
-            return KeyNestPalette.primaryDark;
-          }
-          return const Color(0xFF242C3D);
-        }),
-        trackOutlineColor: WidgetStateProperty.resolveWith<Color?>((states) {
-          if (states.contains(WidgetState.selected)) {
-            return Colors.transparent;
-          }
-          return const Color(0xFF38435C);
-        }),
+        thumbColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? onPrimary
+              : (isDark ? const Color(0xFFAEB5C2) : Colors.white),
+        ),
+        trackColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? primary
+              : (isDark ? const Color(0xFF343A45) : const Color(0xFFC4C9D3)),
+        ),
+        trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
       ),
     ),
   );

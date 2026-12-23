@@ -199,7 +199,7 @@ class KeyNestDuplicateWarningSheet extends StatelessWidget {
               backgroundColor: isDark
                   ? KeyNestPalette.primaryDark
                   : KeyNestPalette.primary,
-              foregroundColor: isDark ? const Color(0xFF00315D) : Colors.white,
+              foregroundColor: isDark ? KeyNestPalette.onPrimaryDark : Colors.white,
               padding: const EdgeInsets.symmetric(vertical: 14),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),

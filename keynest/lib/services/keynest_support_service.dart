@@ -205,7 +205,7 @@ class KeyNestSupportService {
               backgroundColor: isDark
                   ? KeyNestPalette.primaryDark
                   : KeyNestPalette.primary,
-              foregroundColor: isDark ? const Color(0xFF00315D) : Colors.white,
+              foregroundColor: isDark ? KeyNestPalette.onPrimaryDark : Colors.white,
             ),
             onPressed: () {
               Clipboard.setData(const ClipboardData(text: supportEmail));
@@ -519,7 +519,7 @@ class KeyNestSupportService {
               backgroundColor: isDark
                   ? KeyNestPalette.primaryDark
                   : KeyNestPalette.primary,
-              foregroundColor: isDark ? const Color(0xFF00315D) : Colors.white,
+              foregroundColor: isDark ? KeyNestPalette.onPrimaryDark : Colors.white,
             ),
             onPressed: () async {
               Navigator.of(ctx).pop();

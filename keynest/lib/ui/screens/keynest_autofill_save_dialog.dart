@@ -847,7 +847,7 @@ class _KeyNestAutofillSaveDialogState extends State<KeyNestAutofillSaveDialog> {
                                 ? KeyNestPalette.accent
                                 : KeyNestPalette.primary),
                       foregroundColor: isDark
-                          ? const Color(0xFF00315D)
+                          ? KeyNestPalette.onPrimaryDark
                           : Colors.white,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
@@ -864,7 +864,7 @@ class _KeyNestAutofillSaveDialogState extends State<KeyNestAutofillSaveDialog> {
                             child: CircularProgressIndicator(
                               strokeWidth: 2,
                               color: isDark
-                                  ? const Color(0xFF00315D)
+                                  ? KeyNestPalette.onPrimaryDark
                                   : Colors.white,
                             ),
                           )

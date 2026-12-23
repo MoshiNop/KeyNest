@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:keynest/theme.dart';
+import 'package:keynest/ui/design_system/design_tokens.dart';
+import 'package:keynest/ui/design_system/field_group.dart';
+import 'package:keynest/utils/platform.dart';
 
 class KeyNestSettingsGroup extends StatelessWidget {
   const KeyNestSettingsGroup({
@@ -13,6 +16,7 @@ class KeyNestSettingsGroup extends StatelessWidget {
   });
 
   final String? header;
+  /// Kept for callers; headings are text only.
   final dynamic headerIcon;
   final String? subHeader;
   final List<Widget> children;
@@ -23,115 +27,26 @@ class KeyNestSettingsGroup extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    final cardBg = (isDark ? const Color(0xFF161B26) : Colors.white).withValues(
-      alpha: isDark ? 0.90 : 0.96,
-    );
-    final borderColor = isDark
-        ? Colors.white.withValues(alpha: 0.08)
-        : Colors.black.withValues(alpha: 0.06);
-
     return Padding(
       padding: margin,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (header != null) ...[
+          if (header != null) KeyNestSectionLabel(header!),
+          if (subHeader != null)
             Padding(
-              padding: const EdgeInsets.only(left: 4, bottom: 8),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (headerIcon != null) ...[
-                    SizedBox(
-                      width: 22,
-                      height: 22,
-                      child: Center(
-                        child: headerIcon is IconData
-                            ? Icon(
-                                headerIcon as IconData,
-                                size: 19,
-                                color: isDark
-                                    ? KeyNestPalette.primaryDark
-                                    : KeyNestPalette.primary,
-                              )
-                            : headerIcon as Widget,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                  ],
-                  Text(
-                    header!,
-                    style: TextStyle(
-                      fontSize: 14.5,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: 0.1,
-                      color: isDark
-                          ? KeyNestPalette.textSecondaryDark
-                          : KeyNestPalette.textSecondaryLight,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-          if (subHeader != null) ...[
-            Padding(
-              padding: const EdgeInsets.only(left: 4, bottom: 10),
+              padding: const EdgeInsets.fromLTRB(2, 0, 2, 10),
               child: Text(
                 subHeader!,
-                style: TextStyle(
-                  fontSize: 13,
-                  color: isDark
-                      ? KeyNestPalette.textSecondaryDark
-                      : KeyNestPalette.textSecondaryLight,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: KeyNestTokens.textSecondaryFor(isDark),
                 ),
               ),
             ),
-          ],
-          Container(
-            decoration: BoxDecoration(
-              color: cardBg,
-              borderRadius: BorderRadius.circular(KeyNestShapes.radiusSection),
-              border: Border.all(color: borderColor, width: 1.0),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.03),
-                  blurRadius: 16,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(KeyNestShapes.radiusSection),
-              child: Column(
-                children: _buildDividedChildren(isDark),
-              ),
-            ),
-          ),
+          KeyNestFieldGroup(margin: EdgeInsets.zero, children: children),
         ],
       ),
     );
-  }
-
-  List<Widget> _buildDividedChildren(bool isDark) {
-    final result = <Widget>[];
-    for (var i = 0; i < children.length; i++) {
-      result.add(children[i]);
-      if (i < children.length - 1) {
-        result.add(
-          Divider(
-            height: 1,
-            thickness: 1,
-            indent: 56,
-            endIndent: 16,
-            color: isDark
-                ? Colors.white.withValues(alpha: 0.06)
-                : Colors.black.withValues(alpha: 0.05),
-          ),
-        );
-      }
-    }
-    return result;
   }
 }
 
@@ -164,18 +79,16 @@ class KeyNestSettingsTile extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    final defaultIconColor = isDark
-        ? KeyNestPalette.primaryDark
-        : KeyNestPalette.primary;
-
-    final effectiveColor = iconColor ?? defaultIconColor;
+    final isDesktop = KeyNestPlatform.isDesktopOrWeb;
+    final iconSize = isDesktop ? 18.0 : 21.0;
+    final effectiveColor = iconColor ?? KeyNestTokens.textSecondaryFor(isDark);
     Widget iconWidget;
     if (icon is Widget) {
       iconWidget = icon as Widget;
     } else if (icon is FaIconData) {
-      iconWidget = FaIcon(icon as FaIconData, size: 22, color: effectiveColor);
+      iconWidget = FaIcon(icon as FaIconData, size: iconSize, color: effectiveColor);
     } else if (icon is IconData) {
-      iconWidget = Icon(icon as IconData, size: 22, color: effectiveColor);
+      iconWidget = Icon(icon as IconData, size: iconSize, color: effectiveColor);
     } else {
       iconWidget = const SizedBox();
     }
@@ -185,10 +98,12 @@ class KeyNestSettingsTile extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+          padding: EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: isDesktop ? 10 : 14,
+          ),
           child: Row(
             children: [
-              // Clean, borderless mini icon directly aligned
               SizedBox(
                 width: 24,
                 height: 24,
@@ -196,7 +111,7 @@ class KeyNestSettingsTile extends StatelessWidget {
                   child: iconWidget,
                 ),
               ),
-              const SizedBox(width: 16),
+              const SizedBox(width: 14),
               // Title & Subtitle
               Expanded(
                 child: Column(
@@ -212,8 +127,7 @@ class KeyNestSettingsTile extends StatelessWidget {
                             child: Text(
                               title,
                               style: theme.textTheme.titleMedium?.copyWith(
-                                fontWeight: FontWeight.w600,
-                                fontSize: 15.5,
+                                fontWeight: FontWeight.w500,
                                 color: isDark
                                     ? KeyNestPalette.textPrimaryDark
                                     : KeyNestPalette.textPrimaryLight,
@@ -255,12 +169,10 @@ class KeyNestSettingsTile extends StatelessWidget {
                         ],
                       ),
                     if (subtitle != null) ...[
-                      const SizedBox(height: 3),
+                      const SizedBox(height: 1),
                       Text(
                         subtitle!,
                         style: theme.textTheme.bodySmall?.copyWith(
-                          fontSize: 13,
-                          height: 1.3,
                           color: isDark
                               ? KeyNestPalette.textSecondaryDark
                               : KeyNestPalette.textSecondaryLight,
@@ -278,7 +190,7 @@ class KeyNestSettingsTile extends StatelessWidget {
                 const SizedBox(width: 12),
                 Icon(
                   Icons.chevron_right_rounded,
-                  size: 22,
+                  size: 18,
                   color: isDark
                       ? KeyNestPalette.textTertiaryDark
                       : KeyNestPalette.textTertiaryLight,

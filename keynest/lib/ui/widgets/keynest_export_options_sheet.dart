@@ -497,7 +497,7 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
 
                     // Multi-vault selection (if more than 1 open vault)
                     if (openedFiles.length > 1) ...[
-                      _buildSectionTitle('SOURCE VAULT'),
+                      _buildSectionTitle('Vault'),
                       const SizedBox(height: 8),
 
                       // "All Open Vaults" option
@@ -643,7 +643,7 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
                     ],
 
                     // Export Scope Selection
-                    _buildSectionTitle('EXPORT SCOPE'),
+                    _buildSectionTitle('What to export'),
                     const SizedBox(height: 8),
                     Row(
                       children: [
@@ -681,7 +681,7 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
 
                     // Scope: Specific Folder Options
                     if (_scope == KeyNestExportScope.folder) ...[
-                      _buildSectionTitle('SELECT FOLDER TO EXPORT'),
+                      _buildSectionTitle('Folder'),
                       const SizedBox(height: 8),
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -737,7 +737,7 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          _buildSectionTitle('SELECT ENTRIES'),
+                          _buildSectionTitle('Entries'),
                           Row(
                             children: [
                               TextButton(
@@ -848,7 +848,7 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
                                         ? KeyNestPalette.primaryDark
                                         : KeyNestPalette.primary,
                                     checkColor: isDark
-                                        ? const Color(0xFF00315D)
+                                        ? KeyNestPalette.onPrimaryDark
                                         : Colors.white,
                                     side: BorderSide(
                                       color: isDark
@@ -926,11 +926,10 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    'UNENCRYPTED EXPORT WARNING',
+                                    'This file will not be encrypted',
                                     style: TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.bold,
-                                      letterSpacing: 0.8,
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w600,
                                       color: KeyNestPalette.warningColorFor(
                                         isDark,
                                       ),
@@ -956,7 +955,7 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
                           ),
                         ),
                         const SizedBox(height: 16),
-                        _buildSectionTitle('VERIFY VAULT MASTER PASSWORD'),
+                        _buildSectionTitle('Confirm your master password'),
                         const SizedBox(height: 6),
                         TextFormField(
                           controller: _verifyPasswordController,
@@ -1003,7 +1002,7 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
                         const Divider(),
                         const SizedBox(height: 8),
 
-                        _buildSectionTitle('SET EXPORT MASTER PASSWORD'),
+                        _buildSectionTitle('Password for the exported file'),
                         const SizedBox(height: 4),
                         Text(
                           'Create a new master password to encrypt the exported KDBX database. Never reuse credentials blindly.',
@@ -1148,7 +1147,7 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
                           foregroundColor:
                               widget.format == KeyNestExportFormat.kdbx
                               ? (isDark
-                                    ? const Color(0xFF00315D)
+                                    ? KeyNestPalette.onPrimaryDark
                                     : Colors.white)
                               : (isDark
                                     ? const Color(0xFF271900)
@@ -1168,7 +1167,7 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
                             fontWeight: FontWeight.bold,
                             color: widget.format == KeyNestExportFormat.kdbx
                                 ? (isDark
-                                      ? const Color(0xFF00315D)
+                                      ? KeyNestPalette.onPrimaryDark
                                       : Colors.white)
                                 : Colors.white,
                           ),
@@ -1190,9 +1189,8 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
     return Text(
       title,
       style: TextStyle(
-        fontSize: 11,
-        fontWeight: FontWeight.bold,
-        letterSpacing: 0.8,
+        fontSize: 13,
+        fontWeight: FontWeight.w600,
         color: isDark
             ? KeyNestPalette.textSecondaryDark
             : KeyNestPalette.textSecondaryLight,

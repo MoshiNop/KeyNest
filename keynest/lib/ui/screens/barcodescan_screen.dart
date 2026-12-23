@@ -408,7 +408,7 @@ class _BarcodeScanScreenState extends State<BarcodeScanScreen>
                               ? KeyNestPalette.primaryDark
                               : KeyNestPalette.primary,
                           foregroundColor: isDark
-                              ? const Color(0xFF00315D)
+                              ? KeyNestPalette.onPrimaryDark
                               : Colors.white,
                         ),
                       ),

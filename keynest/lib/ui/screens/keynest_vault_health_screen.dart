@@ -367,13 +367,17 @@ class _KeyNestVaultHealthScreenState extends State<KeyNestVaultHealthScreen> {
     });
   }
 
-  Color _scoreColor(int score, {bool isDark = false}) {
+  Color _scoreColor(int score, bool isDark) {
     if (score >= 80) {
-      return isDark ? KeyNestPalette.successDark : KeyNestPalette.success;
+      return KeyNestPalette.successColorFor(isDark);
     }
-    if (score >= 60) return KeyNestPalette.info;
-    if (score >= 40) return KeyNestPalette.warning;
-    return KeyNestPalette.error;
+    if (score >= 60) {
+      return KeyNestPalette.primaryColorFor(isDark);
+    }
+    if (score >= 40) {
+      return KeyNestPalette.warningColorFor(isDark);
+    }
+    return KeyNestPalette.errorColorFor(isDark);
   }
 
   String _scoreRating(int score) {
@@ -465,168 +469,168 @@ class _KeyNestVaultHealthScreenState extends State<KeyNestVaultHealthScreen> {
             ),
           ),
 
-        // Section 1: Weak Passwords
-        _buildCategoryCard(
-          categoryKey: 'weak',
-          title: 'Weak Passwords',
-          subtitle: report.weakPasswords.isEmpty
-              ? 'All passwords meet strength criteria'
-              : '${report.weakPasswords.length} passwords need stronger complexity',
-          count: report.weakPasswords.length,
-          icon: Icons.shield_outlined,
-          badgeColor: report.weakPasswords.isEmpty
-              ? KeyNestPalette.successColorFor(isDark)
-              : KeyNestPalette.errorColorFor(isDark),
-          isExpanded: _expandedSections.contains('weak'),
-          onToggle: () => _toggleSection('weak'),
-          children: report.weakPasswords.map((item) {
-            final title =
-                item.entry.getString(KdbxKeyCommon.TITLE)?.getText() ??
-                'Untitled';
-            final user =
-                item.entry.getString(KdbxKeyCommon.USER_NAME)?.getText() ?? '';
-            return _buildEntryRow(
-              title: title,
-              subtitle: user.isNotEmpty ? user : 'No username',
-              trailingBadge: item.label,
-              badgeColor: item.score == 0
-                  ? KeyNestPalette.error
-                  : KeyNestPalette.warning,
-              onTap: () async {
-                await Navigator.of(
-                  context,
-                ).push(EntryDetailsScreen.route(entry: item.entry));
-                if (mounted && _scannedFile != null) {
-                  await _startScan(_scannedFile!);
-                }
-              },
-            );
-          }).toList(),
-        ),
-        const SizedBox(height: 14),
-
-        // Section 2: Reused Passwords
-        _buildCategoryCard(
-          categoryKey: 'reused',
-          title: 'Reused Passwords',
-          subtitle: report.reusedPasswordClusters.isEmpty
-              ? 'No shared passwords detected'
-              : '${report.reusedPasswordClusters.length} password sets shared across multiple accounts',
-          count: report.reusedPasswordClusters.length,
-          icon: Icons.repeat_rounded,
-          badgeColor: report.reusedPasswordClusters.isEmpty
-              ? KeyNestPalette.success
-              : const Color(0xFF8B5CF6),
-          isExpanded: _expandedSections.contains('reused'),
-          onToggle: () => _toggleSection('reused'),
-          extraAction: report.reusedPasswordClusters.isNotEmpty
-              ? TextButton.icon(
-                  onPressed: () => Navigator.of(
-                    context,
-                  ).push(KeyNestDuplicatesScreen.route()),
-                  icon: const Icon(Icons.copy_all_rounded, size: 18),
-                  label: const Text('Open Duplicate Cleaner'),
-                )
-              : null,
-          children: report.reusedPasswordClusters.expand((cluster) {
-            return cluster.entries.map((entry) {
-              final title =
-                  entry.getString(KdbxKeyCommon.TITLE)?.getText() ?? 'Untitled';
-              final user =
-                  entry.getString(KdbxKeyCommon.USER_NAME)?.getText() ?? '';
-              return _buildEntryRow(
-                title: title,
-                subtitle: user.isNotEmpty ? user : 'No username',
-                trailingBadge: 'Reused (${cluster.count})',
-                badgeColor: const Color(0xFF8B5CF6),
-                onTap: () async {
-                  await Navigator.of(
-                    context,
-                  ).push(EntryDetailsScreen.route(entry: entry));
-                  if (mounted && _scannedFile != null) {
-                    await _startScan(_scannedFile!);
-                  }
-                },
-              );
-            });
-          }).toList(),
-        ),
-        const SizedBox(height: 14),
-
-        // Section 3: Missing 2FA
-        _buildCategoryCard(
-          categoryKey: 'twoFa',
-          title: 'Missing Two-Factor (2FA)',
-          subtitle: report.missing2FaEntries.isEmpty
-              ? 'All logins have active TOTP / 2FA protection'
-              : '${report.missing2FaEntries.length} accounts without one-time codes',
-          count: report.missing2FaEntries.length,
-          icon: Icons.phonelink_lock_rounded,
-          badgeColor: report.missing2FaEntries.isEmpty
-              ? KeyNestPalette.success
-              : KeyNestPalette.warning,
-          isExpanded: _expandedSections.contains('twoFa'),
-          onToggle: () => _toggleSection('twoFa'),
-          children: report.missing2FaEntries.map((entry) {
-            final title =
-                entry.getString(KdbxKeyCommon.TITLE)?.getText() ?? 'Untitled';
-            final user =
-                entry.getString(KdbxKeyCommon.USER_NAME)?.getText() ?? '';
-            return _buildEntryRow(
-              title: title,
-              subtitle: user.isNotEmpty ? user : 'No username',
-              trailingBadge: 'No 2FA',
-              badgeColor: KeyNestPalette.warning,
-              onTap: () async {
-                await Navigator.of(
-                  context,
-                ).push(EntryDetailsScreen.route(entry: entry));
-                if (mounted && _scannedFile != null) {
-                  await _startScan(_scannedFile!);
-                }
-              },
-            );
-          }).toList(),
-        ),
-        const SizedBox(height: 14),
-
-        // Section 4: Expired Cards
-        _buildCategoryCard(
-          categoryKey: 'cards',
-          title: 'Expired Payment Cards',
-          subtitle: report.expiredCardEntries.isEmpty
-              ? 'No expired credit or debit cards'
-              : '${report.expiredCardEntries.length} cards passed their expiration date',
-          count: report.expiredCardEntries.length,
-          icon: Icons.credit_card_off_rounded,
-          badgeColor: report.expiredCardEntries.isEmpty
-              ? KeyNestPalette.success
-              : KeyNestPalette.error,
-          isExpanded: _expandedSections.contains('cards'),
-          onToggle: () => _toggleSection('cards'),
-          children: report.expiredCardEntries.map((item) {
-            final title =
-                item.entry.getString(KdbxKeyCommon.TITLE)?.getText() ??
-                'Payment Card';
-            final holder =
-                item.entry.getString(KdbxKey('Cardholder'))?.getText() ?? '';
-            return _buildEntryRow(
-              title: title,
-              subtitle: holder.isNotEmpty
-                  ? '$holder • Exp: ${item.expiryString}'
-                  : 'Exp: ${item.expiryString}',
-              trailingBadge: 'Expired',
-              badgeColor: KeyNestPalette.error,
-              onTap: () async {
-                await Navigator.of(
-                  context,
-                ).push(CardDetailsScreen.route(entry: item.entry));
-                if (mounted && _scannedFile != null) {
-                  await _startScan(_scannedFile!);
-                }
-              },
-            );
-          }).toList(),
+        KeyNestFieldGroup(
+          children: [
+            // Section 1: Weak Passwords
+            _buildCategoryCard(
+              categoryKey: 'weak',
+              title: 'Weak Passwords',
+              subtitle: report.weakPasswords.isEmpty
+                  ? 'All passwords meet strength criteria'
+                  : report.weakPasswords.length == 1
+              ? '1 password is easy to guess'
+              : '${report.weakPasswords.length} passwords are easy to guess',
+              count: report.weakPasswords.length,
+              icon: Icons.shield_outlined,
+              badgeColor: report.weakPasswords.isEmpty
+                  ? KeyNestPalette.successColorFor(isDark)
+                  : KeyNestPalette.errorColorFor(isDark),
+              isExpanded: _expandedSections.contains('weak'),
+              onToggle: () => _toggleSection('weak'),
+              children: report.weakPasswords.map((item) {
+                final title =
+                    item.entry.getString(KdbxKeyCommon.TITLE)?.getText() ??
+                    'Untitled';
+                final user =
+                    item.entry.getString(KdbxKeyCommon.USER_NAME)?.getText() ?? '';
+                return _buildEntryRow(
+                  title: title,
+                  subtitle: user.isNotEmpty ? user : 'No username',
+                  trailingBadge: item.label,
+                  badgeColor: item.score == 0
+                      ? KeyNestPalette.errorColorFor(isDark)
+                      : KeyNestPalette.warningColorFor(isDark),
+                  onTap: () async {
+                    await Navigator.of(
+                      context,
+                    ).push(EntryDetailsScreen.route(entry: item.entry));
+                    if (mounted && _scannedFile != null) {
+                      await _startScan(_scannedFile!);
+                    }
+                  },
+                );
+              }).toList(),
+            ),
+            // Section 2: Reused Passwords
+            _buildCategoryCard(
+              categoryKey: 'reused',
+              title: 'Reused Passwords',
+              subtitle: report.reusedPasswordClusters.isEmpty
+                  ? 'No shared passwords detected'
+                  : '${report.reusedPasswordClusters.length} password sets shared across multiple accounts',
+              count: report.reusedPasswordClusters.length,
+              icon: Icons.repeat_rounded,
+              badgeColor: report.reusedPasswordClusters.isEmpty
+                  ? KeyNestPalette.successColorFor(isDark)
+                  : KeyNestPalette.warningColorFor(isDark),
+              isExpanded: _expandedSections.contains('reused'),
+              onToggle: () => _toggleSection('reused'),
+              extraAction: report.reusedPasswordClusters.isNotEmpty
+                  ? TextButton.icon(
+                      onPressed: () => Navigator.of(
+                        context,
+                      ).push(KeyNestDuplicatesScreen.route()),
+                      icon: const Icon(Icons.copy_all_rounded, size: 18),
+                      label: const Text('Open Duplicate Cleaner'),
+                    )
+                  : null,
+              children: report.reusedPasswordClusters.expand((cluster) {
+                return cluster.entries.map((entry) {
+                  final title =
+                      entry.getString(KdbxKeyCommon.TITLE)?.getText() ?? 'Untitled';
+                  final user =
+                      entry.getString(KdbxKeyCommon.USER_NAME)?.getText() ?? '';
+                  return _buildEntryRow(
+                    title: title,
+                    subtitle: user.isNotEmpty ? user : 'No username',
+                    trailingBadge: 'Reused (${cluster.count})',
+                    badgeColor: KeyNestPalette.warningColorFor(isDark),
+                    onTap: () async {
+                      await Navigator.of(
+                        context,
+                      ).push(EntryDetailsScreen.route(entry: entry));
+                      if (mounted && _scannedFile != null) {
+                        await _startScan(_scannedFile!);
+                      }
+                    },
+                  );
+                });
+              }).toList(),
+            ),
+            // Section 3: Missing 2FA
+            _buildCategoryCard(
+              categoryKey: 'twoFa',
+              title: 'Missing Two-Factor (2FA)',
+              subtitle: report.missing2FaEntries.isEmpty
+                  ? 'All logins have active TOTP / 2FA protection'
+                  : '${report.missing2FaEntries.length} accounts without one-time codes',
+              count: report.missing2FaEntries.length,
+              icon: Icons.phonelink_lock_rounded,
+              badgeColor: report.missing2FaEntries.isEmpty
+                  ? KeyNestPalette.successColorFor(isDark)
+                  : KeyNestPalette.warningColorFor(isDark),
+              isExpanded: _expandedSections.contains('twoFa'),
+              onToggle: () => _toggleSection('twoFa'),
+              children: report.missing2FaEntries.map((entry) {
+                final title =
+                    entry.getString(KdbxKeyCommon.TITLE)?.getText() ?? 'Untitled';
+                final user =
+                    entry.getString(KdbxKeyCommon.USER_NAME)?.getText() ?? '';
+                return _buildEntryRow(
+                  title: title,
+                  subtitle: user.isNotEmpty ? user : 'No username',
+                  trailingBadge: 'No 2FA',
+                  badgeColor: KeyNestPalette.warningColorFor(isDark),
+                  onTap: () async {
+                    await Navigator.of(
+                      context,
+                    ).push(EntryDetailsScreen.route(entry: entry));
+                    if (mounted && _scannedFile != null) {
+                      await _startScan(_scannedFile!);
+                    }
+                  },
+                );
+              }).toList(),
+            ),
+            // Section 4: Expired Cards
+            _buildCategoryCard(
+              categoryKey: 'cards',
+              title: 'Expired Payment Cards',
+              subtitle: report.expiredCardEntries.isEmpty
+                  ? 'No expired credit or debit cards'
+                  : '${report.expiredCardEntries.length} cards passed their expiration date',
+              count: report.expiredCardEntries.length,
+              icon: Icons.credit_card_off_rounded,
+              badgeColor: report.expiredCardEntries.isEmpty
+                  ? KeyNestPalette.successColorFor(isDark)
+                  : KeyNestPalette.errorColorFor(isDark),
+              isExpanded: _expandedSections.contains('cards'),
+              onToggle: () => _toggleSection('cards'),
+              children: report.expiredCardEntries.map((item) {
+                final title =
+                    item.entry.getString(KdbxKeyCommon.TITLE)?.getText() ??
+                    'Payment Card';
+                final holder =
+                    item.entry.getString(KdbxKey('Cardholder'))?.getText() ?? '';
+                return _buildEntryRow(
+                  title: title,
+                  subtitle: holder.isNotEmpty
+                      ? '$holder • Exp: ${item.expiryString}'
+                      : 'Exp: ${item.expiryString}',
+                  trailingBadge: 'Expired',
+                  badgeColor: KeyNestPalette.errorColorFor(isDark),
+                  onTap: () async {
+                    await Navigator.of(
+                      context,
+                    ).push(CardDetailsScreen.route(entry: item.entry));
+                    if (mounted && _scannedFile != null) {
+                      await _startScan(_scannedFile!);
+                    }
+                  },
+                );
+              }).toList(),
+            ),
+          ],
         ),
         const SizedBox(height: 28),
       ],
@@ -678,127 +682,55 @@ class _KeyNestVaultHealthScreenState extends State<KeyNestVaultHealthScreen> {
   }
 
   Widget _buildHeroScoreCard(VaultHealthReport report, bool isDark) {
-    final scoreColor = _scoreColor(report.healthScore, isDark: isDark);
+    final scoreColor = _scoreColor(report.healthScore, isDark);
     final rating = _scoreRating(report.healthScore);
 
+    final theme = Theme.of(context);
     return KeyNestSurfaceCard(
-      padding: const EdgeInsets.all(22),
-      child: Column(
+      padding: const EdgeInsets.all(18),
+      child: Row(
         children: [
-          Row(
-            children: [
-              // Circular Score Indicator
-              Stack(
-                alignment: Alignment.center,
-                children: [
-                  SizedBox(
-                    width: 76,
-                    height: 76,
-                    child: CircularProgressIndicator(
-                      value: report.healthScore / 100.0,
-                      strokeWidth: 8,
-                      backgroundColor: scoreColor.withValues(alpha: 0.16),
-                      valueColor: AlwaysStoppedAnimation(scoreColor),
-                    ),
-                  ),
-                  Text(
-                    '${report.healthScore}%',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: scoreColor,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(width: 20),
-              // Rating and summary text
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      rating,
-                      style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                        color: scoreColor,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      report.totalIssues == 0
-                          ? 'Zero security issues found across ${report.totalEntries} vault items.'
-                          : '${report.totalIssues} item${report.totalIssues == 1 ? '' : 's'} need attention across ${report.totalEntries} vault items.',
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: isDark
-                            ? KeyNestTokens.textSecondaryDark
-                            : KeyNestTokens.textSecondaryLight,
-                        height: 1.35,
-                      ),
-                    ),
-                  ],
+          SizedBox(
+            width: 60,
+            height: 60,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                CircularProgressIndicator(
+                  value: report.healthScore / 100.0,
+                  strokeWidth: 5,
+                  backgroundColor: KeyNestTokens.hover(isDark),
+                  valueColor: AlwaysStoppedAnimation(scoreColor),
                 ),
-              ),
-            ],
+                Center(
+                  child: Text(
+                    '${report.healthScore}',
+                    style: theme.textTheme.titleLarge,
+                  ),
+                ),
+              ],
+            ),
           ),
-          const SizedBox(height: 18),
-          Divider(
-            height: 1,
-            color: isDark
-                ? KeyNestTokens.borderDark
-                : KeyNestTokens.borderLight,
-          ),
-          const SizedBox(height: 14),
-          // Quick Stat Chips
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: [
-              _buildMiniStat(
-                'Weak',
-                report.weakPasswords.length,
-                KeyNestTokens.error,
-              ),
-              _buildMiniStat(
-                'Reused',
-                report.reusedPasswordClusters.length,
-                const Color(0xFF8B5CF6),
-              ),
-              _buildMiniStat(
-                'No 2FA',
-                report.missing2FaEntries.length,
-                KeyNestTokens.warning,
-              ),
-              _buildMiniStat(
-                'Expired',
-                report.expiredCardEntries.length,
-                KeyNestTokens.info,
-              ),
-            ],
+          const SizedBox(width: 18),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(rating, style: theme.textTheme.titleLarge),
+                const SizedBox(height: 2),
+                Text(
+                  report.totalIssues == 0
+                      ? 'No security issues found across ${report.totalEntries} items.'
+                      : '${report.totalIssues} item${report.totalIssues == 1 ? '' : 's'} need attention across ${report.totalEntries} items.',
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: KeyNestTokens.textSecondaryFor(isDark),
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),
-    );
-  }
-
-  Widget _buildMiniStat(String label, int count, Color color) {
-    return Column(
-      children: [
-        Text(
-          '$count',
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.bold,
-            color: count > 0 ? color : Colors.grey,
-          ),
-        ),
-        const SizedBox(height: 2),
-        Text(
-          label,
-          style: const TextStyle(fontSize: 11, color: Colors.grey),
-        ),
-      ],
     );
   }
 
@@ -815,88 +747,71 @@ class _KeyNestVaultHealthScreenState extends State<KeyNestVaultHealthScreen> {
     Widget? extraAction,
   }) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final accentColor = isDark
-        ? KeyNestTokens.primaryAccent
-        : KeyNestTokens.lightPrimary;
+    final theme = Theme.of(context);
 
-    return KeyNestSurfaceCard(
-      padding: EdgeInsets.zero,
-      child: Column(
+    return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Material(
-            color: Colors.transparent,
-            child: ListTile(
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 16,
-                vertical: 8,
-              ),
-              leading: SizedBox(
-                width: 28,
-                height: 28,
-                child: Center(
-                  child: Icon(
-                    icon,
-                    size: 24,
-                    color: accentColor,
-                  ),
-                ),
-              ),
-              title: Text(
-                title,
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 15,
-                ),
-              ),
-              subtitle: Text(
-                subtitle,
-                style: const TextStyle(fontSize: 12),
-              ),
-              trailing: Row(
-                mainAxisSize: MainAxisSize.min,
+          InkWell(
+            onTap: count > 0 ? onToggle : null,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 11, 12, 11),
+              child: Row(
                 children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: count == 0
-                          ? (isDark
-                                    ? KeyNestTokens.darkSuccess
-                                    : KeyNestTokens.lightSuccess)
-                                .withValues(alpha: isDark ? 0.20 : 0.15)
-                          : badgeColor.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(
-                        KeyNestTokens.radiusPill,
-                      ),
-                    ),
-                    child: Text(
-                      '$count',
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 13,
-                        color: count == 0
-                            ? (isDark
-                                  ? KeyNestTokens.darkSuccess
-                                  : KeyNestTokens.lightSuccess)
-                            : badgeColor,
-                      ),
+                  Icon(
+                    icon,
+                    size: 19,
+                    color: KeyNestTokens.textSecondaryFor(isDark),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                        const SizedBox(height: 1),
+                        Text(
+                          subtitle,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: KeyNestTokens.textSecondaryFor(isDark),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  if (count > 0)
-                    IconButton(
-                      tooltip: isExpanded ? 'Collapse' : 'Expand',
-                      icon: Icon(
-                        isExpanded
-                            ? Icons.keyboard_arrow_up_rounded
-                            : Icons.keyboard_arrow_down_rounded,
+                  const SizedBox(width: 12),
+                  if (count == 0)
+                    Icon(
+                      Icons.check_rounded,
+                      size: 18,
+                      color: KeyNestPalette.successColorFor(isDark),
+                    )
+                  else ...[
+                    Text(
+                      '$count',
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        color: badgeColor,
                       ),
-                      onPressed: onToggle,
                     ),
+                    const SizedBox(width: 6),
+                    Tooltip(
+                      message: isExpanded ? 'Collapse' : 'Expand',
+                      child: Icon(
+                        isExpanded
+                            ? Icons.expand_less_rounded
+                            : Icons.expand_more_rounded,
+                        size: 20,
+                        color: KeyNestTokens.textSecondaryFor(isDark),
+                      ),
+                    ),
+                  ],
                 ],
               ),
-              onTap: count > 0 ? onToggle : null,
             ),
           ),
           if (extraAction != null)
@@ -909,7 +824,6 @@ class _KeyNestVaultHealthScreenState extends State<KeyNestVaultHealthScreen> {
             ...children,
           ],
         ],
-      ),
     );
   }
 
@@ -924,35 +838,27 @@ class _KeyNestVaultHealthScreenState extends State<KeyNestVaultHealthScreen> {
       color: Colors.transparent,
       child: ListTile(
         dense: true,
+        contentPadding: const EdgeInsets.only(left: 49, right: 12),
         title: Text(
           title,
-          style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+          style: Theme.of(context).textTheme.bodyLarge,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
         subtitle: Text(
           subtitle,
-          style: const TextStyle(fontSize: 12),
+          style: Theme.of(context).textTheme.bodySmall,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-              decoration: BoxDecoration(
-                color: badgeColor.withValues(alpha: 0.14),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Text(
-                trailingBadge,
-                style: TextStyle(
-                  color: badgeColor,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
+            Text(
+              trailingBadge,
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: badgeColor),
             ),
             const SizedBox(width: 4),
             const Icon(

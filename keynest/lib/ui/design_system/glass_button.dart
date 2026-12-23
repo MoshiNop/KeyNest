@@ -76,21 +76,9 @@ class KeyNestGlassButton extends StatelessWidget {
 
     switch (tone) {
       case KeyNestBottomActionTone.accent:
-        containerColor = isDark
-            ? KeyNestTokens.darkPrimaryContainer.withValues(
-                alpha: selected ? 0.65 : 0.45,
-              )
-            : KeyNestTokens.lightPrimaryContainer.withValues(
-                alpha: selected ? 0.8 : 0.6,
-              );
-        contentColor = isDark
-            ? KeyNestTokens.darkOnPrimaryContainer
-            : KeyNestTokens.lightOnPrimaryContainer;
-        borderColor = isDark
-            ? KeyNestTokens.darkPrimary.withValues(alpha: selected ? 0.6 : 0.4)
-            : KeyNestTokens.lightPrimary.withValues(
-                alpha: selected ? 0.6 : 0.4,
-              );
+        containerColor = theme.colorScheme.primary;
+        contentColor = theme.colorScheme.onPrimary;
+        borderColor = Colors.transparent;
         break;
 
       case KeyNestBottomActionTone.highlight:
@@ -140,14 +128,10 @@ class KeyNestGlassButton extends StatelessWidget {
               : KeyNestTokens.lightPrimary.withValues(alpha: 0.45);
         } else {
           containerColor = isDark
-              ? KeyNestTokens.darkSurfaceVariant.withValues(alpha: 0.35)
-              : KeyNestTokens.lightSurfaceVariant.withValues(alpha: 0.6);
-          contentColor = isDark
-              ? KeyNestTokens.darkOnSurfaceVariant
-              : KeyNestTokens.lightOnSurfaceVariant;
-          borderColor = isDark
-              ? KeyNestTokens.darkOutline.withValues(alpha: 0.4)
-              : KeyNestTokens.lightOutline.withValues(alpha: 0.6);
+              ? KeyNestTokens.darkSurface
+              : KeyNestTokens.lightSurface;
+          contentColor = KeyNestTokens.textPrimaryFor(isDark);
+          borderColor = KeyNestTokens.hairline(isDark);
         }
         break;
     }
@@ -192,7 +176,7 @@ class KeyNestGlassButton extends StatelessWidget {
               label,
               style: theme.textTheme.labelLarge?.copyWith(
                 color: contentColor,
-                fontWeight: selected ? FontWeight.bold : FontWeight.w500,
+                fontWeight: FontWeight.w600,
               ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,

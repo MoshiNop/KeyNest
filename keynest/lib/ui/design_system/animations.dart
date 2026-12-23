@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:keynest/ui/design_system/design_tokens.dart';
+import 'package:keynest/utils/platform.dart';
 
 /// Reusable interactive widget providing tactile spring-scaled press physics
 /// and light haptic feedback on touch events.
@@ -125,16 +126,25 @@ class _KeyNestPressScaleState extends State<KeyNestPressScale>
 
   @override
   Widget build(BuildContext context) {
-    Widget content = AnimatedBuilder(
+    // Shrinking on press is a touch idiom; a mouse gets hover fills instead.
+    if (KeyNestPlatform.isDesktopOrWeb) {
+      return _wrapDetectors(widget.child);
+    }
+    return _wrapDetectors(
+      AnimatedBuilder(
       animation: _scaleAnimation,
       builder: (context, child) => Transform.scale(
         scale: _scaleAnimation.value,
         alignment: Alignment.center,
         child: child,
+        ),
+        child: widget.child,
       ),
-      child: widget.child,
     );
+  }
 
+  Widget _wrapDetectors(Widget child) {
+    var content = child;
     if (widget.animateOnly) {
       if (widget.enabled && (widget.onTap != null || widget.onLongPress != null)) {
         return Listener(
@@ -186,6 +196,14 @@ class _KeyNestPressScaleState extends State<KeyNestPressScale>
   }
 }
 
+Duration get _enterDuration => KeyNestPlatform.isDesktopOrWeb
+    ? const Duration(milliseconds: 110)
+    : KeyNestTokens.durationScreenEnter;
+
+Duration get _exitDuration => KeyNestPlatform.isDesktopOrWeb
+    ? const Duration(milliseconds: 90)
+    : KeyNestTokens.durationNormal;
+
 /// Custom page route with smooth slide and fade transitions.
 class KeyNestPageRoute<T> extends PageRouteBuilder<T> {
   KeyNestPageRoute({
@@ -195,9 +213,12 @@ class KeyNestPageRoute<T> extends PageRouteBuilder<T> {
   }) : super(
          pageBuilder: (context, animation, secondaryAnimation) =>
              builder(context),
-         transitionDuration: KeyNestTokens.durationScreenEnter,
-         reverseTransitionDuration: KeyNestTokens.durationNormal,
+         transitionDuration: _enterDuration,
+         reverseTransitionDuration: _exitDuration,
          transitionsBuilder: (context, animation, secondaryAnimation, child) {
+           if (KeyNestPlatform.isDesktopOrWeb) {
+             return FadeTransition(opacity: animation, child: child);
+           }
            final curvedAnimation = CurvedAnimation(
              parent: animation,
              curve: KeyNestTokens.fastOutSlowIn,
@@ -235,9 +256,12 @@ class KeyNestPushPageRoute<T> extends PageRouteBuilder<T> {
   }) : super(
          pageBuilder: (context, animation, secondaryAnimation) =>
              builder(context),
-         transitionDuration: KeyNestTokens.durationScreenEnter,
-         reverseTransitionDuration: KeyNestTokens.durationNormal,
+         transitionDuration: _enterDuration,
+         reverseTransitionDuration: _exitDuration,
          transitionsBuilder: (context, animation, secondaryAnimation, child) {
+           if (KeyNestPlatform.isDesktopOrWeb) {
+             return FadeTransition(opacity: animation, child: child);
+           }
            final curvedAnimation = CurvedAnimation(
              parent: animation,
              curve: KeyNestTokens.fastOutSlowIn,
@@ -301,8 +325,8 @@ class KeyNestDesktopDialogRoute<T> extends PageRouteBuilder<T> {
              ),
            );
          },
-         transitionDuration: const Duration(milliseconds: 200),
-         reverseTransitionDuration: const Duration(milliseconds: 160),
+         transitionDuration: const Duration(milliseconds: 120),
+         reverseTransitionDuration: const Duration(milliseconds: 90),
          transitionsBuilder: (context, animation, secondaryAnimation, child) {
            final curvedAnimation = CurvedAnimation(
              parent: animation,
@@ -322,7 +346,7 @@ class KeyNestDesktopDialogRoute<T> extends PageRouteBuilder<T> {
            return FadeTransition(
              opacity: curvedAnimation,
              child: ScaleTransition(
-               scale: Tween<double>(begin: 0.92, end: 1.0).animate(curvedAnimation),
+               scale: Tween<double>(begin: 0.98, end: 1.0).animate(curvedAnimation),
                alignment: alignment,
                child: child,
              ),
