@@ -1207,7 +1207,9 @@ class _KeyNestCloudVaultBrowserScreenState
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Imported $importedCount vault${importedCount > 1 ? 's' : ''} to ${targetDest.displayName ?? p.basename(targetDest.displayPath)}.',
+              importedCount == 0
+                  ? 'Nothing was imported.'
+                  : 'Imported $importedCount vault${importedCount > 1 ? 's' : ''} to ${targetDest.displayName ?? p.basename(targetDest.displayPath)}.',
             ),
             duration: const Duration(seconds: 3),
           ),
@@ -1389,7 +1391,16 @@ class _KeyNestCloudVaultBrowserScreenState
 
                 // Vault List
                 Expanded(
-                  child: _vaults.isEmpty
+                  child: _vaults.isEmpty && _errorMessage != null
+                      // Not knowing is something else than there being none.
+                      ? Center(
+                          child: FilledButton.tonalIcon(
+                            onPressed: _fetchCloudVaults,
+                            icon: const Icon(Icons.refresh_rounded),
+                            label: const Text('Try Again'),
+                          ),
+                        )
+                      : _vaults.isEmpty
                       ? Center(
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
@@ -1473,12 +1484,16 @@ class _KeyNestCloudVaultBrowserScreenState
                                       children: [
                                         Row(
                                           children: [
-                                            Text(
+                                            Flexible(
+                                              child: Text(
                                               vault.name,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
                                               style: theme.textTheme.bodyMedium
                                                   ?.copyWith(
                                                     fontWeight: FontWeight.bold,
                                                   ),
+                                            ),
                                             ),
                                             if (vault.isLinked) ...[
                                               const SizedBox(width: 6),

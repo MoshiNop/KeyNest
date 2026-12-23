@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:keynest/bloc/kdbx/file_source_ui.dart';
 import 'package:keynest/cloud_storage/cloud_config_store.dart';
 import 'package:keynest/cloud_storage/cloud_storage_provider.dart';
+import 'package:keynest/cloud_storage/cloud_storage_ui.dart';
 import 'package:keynest/cloud_storage/dropbox/dropbox_auth.dart';
 import 'package:keynest/cloud_storage/dropbox/dropbox_provider.dart';
 import 'package:keynest/cloud_storage/google_drive/google_drive_provider.dart';
@@ -12,6 +13,7 @@ import 'package:keynest/cloud_storage/webdav/webdav_provider.dart';
 import 'package:keynest/theme.dart';
 import 'package:keynest/ui/screens/keynest_cloud_management_screen.dart';
 import 'package:keynest/ui/screens/keynest_cloud_vault_browser_screen.dart';
+import 'package:keynest/ui/screens/select_file_screen.dart';
 import 'package:keynest/utils/dialog_utils.dart';
 import 'package:keynest/utils/platform.dart';
 
@@ -29,7 +31,8 @@ class KeyNestCloudConnectModal extends StatefulWidget {
   ) {
     return showDialog<bool>(
       context: context,
-      barrierDismissible: true,
+      // A click next to the dialog must not throw away what was typed.
+      barrierDismissible: provider.isAuthenticated,
       builder: (context) => KeyNestCloudConnectModal(provider: provider),
     );
   }
@@ -101,6 +104,24 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
     _tokenController.dispose();
     _codeController.dispose();
     super.dispose();
+  }
+
+  Future<void> _browseVaults(CloudStorageProvider provider) async {
+    final navigator = Navigator.of(context);
+    if (provider is GoogleDriveProvider || provider is DropboxProvider) {
+      await navigator.push(KeyNestCloudVaultBrowserScreen.route(provider));
+      if (mounted) {
+        setState(() {});
+      }
+      return;
+    }
+    // Other servers have no KeyNest folder: let the user look around.
+    final source = await navigator.push(
+      CloudStorageSelector.route(provider, CloudStorageOpenConfig()),
+    );
+    if (source != null) {
+      await navigator.push(CredentialsScreen.route(source.fileSource));
+    }
   }
 
   Future<void> _connectWebDav() async {
@@ -706,6 +727,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                           const SizedBox(height: 12),
                           TextField(
                             controller: _urlController,
+                            textInputAction: TextInputAction.next,
                             keyboardType: TextInputType.url,
                             decoration: InputDecoration(
                               labelText: 'Server WebDAV URL',
@@ -728,6 +750,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                           const SizedBox(height: 10),
                           TextField(
                             controller: _userController,
+                            textInputAction: TextInputAction.next,
                             decoration: InputDecoration(
                               labelText: 'Username / Email',
                               prefixIcon: const Icon(
@@ -747,6 +770,8 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                           const SizedBox(height: 10),
                           TextField(
                             controller: _passController,
+                            onSubmitted: (_) =>
+                                _isLoading ? null : _connectWebDav(),
                             obscureText: _obscurePass,
                             enableSuggestions: false,
                             autocorrect: false,
@@ -1088,6 +1113,8 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                               const SizedBox(height: 14),
                               TextField(
                                 controller: _codeController,
+                                onSubmitted: (_) =>
+                                    _isLoading ? null : _connectDropbox(),
                                 autofocus: true,
                                 decoration: InputDecoration(
                                   labelText: 'Dropbox Authorization Code',
@@ -1230,6 +1257,8 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                             const SizedBox(height: 14),
                             TextField(
                               controller: _tokenController,
+                              onSubmitted: (_) =>
+                                  _isLoading ? null : _connectDropbox(),
                               obscureText: _obscurePat,
                               enableSuggestions: false,
                               autocorrect: false,
@@ -1661,10 +1690,14 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
         // Card 1: Per-vault synchronization controls
         InkWell(
           borderRadius: BorderRadius.circular(12),
-          onTap: () {
-            Navigator.of(context).push(
+          onTap: () async {
+            await Navigator.of(context).push(
               KeyNestCloudManagementScreen.route(provider),
             );
+            // The account can be disconnected there.
+            if (mounted) {
+              setState(() {});
+            }
           },
           child: Container(
             padding: const EdgeInsets.all(14),
@@ -1727,11 +1760,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
         // Card 2: Browse and Import Cloud Vaults
         InkWell(
           borderRadius: BorderRadius.circular(12),
-          onTap: () {
-            Navigator.of(context).push(
-              KeyNestCloudVaultBrowserScreen.route(provider),
-            );
-          },
+          onTap: () => _browseVaults(provider),
           child: Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(

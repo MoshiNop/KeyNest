@@ -50,6 +50,9 @@ class _GroupEditScreenState extends State<GroupEditScreen>
   bool _isSaving = false;
   bool _hasModified = false;
 
+  /// Where the folder goes when it is saved.
+  late KdbxGroup? _parent = widget.group.parent;
+
   @override
   void initState() {
     super.initState();
@@ -117,6 +120,11 @@ class _GroupEditScreenState extends State<GroupEditScreen>
         widget.group.customIcon = custom;
       },
     );
+
+    final parent = _parent;
+    if (parent != null && parent != widget.group.parent) {
+      file.move(widget.group, parent);
+    }
 
     final kdbxBloc = Provider.of<KdbxBloc>(context, listen: false);
     try {
@@ -205,6 +213,12 @@ class _GroupEditScreenState extends State<GroupEditScreen>
               formKey: formKey,
               nameController: _nameController,
               selectedIcon: _selectedIcon,
+              parent: _parent,
+              onParentChanged: (parent) {
+                _parent = parent;
+                _hasModified = true;
+                setState(() => isFormDirty = true);
+              },
               onIconChanged: (icon) {
                 _selectedIcon = icon;
                 _hasModified = true;
@@ -231,6 +245,8 @@ class GroupEdit extends StatefulWidget {
     this.formKey,
     required this.nameController,
     required this.selectedIcon,
+    required this.parent,
+    required this.onParentChanged,
     required this.onIconChanged,
     required this.onChanged,
   });
@@ -239,6 +255,8 @@ class GroupEdit extends StatefulWidget {
   final GlobalKey<FormState>? formKey;
   final TextEditingController nameController;
   final SelectedIcon selectedIcon;
+  final KdbxGroup? parent;
+  final ValueChanged<KdbxGroup> onParentChanged;
   final void Function(SelectedIcon icon) onIconChanged;
   final VoidCallback onChanged;
 
@@ -247,15 +265,17 @@ class GroupEdit extends StatefulWidget {
 }
 
 class _GroupEditState extends State<GroupEdit> {
-  Iterable<String?> _breadcrumbNames() =>
-      widget.group.breadcrumbs.map((e) => e.name.get());
+  Iterable<String?> _breadcrumbNames() => [
+    ...?widget.parent?.breadcrumbs,
+    widget.group,
+  ].map((e) => e.name.get());
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final loc = AppLocalizations.of(context);
-    final parentGroup = widget.group.parent;
+    final parentGroup = widget.parent;
 
     return Form(
       key: widget.formKey,
@@ -356,31 +376,7 @@ class _GroupEditState extends State<GroupEdit> {
                       }
                       return;
                     }
-                    final oldGroup = parentGroup;
-                    file.move(widget.group, newGroup);
-                    widget.onChanged();
-                    setState(() {});
-                    if (context.mounted) {
-                      ScaffoldMessenger.of(context)
-                        ..clearSnackBars()
-                        ..showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              loc.movedEntryToGroup(
-                                newGroup.name.get().toString(),
-                              ),
-                            ),
-                            action: SnackBarAction(
-                              label: loc.undoButtonLabel,
-                              onPressed: () {
-                                file.move(widget.group, oldGroup);
-                                widget.onChanged();
-                                setState(() {});
-                              },
-                            ),
-                          ),
-                        );
-                    }
+                    widget.onParentChanged(newGroup);
                   }
                 },
                 padding: const EdgeInsets.all(16),

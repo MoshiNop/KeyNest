@@ -73,6 +73,15 @@ class VaultHealthReport {
       reusedPasswordClusters.length +
       missing2FaEntries.length +
       expiredCardEntries.length;
+
+  /// Items with at least one finding. One that is weak, reused and without a
+  /// second factor is still a single item to look at.
+  int get itemsNeedingAttention => {
+    for (final weak in weakPasswords) weak.entry,
+    for (final cluster in reusedPasswordClusters) ...cluster.entries,
+    ...missing2FaEntries,
+    for (final card in expiredCardEntries) card.entry,
+  }.length;
 }
 
 /// Asynchronous scanner engine for computing vault health metrics.
@@ -133,13 +142,16 @@ class KeyNestVaultHealthScanner {
         loginsCount++;
         final pass = entry.getString(KdbxKeyCommon.PASSWORD)?.getText() ?? '';
         if (pass.isEmpty) {
-          weakPasswords.add(
-            WeakPasswordFinding(
-              entry: entry,
-              score: 0,
-              label: 'No Password',
-            ),
-          );
+          // An authenticator entry holds a code and needs no password.
+          if (itemType == KeyNestItemType.login) {
+            weakPasswords.add(
+              WeakPasswordFinding(
+                entry: entry,
+                score: 0,
+                label: 'No Password',
+              ),
+            );
+          }
         } else {
           // zxcvbn's cost grows steeply with length and the score of a
           // long password is settled well within its first characters.
@@ -721,7 +733,9 @@ class _KeyNestVaultHealthScreenState extends State<KeyNestVaultHealthScreen> {
                 Text(
                   report.totalIssues == 0
                       ? 'No security issues found across ${report.totalEntries} items.'
-                      : '${report.totalIssues} item${report.totalIssues == 1 ? '' : 's'} need attention across ${report.totalEntries} items.',
+                      : report.itemsNeedingAttention == 1
+                      ? '1 of ${report.totalEntries} items needs attention.'
+                      : '${report.itemsNeedingAttention} of ${report.totalEntries} items need attention.',
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: KeyNestTokens.textSecondaryFor(isDark),
                   ),

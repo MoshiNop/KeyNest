@@ -300,11 +300,11 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
               _buildDestinationCard(isDark, vaultName, folderName),
               const SizedBox(height: 16),
 
-              _buildModeSelector(isDark),
+              _buildModeSelector(),
               const SizedBox(height: 16),
 
               if (_mode == KeyNestCsvImportMode.quick)
-                _buildQuickImportView(isDark)
+                _buildQuickImportView(isDark, validation)
               else
                 _buildCustomImportView(isDark, validation),
 
@@ -433,119 +433,27 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
     );
   }
 
-  Widget _buildModeSelector(bool isDark) {
-    final activeColor = isDark
-        ? KeyNestPalette.primaryDark
-        : KeyNestPalette.primary;
-    final activeTextColor = isDark ? KeyNestPalette.onPrimaryDark : Colors.white;
-
-    return Container(
-      decoration: BoxDecoration(
-        color: isDark
-            ? KeyNestPalette.surfaceDark
-            : KeyNestPalette.surfaceLight,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.08),
-        ),
+  Widget _buildModeSelector() => KeyNestSegmentedControl<KeyNestCsvImportMode>(
+    options: const [
+      (
+        value: KeyNestCsvImportMode.quick,
+        label: 'Quick Import',
+        icon: Icons.auto_awesome_rounded,
       ),
-      padding: const EdgeInsets.all(4),
-      child: Row(
-        children: [
-          Expanded(
-            child: GestureDetector(
-              onTap: _isImporting
-                  ? null
-                  : () => setState(() => _mode = KeyNestCsvImportMode.quick),
-              child: Container(
-                padding: const EdgeInsets.symmetric(vertical: 10),
-                decoration: BoxDecoration(
-                  color: _mode == KeyNestCsvImportMode.quick
-                      ? activeColor
-                      : Colors.transparent,
-                  borderRadius: BorderRadius.circular(9),
-                ),
-                alignment: Alignment.center,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                      Icons.auto_awesome_rounded,
-                      size: 16,
-                      color: _mode == KeyNestCsvImportMode.quick
-                          ? activeTextColor
-                          : (isDark
-                                ? KeyNestPalette.textSecondaryDark
-                                : KeyNestPalette.textSecondaryLight),
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      'Quick Import',
-                      style: TextStyle(
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.bold,
-                        color: _mode == KeyNestCsvImportMode.quick
-                            ? activeTextColor
-                            : (isDark
-                                  ? KeyNestPalette.textSecondaryDark
-                                  : KeyNestPalette.textSecondaryLight),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          Expanded(
-            child: GestureDetector(
-              onTap: _isImporting
-                  ? null
-                  : () => setState(() => _mode = KeyNestCsvImportMode.custom),
-              child: Container(
-                padding: const EdgeInsets.symmetric(vertical: 10),
-                decoration: BoxDecoration(
-                  color: _mode == KeyNestCsvImportMode.custom
-                      ? activeColor
-                      : Colors.transparent,
-                  borderRadius: BorderRadius.circular(9),
-                ),
-                alignment: Alignment.center,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                      Icons.tune_rounded,
-                      size: 16,
-                      color: _mode == KeyNestCsvImportMode.custom
-                          ? activeTextColor
-                          : (isDark
-                                ? KeyNestPalette.textSecondaryDark
-                                : KeyNestPalette.textSecondaryLight),
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      'Custom Mapping',
-                      style: TextStyle(
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.bold,
-                        color: _mode == KeyNestCsvImportMode.custom
-                            ? activeTextColor
-                            : (isDark
-                                  ? KeyNestPalette.textSecondaryDark
-                                  : KeyNestPalette.textSecondaryLight),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ],
+      (
+        value: KeyNestCsvImportMode.custom,
+        label: 'Custom Mapping',
+        icon: Icons.tune_rounded,
       ),
-    );
-  }
+    ],
+    selected: _mode,
+    onChanged: _isImporting ? null : (mode) => setState(() => _mode = mode),
+  );
 
-  Widget _buildQuickImportView(bool isDark) {
+  Widget _buildQuickImportView(
+    bool isDark,
+    KeyNestCsvMappingValidation validation,
+  ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -584,6 +492,16 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
           ),
         ),
         const SizedBox(height: 14),
+        if (!validation.isValid) ...[
+          _buildMappingErrors(isDark, validation),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 14),
+            child: Text(
+              'Switch to Custom Mapping to choose the columns yourself.',
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+          ),
+        ],
         Text(
           'Detected columns (${_quickMappings.length})',
           style: TextStyle(
@@ -739,55 +657,7 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
         ),
         const SizedBox(height: 12),
 
-        if (!validation.isValid)
-          Container(
-            margin: const EdgeInsets.only(bottom: 14),
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: KeyNestPalette.error.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(
-                color: KeyNestPalette.error.withValues(alpha: 0.3),
-              ),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    const Icon(
-                      Icons.warning_amber_rounded,
-                      color: KeyNestPalette.error,
-                      size: 18,
-                    ),
-                    const SizedBox(width: 8),
-                    const Text(
-                      'Mapping Conflict / Incomplete Mapping',
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.bold,
-                        color: KeyNestPalette.error,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 6),
-                for (final err in validation.errors)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 2),
-                    child: Text(
-                      '• $err',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: isDark
-                            ? KeyNestPalette.textPrimaryDark
-                            : KeyNestPalette.textPrimaryLight,
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
+        if (!validation.isValid) _buildMappingErrors(isDark, validation),
 
         if (validation.isValid && validation.warnings.isNotEmpty)
           Container(
@@ -1209,7 +1079,9 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
         ),
         const SizedBox(height: 6),
 
-        Row(
+        Wrap(
+          spacing: 8,
+          runSpacing: 6,
           children: [
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -1231,8 +1103,7 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
                 ),
               ),
             ),
-            if (issueCount > 0) ...[
-              const SizedBox(width: 8),
+            if (issueCount > 0)
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
@@ -1249,7 +1120,6 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
                   ),
                 ),
               ),
-            ],
           ],
         ),
         const SizedBox(height: 10),
@@ -1272,7 +1142,8 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
+              Expanded(
+                child: Row(
                 children: [
                   Container(
                     padding: const EdgeInsets.symmetric(
@@ -1294,14 +1165,20 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Text(
-                    preview.title,
-                    style: const TextStyle(
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.bold,
+                  Flexible(
+                    child: Text(
+                      preview.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
+                  const SizedBox(width: 8),
                 ],
+              ),
               ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
@@ -1389,6 +1266,62 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
               );
             }).toList(),
           ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMappingErrors(
+    bool isDark,
+    KeyNestCsvMappingValidation validation,
+  ) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: KeyNestPalette.error.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(
+          color: KeyNestPalette.error.withValues(alpha: 0.3),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(
+                Icons.warning_amber_rounded,
+                color: KeyNestPalette.error,
+                size: 18,
+              ),
+              const SizedBox(width: 8),
+              const Expanded(
+                child: Text(
+                  'Mapping Conflict / Incomplete Mapping',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.bold,
+                    color: KeyNestPalette.error,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          for (final err in validation.errors)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 2),
+              child: Text(
+                '• $err',
+                style: TextStyle(
+                  fontSize: 12,
+                  color: isDark
+                      ? KeyNestPalette.textPrimaryDark
+                      : KeyNestPalette.textPrimaryLight,
+                ),
+              ),
+            ),
         ],
       ),
     );

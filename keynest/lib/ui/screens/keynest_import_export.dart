@@ -231,7 +231,7 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
     try {
       final xFile = await openFile(
         acceptedTypeGroups: [
-          const XTypeGroup(label: 'KeePass Database', extensions: ['kdbx']),
+          _fileType('KeePass Database', ['kdbx'], ['public.data']),
         ],
       );
       if (xFile == null || !mounted) {
@@ -295,9 +295,10 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
     try {
       final xFile = await openFile(
         acceptedTypeGroups: [
-          const XTypeGroup(
-            label: 'CSV or Text File',
-            extensions: ['csv', 'txt'],
+          _fileType(
+            'CSV or Text File',
+            ['csv', 'txt'],
+            ['public.comma-separated-values-text', 'public.plain-text'],
           ),
         ],
       );
@@ -380,7 +381,7 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
     try {
       final xFile = await openFile(
         acceptedTypeGroups: [
-          const XTypeGroup(label: 'JSON Document', extensions: ['json']),
+          _fileType('JSON Document', ['json'], ['public.json']),
         ],
       );
       if (xFile == null || !mounted) {
@@ -574,15 +575,10 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
                                           return fileInfo;
                                         });
                                       } else {
-                                        const typeGroup = XTypeGroup(
-                                          label: 'Key Files (*.key, *.keyx, *.xml)',
-                                          extensions: [
-                                            'key',
-                                            'keyx',
-                                            'xml',
-                                            'bin',
-                                            'txt',
-                                          ],
+                                        final typeGroup = _fileType(
+                                          'Key Files (*.key, *.keyx, *.xml)',
+                                          ['key', 'keyx', 'xml', 'bin', 'txt'],
+                                          ['public.data'],
                                         );
                                         final file = await openFile(
                                           acceptedTypeGroups: [typeGroup],
@@ -890,3 +886,14 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
     );
   }
 }
+
+/// iOS knows files by type identifier and refuses groups without any.
+XTypeGroup _fileType(
+  String label,
+  List<String> extensions,
+  List<String> iosTypes,
+) => XTypeGroup(
+  label: label,
+  extensions: extensions,
+  uniformTypeIdentifiers: KeyNestPlatform.isIOS ? iosTypes : null,
+);

@@ -878,25 +878,25 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                     ),
                   ),
                   if (to != null) ...[
-                  const SizedBox(height: 10),
-                  Text(
-                    'New Destination:',
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: Theme.of(ctx).brightness == Brightness.dark
-                          ? KeyNestTokens.textSecondaryDark
-                          : KeyNestTokens.textSecondaryLight,
+                    const SizedBox(height: 10),
+                    Text(
+                      'New Destination:',
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: Theme.of(ctx).brightness == Brightness.dark
+                            ? KeyNestTokens.textSecondaryDark
+                            : KeyNestTokens.textSecondaryLight,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    to,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
-                      color: KeyNestTokens.primary,
+                    const SizedBox(height: 2),
+                    Text(
+                      to,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                        color: KeyNestTokens.primary,
+                      ),
                     ),
-                  ),
                   ],
                 ],
               ),
@@ -1822,16 +1822,9 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
     KdbxBloc kdbxBloc,
   ) async {
     final folderName = group.name.get() ?? 'Folder';
-    final entryCount = group
-        .getAllEntries()
-        .where((e) => !KeyNestItemTypeHelper.isEntryInTrash(e))
-        .length;
-    final subfolderCount = group
-        .getAllGroups()
-        .where(
-          (g) => g != group && !KeyNestItemTypeHelper.isTrashOrRecycleBin(g),
-        )
-        .length;
+    // The folder is in the trash, and so is everything in it.
+    final entryCount = group.getAllEntries().length;
+    final subfolderCount = group.getAllGroups().where((g) => g != group).length;
 
     String contentMessage =
         'Permanently delete folder "$folderName"?\n\nThis will permanently remove this folder';
@@ -2267,7 +2260,8 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
     bool biometricEnabled = biometricSupported;
     final keyFileController = KeyNestKeyFileCreationController();
 
-    try {
+    // Comes back with everything still filled in when creating did not work.
+    Future<bool> askAndCreate() async {
       final created = await showDialog<bool>(
         context: context,
         barrierDismissible: false,
@@ -2672,43 +2666,54 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
         ),
       );
 
-      if (created == true && mounted) {
-        setState(() => _isProcessing = true);
-        try {
-          final cleanName = nameController.text.trim().replaceAll(
-            RegExp(r'\.kdbx$', caseSensitive: false),
-            '',
-          );
-          final createdFile = await kdbxBloc.createFile(
-            password: passwordController.text,
-            databaseName: cleanName,
-            keyFileBytes: keyFileController.effectiveKeyFileBytes,
-            openAfterCreate: true,
-            customFileSource: useCustomPath ? customFileSource : null,
-            addToQuickUnlock: biometricEnabled,
-          );
-          await keyFileController.saveReferenceForVault(createdFile.uuid);
-          await KeyNestPreferencesService.setCompletedOnboarding(true);
-          if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text('Vault "$cleanName.kdbx" created and opened!'),
-                backgroundColor: KeyNestPalette.success,
-              ),
-            );
-          }
-        } catch (e) {
-          if (mounted) {
-            DialogUtils.showErrorDialog(
-              context,
-              'Creation Failed',
-              'Failed to create vault: $e',
-            );
-          }
-        } finally {
-          if (mounted) setState(() => _isProcessing = false);
-        }
+      if (created != true || !mounted) {
+        return true;
       }
+      setState(() => _isProcessing = true);
+      try {
+        final cleanName = nameController.text.trim().replaceAll(
+          RegExp(r'\.kdbx$', caseSensitive: false),
+          '',
+        );
+        final createdFile = await kdbxBloc.createFile(
+          password: passwordController.text,
+          databaseName: cleanName,
+          keyFileBytes: keyFileController.effectiveKeyFileBytes,
+          openAfterCreate: true,
+          customFileSource: useCustomPath ? customFileSource : null,
+          addToQuickUnlock: biometricEnabled,
+        );
+        await keyFileController.saveReferenceForVault(createdFile.uuid);
+        await KeyNestPreferencesService.setCompletedOnboarding(true);
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('Vault "$cleanName.kdbx" created and opened!'),
+              backgroundColor: KeyNestPalette.success,
+            ),
+          );
+        }
+        return true;
+      } catch (e, stackTrace) {
+        _logger.warning('Creating a vault failed', e, stackTrace);
+        if (!mounted) {
+          return true;
+        }
+        await DialogUtils.showErrorDialog(
+          this.context,
+          'Creation Failed',
+          e is FileExistsException
+              ? 'There already is a vault with this name. Choose another name or location.'
+              : 'Failed to create vault: $e',
+        );
+        return !mounted;
+      } finally {
+        if (mounted) setState(() => _isProcessing = false);
+      }
+    }
+
+    try {
+      while (!await askAndCreate()) {}
     } finally {
       nameController.dispose();
       passwordController.clear();

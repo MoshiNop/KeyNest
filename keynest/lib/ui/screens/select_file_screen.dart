@@ -1222,6 +1222,7 @@ class KeyFileResolved implements KeyFile {
 
 class _CredentialsScreenState extends State<CredentialsScreen> {
   final _formKey = GlobalKey<FormState>();
+  final _passwordFocus = FocusNode();
   String? _invalidPassword;
   String? _credentialErrorMessage;
   String? _keyFileMissingNotice;
@@ -1241,7 +1242,12 @@ class _CredentialsScreenState extends State<CredentialsScreen> {
     unawaited(
       (() async {
         _logger.finest('Precaching...');
-        await widget.kdbxFilePath.contentPreCache();
+        try {
+          await widget.kdbxFilePath.contentPreCache();
+        } catch (e, stackTrace) {
+          // Unlocking reads the file again and reports what is wrong.
+          _logger.fine('Precaching failed', e, stackTrace);
+        }
         await _loadSavedKeyFileReference();
       })(),
     );
@@ -1250,6 +1256,7 @@ class _CredentialsScreenState extends State<CredentialsScreen> {
   @override
   void dispose() {
     _controller.clear();
+    _passwordFocus.dispose();
     _controller.dispose();
     final kf = _keyFile;
     if (kf is KeyFileResolved) {
@@ -1367,6 +1374,7 @@ class _CredentialsScreenState extends State<CredentialsScreen> {
                   const SizedBox(height: 24),
                   PasswordInputField(
                     controller: _controller,
+                    focusNode: _passwordFocus,
                     labelText: loc.masterPasswordInputLabel,
                     autovalidateMode: _invalidPassword != null
                         ? AutovalidateMode.always
@@ -1804,6 +1812,12 @@ class _CredentialsScreenState extends State<CredentialsScreen> {
           }
           _formKey.currentState!.validate();
         });
+        // Ready to type over the wrong password.
+        _controller.selection = TextSelection(
+          baseOffset: 0,
+          extentOffset: _controller.text.length,
+        );
+        _passwordFocus.requestFocus();
       } on FileAlreadyOpenException catch (e, stackTrace) {
         _logger.fine('File already open.', e, stackTrace);
         final dbName = widget.kdbxFilePath.displayName;

@@ -10,6 +10,7 @@ export 'glass_button.dart';
 export 'list_row.dart';
 export 'motion.dart';
 export 'placeholder.dart';
+export 'segmented_control.dart';
 export 'shapes.dart';
 export 'shell_scope.dart';
 export 'surface_card.dart';

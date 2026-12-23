@@ -938,10 +938,15 @@ class _KeyNestDuplicatesScreenState extends State<KeyNestDuplicatesScreen> {
                         ? KeyNestPalette.primaryDark
                         : KeyNestPalette.primary,
                     tooltip: 'View Primary Item',
-                    onPressed: () {
-                      Navigator.of(context).push(
+                    onPressed: () async {
+                      await Navigator.of(context).push(
                         EntryDetailsScreen.route(entry: cluster.primaryEntry),
                       );
+                      // It may have been edited or deleted meanwhile.
+                      final file = _scannedFile;
+                      if (mounted && file != null) {
+                        await _startScan(file);
+                      }
                     },
                   ),
                 ],

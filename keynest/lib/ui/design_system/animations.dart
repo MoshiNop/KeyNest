@@ -37,7 +37,8 @@ class KeyNestPressScale extends StatefulWidget {
 class _KeyNestPressScaleState extends State<KeyNestPressScale>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
-  late final Animation<double> _scaleAnimation;
+  late Animation<double> _scaleAnimation;
+  bool _hasFocusRing = false;
 
   @override
   void initState() {
@@ -176,10 +177,21 @@ class _KeyNestPressScaleState extends State<KeyNestPressScale>
         button: true,
         enabled: widget.enabled,
         label: widget.semanticLabel,
-        child: MouseRegion(
-          cursor: widget.enabled
+        child: FocusableActionDetector(
+          enabled: widget.enabled && widget.onTap != null,
+          mouseCursor: widget.enabled
               ? SystemMouseCursors.click
               : SystemMouseCursors.basic,
+          onShowFocusHighlight: (value) =>
+              setState(() => _hasFocusRing = value),
+          actions: {
+            ActivateIntent: CallbackAction<ActivateIntent>(
+              onInvoke: (_) {
+                _handleTap();
+                return null;
+              },
+            ),
+          },
           child: GestureDetector(
             behavior: widget.behavior,
             onTapDown: _handleTapDown,
@@ -187,7 +199,19 @@ class _KeyNestPressScaleState extends State<KeyNestPressScale>
             onTapCancel: _handleTapCancel,
             onTap: _handleTap,
             onLongPress: _handleLongPress,
-            child: content,
+            child: DecoratedBox(
+              position: DecorationPosition.foreground,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
+                border: _hasFocusRing
+                    ? Border.all(
+                        color: Theme.of(context).colorScheme.primary,
+                        width: 2,
+                      )
+                    : null,
+              ),
+              child: content,
+            ),
           ),
         ),
       );

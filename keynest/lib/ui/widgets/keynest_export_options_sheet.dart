@@ -141,6 +141,21 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
     super.dispose();
   }
 
+  /// The folder the menu shows, which is the first one until one is chosen.
+  KdbxGroup? get _effectiveFolder =>
+      _selectedFolder ??
+      (_selectedFile ?? widget.kdbxBloc.openedFilesKdbx.firstOrNull)
+          ?.body
+          .rootGroup;
+
+  /// The vault the export is taken from. Its master password is asked for.
+  KdbxFile get _targetVault => switch (_scope) {
+    KeyNestExportScope.entireVault => _selectedFile,
+    KeyNestExportScope.folder => _effectiveFolder?.file,
+    KeyNestExportScope.selectedEntries =>
+      _selectedEntries.values.firstOrNull?.file ?? _selectedFile,
+  } ?? widget.initialFile;
+
   void _onVaultChanged(KdbxFile? file) {
     setState(() {
       _selectedFile = file;
@@ -212,7 +227,7 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
         break;
 
       case KeyNestExportScope.folder:
-        final folder = _selectedFolder;
+        final folder = _effectiveFolder;
         if (folder == null) {
           setState(() => _errorMessage = 'Please select a folder to export.');
           return;
@@ -279,11 +294,7 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
       }
     } else {
       // Require Master Password re-verification before unencrypted CSV/JSON export
-      final targetVault =
-          _selectedFile ??
-          _selectedFolder?.file ??
-          _selectedEntries.values.firstOrNull?.file ??
-          widget.initialFile;
+      final targetVault = _targetVault;
       final currentPass = _verifyPasswordController.text;
       setState(() => _isVerifying = true);
       final isValid = await MasterPasswordChangeScreen.validateCurrentPassword(
@@ -315,11 +326,7 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
     }
     Navigator.of(context).pop(
       KeyNestExportConfig(
-        file:
-            _selectedFile ??
-            _selectedFolder?.file ??
-            _selectedEntries.values.firstOrNull?.file ??
-            widget.initialFile,
+        file: _targetVault,
         selection: selection,
         newMasterPassword: newPassword,
         newKeyFileBytes: _keyFileController.effectiveKeyFileBytes,
@@ -694,8 +701,7 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
                         child: DropdownButtonHideUnderline(
                           child: DropdownButton<KdbxGroup>(
                             isExpanded: true,
-                            value:
-                                _selectedFolder ?? folders.firstOrNull?.group,
+                            value: _effectiveFolder,
                             items: folders.map((folderItem) {
                               final g = folderItem.group;
                               final name = g.name.get() ?? 'Root';
@@ -964,7 +970,8 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
                           autocorrect: false,
                           enabled: !_isVerifying,
                           decoration: InputDecoration(
-                            labelText: 'Vault Master Password',
+                            labelText:
+                                'Master password of "${KeyNestVaultScope.cleanVaultName(widget.kdbxBloc, _targetVault)}"',
                             prefixIcon: Icon(
                               Icons.lock_outline_rounded,
                               size: 20,

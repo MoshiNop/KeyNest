@@ -208,9 +208,12 @@ class _ManageFileState extends State<ManageFile> with FutureTaskStateMixin {
                       initialColor: _file!.openedFile.color,
                     ).show(context);
                     _logger.fine('Selected color $newColor');
+                    if (newColor == null) {
+                      return;
+                    }
                     _file = await _kdbxBloc.updateOpenedFile(
                       _file!,
-                      (b) => b.colorCode = newColor?.toARGB32(),
+                      (b) => b.colorCode = newColor.toARGB32(),
                     );
                     if (!mounted) {
                       return;
