@@ -8,6 +8,7 @@ import 'package:keynest/services/key_file_store.dart';
 import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/ui/widgets/keynest_desktop_key_file_dialog.dart';
 import 'package:keynest/ui/widgets/keynest_form_rows.dart';
+import 'package:keynest/ui/widgets/keynest_notice.dart';
 import 'package:keynest/utils/dialog_utils.dart';
 import 'package:keynest/utils/key_file_handler.dart';
 import 'package:keynest/utils/platform.dart';
@@ -347,6 +348,7 @@ class KeyNestKeyFileCreationSection extends StatelessWidget {
             const Padding(
               padding: EdgeInsets.fromLTRB(16, 12, 16, 16),
               child: KeyNestNotice(
+                isInset: true,
                 title: 'Important Security Notice',
                 message:
                     'Both your master password and this key file are required to unlock your vault. Keep the key file separate from your vault. If you lose this key file, your vault cannot be recovered.',
@@ -369,6 +371,7 @@ class KeyNestKeyFileCreationSection extends StatelessWidget {
   Widget _buildDesktopFile() {
     if (controller.keyFileBytes == null) {
       return KeyNestNotice(
+        isInset: true,
         icon: KeyNestSymbols.key,
         title: 'Key file not yet configured',
         message: 'Generate a new .keyx file or select an existing one.',
@@ -404,12 +407,12 @@ class KeyNestKeyFileCreationSection extends StatelessWidget {
   List<Widget> _buildMobileOptions(BuildContext context) {
     final isGenerate = controller.option == KeyNestKeyFileOption.generate;
     return [
-      KeyNestChoiceRow(
+      KeyNestRadioRow(
         title: 'Generate new key file',
         isSelected: isGenerate,
         onTap: () => controller.option = KeyNestKeyFileOption.generate,
       ),
-      KeyNestChoiceRow(
+      KeyNestRadioRow(
         title: 'Use existing key file',
         isSelected: !isGenerate,
         onTap: () => controller.option = KeyNestKeyFileOption.existing,

@@ -57,96 +57,9 @@ class KeyNestDialogHeader extends StatelessWidget {
   }
 }
 
-/// A remark inside a page or form: a small status icon beside text on a quiet
-/// surface. The color is in the icon and the title only, so that a warning is
-/// seen without filling the page.
-class KeyNestNotice extends StatelessWidget {
-  const KeyNestNotice({
-    super.key,
-    required this.message,
-    this.title,
-    this.tone = KeyNestSemanticTone.neutral,
-    this.icon,
-    this.trailing,
-    this.isOnPane = false,
-  });
-
-  final String message;
-  final String? title;
-  final KeyNestSemanticTone tone;
-
-  /// By default the sign that belongs to [tone].
-  final IconData? icon;
-  final Widget? trailing;
-
-  /// Set where the notice lies on the background of a page, not on a surface.
-  final bool isOnPane;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final accent = tone.accent(context);
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: isOnPane
-            ? KeyNestTokens.segment(isDark)
-            : KeyNestTokens.hover(isDark),
-        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(
-            icon ??
-                switch (tone) {
-                  KeyNestSemanticTone.warning => KeyNestSymbols.warning,
-                  KeyNestSemanticTone.error => KeyNestSymbols.error,
-                  KeyNestSemanticTone.success => KeyNestSymbols.checkCircle,
-                  _ => KeyNestSymbols.info,
-                },
-            size: 20,
-            color: accent,
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (title != null) ...[
-                  Text(
-                    title!,
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      color: tone == KeyNestSemanticTone.neutral
-                          ? KeyNestTokens.textPrimaryFor(isDark)
-                          : accent,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                ],
-                Text(
-                  message,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    height: 1.5,
-                    color: tone == KeyNestSemanticTone.neutral || title != null
-                        ? KeyNestTokens.textSecondaryFor(isDark)
-                        : KeyNestTokens.textPrimaryFor(isDark),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          if (trailing != null) ...[const SizedBox(width: 12), trailing!],
-        ],
-      ),
-    );
-  }
-}
-
 /// Selectable row of a form: a round mark, a title and a line of detail.
-class KeyNestChoiceRow extends StatelessWidget {
-  const KeyNestChoiceRow({
+class KeyNestRadioRow extends StatelessWidget {
+  const KeyNestRadioRow({
     super.key,
     required this.title,
     required this.isSelected,

@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/ui/widgets/keynest_form_rows.dart';
 import 'package:keynest/ui/widgets/keynest_key_file_creation_section.dart';
+import 'package:keynest/ui/widgets/keynest_notice.dart';
 import 'package:keynest/utils/key_file_handler.dart';
 import 'package:keynest/utils/platform.dart';
 import 'package:macos_secure_bookmarks/macos_secure_bookmarks.dart';
@@ -241,6 +242,7 @@ class _DesktopKeyFileSelectionContentState
           const SizedBox(height: 24),
           if (_errorMessage != null) ...[
             KeyNestNotice(
+              isInset: true,
               message: _errorMessage!,
               tone: KeyNestSemanticTone.error,
             ),
@@ -334,13 +336,13 @@ class _DesktopKeyFileCreationContent extends StatelessWidget {
             KeyNestFieldGroup(
               margin: EdgeInsets.zero,
               children: [
-                KeyNestChoiceRow(
+                KeyNestRadioRow(
                   title: 'Generate New (*.keyx)',
                   isSelected: isGenerate,
                   onTap: () =>
                       controller.option = KeyNestKeyFileOption.generate,
                 ),
-                KeyNestChoiceRow(
+                KeyNestRadioRow(
                   title: 'Use Existing Key File',
                   isSelected: !isGenerate,
                   onTap: () =>
@@ -391,6 +393,7 @@ class _DesktopKeyFileCreationContent extends StatelessWidget {
               ),
             const SizedBox(height: 12),
             const KeyNestNotice(
+              isInset: true,
               title: 'Important Security Requirement',
               message:
                   'Both your master password and this key file are required to unlock your vault. If lost, your vault cannot be recovered.',

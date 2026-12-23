@@ -10,6 +10,7 @@ import 'package:keynest/l10n-generated/app_localizations.dart';
 import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/ui/screens/create_file.dart';
 import 'package:keynest/ui/screens/select_file_screen.dart';
+import 'package:keynest/ui/widgets/keynest_notice.dart';
 import 'package:keynest/ui/widgets/keynest_settings_tile.dart';
 import 'package:keynest/utils/constants.dart';
 import 'package:keynest/utils/extension_methods.dart';

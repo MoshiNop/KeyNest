@@ -9,6 +9,7 @@ import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/ui/widgets/keynest_card.dart';
 import 'package:keynest/ui/widgets/keynest_destination_picker.dart';
 import 'package:keynest/ui/widgets/keynest_form_rows.dart';
+import 'package:keynest/ui/widgets/keynest_notice.dart';
 import 'package:keynest/utils/item_type_helper.dart';
 import 'package:keynest/utils/platform.dart';
 import 'package:provider/provider.dart';
@@ -513,7 +514,6 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
             child: KeyNestNotice(
               message: validation.warnings.join('\n'),
               tone: KeyNestSemanticTone.warning,
-              isOnPane: true,
             ),
           ),
         KeyNestFieldGroup(
@@ -946,7 +946,6 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
         message: validation.errors.map((err) => '• $err').join('\n'),
         tone: KeyNestSemanticTone.error,
         icon: KeyNestSymbols.warning,
-        isOnPane: true,
       ),
     );
   }

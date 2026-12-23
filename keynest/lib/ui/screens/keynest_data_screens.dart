@@ -11,6 +11,7 @@ import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/ui/screens/barcodescan_screen.dart';
 import 'package:keynest/ui/screens/entry_details.dart';
 import 'package:keynest/ui/widgets/keynest_category_picker.dart';
+import 'package:keynest/ui/widgets/keynest_notice.dart';
 import 'package:keynest/ui/widgets/keynest_popup_menu.dart';
 import 'package:keynest/ui/widgets/keynest_search_bar.dart';
 import 'package:keynest/ui/widgets/keynest_settings_tile.dart';

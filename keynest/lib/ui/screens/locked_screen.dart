@@ -11,7 +11,7 @@ import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/ui/screens/main_app_scaffold.dart';
 import 'package:keynest/ui/screens/onboarding/onboarding.dart';
 import 'package:keynest/ui/screens/select_file_screen.dart';
-import 'package:keynest/ui/widgets/keynest_form_rows.dart';
+import 'package:keynest/ui/widgets/keynest_notice.dart';
 import 'package:keynest/ui/widgets/primary_button.dart';
 import 'package:keynest/utils/biometric_lifecycle_tracker.dart';
 import 'package:keynest/utils/platform.dart';
@@ -257,7 +257,6 @@ class _LockedScreenState extends State<LockedScreen> {
                               KeyNestNotice(
                                 message: _errorMessage!,
                                 tone: KeyNestSemanticTone.error,
-                                isOnPane: true,
                               ),
                             ],
                             SizedBox(height: _errorMessage == null ? 40 : 24),

@@ -25,6 +25,7 @@ import 'package:keynest/ui/screens/locked_screen.dart';
 import 'package:keynest/ui/screens/select_file_screen.dart';
 import 'package:keynest/ui/widgets/keynest_dispose_scope.dart';
 import 'package:keynest/ui/widgets/keynest_key_file_creation_section.dart';
+import 'package:keynest/ui/widgets/keynest_notice.dart';
 import 'package:keynest/ui/widgets/keynest_popup_menu.dart';
 import 'package:keynest/ui/widgets/keynest_settings_tile.dart';
 import 'package:keynest/ui/widgets/keynest_vault_sync.dart';

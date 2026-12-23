@@ -9,6 +9,7 @@ import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/ui/screens/master_password_change.dart';
 import 'package:keynest/ui/widgets/keynest_form_rows.dart';
 import 'package:keynest/ui/widgets/keynest_key_file_creation_section.dart';
+import 'package:keynest/ui/widgets/keynest_notice.dart';
 import 'package:keynest/utils/item_type_helper.dart';
 import 'package:keynest/utils/platform.dart';
 
@@ -427,7 +428,6 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
                       KeyNestNotice(
                         message: _errorMessage!,
                         tone: KeyNestSemanticTone.error,
-                        isOnPane: true,
                       ),
                       gap,
                     ],
@@ -501,7 +501,7 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
       title: 'Vault',
       margin: EdgeInsets.zero,
       children: [
-        KeyNestChoiceRow(
+        KeyNestRadioRow(
           icon: KeyNestSymbols.allInclusive,
           title:
               'All Open Vaults (${openedFiles.length} vaults${_selectedEntries.isNotEmpty ? ' • ${_selectedEntries.length} selected' : ''})',
@@ -513,7 +513,7 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
           final vaultSelectedCount = _selectedEntries.values
               .where((e) => e.file == f)
               .length;
-          return KeyNestChoiceRow(
+          return KeyNestRadioRow(
             icon: KeyNestSymbols.lock,
             title: vaultSelectedCount > 0
                 ? '$name ($vaultSelectedCount selected)'
@@ -527,12 +527,12 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
   }
 
   Widget _buildScopeChoice(int entryCount) {
-    KeyNestChoiceRow option(
+    KeyNestRadioRow option(
       KeyNestExportScope scope,
       String title,
       String subtitle,
       IconData icon,
-    ) => KeyNestChoiceRow(
+    ) => KeyNestRadioRow(
       icon: icon,
       title: title,
       subtitle: subtitle,
@@ -763,7 +763,6 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
           ? 'CSV files are completely unencrypted. All usernames, passwords, and 2FA secrets will be stored in plain text readable by any application.'
           : 'JSON exports are stored as unencrypted plain text. Keep this file strictly in secure offline storage.',
       tone: KeyNestSemanticTone.warning,
-      isOnPane: true,
     ),
     const SizedBox(height: 24),
     const KeyNestSectionLabel('Confirm your master password'),

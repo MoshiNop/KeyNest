@@ -439,65 +439,6 @@ class KeyNestStatusLine extends StatelessWidget {
   }
 }
 
-/// A message within a page or dialog. Only the icon carries the color of the
-/// [tone].
-class KeyNestNotice extends StatelessWidget {
-  const KeyNestNotice({
-    super.key,
-    required this.message,
-    this.title,
-    this.icon = KeyNestSymbols.info,
-    this.tone = KeyNestSemanticTone.neutral,
-    this.isInset = false,
-  });
-
-  final String message;
-  final String? title;
-  final IconData icon;
-  final KeyNestSemanticTone tone;
-
-  /// For notices inside of a dialog, whose surface is lighter than a page.
-  final bool isInset;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final content = Padding(
-      padding: const EdgeInsets.fromLTRB(14, 12, 16, 13),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, size: 20, color: tone.accent(context)),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (title != null) ...[
-                  Text(title!, style: theme.textTheme.titleSmall),
-                  const SizedBox(height: 2),
-                ],
-                Text(
-                  message,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: title == null
-                        ? KeyNestTokens.textPrimaryFor(isDark)
-                        : KeyNestTokens.textSecondaryFor(isDark),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-    return isInset
-        ? KeyNestInsetPanel(children: [content])
-        : KeyNestFieldGroup(margin: EdgeInsets.zero, children: [content]);
-  }
-}
-
 /// Related settings or facts within a dialog: slightly darker than its
 /// surface, with a line between the [children].
 class KeyNestInsetPanel extends StatelessWidget {
@@ -670,8 +611,8 @@ class KeyNestPanelHeader extends StatelessWidget {
 }
 
 /// One of a few values to choose from.
-class KeyNestChoiceRow extends StatelessWidget {
-  const KeyNestChoiceRow({
+class KeyNestPickerRow extends StatelessWidget {
+  const KeyNestPickerRow({
     super.key,
     required this.label,
     required this.isSelected,

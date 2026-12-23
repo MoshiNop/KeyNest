@@ -834,7 +834,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
         for (final option in options.entries)
           Padding(
             padding: const EdgeInsets.only(bottom: 2),
-            child: KeyNestChoiceRow(
+            child: KeyNestPickerRow(
               label: option.value,
               isSelected: current == option.key,
               onTap: () {

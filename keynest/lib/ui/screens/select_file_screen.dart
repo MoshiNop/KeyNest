@@ -45,6 +45,7 @@ import 'package:keynest/ui/screens/main_app_scaffold.dart';
 import 'package:keynest/ui/widgets/keynest_cloud_connect_modal.dart';
 import 'package:keynest/ui/widgets/keynest_desktop_key_file_dialog.dart';
 import 'package:keynest/ui/widgets/keynest_form_rows.dart';
+import 'package:keynest/ui/widgets/keynest_notice.dart';
 import 'package:keynest/ui/widgets/keynest_progress_indicator.dart';
 import 'package:keynest/ui/widgets/keynest_settings_tile.dart';
 import 'package:keynest/ui/widgets/link_button.dart';
@@ -364,7 +365,6 @@ class _SelectFileWidgetState extends State<SelectFileWidget>
                           child: KeyNestNotice(
                             message: loc.linuxAppArmorWarning,
                             tone: KeyNestSemanticTone.error,
-                            isOnPane: true,
                           ),
                         ),
                       ),
@@ -1353,7 +1353,6 @@ class _CredentialsScreenState extends State<CredentialsScreen> {
                       message: _keyFileMissingNotice!,
                       tone: KeyNestSemanticTone.warning,
                       icon: KeyNestSymbols.key,
-                      isOnPane: true,
                     ),
                     const SizedBox(height: 12),
                   ],
