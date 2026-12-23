@@ -191,7 +191,13 @@ class KeyNestShapeBorder extends OutlinedBorder {
                   .toDouble(),
         );
       case KeyNestShape.clover:
-        return _polar((a) => 0.86 - 0.14 * math.cos(4 * a));
+        return [
+          for (final x in const [-0.44, 0.44])
+            for (final y in const [-0.44, 0.44])
+              Path()..addOval(
+                Rect.fromCircle(center: Offset(x, y), radius: 0.53),
+              ),
+        ].reduce((a, b) => Path.combine(PathOperation.union, a, b));
       case KeyNestShape.arch:
         return Path()..addRRect(
           RRect.fromLTRBAndCorners(
