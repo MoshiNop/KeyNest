@@ -10,11 +10,11 @@ import 'package:keynest/cloud_storage/dropbox/dropbox_provider.dart';
 import 'package:keynest/cloud_storage/google_drive/google_drive_provider.dart';
 import 'package:keynest/cloud_storage/google_drive/sync/gdrive_auth.dart';
 import 'package:keynest/cloud_storage/webdav/webdav_provider.dart';
-import 'package:keynest/theme.dart';
 import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/ui/screens/keynest_cloud_management_screen.dart';
 import 'package:keynest/ui/screens/keynest_cloud_vault_browser_screen.dart';
 import 'package:keynest/ui/screens/select_file_screen.dart';
+import 'package:keynest/ui/widgets/keynest_settings_tile.dart';
 import 'package:keynest/utils/dialog_utils.dart';
 import 'package:keynest/utils/platform.dart';
 
@@ -503,7 +503,6 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
 
     final provider = widget.provider;
     final isWebDav = provider is WebDavProvider;
@@ -529,84 +528,32 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
       title = 'Connect Google Drive';
       subtitle = 'Store and sync password databases directly in Google Drive';
     } else {
-      iconColor = isDark ? KeyNestPalette.primaryDark : KeyNestPalette.primary;
+      iconColor = theme.colorScheme.primary;
       title = 'Connect ${provider.displayName}';
       subtitle = 'Setup cloud synchronization for ${provider.displayName}';
     }
 
     return Dialog(
-      backgroundColor: isDark
-          ? KeyNestPalette.cardDark
-          : KeyNestPalette.cardLight,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(KeyNestShapes.radiusCard),
-      ),
       insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 540, maxHeight: 720),
         child: Padding(
-          padding: const EdgeInsets.all(20.0),
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
           child: Column(
             mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Header
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    width: 44,
-                    height: 44,
-                    decoration: BoxDecoration(
-                      color: iconColor.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                    ),
-                    alignment: Alignment.center,
-                    child: provider.displayIcon.iconData.widget(
-                      color: iconColor,
-                      size: 22,
-                    ),
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          title,
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.bold,
-                            color: isDark
-                                ? KeyNestPalette.textPrimaryDark
-                                : KeyNestPalette.textPrimaryLight,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          subtitle,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            fontSize: 12,
-                            height: 1.3,
-                            color: isDark
-                                ? KeyNestPalette.textSecondaryDark
-                                : KeyNestPalette.textSecondaryLight,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  IconButton(
-                    tooltip: 'Close',
-                    visualDensity: VisualDensity.compact,
-                    padding: const EdgeInsets.all(6),
-                    constraints: const BoxConstraints(),
-                    icon: const Icon(KeyNestSymbols.close, size: 20),
-                    onPressed: () => Navigator.of(context).pop(false),
-                  ),
-                ],
+              KeyNestPanelHeader(
+                title: title,
+                message: subtitle,
+                icon: provider.displayIcon.iconData.widget(
+                  color: iconColor,
+                  size: 20,
+                ),
+                iconColor: iconColor,
+                onClose: () => Navigator.of(context).pop(false),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 20),
 
               // Scrollable content body
               Flexible(
@@ -614,116 +561,54 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                   keyboardDismissBehavior:
                       ScrollViewKeyboardDismissBehavior.onDrag,
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      // Error banner if any
                       if (_errorMessage != null) ...[
-                        Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: Theme.of(context).colorScheme.error.withValues(alpha: 0.12),
-                            borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                            border: Border.all(
-                              color: Theme.of(context).colorScheme.error.withValues(
-                                alpha: 0.3,
-                              ),
-                            ),
-                          ),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Icon(
-                                KeyNestSymbols.error,
-                                color: Theme.of(context).colorScheme.error,
-                                size: 18,
-                              ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                  _errorMessage!,
-                                  style: TextStyle(
-                                    color: Theme.of(context).colorScheme.error,
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
+                        KeyNestNotice(
+                          isInset: true,
+                          message: _errorMessage!,
+                          icon: KeyNestSymbols.error,
+                          tone: KeyNestSemanticTone.error,
                         ),
-                        const SizedBox(height: 14),
+                        const SizedBox(height: 16),
                       ],
-
-                      // Success message if any
                       if (_successMessage != null) ...[
-                        Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: KeyNestPalette.accent.withValues(
-                              alpha: 0.12,
-                            ),
-                            borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                            border: Border.all(
-                              color: KeyNestPalette.accent.withValues(
-                                alpha: 0.3,
-                              ),
-                            ),
-                          ),
-                          child: Row(
-                            children: [
-                              const Icon(
-                                KeyNestSymbols.checkCircle,
-                                color: KeyNestPalette.accent,
-                                size: 18,
-                              ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                  _successMessage!,
-                                  style: const TextStyle(
-                                    color: KeyNestPalette.accent,
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
+                        KeyNestNotice(
+                          isInset: true,
+                          message: _successMessage!,
+                          icon: KeyNestSymbols.checkCircleFilled,
+                          tone: KeyNestSemanticTone.success,
                         ),
-                        const SizedBox(height: 14),
+                        const SizedBox(height: 16),
                       ],
 
                       if (isConnected) ...[
                         _buildConnectedView(
                           context,
                           provider,
-                          isDark,
                           isGoogle,
                           isDropbox,
                         ),
                       ] else ...[
                         // WebDAV Form
                         if (isWebDav) ...[
-                          SingleChildScrollView(
-                            scrollDirection: Axis.horizontal,
-                            child: Row(
-                              children: [
-                                _buildPresetChip(
-                                  'Nextcloud',
-                                  'https://your-domain.com/remote.php/dav/files/user/',
-                                ),
-                                const SizedBox(width: 6),
-                                _buildPresetChip(
-                                  'ownCloud',
-                                  'https://your-domain.com/remote.php/webdav/',
-                                ),
-                                const SizedBox(width: 6),
-                                _buildPresetChip(
-                                  'pCloud',
-                                  'https://webdav.pcloud.com/',
-                                ),
-                              ],
-                            ),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 4,
+                            children: [
+                              _buildPresetChip(
+                                'Nextcloud',
+                                'https://your-domain.com/remote.php/dav/files/user/',
+                              ),
+                              _buildPresetChip(
+                                'ownCloud',
+                                'https://your-domain.com/remote.php/webdav/',
+                              ),
+                              _buildPresetChip(
+                                'pCloud',
+                                'https://webdav.pcloud.com/',
+                              ),
+                            ],
                           ),
                           const SizedBox(height: 12),
                           TextField(
@@ -738,17 +623,9 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                                 KeyNestSymbols.link,
                                 size: 20,
                               ),
-                              filled: true,
-                              fillColor: isDark
-                                  ? KeyNestPalette.surfaceDark
-                                  : KeyNestPalette.surfaceLight,
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                                borderSide: BorderSide.none,
-                              ),
                             ),
                           ),
-                          const SizedBox(height: 10),
+                          const SizedBox(height: 12),
                           TextField(
                             controller: _userController,
                             textInputAction: TextInputAction.next,
@@ -758,17 +635,9 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                                 KeyNestSymbols.person,
                                 size: 20,
                               ),
-                              filled: true,
-                              fillColor: isDark
-                                  ? KeyNestPalette.surfaceDark
-                                  : KeyNestPalette.surfaceLight,
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                                borderSide: BorderSide.none,
-                              ),
                             ),
                           ),
-                          const SizedBox(height: 10),
+                          const SizedBox(height: 12),
                           TextField(
                             controller: _passController,
                             onSubmitted: (_) =>
@@ -783,7 +652,9 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                                 size: 20,
                               ),
                               suffixIcon: IconButton(
-                                tooltip: _obscurePass ? 'Show password' : 'Hide password',
+                                tooltip: _obscurePass
+                                    ? 'Show password'
+                                    : 'Hide password',
                                 icon: Icon(
                                   _obscurePass
                                       ? KeyNestSymbols.visibility
@@ -794,33 +665,15 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                                   () => _obscurePass = !_obscurePass,
                                 ),
                               ),
-                              filled: true,
-                              fillColor: isDark
-                                  ? KeyNestPalette.surfaceDark
-                                  : KeyNestPalette.surfaceLight,
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                                borderSide: BorderSide.none,
-                              ),
                             ),
                           ),
-                          const SizedBox(height: 14),
-                          SizedBox(
-                            width: double.infinity,
-                            child: ElevatedButton.icon(
-                              icon: _isLoading
-                                  ? const SizedBox(
-                                      width: 16,
-                                      height: 16,
-                                      child: KeyNestLoader(),
-                                    )
-                                  : const Icon(KeyNestSymbols.check, size: 18),
-                              label: const Text(
-                                'Connect & Verify WebDAV',
-                                style: TextStyle(fontWeight: FontWeight.bold),
-                              ),
-                              onPressed: _isLoading ? null : _connectWebDav,
-                            ),
+                          const SizedBox(height: 16),
+                          FilledButton.icon(
+                            icon: _isLoading
+                                ? const KeyNestLoader(size: 22)
+                                : const Icon(KeyNestSymbols.check, size: 18),
+                            label: const Text('Connect & Verify WebDAV'),
+                            onPressed: _isLoading ? null : _connectWebDav,
                           ),
                         ] else if (isDropbox) ...[
                           KeyNestSegmentedControl<int>(
@@ -836,171 +689,53 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                             onChanged: (mode) =>
                                 setState(() => _dropboxAuthMode = mode),
                           ),
-                          const SizedBox(height: 14),
+                          const SizedBox(height: 16),
 
                           if (_dropboxAuthMode == 0) ...[
                             if (_pkceSession == null) ...[
                               if ((widget.provider as DropboxProvider)
                                   .configuredAppKey
                                   .isEmpty) ...[
-                                Container(
-                                  padding: const EdgeInsets.all(12),
-                                  decoration: BoxDecoration(
-                                    color: Colors.amber.withValues(alpha: 0.12),
-                                    borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                                    border: Border.all(
-                                      color: Colors.amber.withValues(
-                                        alpha: 0.3,
-                                      ),
-                                    ),
-                                  ),
-                                  child: Row(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      const Icon(
-                                        KeyNestSymbols.warning,
-                                        color: Colors.amber,
-                                        size: 20,
-                                      ),
-                                      const SizedBox(width: 10),
-                                      Expanded(
-                                        child: Text(
-                                          'Cloud connection is not configured correctly. Please contact the app administrator.',
-                                          style: TextStyle(
-                                            fontSize: 12,
-                                            height: 1.3,
-                                            color: Theme.of(context).colorScheme.onSurfaceVariant,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
+                                const KeyNestNotice(
+                                  isInset: true,
+                                  icon: KeyNestSymbols.warning,
+                                  tone: KeyNestSemanticTone.warning,
+                                  message:
+                                      'Cloud connection is not configured correctly. Please contact the app administrator.',
                                 ),
-                                const SizedBox(height: 14),
                               ] else ...[
-                                Container(
-                                  padding: const EdgeInsets.all(16),
-                                  decoration: BoxDecoration(
-                                    color: KeyNestTokens.dropbox.withValues(alpha: 0.08),
-                                    borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                                    border: Border.all(
-                                      color: KeyNestTokens.dropbox.withValues(alpha: 0.2),
-                                    ),
-                                  ),
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      const Row(
-                                        children: [
-                                          Icon(
-                                            KeyNestSymbols.shield,
-                                            color: KeyNestTokens.dropbox,
-                                            size: 20,
-                                          ),
-                                          SizedBox(width: 8),
-                                          Expanded(
-                                            child: Text(
-                                              'OAuth 2.0 PKCE Authorization',
-                                              style: TextStyle(
-                                                fontWeight: FontWeight.bold,
-                                                fontSize: 13,
-                                              ),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                      const SizedBox(height: 8),
-                                      Text(
-                                        'Connect your Dropbox account securely to sync your encrypted KDBX vaults. KeyNest opens Dropbox in your browser where you sign in and grant access.',
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          height: 1.4,
-                                          color: isDark
-                                              ? KeyNestPalette.textSecondaryDark
-                                              : KeyNestPalette
-                                                    .textSecondaryLight,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 14),
-                                      SizedBox(
-                                        width: double.infinity,
-                                        child: ElevatedButton.icon(
-                                          icon: _isLoading
-                                              ? const SizedBox(
-                                                  width: 16,
-                                                  height: 16,
-                                                  child:
-                                                      KeyNestLoader(),
-                                                )
-                                              : const Icon(
-                                                  KeyNestSymbols.openInBrowser,
-                                                  size: 18,
-                                                ),
-                                          label: const Text(
-                                            'Connect with Dropbox',
-                                            style: TextStyle(
-                                              fontWeight: FontWeight.bold,
-                                            ),
-                                          ),
-                                          onPressed: _isLoading
-                                              ? null
-                                              : _startDropboxBrowserLogin,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
+                                const KeyNestNotice(
+                                  isInset: true,
+                                  icon: KeyNestSymbols.shield,
+                                  title: 'OAuth 2.0 PKCE Authorization',
+                                  message:
+                                      'Connect your Dropbox account securely to sync your encrypted KDBX vaults. KeyNest opens Dropbox in your browser where you sign in and grant access.',
                                 ),
-                                const SizedBox(height: 14),
-                              ],
-                            ] else ...[
-                              Container(
-                                padding: const EdgeInsets.all(14),
-                                decoration: BoxDecoration(
-                                  color: KeyNestTokens.dropbox.withValues(alpha: 0.08),
-                                  borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                                  border: Border.all(
-                                    color: KeyNestTokens.dropbox.withValues(alpha: 0.2),
-                                  ),
-                                ),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    const Row(
-                                      children: [
-                                        Icon(
-                                          KeyNestSymbols.checkCircle,
-                                          color: KeyNestTokens.dropbox,
+                                const SizedBox(height: 16),
+                                FilledButton.icon(
+                                  icon: _isLoading
+                                      ? const KeyNestLoader(size: 22)
+                                      : const Icon(
+                                          KeyNestSymbols.openInBrowser,
                                           size: 18,
                                         ),
-                                        SizedBox(width: 8),
-                                        Text(
-                                          'Dropbox Opened in Browser',
-                                          style: TextStyle(
-                                            fontWeight: FontWeight.bold,
-                                            fontSize: 13,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    const SizedBox(height: 8),
-                                    Text(
-                                      '1. In your browser, log in and tap "Allow".\n'
-                                      '2. Dropbox will display an authorization code on the screen.\n'
-                                      '3. Copy the code and paste it below to complete connection:',
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        height: 1.4,
-                                        color: isDark
-                                            ? KeyNestPalette.textSecondaryDark
-                                            : KeyNestPalette.textSecondaryLight,
-                                      ),
-                                    ),
-                                  ],
+                                  label: const Text('Connect with Dropbox'),
+                                  onPressed: _isLoading
+                                      ? null
+                                      : _startDropboxBrowserLogin,
                                 ),
+                              ],
+                            ] else ...[
+                              const KeyNestNotice(
+                                isInset: true,
+                                icon: KeyNestSymbols.openInBrowser,
+                                title: 'Dropbox Opened in Browser',
+                                message:
+                                    '1. In your browser, log in and tap "Allow".\n'
+                                    '2. Dropbox will display an authorization code on the screen.\n'
+                                    '3. Copy the code and paste it below to complete connection:',
                               ),
-                              const SizedBox(height: 14),
+                              const SizedBox(height: 16),
                               TextField(
                                 controller: _codeController,
                                 onSubmitted: (_) =>
@@ -1032,39 +767,24 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                                       }
                                     },
                                   ),
-                                  filled: true,
-                                  fillColor: isDark
-                                      ? KeyNestPalette.surfaceDark
-                                      : KeyNestPalette.surfaceLight,
-                                  border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                                    borderSide: BorderSide.none,
-                                  ),
                                 ),
                               ),
                               const SizedBox(height: 8),
-                              Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
+                              OverflowBar(
+                                alignment: MainAxisAlignment.spaceBetween,
                                 children: [
                                   TextButton.icon(
                                     icon: const Icon(
                                       KeyNestSymbols.openInBrowser,
                                       size: 16,
                                     ),
-                                    label: const Text(
-                                      'Reopen Browser',
-                                      style: TextStyle(fontSize: 12),
-                                    ),
+                                    label: const Text('Reopen Browser'),
                                     onPressed: () => DialogUtils.openUrl(
                                       _pkceSession!.authorizeUrl.toString(),
                                     ),
                                   ),
                                   TextButton(
-                                    child: const Text(
-                                      'Cancel / Start Over',
-                                      style: TextStyle(fontSize: 12),
-                                    ),
+                                    child: const Text('Cancel / Start Over'),
                                     onPressed: () {
                                       setState(() {
                                         _pkceSession = null;
@@ -1075,61 +795,25 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                                   ),
                                 ],
                               ),
-                              const SizedBox(height: 14),
-                              SizedBox(
-                                width: double.infinity,
-                                child: ElevatedButton.icon(
-                                  icon: _isLoading
-                                      ? const SizedBox(
-                                          width: 16,
-                                          height: 16,
-                                          child: KeyNestLoader(),
-                                        )
-                                      : const Icon(
-                                          KeyNestSymbols.checkCircleFilled,
-                                          size: 18,
-                                        ),
-                                  label: const Text(
-                                    'Complete Connection',
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                  onPressed: _isLoading
-                                      ? null
-                                      : _connectDropbox,
-                                ),
+                              const SizedBox(height: 16),
+                              FilledButton.icon(
+                                icon: _isLoading
+                                    ? const KeyNestLoader(size: 22)
+                                    : const Icon(
+                                        KeyNestSymbols.checkCircleFilled,
+                                        size: 18,
+                                      ),
+                                label: const Text('Complete Connection'),
+                                onPressed: _isLoading ? null : _connectDropbox,
                               ),
                             ],
                           ] else ...[
-                            Container(
-                              padding: const EdgeInsets.all(12),
-                              decoration: BoxDecoration(
-                                color: KeyNestTokens.dropbox.withValues(alpha: 0.08),
-                                borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                              ),
-                              child: const Row(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Icon(
-                                    KeyNestSymbols.info,
-                                    color: KeyNestTokens.dropbox,
-                                    size: 18,
-                                  ),
-                                  SizedBox(width: 10),
-                                  Expanded(
-                                    child: Text(
-                                      'Generate an access token in your Dropbox Developer Console (App Console -> Permissions -> Generate Token).',
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        height: 1.3,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
+                            const KeyNestNotice(
+                              isInset: true,
+                              message:
+                                  'Generate an access token in your Dropbox Developer Console (App Console -> Permissions -> Generate Token).',
                             ),
-                            const SizedBox(height: 14),
+                            const SizedBox(height: 16),
                             TextField(
                               controller: _tokenController,
                               onSubmitted: (_) =>
@@ -1181,14 +865,6 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                                     ),
                                   ],
                                 ),
-                                filled: true,
-                                fillColor: isDark
-                                    ? KeyNestPalette.surfaceDark
-                                    : KeyNestPalette.surfaceLight,
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                                  borderSide: BorderSide.none,
-                                ),
                               ),
                             ),
                             const SizedBox(height: 8),
@@ -1199,105 +875,39 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                                   KeyNestSymbols.openInNew,
                                   size: 14,
                                 ),
-                                label: const Text(
-                                  'Open Dropbox App Console',
-                                  style: TextStyle(fontSize: 12),
-                                ),
+                                label: const Text('Open Dropbox App Console'),
                                 onPressed: () => DialogUtils.openUrl(
                                   'https://www.dropbox.com/developers/apps',
                                 ),
                               ),
                             ),
                             const SizedBox(height: 12),
-                            SizedBox(
-                              width: double.infinity,
-                              child: ElevatedButton.icon(
-                                icon: _isLoading
-                                    ? const SizedBox(
-                                        width: 16,
-                                        height: 16,
-                                        child: KeyNestLoader(),
-                                      )
-                                    : const Icon(KeyNestSymbols.check, size: 18),
-                                label: const Text(
-                                  'Connect with Access Token',
-                                  style: TextStyle(fontWeight: FontWeight.bold),
-                                ),
-                                onPressed: _isLoading ? null : _connectDropbox,
-                              ),
+                            FilledButton.icon(
+                              icon: _isLoading
+                                  ? const KeyNestLoader(size: 22)
+                                  : const Icon(KeyNestSymbols.check, size: 18),
+                              label: const Text('Connect with Access Token'),
+                              onPressed: _isLoading ? null : _connectDropbox,
                             ),
                           ],
                         ] else if (isGoogle) ...[
-                          // Normal user connection card
-                          Container(
-                            padding: const EdgeInsets.all(16),
-                            decoration: BoxDecoration(
-                              color: KeyNestTokens.googleDrive.withValues(alpha: 0.08),
-                              borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                              border: Border.all(
-                                color: KeyNestTokens.googleDrive.withValues(alpha: 0.2),
-                              ),
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                const Row(
-                                  children: [
-                                    Icon(
-                                      KeyNestSymbols.cloudSync,
-                                      color: KeyNestTokens.googleDrive,
-                                      size: 20,
-                                    ),
-                                    SizedBox(width: 8),
-                                    Expanded(
-                                      child: Text(
-                                        'Google Drive Synchronization',
-                                        style: TextStyle(
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 13,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: 8),
-                                Text(
-                                  'Connect your Google Drive account to securely store and synchronize your encrypted password vaults across devices. Tapping connect will open Google\'s official sign-in screen to grant access.',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    height: 1.4,
-                                    color: isDark
-                                        ? KeyNestPalette.textSecondaryDark
-                                        : KeyNestPalette.textSecondaryLight,
+                          const KeyNestNotice(
+                            isInset: true,
+                            icon: KeyNestSymbols.cloudSync,
+                            title: 'Google Drive Synchronization',
+                            message:
+                                'Connect your Google Drive account to securely store and synchronize your encrypted password vaults across devices. Tapping connect will open Google\'s official sign-in screen to grant access.',
+                          ),
+                          const SizedBox(height: 16),
+                          FilledButton.icon(
+                            icon: _isLoading
+                                ? const KeyNestLoader(size: 22)
+                                : const Icon(
+                                    KeyNestSymbols.login,
+                                    size: 18,
                                   ),
-                                ),
-                                const SizedBox(height: 14),
-                                SizedBox(
-                                  width: double.infinity,
-                                  child: ElevatedButton.icon(
-                                    icon: _isLoading
-                                        ? const SizedBox(
-                                            width: 16,
-                                            height: 16,
-                                            child: KeyNestLoader(),
-                                          )
-                                        : const Icon(
-                                            KeyNestSymbols.login,
-                                            size: 18,
-                                          ),
-                                    label: const Text(
-                                      'Connect Google Drive',
-                                      style: TextStyle(
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                    onPressed: _isLoading
-                                        ? null
-                                        : _connectGoogleDrive,
-                                  ),
-                                ),
-                              ],
-                            ),
+                            label: const Text('Connect Google Drive'),
+                            onPressed: _isLoading ? null : _connectGoogleDrive,
                           ),
                         ],
                       ],
@@ -1313,21 +923,12 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   if (isConnected)
-                    ElevatedButton(
+                    FilledButton(
                       onPressed: () => Navigator.of(context).pop(true),
-                      child: const Text(
-                        'Done',
-                        style: TextStyle(fontWeight: FontWeight.bold),
-                      ),
+                      child: const Text('Done'),
                     )
                   else
                     TextButton(
-                      style: TextButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 8,
-                        ),
-                      ),
                       onPressed: _isLoading
                           ? null
                           : () => Navigator.of(context).pop(false),
@@ -1344,7 +945,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
 
   Widget _buildPresetChip(String label, String urlTemplate) {
     return ActionChip(
-      label: Text(label, style: const TextStyle(fontSize: 11)),
+      label: Text(label),
       onPressed: () {
         setState(() {
           _urlController.text = urlTemplate;
@@ -1356,7 +957,6 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
   Widget _buildConnectedView(
     BuildContext context,
     CloudStorageProvider provider,
-    bool isDark,
     bool isGoogle,
     bool isDropbox,
   ) {
@@ -1377,275 +977,79 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
         (accountDisplayName != null && accountDisplayName.isNotEmpty);
 
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Connected Status Card
-        Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: (isDark
-                    ? KeyNestPalette.successDark
-                    : KeyNestPalette.success)
-                .withValues(alpha: isDark ? 0.20 : 0.12),
-            borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-            border: Border.all(
-              color: (isDark
-                      ? KeyNestPalette.successDark
-                      : KeyNestPalette.success)
-                  .withValues(alpha: isDark ? 0.4 : 0.3),
+        KeyNestInsetPanel(
+          children: [
+            KeyNestSettingsTile(
+              icon: KeyNestSymbols.checkCircleFilled,
+              iconColor: KeyNestSemanticTone.success.accent(context),
+              title: 'Connected to ${provider.displayName}',
+              subtitle: [
+                if (hasAccountInfo)
+                  [
+                    if (accountDisplayName != null &&
+                        accountDisplayName.isNotEmpty)
+                      accountDisplayName,
+                    if (accountEmail != null && accountEmail.isNotEmpty)
+                      accountEmail,
+                  ].join(' • '),
+                isGoogle
+                    ? 'Storage Location: KeyNest/ in Google Drive'
+                    : (isDropbox
+                          ? 'Storage Location: /KeyNest/ in Dropbox'
+                          : 'Ready to synchronize vaults'),
+              ].join('\n'),
             ),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Icon(
-                    KeyNestSymbols.checkCircleFilled,
-                    color: isDark
-                        ? KeyNestPalette.successDark
-                        : KeyNestPalette.success,
-                    size: 22,
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Connected to ${provider.displayName}',
-                          style: TextStyle(
-                            color: isDark
-                                ? KeyNestPalette.successDark
-                                : KeyNestPalette.success,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 14,
-                          ),
-                        ),
-                        if (hasAccountInfo) ...[
-                          const SizedBox(height: 2),
-                          Text(
-                            [
-                              if (accountDisplayName != null &&
-                                  accountDisplayName.isNotEmpty)
-                                accountDisplayName,
-                              if (accountEmail != null &&
-                                  accountEmail.isNotEmpty)
-                                accountEmail,
-                            ].join(' • '),
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: isDark ? Colors.white : Colors.black87,
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                  OutlinedButton.icon(
-                    icon: const Icon(KeyNestSymbols.linkOff, size: 14),
-                    label: const Text(
-                      'Disconnect',
-                      style: TextStyle(fontSize: 11),
-                    ),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: Theme.of(context).colorScheme.error,
-                      side: BorderSide(color: Theme.of(context).colorScheme.error),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 6,
-                      ),
-                      minimumSize: Size.zero,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    ),
-                    onPressed: _isLoading
-                        ? null
-                        : () {
-                            if (isGoogle) {
-                              _disconnectGoogleDrive();
-                            } else if (isDropbox) {
-                              _disconnectDropbox();
-                            } else {
-                              provider.logout().then((_) {
-                                if (mounted) {
-                                  setState(() {});
-                                }
-                              });
-                            }
-                          },
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              Row(
-                children: [
-                  Icon(
-                    KeyNestSymbols.folder,
-                    size: 14,
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Text(
-                      isGoogle
-                          ? 'Storage Location: KeyNest/ in Google Drive'
-                          : (isDropbox
-                                ? 'Storage Location: /KeyNest/ in Dropbox'
-                                : 'Ready to synchronize vaults'),
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
+            KeyNestSettingsTile(
+              icon: KeyNestSymbols.linkOff,
+              title: 'Disconnect',
+              isDestructive: true,
+              isBusy: _isLoading,
+              trailing: const SizedBox.shrink(),
+              onTap: _isLoading
+                  ? null
+                  : () {
+                      if (isGoogle) {
+                        _disconnectGoogleDrive();
+                      } else if (isDropbox) {
+                        _disconnectDropbox();
+                      } else {
+                        provider.logout().then((_) {
+                          if (mounted) {
+                            setState(() {});
+                          }
+                        });
+                      }
+                    },
+            ),
+          ],
         ),
-        const SizedBox(height: 16),
-
-        // Quick Navigation to Cloud Management & Browsing
-        const Text(
-          'Vault Management',
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.bold,
-            letterSpacing: 0.2,
-          ),
-        ),
-        const SizedBox(height: 10),
-
-        // Card 1: Per-vault synchronization controls
-        InkWell(
-          borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-          onTap: () async {
-            await Navigator.of(context).push(
-              KeyNestCloudManagementScreen.route(provider),
-            );
-            // The account can be disconnected there.
-            if (mounted) {
-              setState(() {});
-            }
-          },
-          child: Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: isDark
-                  ? KeyNestPalette.surfaceDark
-                  : KeyNestPalette.surfaceLight,
-              borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-              border: Border.all(
-                color: isDark
-                    ? KeyNestPalette.cardBorderDark
-                    : KeyNestPalette.cardBorderLight,
-              ),
+        const SizedBox(height: 24),
+        const KeyNestGroupTitle('Vault Management'),
+        KeyNestInsetPanel(
+          children: [
+            KeyNestSettingsTile(
+              icon: KeyNestSymbols.syncAlt,
+              title: 'Manage Vault Synchronization',
+              subtitle: 'Choose which vaults sync and run manual sync',
+              onTap: () async {
+                await Navigator.of(context).push(
+                  KeyNestCloudManagementScreen.route(provider),
+                );
+                // The account can be disconnected there.
+                if (mounted) {
+                  setState(() {});
+                }
+              },
             ),
-            child: Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: KeyNestPalette.accent.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                  ),
-                  child: const Icon(
-                    KeyNestSymbols.syncAlt,
-                    color: KeyNestPalette.accent,
-                    size: 20,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Manage Vault Synchronization',
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 13,
-                        ),
-                      ),
-                      SizedBox(height: 2),
-                      Text(
-                        'Choose which vaults sync and run manual sync',
-                        style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant),
-                      ),
-                    ],
-                  ),
-                ),
-                Icon(
-                  KeyNestSymbols.chevronRight,
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  size: 20,
-                ),
-              ],
+            KeyNestSettingsTile(
+              icon: KeyNestSymbols.cloudDownload,
+              title: 'Browse & Import Cloud Vaults',
+              subtitle: 'View and import KDBX files stored in your cloud',
+              onTap: () => _browseVaults(provider),
             ),
-          ),
-        ),
-        const SizedBox(height: 10),
-
-        // Card 2: Browse and Import Cloud Vaults
-        InkWell(
-          borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-          onTap: () => _browseVaults(provider),
-          child: Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: isDark
-                  ? KeyNestPalette.surfaceDark
-                  : KeyNestPalette.surfaceLight,
-              borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-              border: Border.all(
-                color: isDark
-                    ? KeyNestPalette.cardBorderDark
-                    : KeyNestPalette.cardBorderLight,
-              ),
-            ),
-            child: Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: KeyNestTokens.dropbox.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                  ),
-                  child: const Icon(
-                    KeyNestSymbols.cloudDownload,
-                    color: KeyNestTokens.dropbox,
-                    size: 20,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Browse & Import Cloud Vaults',
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 13,
-                        ),
-                      ),
-                      SizedBox(height: 2),
-                      Text(
-                        'View and import KDBX files stored in your cloud',
-                        style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant),
-                      ),
-                    ],
-                  ),
-                ),
-                Icon(
-                  KeyNestSymbols.chevronRight,
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  size: 20,
-                ),
-              ],
-            ),
-          ),
+          ],
         ),
       ],
     );

@@ -2,21 +2,22 @@
 
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:kdbx/kdbx.dart';
 import 'package:keynest/bloc/analytics.dart';
 import 'package:keynest/bloc/kdbx/file_source_ui.dart';
 import 'package:keynest/bloc/kdbx_bloc.dart';
 import 'package:keynest/l10n-generated/app_localizations.dart';
 import 'package:keynest/services/keynest_preferences_service.dart';
-import 'package:keynest/ui/design_system/symbols.dart';
+import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/ui/screens/group_edit.dart';
+import 'package:keynest/ui/widgets/keynest_settings_tile.dart';
 import 'package:keynest/ui/widgets/link_button.dart';
 import 'package:keynest/utils/dialog_utils.dart';
 import 'package:keynest/utils/error_utils.dart';
 import 'package:keynest/utils/extension_methods.dart';
 import 'package:keynest/utils/format_utils.dart';
 import 'package:keynest/utils/item_type_helper.dart';
+import 'package:keynest/utils/platform.dart';
 import 'package:keynest/utils/predefined_icons.dart';
 import 'package:keynest/utils/theme_utils.dart';
 import 'package:logging/logging.dart';
@@ -79,7 +80,7 @@ class GroupList extends StatelessWidget {
             : <Widget>[
                 IconButton(
                   tooltip: 'New group',
-                  icon: const FaIcon(FontAwesomeIcons.folderPlus),
+                  icon: const Icon(KeyNestSymbols.createNewFolder),
                   onPressed: () async {
                     final newName = await SimplePromptDialog(
                       title: loc.newGroupDialogTitle,
@@ -102,78 +103,89 @@ class GroupList extends StatelessWidget {
           _logger.finer('snapshot: $snapshot ${parent?.groups.length}');
           final rootGroups = _createViewModel(kdbxBloc);
           return ListView.builder(
+            padding: EdgeInsets.fromLTRB(
+              keyNestPageInset,
+              8,
+              keyNestPageInset,
+              24,
+            ),
             itemCount: rootGroups.length,
             itemBuilder: (context, index) {
               final group = rootGroups[index];
-              return ListTile(
-                leading: group.icon.widget(),
-                title: Text(group.name(loc)),
-                onTap: () async {
-                  final result = await Navigator.of(
-                    context,
-                  ).push(GroupList.route(group.group));
-                  if (result != null && context.mounted) {
-                    Navigator.of(context).pop(result);
-                  }
-                },
-                onLongPress: () async {
-                  final action = await showDialog<GroupListLongPressAction>(
-                    context: context,
-                    builder: (context) => SimpleDialog(
-                      title: Text(group.name(loc)),
-                      children: <Widget>[
-                        SimpleDialogOption(
-                          onPressed: () => Navigator.of(
-                            context,
-                          ).pop(GroupListLongPressAction.filter),
-                          child: ListTile(
-                            leading: const FaIcon(FontAwesomeIcons.filter),
-                            title: Text(loc.groupActionShowPasswords),
+              return KeyNestListSegment(
+                index: index,
+                count: rootGroups.length,
+                child: ListTile(
+                  leading: group.icon.widget(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    size: 20,
+                  ),
+                  title: Text(group.name(loc)),
+                  trailing: const KeyNestTileChevron(),
+                  onTap: () async {
+                    final result = await Navigator.of(
+                      context,
+                    ).push(GroupList.route(group.group));
+                    if (result != null && context.mounted) {
+                      Navigator.of(context).pop(result);
+                    }
+                  },
+                  onLongPress: () async {
+                    final action = await showDialog<GroupListLongPressAction>(
+                      context: context,
+                      builder: (context) => SimpleDialog(
+                        title: Text(group.name(loc)),
+                        children: <Widget>[
+                          _GroupActionOption(
+                            onPressed: () => Navigator.of(
+                              context,
+                            ).pop(GroupListLongPressAction.filter),
+                            icon: KeyNestSymbols.filterList,
+                            label: loc.groupActionShowPasswords,
                           ),
-                        ),
-                        SimpleDialogOption(
-                          onPressed: () => Navigator.of(
-                            context,
-                          ).pop(GroupListLongPressAction.delete),
-                          child: ListTile(
-                            leading: const Icon(KeyNestSymbols.delete),
-                            title: Text(loc.groupActionDelete),
+                          _GroupActionOption(
+                            onPressed: () => Navigator.of(
+                              context,
+                            ).pop(GroupListLongPressAction.delete),
+                            icon: KeyNestSymbols.delete,
+                            label: loc.groupActionDelete,
+                            isDestructive: true,
                           ),
-                        ),
-                      ],
-                    ),
-                  );
-                  if (action == null) {
-                    return;
-                  }
-                  switch (action) {
-                    case GroupListLongPressAction.delete:
-                      _logger.fine('We should delete ${group.name(loc)}');
-                      final oldParent = group.group.parent;
-                      final messenger = ScaffoldMessenger.of(context);
-                      group.file.deleteGroup(group.group);
-                      await kdbxBloc.saveFile(group.file);
-                      messenger
-                        ..clearSnackBars()
-                        ..showSnackBar(
-                          SnackBar(
-                            content: Text(loc.successfullyDeletedGroup),
-                            duration: const Duration(milliseconds: 2500),
-                            action: SnackBarAction(
-                              label: loc.undoButtonLabel,
-                              onPressed: () async {
-                                oldParent!.file.move(group.group, oldParent);
-                                await kdbxBloc.saveFile(oldParent.file);
-                              },
+                        ],
+                      ),
+                    );
+                    if (action == null) {
+                      return;
+                    }
+                    switch (action) {
+                      case GroupListLongPressAction.delete:
+                        _logger.fine('We should delete ${group.name(loc)}');
+                        final oldParent = group.group.parent;
+                        final messenger = ScaffoldMessenger.of(context);
+                        group.file.deleteGroup(group.group);
+                        await kdbxBloc.saveFile(group.file);
+                        messenger
+                          ..clearSnackBars()
+                          ..showSnackBar(
+                            SnackBar(
+                              content: Text(loc.successfullyDeletedGroup),
+                              duration: const Duration(milliseconds: 2500),
+                              action: SnackBarAction(
+                                label: loc.undoButtonLabel,
+                                onPressed: () async {
+                                  oldParent!.file.move(group.group, oldParent);
+                                  await kdbxBloc.saveFile(oldParent.file);
+                                },
+                              ),
                             ),
-                          ),
-                        );
-                      break;
-                    case GroupListLongPressAction.filter:
-                      Navigator.of(context).pop(group.group);
-                      break;
-                  }
-                },
+                          );
+                        break;
+                      case GroupListLongPressAction.filter:
+                        Navigator.of(context).pop(group.group);
+                        break;
+                    }
+                  },
+                ),
               );
             },
           );
@@ -199,6 +211,47 @@ class GroupList extends StatelessWidget {
       return compareStringsIgnoreCase(a.nameOrNull, b.nameOrNull);
     });
     return ret;
+  }
+}
+
+/// One of the things that can be done with a folder.
+class _GroupActionOption extends StatelessWidget {
+  const _GroupActionOption({
+    required this.icon,
+    required this.label,
+    required this.onPressed,
+    this.isDestructive = false,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onPressed;
+  final bool isDestructive;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final color = isDestructive ? theme.colorScheme.error : null;
+    return SimpleDialogOption(
+      onPressed: onPressed,
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+      child: Row(
+        children: [
+          Icon(
+            icon,
+            size: 22,
+            color: color ?? theme.colorScheme.onSurfaceVariant,
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Text(
+              label,
+              style: theme.textTheme.titleMedium?.copyWith(color: color),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
 
@@ -692,181 +745,182 @@ class GroupListFlatList extends StatelessWidget {
     final loc = AppLocalizations.of(context);
     final child = Scrollbar(
       child: ListView.builder(
+        padding: EdgeInsets.fromLTRB(keyNestPageInset, 8, keyNestPageInset, 24),
         itemBuilder: (context, index) {
           if (index == 0) {
-            return _listHeader(loc);
+            return _listHeader(context, loc);
           }
           final group = groups![index - 1];
-          return GroupListTile(
-            group: group,
-            isSelected: groupFilter.groupFilter.contains(group),
-            isSelectedInherited: groupFilter.groupFilterRecursive.contains(
-              group,
-            ),
-            groupListMode: groupListMode,
-            onChanged: (value) async {
-              onChanged(group, value);
-            },
-            onLongPress: () async {
-              final analytics = context.read<Analytics>();
-              final action = await showDialog<GroupAction>(
-                context: context,
-                builder: (context) => SimpleDialog(
-                  title: Text(group.name(loc)),
-                  children: <Widget>[
-                    if (!group.isOrInRecycleBin) ...[
-                      SimpleDialogOption(
+          return KeyNestListSegment(
+            index: index - 1,
+            count: groups!.length,
+            child: GroupListTile(
+              group: group,
+              isSelected: groupFilter.groupFilter.contains(group),
+              isSelectedInherited: groupFilter.groupFilterRecursive.contains(
+                group,
+              ),
+              groupListMode: groupListMode,
+              onChanged: (value) async {
+                onChanged(group, value);
+              },
+              onLongPress: () async {
+                final analytics = context.read<Analytics>();
+                final action = await showDialog<GroupAction>(
+                  context: context,
+                  builder: (context) => SimpleDialog(
+                    title: Text(group.name(loc)),
+                    children: <Widget>[
+                      if (!group.isOrInRecycleBin) ...[
+                        _GroupActionOption(
+                          onPressed: () =>
+                              Navigator.of(context).pop(GroupAction.create),
+                          icon: KeyNestSymbols.createNewFolder,
+                          label: loc.createSubgroup,
+                        ),
+                      ],
+                      _GroupActionOption(
                         onPressed: () =>
-                            Navigator.of(context).pop(GroupAction.create),
-                        child: ListTile(
-                          leading: const Icon(KeyNestSymbols.createNewFolder),
-                          title: Text(loc.createSubgroup),
+                            Navigator.of(context).pop(GroupAction.edit),
+                        icon: KeyNestSymbols.edit,
+                        label: loc.editAction,
+                      ),
+                      if (!group.isRoot &&
+                          !group.isRecycleBin &&
+                          !group.inRecycleBin) ...[
+                        _GroupActionOption(
+                          onPressed: () =>
+                              Navigator.of(context).pop(GroupAction.delete),
+                          icon: KeyNestSymbols.delete,
+                          label: loc.deleteAction,
+                          isDestructive: true,
                         ),
-                      ),
-                    ],
-                    SimpleDialogOption(
-                      onPressed: () =>
-                          Navigator.of(context).pop(GroupAction.edit),
-                      child: ListTile(
-                        leading: const FaIcon(FontAwesomeIcons.penToSquare),
-                        title: Text(loc.editAction),
-                      ),
-                    ),
-                    if (!group.isRoot &&
-                        !group.isRecycleBin &&
-                        !group.inRecycleBin) ...[
-                      SimpleDialogOption(
-                        onPressed: () =>
-                            Navigator.of(context).pop(GroupAction.delete),
-                        child: ListTile(
-                          leading: const Icon(KeyNestSymbols.delete),
-                          title: Text(loc.deleteAction),
+                      ],
+                      if (group.inRecycleBin) ...[
+                        _GroupActionOption(
+                          onPressed: () => Navigator.of(
+                            context,
+                          ).pop(GroupAction.deletePermanently),
+                          icon: KeyNestSymbols.deleteForever,
+                          label: loc.deletePermanentlyAction,
+                          isDestructive: true,
                         ),
-                      ),
+                      ],
                     ],
-                    if (group.inRecycleBin) ...[
-                      SimpleDialogOption(
-                        onPressed: () => Navigator.of(
-                          context,
-                        ).pop(GroupAction.deletePermanently),
-                        child: ListTile(
-                          leading: const Icon(KeyNestSymbols.deleteForever),
-                          title: Text(loc.deletePermanentlyAction),
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              );
-              if (action == null) {
-                return;
-              }
-              switch (action) {
-                case GroupAction.create:
-                  _logger.fine('Creating folder.');
-                  final newGroup = group.file.kdbxFile.createGroup(
-                    parent: group.group,
-                    name: loc.initialNewGroupName,
-                  );
-                  final saved = await Navigator.of(
-                    context,
-                  ).push(GroupEditScreen.route(newGroup));
-                  if (saved != true) {
-                    group.file.kdbxFile.deletePermanently(newGroup);
-                  } else if (group.file.kdbxFile.dirtyObjects.isNotEmpty) {
-                    await group.kdbxBloc.saveFile(group.file.kdbxFile);
-                  }
-                  analytics.events.trackGroupCreate();
-                  onRefresh?.call();
-                  break;
-                case GroupAction.delete:
-                  _logger.fine('We should delete ${group.name(loc)}');
-                  // for now only allow deleting of empty groups.
-                  if (group.group.groups.isNotEmpty) {
-                    analytics.events.trackGroupDelete(
-                      GroupDeleteResult.hasSubgroups,
+                  ),
+                );
+                if (action == null) {
+                  return;
+                }
+                switch (action) {
+                  case GroupAction.create:
+                    _logger.fine('Creating folder.');
+                    final newGroup = group.file.kdbxFile.createGroup(
+                      parent: group.group,
+                      name: loc.initialNewGroupName,
                     );
-                    await DialogUtils.showSimpleAlertDialog(
+                    final saved = await Navigator.of(
                       context,
-                      loc.deleteGroupErrorTitle,
-                      loc.deleteGroupErrorBodyContainsGroup,
-                      routeAppend: 'deleteGroupError',
-                    );
-                    return;
-                  } else if (group.group.entries.isNotEmpty) {
-                    analytics.events.trackGroupDelete(
-                      GroupDeleteResult.hasEntries,
-                    );
-                    await DialogUtils.showSimpleAlertDialog(
-                      context,
-                      loc.deleteGroupErrorTitle,
-                      loc.deleteGroupErrorBodyContainsEntries,
-                      routeAppend: 'deleteGroupError',
-                    );
-                    return;
-                  }
-                  final oldParent = group.group.parent;
-                  final messenger = ScaffoldMessenger.of(context);
-                  group.file.kdbxFile.deleteGroup(group.group);
-                  await group.kdbxBloc.saveFile(group.file.kdbxFile);
-                  analytics.events.trackGroupDelete(GroupDeleteResult.deleted);
-                  onRefresh?.call();
-                  messenger
-                    ..clearSnackBars()
-                    ..showSnackBar(
-                      SnackBar(
-                        content: Text(loc.successfullyDeletedGroup),
-                        duration: const Duration(milliseconds: 2500),
-                        action: SnackBarAction(
-                          label: loc.undoButtonLabel,
-                          onPressed: () async {
-                            oldParent!.file.move(group.group, oldParent);
-                            await group.kdbxBloc.saveFile(oldParent.file);
-                            analytics.events.trackGroupDelete(
-                              GroupDeleteResult.undo,
-                            );
-                            onRefresh?.call();
-                          },
-                        ),
-                      ),
-                    );
-                  break;
-                case GroupAction.edit:
-                  final saved = await Navigator.of(
-                    context,
-                  ).push(GroupEditScreen.route(group.group));
-                  if (saved == true) {
-                    if (group.file.kdbxFile.dirtyObjects.isNotEmpty) {
+                    ).push(GroupEditScreen.route(newGroup));
+                    if (saved != true) {
+                      group.file.kdbxFile.deletePermanently(newGroup);
+                    } else if (group.file.kdbxFile.dirtyObjects.isNotEmpty) {
                       await group.kdbxBloc.saveFile(group.file.kdbxFile);
                     }
+                    analytics.events.trackGroupCreate();
                     onRefresh?.call();
-                  }
-                  break;
-                case GroupAction.deletePermanently:
-                  final messenger = ScaffoldMessenger.of(context);
-                  final deletedMsg = loc.permanentlyDeletedEntrySnackBar;
-                  final result = await DialogUtils.showConfirmDialog(
-                    context: context,
-                    params: ConfirmDialogParams(
-                      content: loc.permanentlyDeleteEntryConfirm(
-                        group.name(loc),
+                    break;
+                  case GroupAction.delete:
+                    _logger.fine('We should delete ${group.name(loc)}');
+                    // for now only allow deleting of empty groups.
+                    if (group.group.groups.isNotEmpty) {
+                      analytics.events.trackGroupDelete(
+                        GroupDeleteResult.hasSubgroups,
+                      );
+                      await DialogUtils.showSimpleAlertDialog(
+                        context,
+                        loc.deleteGroupErrorTitle,
+                        loc.deleteGroupErrorBodyContainsGroup,
+                        routeAppend: 'deleteGroupError',
+                      );
+                      return;
+                    } else if (group.group.entries.isNotEmpty) {
+                      analytics.events.trackGroupDelete(
+                        GroupDeleteResult.hasEntries,
+                      );
+                      await DialogUtils.showSimpleAlertDialog(
+                        context,
+                        loc.deleteGroupErrorTitle,
+                        loc.deleteGroupErrorBodyContainsEntries,
+                        routeAppend: 'deleteGroupError',
+                      );
+                      return;
+                    }
+                    final oldParent = group.group.parent;
+                    final messenger = ScaffoldMessenger.of(context);
+                    group.file.kdbxFile.deleteGroup(group.group);
+                    await group.kdbxBloc.saveFile(group.file.kdbxFile);
+                    analytics.events.trackGroupDelete(
+                      GroupDeleteResult.deleted,
+                    );
+                    onRefresh?.call();
+                    messenger
+                      ..clearSnackBars()
+                      ..showSnackBar(
+                        SnackBar(
+                          content: Text(loc.successfullyDeletedGroup),
+                          duration: const Duration(milliseconds: 2500),
+                          action: SnackBarAction(
+                            label: loc.undoButtonLabel,
+                            onPressed: () async {
+                              oldParent!.file.move(group.group, oldParent);
+                              await group.kdbxBloc.saveFile(oldParent.file);
+                              analytics.events.trackGroupDelete(
+                                GroupDeleteResult.undo,
+                              );
+                              onRefresh?.call();
+                            },
+                          ),
+                        ),
+                      );
+                    break;
+                  case GroupAction.edit:
+                    final saved = await Navigator.of(
+                      context,
+                    ).push(GroupEditScreen.route(group.group));
+                    if (saved == true) {
+                      if (group.file.kdbxFile.dirtyObjects.isNotEmpty) {
+                        await group.kdbxBloc.saveFile(group.file.kdbxFile);
+                      }
+                      onRefresh?.call();
+                    }
+                    break;
+                  case GroupAction.deletePermanently:
+                    final messenger = ScaffoldMessenger.of(context);
+                    final deletedMsg = loc.permanentlyDeletedEntrySnackBar;
+                    final result = await DialogUtils.showConfirmDialog(
+                      context: context,
+                      params: ConfirmDialogParams(
+                        content: loc.permanentlyDeleteEntryConfirm(
+                          group.name(loc),
+                        ),
                       ),
-                    ),
-                  );
-                  if (!result) {
-                    analytics.events.trackPermanentlyDeleteGroupCancel();
-                    return;
-                  }
-                  group.group.file.deletePermanently(group.group);
-                  await group.kdbxBloc.saveFile(group.file.kdbxFile);
-                  analytics.events.trackPermanentlyDeleteGroup();
-                  messenger
-                    ..clearSnackBars()
-                    ..showSnackBar(SnackBar(content: Text(deletedMsg)));
-                  onRefresh?.call();
-                  break;
-              }
-            },
+                    );
+                    if (!result) {
+                      analytics.events.trackPermanentlyDeleteGroupCancel();
+                      return;
+                    }
+                    group.group.file.deletePermanently(group.group);
+                    await group.kdbxBloc.saveFile(group.file.kdbxFile);
+                    analytics.events.trackPermanentlyDeleteGroup();
+                    messenger
+                      ..clearSnackBars()
+                      ..showSnackBar(SnackBar(content: Text(deletedMsg)));
+                    onRefresh?.call();
+                    break;
+                }
+              },
+            ),
           );
         },
         itemCount: groups!.length + 1,
@@ -891,30 +945,35 @@ class GroupListFlatList extends StatelessWidget {
     return child;
   }
 
-  Widget _listHeader(AppLocalizations? loc) {
+  Widget _listHeader(BuildContext context, AppLocalizations loc) {
     if (groupListMode != GroupListMode.multiSelectForFilter) {
       return const SizedBox();
     }
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        const SizedBox(height: 16),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Text(loc!.groupFilterDescription),
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: LinkButton(
-            onPressed: () {
-              onChangedAll(!_allSelected);
-            },
-            child: _allSelected
-                ? Text(loc.groupFilterDeselectAll)
-                : Text(loc.groupFilterSelectAll),
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 0, 0, 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            loc.groupFilterDescription,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
           ),
-        ),
-      ],
+          Align(
+            alignment: Alignment.centerRight,
+            child: LinkButton(
+              onPressed: () {
+                onChangedAll(!_allSelected);
+              },
+              child: _allSelected
+                  ? Text(loc.groupFilterDeselectAll)
+                  : Text(loc.groupFilterSelectAll),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -1034,24 +1093,15 @@ class GroupListTile extends StatelessWidget {
         }
       },
       onLongPress: onLongPress,
-      child: IntrinsicHeight(
+      child: Padding(
+        padding: EdgeInsetsDirectional.only(
+          start: 4 + group.level * _levelIndent,
+          end: KeyNestPlatform.isDesktopOrWeb ? 7 : 3,
+          top: KeyNestPlatform.isDesktopOrWeb ? 4 : 6,
+          bottom: KeyNestPlatform.isDesktopOrWeb ? 4 : 6,
+        ),
         child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
           children: <Widget>[
-            if (group.level > 0)
-              ConstrainedBox(
-                constraints: BoxConstraints(
-                  minWidth: group.level * _levelIndent,
-                  maxWidth: group.level * _levelIndent,
-                  minHeight: 48,
-                  maxHeight: double.infinity,
-                ),
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: ThemeUtil.iconColor(theme, group.color),
-                  ),
-                ),
-              ),
             ..._buildSelectWidget(),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -1063,35 +1113,33 @@ class GroupListTile extends StatelessWidget {
                       group.group.customIcon?.let(
                         (customIcon) => Image.memory(
                           customIcon.data,
-                          width: 24,
-                          height: 24,
+                          width: 22,
+                          height: 22,
                           cacheWidth:
-                              (24 * MediaQuery.devicePixelRatioOf(context))
+                              (22 * MediaQuery.devicePixelRatioOf(context))
                                   .round(),
                           fit: BoxFit.contain,
                         ),
                       ) ??
                       group.icon.widget(
                         color: ThemeUtil.iconColor(theme, group.color),
-                        size: 24,
+                        size: 20,
                       ),
                 ),
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 10),
             Expanded(
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  group.name(loc),
-                  style: theme.textTheme.titleMedium,
-                ),
+              child: Text(
+                group.name(loc),
+                style: theme.textTheme.titleMedium,
               ),
             ),
             const SizedBox(width: 8),
-            IconButton(
+            KeyNestRowAction(
               tooltip: 'More options',
-              icon: const Icon(KeyNestSymbols.moreVert),
+              icon: KeyNestSymbols.moreVert,
+              size: keyNestRowActionSize,
               onPressed: onLongPress,
             ),
           ],
@@ -1120,7 +1168,7 @@ class GroupListTile extends StatelessWidget {
           ),
         ];
       case GroupListMode.manage:
-        return [const SizedBox(width: 16)];
+        return [const SizedBox(width: 8)];
     }
   }
 }

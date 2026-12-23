@@ -21,10 +21,9 @@ import 'package:keynest/cloud_storage/keynest_cloud_sync_manager.dart';
 import 'package:keynest/services/key_file_store.dart';
 import 'package:keynest/services/keynest_preferences_service.dart';
 import 'package:keynest/services/keynest_saf_service.dart';
-import 'package:keynest/theme.dart';
 import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/ui/screens/select_file_screen.dart';
-import 'package:keynest/utils/dialog_utils.dart';
+import 'package:keynest/ui/widgets/keynest_settings_tile.dart';
 import 'package:keynest/utils/path_utils.dart';
 import 'package:keynest/utils/platform.dart';
 import 'package:logging/logging.dart';
@@ -351,7 +350,8 @@ class _KeyNestCloudVaultBrowserScreenState
         );
         if (extDirs != null && extDirs.isNotEmpty) {
           final dir = extDirs.first;
-          if (dir.existsSync() && KeyNestSafService.isDirectlyWritable(dir.path)) {
+          if (dir.existsSync() &&
+              KeyNestSafService.isDirectlyWritable(dir.path)) {
             return KeyNestDirectoryDestination(
               displayPath: dir.path,
               displayName: 'KeyNest Documents',
@@ -362,7 +362,9 @@ class _KeyNestCloudVaultBrowserScreenState
 
       try {
         final ext = await getExternalStorageDirectory();
-        if (ext != null && ext.existsSync() && KeyNestSafService.isDirectlyWritable(ext.path)) {
+        if (ext != null &&
+            ext.existsSync() &&
+            KeyNestSafService.isDirectlyWritable(ext.path)) {
           return KeyNestDirectoryDestination(
             displayPath: ext.path,
             displayName: 'KeyNest Storage',
@@ -419,9 +421,9 @@ class _KeyNestCloudVaultBrowserScreenState
       final ctx = parentContext ?? (mounted ? context : null);
       if (ctx != null && ctx.mounted) {
         ScaffoldMessenger.of(ctx).showSnackBar(
-          SnackBar(
-            content: Text('Could not select directory: $e'),
-            backgroundColor: KeyNestTokens.error,
+          keyNestStatusSnackBar(
+            'Could not select directory: $e',
+            isError: true,
           ),
         );
       }
@@ -433,81 +435,54 @@ class _KeyNestCloudVaultBrowserScreenState
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(KeyNestTokens.radiusDialog),
-        ),
-        title: Row(
-          children: [
-            Icon(KeyNestSymbols.warning, color: Theme.of(context).colorScheme.error),
-            SizedBox(width: 8),
-            Text('Delete Cloud Vault?'),
-          ],
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Are you sure you want to permanently delete "${vault.name}" from ${widget.provider.displayName}?',
-              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
-            ),
-            const SizedBox(height: 12),
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.error.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                border: Border.all(
-                  color: Theme.of(context).colorScheme.error.withValues(alpha: 0.3),
-                ),
+        title: const Text('Delete Cloud Vault?'),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Are you sure you want to permanently delete "${vault.name}" from ${widget.provider.displayName}?',
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              const SizedBox(height: 16),
+              KeyNestInsetPanel(
                 children: [
-                  Text(
-                    '• Vault: ${vault.name}',
-                    style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
-                    ),
+                  KeyNestInsetFact(
+                    icon: KeyNestSymbols.inventory2,
+                    label: 'Vault:',
+                    value: vault.name,
                   ),
-                  const SizedBox(height: 3),
-                  Text(
-                    '• Size: ${vault.formattedSize}',
-                    style: const TextStyle(fontSize: 12),
+                  KeyNestInsetFact(
+                    icon: KeyNestSymbols.storage,
+                    label: 'Size:',
+                    value: vault.formattedSize,
                   ),
-                  const SizedBox(height: 3),
-                  Text(
-                    '• Location: ${widget.provider.displayName}',
-                    style: const TextStyle(fontSize: 12),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'WARNING: This action deletes the vault file directly from your cloud storage. '
-                    'Depending on your cloud provider, this may be irreversible or unrecoverable through KeyNest.',
-                    style: TextStyle(
-                      fontSize: 11.5,
-                      color: Theme.of(context).colorScheme.error,
-                      fontWeight: FontWeight.w600,
-                    ),
+                  KeyNestInsetFact(
+                    icon: KeyNestSymbols.cloud,
+                    label: 'Location:',
+                    value: widget.provider.displayName,
                   ),
                 ],
               ),
-            ),
-            if (vault.isLinked) ...[
-              const SizedBox(height: 12),
-              Text(
-                'Note: This vault is currently open in KeyNest. Deleting it will safely close and detach the active session.',
-                style: TextStyle(
-                  fontSize: 11,
-                  fontStyle: FontStyle.italic,
-                  color: Theme.of(ctx).brightness == Brightness.dark
-                      ? KeyNestTokens.textSecondaryDark
-                      : KeyNestTokens.textSecondaryLight,
-                ),
+              const SizedBox(height: 8),
+              const KeyNestNotice(
+                isInset: true,
+                icon: KeyNestSymbols.warning,
+                tone: KeyNestSemanticTone.error,
+                message:
+                    'WARNING: This action deletes the vault file directly from your cloud storage. '
+                    'Depending on your cloud provider, this may be irreversible or unrecoverable through KeyNest.',
               ),
+              if (vault.isLinked) ...[
+                const SizedBox(height: 8),
+                const KeyNestNotice(
+                  isInset: true,
+                  message:
+                      'Note: This vault is currently open in KeyNest. Deleting it will safely close and detach the active session.',
+                ),
+              ],
             ],
-          ],
+          ),
         ),
         actions: [
           TextButton(
@@ -616,10 +591,7 @@ class _KeyNestCloudVaultBrowserScreenState
       if (mounted) {
         setState(() => _isActionRunning = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Failed to delete vault: $e'),
-            backgroundColor: KeyNestTokens.error,
-          ),
+          keyNestStatusSnackBar('Failed to delete vault: $e', isError: true),
         );
       }
     }
@@ -636,21 +608,7 @@ class _KeyNestCloudVaultBrowserScreenState
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        clipBehavior: Clip.antiAlias,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(KeyNestTokens.radiusDialog),
-        ),
-        insetPadding: KeyNestDialogDefaults.insetPadding,
-        actionsOverflowDirection: VerticalDirection.down,
-        actionsPadding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 12,
-        ),
-        title: KeyNestDialogTitle(
-          title: 'Delete Selected Vaults?',
-          icon: KeyNestSymbols.warning,
-          iconColor: Theme.of(context).colorScheme.error,
-        ),
+        title: const Text('Delete Selected Vaults?'),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -658,48 +616,25 @@ class _KeyNestCloudVaultBrowserScreenState
             children: [
               Text(
                 'Are you sure you want to permanently delete ${selectedVaults.length} vault${selectedVaults.length > 1 ? 's' : ''} from ${widget.provider.displayName}?',
-                style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
               ),
-              const SizedBox(height: 12),
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.error.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                  border: Border.all(
-                    color: Theme.of(context).colorScheme.error.withValues(alpha: 0.3),
-                  ),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    ...selectedVaults.map(
-                      (v) => Padding(
-                        padding: const EdgeInsets.only(bottom: 4),
-                        child: Text(
-                          '• ${v.name} (${v.formattedSize})',
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
-                          ),
-                          softWrap: true,
-                        ),
-                      ),
+              const SizedBox(height: 16),
+              KeyNestInsetPanel(
+                children: [
+                  for (final v in selectedVaults)
+                    KeyNestInsetFact(
+                      icon: KeyNestSymbols.inventory2,
+                      value: '${v.name} (${v.formattedSize})',
                     ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'WARNING: This action deletes the files directly from your cloud storage. '
-                      'This operation cannot be undone through KeyNest.',
-                      style: TextStyle(
-                        fontSize: 11.5,
-                        color: Theme.of(context).colorScheme.error,
-                        fontWeight: FontWeight.w600,
-                      ),
-                      softWrap: true,
-                    ),
-                  ],
-                ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              const KeyNestNotice(
+                isInset: true,
+                icon: KeyNestSymbols.warning,
+                tone: KeyNestSemanticTone.error,
+                message:
+                    'WARNING: This action deletes the files directly from your cloud storage. '
+                    'This operation cannot be undone through KeyNest.',
               ),
             ],
           ),
@@ -779,7 +714,9 @@ class _KeyNestCloudVaultBrowserScreenState
           await kdbxBloc.quickUnlockStorage.removeVaultCredential(
             openEntry.key.uuid,
           );
-          await KeyNestKeyFileStore.instance.removeReference(openEntry.key.uuid);
+          await KeyNestKeyFileStore.instance.removeReference(
+            openEntry.key.uuid,
+          );
           await kdbxBloc.close(openEntry.value.kdbxFile);
 
           await appDataBloc.update((builder, data) {
@@ -820,10 +757,7 @@ class _KeyNestCloudVaultBrowserScreenState
       if (mounted) {
         setState(() => _isActionRunning = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Failed to delete vaults: $e'),
-            backgroundColor: KeyNestTokens.error,
-          ),
+          keyNestStatusSnackBar('Failed to delete vaults: $e', isError: true),
         );
       }
     }
@@ -844,25 +778,10 @@ class _KeyNestCloudVaultBrowserScreenState
     final proceed = await showDialog<bool>(
       context: context,
       builder: (dialogCtx) {
-        final theme = Theme.of(dialogCtx);
-        final isDark = theme.brightness == Brightness.dark;
-
         return StatefulBuilder(
           builder: (dialogCtx, setDialogState) {
             return AlertDialog(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(KeyNestTokens.radiusDialog),
-              ),
-              title: Row(
-                children: [
-                  Icon(
-                    KeyNestSymbols.download,
-                    color: KeyNestTokens.primaryColorFor(isDark),
-                  ),
-                  const SizedBox(width: 8),
-                  const Text('Import to Local'),
-                ],
-              ),
+              title: const Text('Import to Local'),
               content: SingleChildScrollView(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -870,122 +789,37 @@ class _KeyNestCloudVaultBrowserScreenState
                   children: [
                     Text(
                       'Import ${selectedVaults.length} vault${selectedVaults.length > 1 ? 's' : ''} to local storage? Original cloud vaults will not be modified or deleted.',
-                      style: const TextStyle(fontSize: 13),
                     ),
-                    const SizedBox(height: 14),
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: isDark
-                            ? KeyNestTokens.surfaceContainerDark
-                            : KeyNestTokens.surfaceLight,
-                        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                        border: Border.all(
-                          color: isDark
-                              ? KeyNestTokens.borderDark
-                              : KeyNestTokens.borderLight,
+                    const SizedBox(height: 16),
+                    KeyNestInsetPanel(
+                      children: [
+                        KeyNestInsetFact(
+                          icon: KeyNestSymbols.folder,
+                          label: 'Destination Directory:',
+                          value: targetDest.displayPath,
+                          trailing: TextButton(
+                            onPressed: () async {
+                              final picked = await _pickDestinationDirectory(
+                                parentContext: dialogCtx,
+                              );
+                              if (picked != null) {
+                                setDialogState(() {
+                                  targetDest = picked;
+                                });
+                                setState(() {
+                                  _selectedDestination = picked;
+                                });
+                              }
+                            },
+                            child: const Text('Change'),
+                          ),
                         ),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                'Destination Directory:',
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.bold,
-                                  color: isDark
-                                      ? KeyNestTokens.textSecondaryDark
-                                      : KeyNestTokens.textSecondaryLight,
-                                ),
-                              ),
-                              TextButton.icon(
-                                style: TextButton.styleFrom(
-                                  visualDensity: VisualDensity.compact,
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 6,
-                                    vertical: 2,
-                                  ),
-                                  minimumSize: Size.zero,
-                                  tapTargetSize:
-                                      MaterialTapTargetSize.shrinkWrap,
-                                  foregroundColor: KeyNestTokens.primary,
-                                ),
-                                icon: const Icon(
-                                  KeyNestSymbols.folderOpen,
-                                  size: 15,
-                                ),
-                                label: const Text(
-                                  'Change',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                                onPressed: () async {
-                                  final picked =
-                                      await _pickDestinationDirectory(
-                                    parentContext: dialogCtx,
-                                  );
-                                  if (picked != null) {
-                                    setDialogState(() {
-                                      targetDest = picked;
-                                    });
-                                    setState(() {
-                                      _selectedDestination = picked;
-                                    });
-                                  }
-                                },
-                              ),
-                            ],
+                        for (final v in selectedVaults)
+                          KeyNestInsetFact(
+                            icon: KeyNestSymbols.inventory2,
+                            value: '${v.name} (${v.formattedSize})',
                           ),
-                          const SizedBox(height: 4),
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Icon(
-                                KeyNestSymbols.folder,
-                                size: 16,
-                                color: KeyNestTokens.primary,
-                              ),
-                              const SizedBox(width: 6),
-                              Expanded(
-                                child: Text(
-                                  targetDest.displayPath,
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w600,
-                                    color: isDark
-                                        ? KeyNestTokens.textPrimaryDark
-                                        : KeyNestTokens.textPrimaryLight,
-                                  ),
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 10),
-                          Wrap(
-                            spacing: 6,
-                            runSpacing: 4,
-                            children: selectedVaults
-                                .map(
-                                  (v) => Chip(
-                                    visualDensity: VisualDensity.compact,
-                                    label: Text(
-                                      '${v.name} (${v.formattedSize})',
-                                      style: const TextStyle(fontSize: 11),
-                                    ),
-                                  ),
-                                )
-                                .toList(),
-                          ),
-                        ],
-                      ),
+                      ],
                     ),
                   ],
                 ),
@@ -1012,8 +846,9 @@ class _KeyNestCloudVaultBrowserScreenState
 
     // Verify writability or resolve SAF permission before starting import
     if (KeyNestPlatform.isAndroid && !targetDest.isSaf) {
-      final isWritable =
-          KeyNestSafService.isDirectlyWritable(targetDest.displayPath);
+      final isWritable = KeyNestSafService.isDirectlyWritable(
+        targetDest.displayPath,
+      );
       if (!isWritable) {
         final persistedUri = await KeyNestSafService.getPersistedTreeUriForPath(
           targetDest.displayPath,
@@ -1057,9 +892,9 @@ class _KeyNestCloudVaultBrowserScreenState
         } catch (e) {
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text('Destination directory is inaccessible: $e'),
-                backgroundColor: KeyNestTokens.error,
+              keyNestStatusSnackBar(
+                'Destination directory is inaccessible: $e',
+                isError: true,
               ),
             );
           }
@@ -1210,9 +1045,9 @@ class _KeyNestCloudVaultBrowserScreenState
             ? (e.osError != null ? '${e.message} (${e.osError})' : e.message)
             : e.toString();
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Failed to import vault: $errorText'),
-            backgroundColor: KeyNestTokens.error,
+          keyNestStatusSnackBar(
+            'Failed to import vault: $errorText',
+            isError: true,
           ),
         );
       }
@@ -1223,15 +1058,6 @@ class _KeyNestCloudVaultBrowserScreenState
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-
-    final Color brandColor;
-    if (widget.provider is GoogleDriveProvider) {
-      brandColor = KeyNestTokens.googleDrive;
-    } else if (widget.provider is DropboxProvider) {
-      brandColor = KeyNestTokens.dropbox;
-    } else {
-      brandColor = isDark ? KeyNestPalette.primaryDark : KeyNestPalette.primary;
-    }
 
     final hasSelection = _selectedIds.isNotEmpty;
 
@@ -1246,7 +1072,9 @@ class _KeyNestCloudVaultBrowserScreenState
                 KeyNestSymbols.delete,
                 color: Theme.of(context).colorScheme.error,
               ),
-              onPressed: _isActionRunning ? null : _confirmAndDeleteSelectedVaults,
+              onPressed: _isActionRunning
+                  ? null
+                  : _confirmAndDeleteSelectedVaults,
             ),
           IconButton(
             tooltip: 'Refresh',
@@ -1262,339 +1090,190 @@ class _KeyNestCloudVaultBrowserScreenState
         ],
       ),
       body: _isLoading
-          ? const Center(child: KeyNestLoader())
+          ? const Center(child: KeyNestLoader(size: 56))
           : Column(
               children: [
-                // Explanatory Banner
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(14),
-                  margin: const EdgeInsets.fromLTRB(16, 16, 16, 12),
-                  decoration: BoxDecoration(
-                    color: brandColor.withValues(alpha: 0.08),
-                    borderRadius: BorderRadius.circular(
-                      KeyNestTokens.radiusCard,
-                    ),
-                    border: Border.all(
-                      color: brandColor.withValues(alpha: 0.2),
-                    ),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Icon(
-                            KeyNestSymbols.info,
-                            size: 18,
-                            color: brandColor,
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(child: Text(
-                            'Vault Storage & Portability',
-                            style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 13,
-                              color: brandColor,
-                            ),
-                          ),),
-                        ],
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        '• Open from Cloud: Opens the vault directly from ${widget.provider.displayName}. Changes synchronize automatically.\n'
-                        '• Import Local Copy: Downloads an independent, encrypted .kdbx copy to your device storage.',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          fontSize: 11.5,
-                          height: 1.4,
-                          color: isDark
-                              ? KeyNestPalette.textSecondaryDark
-                              : KeyNestPalette.textSecondaryLight,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-
-                if (_errorMessage != null) ...[
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: Theme.of(context).colorScheme.error.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                        border: Border.all(
-                          color: Theme.of(context).colorScheme.error.withValues(alpha: 0.3),
-                        ),
-                      ),
-                      child: Text(
-                        _errorMessage!,
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.error,
-                          fontSize: 12,
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                ],
-
-                // Selection Header
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        'Available Vaults (${_vaults.length})',
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      if (_vaults.isNotEmpty)
-                        TextButton(
-                          onPressed: () {
-                            setState(() {
-                              if (_selectedIds.length == _vaults.length) {
-                                _selectedIds.clear();
-                              } else {
-                                _selectedIds.addAll(_vaults.map((v) => v.id));
-                              }
-                            });
-                          },
-                          child: Text(
-                            _selectedIds.length == _vaults.length
-                                ? 'Deselect All'
-                                : 'Select All',
-                            style: TextStyle(fontSize: 12, color: brandColor),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-
-                const SizedBox(height: 6),
-
-                // Vault List
                 Expanded(
-                  child: _vaults.isEmpty && _errorMessage != null
-                      // Not knowing is something else than there being none.
-                      ? Center(
-                          child: FilledButton.tonalIcon(
-                            onPressed: _fetchCloudVaults,
-                            icon: const Icon(KeyNestSymbols.refresh),
-                            label: const Text('Try Again'),
-                          ),
-                        )
-                      : _vaults.isEmpty
-                      ? Center(
-                          child: SingleChildScrollView(child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(
-                                KeyNestSymbols.folderOpen,
-                                size: 48,
-                                color: Theme.of(context).colorScheme.outline,
-                              ),
-                              const SizedBox(height: 12),
-                              const Text(
-                                'No .kdbx vault files found',
-                                style: TextStyle(fontWeight: FontWeight.bold),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                'Create or upload vaults into the "KeyNest" folder in ${widget.provider.displayName}.',
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                                ),
-                              ),
-                            ],
-                          ),),
-                        )
-                      : ListView.separated(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 8,
-                          ),
-                          itemCount: _vaults.length,
-                          separatorBuilder: (_, i) => const SizedBox(height: 8),
-                          itemBuilder: (context, index) {
-                            final vault = _vaults[index];
-                            final isChecked = _selectedIds.contains(vault.id);
-                            final successColor = isDark
-                                ? KeyNestTokens.darkSuccess
-                                : KeyNestTokens.lightSuccess;
-
-                            return Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 10,
-                              ),
-                              decoration: BoxDecoration(
-                                color: isDark
-                                    ? KeyNestPalette.cardDark
-                                    : KeyNestPalette.cardLight,
-                                borderRadius: BorderRadius.circular(
-                                  KeyNestTokens.radiusCard,
-                                ),
-                                border: Border.all(
-                                  color: isChecked
-                                      ? brandColor.withValues(alpha: 0.4)
-                                      : Theme.of(context).colorScheme.outlineVariant,
-                                ),
-                              ),
-                              child: Row(
-                                children: [
-                                  Checkbox(
-                                    activeColor: brandColor,
-                                    value: isChecked,
-                                    onChanged: (val) {
-                                      setState(() {
-                                        if (val == true) {
-                                          _selectedIds.add(vault.id);
-                                        } else {
-                                          _selectedIds.remove(vault.id);
-                                        }
-                                      });
-                                    },
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Row(
-                                          children: [
-                                            Flexible(
-                                              child: Text(
-                                              vault.name,
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: theme.textTheme.bodyMedium
-                                                  ?.copyWith(
-                                                    fontWeight: FontWeight.bold,
-                                                  ),
-                                            ),
-                                            ),
-                                            if (vault.isLinked) ...[
-                                              const SizedBox(width: 6),
-                                              Container(
-                                                padding:
-                                                    const EdgeInsets.symmetric(
-                                                      horizontal: 6,
-                                                      vertical: 2,
-                                                    ),
-                                                decoration: BoxDecoration(
-                                                  color: successColor
-                                                      .withValues(alpha: 0.12),
-                                                  borderRadius:
-                                                      BorderRadius.circular(KeyNestTokens.radiusCompact),
-                                                ),
-                                                child: Text(
-                                                  'Linked / Open',
-                                                  style: TextStyle(
-                                                    fontSize: 9,
-                                                    fontWeight: FontWeight.bold,
-                                                    color: successColor,
-                                                  ),
-                                                ),
-                                              ),
-                                            ],
-                                          ],
-                                        ),
-                                        const SizedBox(height: 2),
-                                        Text(
-                                          'Size: ${vault.formattedSize}${vault.modifiedTime != null ? ' • Modified: ${DateFormat('MMM d, yyyy h:mm a').format(vault.modifiedTime!)}' : ''}',
-                                          style: theme.textTheme.bodySmall
-                                              ?.copyWith(
-                                                fontSize: 11,
-                                                color: isDark
-                                                    ? KeyNestPalette
-                                                          .textSecondaryDark
-                                                    : KeyNestPalette
-                                                          .textSecondaryLight,
-                                              ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  IconButton(
-                                    tooltip: 'Delete from Cloud',
-                                    icon: Icon(
-                                      KeyNestSymbols.delete,
-                                      size: 20,
-                                      color: Theme.of(context).colorScheme.error,
-                                    ),
-                                    onPressed: _isActionRunning
-                                        ? null
-                                        : () => _confirmAndDeleteCloudVault(
-                                              vault,
-                                            ),
-                                  ),
-                                ],
-                              ),
-                            );
-                          },
+                  child: ListView(
+                    padding: EdgeInsets.fromLTRB(
+                      keyNestPageInset,
+                      8,
+                      keyNestPageInset,
+                      24,
+                    ),
+                    children: [
+                      if (_errorMessage != null) ...[
+                        KeyNestNotice(
+                          message: _errorMessage!,
+                          icon: KeyNestSymbols.error,
+                          tone: KeyNestSemanticTone.error,
                         ),
-                ),
-
-                // Bottom Action Bar
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: isDark
-                        ? KeyNestPalette.cardDark
-                        : KeyNestPalette.cardLight,
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.05),
-                        offset: const Offset(0, -2),
-                        blurRadius: 4,
+                        const SizedBox(height: 16),
+                      ],
+                      KeyNestGroupTitle(
+                        'Available Vaults (${_vaults.length})',
+                        trailing: _vaults.isEmpty
+                            ? null
+                            : TextButton(
+                                onPressed: () {
+                                  setState(() {
+                                    if (_selectedIds.length == _vaults.length) {
+                                      _selectedIds.clear();
+                                    } else {
+                                      _selectedIds.addAll(
+                                        _vaults.map((v) => v.id),
+                                      );
+                                    }
+                                  });
+                                },
+                                child: Text(
+                                  _selectedIds.length == _vaults.length
+                                      ? 'Deselect All'
+                                      : 'Select All',
+                                ),
+                              ),
+                      ),
+                      if (_vaults.isEmpty && _errorMessage != null)
+                        // Not knowing is something else than there being none.
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 24),
+                          child: Center(
+                            child: FilledButton.tonalIcon(
+                              style: keyNestTonalButton(context),
+                              onPressed: _fetchCloudVaults,
+                              icon: const Icon(KeyNestSymbols.refresh),
+                              label: const Text('Try Again'),
+                            ),
+                          ),
+                        )
+                      else if (_vaults.isEmpty)
+                        KeyNestPlaceholder(
+                          icon: KeyNestSymbols.folderOpen,
+                          title: 'No .kdbx vault files found',
+                          message:
+                              'Create or upload vaults into the "KeyNest" folder in ${widget.provider.displayName}.',
+                        )
+                      else
+                        KeyNestFieldGroup(
+                          margin: EdgeInsets.zero,
+                          children: [
+                            for (final vault in _vaults)
+                              _buildVaultRow(vault, theme, isDark),
+                          ],
+                        ),
+                      const SizedBox(height: 16),
+                      KeyNestNotice(
+                        title: 'Vault Storage & Portability',
+                        message:
+                            '• Open from Cloud: Opens the vault directly from ${widget.provider.displayName}. Changes synchronize automatically.\n'
+                            '• Import Local Copy: Downloads an independent, encrypted .kdbx copy to your device storage.',
                       ),
                     ],
                   ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          icon: const Icon(KeyNestSymbols.download, size: 16),
-                          label: const Text(
-                            'Import to Local',
-                            style: TextStyle(fontWeight: FontWeight.bold),
+                ),
+                const Divider(height: 1),
+                SafeArea(
+                  top: false,
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: keyNestPageInset,
+                      vertical: 12,
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: FilledButton.tonalIcon(
+                            style: keyNestTonalButton(
+                              context,
+                            ).copyWith(padding: _buttonPadding),
+                            icon: const Icon(KeyNestSymbols.download, size: 18),
+                            label: const Text('Import to Local'),
+                            onPressed: hasSelection && !_isActionRunning
+                                ? _importSelectedToLocal
+                                : null,
                           ),
-                          onPressed: hasSelection && !_isActionRunning
-                              ? _importSelectedToLocal
-                              : null,
                         ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: ElevatedButton.icon(
-                          icon: _isActionRunning
-                              ? const SizedBox(
-                                  width: 14,
-                                  height: 14,
-                                  child: KeyNestLoader(),
-                                )
-                              : const Icon(KeyNestSymbols.lockOpen, size: 16),
-                          label: const Text(
-                            'Open in KeyNest',
-                            style: TextStyle(fontWeight: FontWeight.bold),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: FilledButton.icon(
+                            style: const ButtonStyle(padding: _buttonPadding),
+                            icon: _isActionRunning
+                                ? const KeyNestLoader(size: 22)
+                                : const Icon(KeyNestSymbols.lockOpen, size: 18),
+                            label: const Text('Open in KeyNest'),
+                            onPressed: hasSelection && !_isActionRunning
+                                ? _openSelectedInKeyNest
+                                : null,
                           ),
-                          onPressed: hasSelection && !_isActionRunning
-                              ? _openSelectedInKeyNest
-                              : null,
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ],
             ),
+    );
+  }
+
+  /// Narrow, so that both buttons fit next to each other on a phone.
+  static const _buttonPadding = WidgetStatePropertyAll<EdgeInsetsGeometry>(
+    EdgeInsets.symmetric(horizontal: 12),
+  );
+
+  Widget _buildVaultRow(CloudVaultItem vault, ThemeData theme, bool isDark) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(6, 8, 8, 8),
+      child: Row(
+        children: [
+          Checkbox(
+            value: _selectedIds.contains(vault.id),
+            onChanged: (val) {
+              setState(() {
+                if (val == true) {
+                  _selectedIds.add(vault.id);
+                } else {
+                  _selectedIds.remove(vault.id);
+                }
+              });
+            },
+          ),
+          const SizedBox(width: 4),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  vault.name,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.titleMedium,
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  'Size: ${vault.formattedSize}${vault.modifiedTime != null ? '${KeyNestPlatform.isDesktopOrWeb ? ' • ' : '\n'}Modified: ${DateFormat('MMM d, yyyy h:mm a').format(vault.modifiedTime!)}' : ''}',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: KeyNestTokens.textSecondaryFor(isDark),
+                  ),
+                ),
+                if (vault.isLinked)
+                  const KeyNestStatusLine(
+                    'Linked / Open',
+                    icon: KeyNestSymbols.link,
+                    tone: KeyNestSemanticTone.success,
+                  ),
+              ],
+            ),
+          ),
+          KeyNestRowAction(
+            tooltip: 'Delete from Cloud',
+            icon: KeyNestSymbols.delete,
+            size: keyNestRowActionSize,
+            onPressed: _isActionRunning
+                ? null
+                : () => _confirmAndDeleteCloudVault(vault),
+          ),
+        ],
+      ),
     );
   }
 }

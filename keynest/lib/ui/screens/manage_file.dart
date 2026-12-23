@@ -10,9 +10,10 @@ import 'package:keynest/bloc/kdbx_bloc.dart';
 import 'package:keynest/env/_base.dart';
 import 'package:keynest/l10n-generated/app_localizations.dart';
 import 'package:keynest/theme.dart';
-import 'package:keynest/ui/design_system/symbols.dart';
+import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/ui/screens/master_password_change.dart';
 import 'package:keynest/ui/screens/select_file_screen.dart';
+import 'package:keynest/ui/widgets/keynest_settings_tile.dart';
 import 'package:keynest/ui/widgets/savefile/save_file_diag_button.dart';
 import 'package:keynest/utils/dialog_utils.dart';
 import 'package:keynest/utils/logging_utils.dart';
@@ -145,173 +146,193 @@ class _ManageFileState extends State<ManageFile> with FutureTaskStateMixin {
     final canAutofill = file.kdbxFile.header.version >= KdbxVersion.V4;
     return ProgressOverlay(
       task: task,
-      child: Center(
+      child: Align(
+        alignment: Alignment.topCenter,
         child: SingleChildScrollView(
-          child: Container(
-            padding: const EdgeInsets.all(16),
-            constraints: const BoxConstraints(maxWidth: 320),
-            alignment: Alignment.center,
+          padding: const EdgeInsets.only(top: 8),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 560),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                ListTile(
-                  title: Text(databaseName),
-                  trailing: const Icon(KeyNestSymbols.edit),
-                  onTap: () async {
-                    final newName = await SimplePromptDialog(
-                      title: loc.databaseRenameInputLabel,
-                      initialValue: databaseName,
-                    ).show(context);
-                    if (newName == null) {
-                      _logger.fine('changing database name was canceled.');
-                      return;
-                    }
-                    if (!mounted) {
-                      return;
-                    }
-                    setState(() {
-                      _file!.kdbxFile.body.meta.databaseName.set(newName);
-                    });
-                    await asyncRunTask((progress) async {
-                      await Future<void>.delayed(
-                        const Duration(milliseconds: 100),
-                      );
-                      await _kdbxBloc.saveAs(
-                        _file!,
-                        _file!.fileSource.copyWithDatabaseName(newName),
-                      );
-                    }, label: loc.saving);
-                  },
-                ),
-                ListTile(
-                  title: Text(loc.databasePath),
-                  subtitle: Text(_file!.fileSource.displayPath),
-                  trailing: SaveFileAsDialogButton(
-                    file: _file!,
-                    onSave: (fileSave) {
-                      asyncRunTask((progress) async {
-                        final f = await fileSave;
-                        widget.onFileSourceChanged(f.fileSource);
-                      }, label: loc.saving);
-                    },
-                    includeLocal: true,
-                  ),
-                ),
-                ListTile(
-                  title: Text(loc.databaseColor),
-                  subtitle: Text(loc.databaseColorChoose),
-                  trailing: CircleColor(
-                    color: _file!.openedFile.color,
-                    circleSize: 24,
-                  ),
-                  onTap: () async {
-                    final newColor = await ColorPickerDialog(
-                      initialColor: _file!.openedFile.color,
-                    ).show(context);
-                    _logger.fine('Selected color $newColor');
-                    if (newColor == null) {
-                      return;
-                    }
-                    _file = await _kdbxBloc.updateOpenedFile(
-                      _file!,
-                      (b) => b.colorCode = newColor.toARGB32(),
-                    );
-                    if (!mounted) {
-                      return;
-                    }
-                    setState(() {});
-                  },
-                ),
-                // iOS only for now: the credential provider extension is what
-                // consumes this, and there is none on the other platforms.
-                if (KeyNestPlatform.isIOS) ...[
-                  SwitchListTile(
-                    secondary: const Icon(KeyNestSymbols.password),
-                    title: Text(loc.databaseAutofill),
-                    // Explicitly inform users when KDBX3 format cannot support autofill key caching.
-                    subtitle: Text(
-                      !canAutofill
-                          ? loc.databaseAutofillNeedsKdbx4
-                          : _file!.openedFile.autofillEnabledOrDefault
-                          ? loc.databaseAutofillCopyWarning
-                          : loc.databaseAutofillSubtitle,
+                KeyNestSettingsGroup(
+                  children: [
+                    KeyNestSettingsTile(
+                      icon: KeyNestSymbols.inventory2,
+                      title: databaseName,
+                      trailing: const KeyNestTileChevron(
+                        icon: KeyNestSymbols.edit,
+                      ),
+                      onTap: () async {
+                        final newName = await SimplePromptDialog(
+                          title: loc.databaseRenameInputLabel,
+                          initialValue: databaseName,
+                        ).show(context);
+                        if (newName == null) {
+                          _logger.fine('changing database name was canceled.');
+                          return;
+                        }
+                        if (!mounted) {
+                          return;
+                        }
+                        setState(() {
+                          _file!.kdbxFile.body.meta.databaseName.set(newName);
+                        });
+                        await asyncRunTask((progress) async {
+                          await Future<void>.delayed(
+                            const Duration(milliseconds: 100),
+                          );
+                          await _kdbxBloc.saveAs(
+                            _file!,
+                            _file!.fileSource.copyWithDatabaseName(newName),
+                          );
+                        }, label: loc.saving);
+                      },
                     ),
-                    value:
-                        canAutofill &&
-                        _file!.openedFile.autofillEnabledOrDefault,
-                    onChanged: !canAutofill
-                        ? null
-                        : (enabled) async {
-                            // updateOpenedFile writes or removes the app group
-                            // copy and the cached key; nothing else has to
-                            // happen here.
-                            _file = await _kdbxBloc.updateOpenedFile(
-                              _file!,
-                              (b) => b.autofillEnabled = enabled,
-                            );
-                            if (!context.mounted) {
-                              return;
-                            }
-                            setState(() {});
-                            if (enabled) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(loc.databaseAutofillSystemHint),
-                                ),
-                              );
-                            }
-                          },
-                  ),
-                ],
-                ListTile(
-                  title: Text(loc.databaseKdbxVersion),
-                  subtitle: Text(
-                    _file!.kdbxFile.header.version.toString() +
-                        nonNls(' (${_debugKdfType(_file!.kdbxFile)})'),
-                  ),
-                  trailing: _file!.kdbxFile.header.version < KdbxVersion.V4
-                      ? IconButton(
-                          icon: const Icon(KeyNestSymbols.upgrade),
-                          tooltip: loc.databaseKdbxUpgradeVersion(
-                            KdbxVersion.V4,
-                          ),
-                          onPressed: asyncTaskCallback((progress) async {
-                            final confirmed =
-                                await DialogUtils.showConfirmDialog(
-                                  context: context,
-                                  params: ConfirmDialogParams(
-                                    title: loc.databaseKdbxUpgradeVersion(
-                                      KdbxVersion.V4,
+                    KeyNestSettingsTile(
+                      icon: KeyNestSymbols.folderOpen,
+                      title: loc.databasePath,
+                      subtitle: _file!.fileSource.displayPath,
+                      hasIconButtonAtEnd: true,
+                      trailing: SaveFileAsDialogButton(
+                        file: _file!,
+                        onSave: (fileSave) {
+                          asyncRunTask((progress) async {
+                            final f = await fileSave;
+                            widget.onFileSourceChanged(f.fileSource);
+                          }, label: loc.saving);
+                        },
+                        includeLocal: true,
+                      ),
+                    ),
+                    KeyNestSettingsTile(
+                      icon: KeyNestSymbols.palette,
+                      title: loc.databaseColor,
+                      subtitle: loc.databaseColorChoose,
+                      trailing: CircleColor(
+                        color: _file!.openedFile.color,
+                        circleSize: 22,
+                      ),
+                      onTap: () async {
+                        final newColor = await ColorPickerDialog(
+                          initialColor: _file!.openedFile.color,
+                        ).show(context);
+                        _logger.fine('Selected color $newColor');
+                        if (newColor == null) {
+                          return;
+                        }
+                        _file = await _kdbxBloc.updateOpenedFile(
+                          _file!,
+                          (b) => b.colorCode = newColor.toARGB32(),
+                        );
+                        if (!mounted) {
+                          return;
+                        }
+                        setState(() {});
+                      },
+                    ),
+                    // iOS only for now: the credential provider extension is what
+                    // consumes this, and there is none on the other platforms.
+                    if (KeyNestPlatform.isIOS) ...[
+                      SwitchListTile(
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                        ),
+                        secondary: const KeyNestTileIcon(
+                          icon: KeyNestSymbols.password,
+                        ),
+                        title: Text(loc.databaseAutofill),
+                        // Explicitly inform users when KDBX3 format cannot support autofill key caching.
+                        subtitle: Text(
+                          !canAutofill
+                              ? loc.databaseAutofillNeedsKdbx4
+                              : _file!.openedFile.autofillEnabledOrDefault
+                              ? loc.databaseAutofillCopyWarning
+                              : loc.databaseAutofillSubtitle,
+                        ),
+                        value:
+                            canAutofill &&
+                            _file!.openedFile.autofillEnabledOrDefault,
+                        onChanged: !canAutofill
+                            ? null
+                            : (enabled) async {
+                                // updateOpenedFile writes or removes the app group
+                                // copy and the cached key; nothing else has to
+                                // happen here.
+                                _file = await _kdbxBloc.updateOpenedFile(
+                                  _file!,
+                                  (b) => b.autofillEnabled = enabled,
+                                );
+                                if (!context.mounted) {
+                                  return;
+                                }
+                                setState(() {});
+                                if (enabled) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text(
+                                        loc.databaseAutofillSystemHint,
+                                      ),
                                     ),
-                                    content:
-                                        'Upgrading to KDBX 4 (Argon2) is irreversible and older KDBX 3 clients will not be able to open this database. Continue?',
+                                  );
+                                }
+                              },
+                      ),
+                    ],
+                    KeyNestSettingsTile(
+                      icon: KeyNestSymbols.enhancedEncryption,
+                      title: loc.databaseKdbxVersion,
+                      subtitle:
+                          _file!.kdbxFile.header.version.toString() +
+                          nonNls(' (${_debugKdfType(_file!.kdbxFile)})'),
+                      hasIconButtonAtEnd:
+                          _file!.kdbxFile.header.version < KdbxVersion.V4,
+                      trailing: _file!.kdbxFile.header.version < KdbxVersion.V4
+                          ? IconButton(
+                              icon: const Icon(KeyNestSymbols.upgrade),
+                              tooltip: loc.databaseKdbxUpgradeVersion(
+                                KdbxVersion.V4,
+                              ),
+                              onPressed: asyncTaskCallback((progress) async {
+                                final confirmed =
+                                    await DialogUtils.showConfirmDialog(
+                                      context: context,
+                                      params: ConfirmDialogParams(
+                                        title: loc.databaseKdbxUpgradeVersion(
+                                          KdbxVersion.V4,
+                                        ),
+                                        content:
+                                            'Upgrading to KDBX 4 (Argon2) is irreversible and older KDBX 3 clients will not be able to open this database. Continue?',
+                                      ),
+                                    );
+                                if (!confirmed || !context.mounted) {
+                                  return;
+                                }
+                                _file!.kdbxFile.upgrade(KdbxVersion.V4.major);
+                                await _kdbxBloc.saveFile(_file!.kdbxFile);
+                                if (!context.mounted) {
+                                  return;
+                                }
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      loc.databaseKdbxUpgradeSuccessful,
+                                    ),
                                   ),
                                 );
-                            if (!confirmed || !context.mounted) {
-                              return;
-                            }
-                            _file!.kdbxFile.upgrade(KdbxVersion.V4.major);
-                            await _kdbxBloc.saveFile(_file!.kdbxFile);
-                            if (!context.mounted) {
-                              return;
-                            }
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  loc.databaseKdbxUpgradeSuccessful,
-                                ),
-                              ),
-                            );
-                          }),
-                        )
-                      : null,
+                              }),
+                            )
+                          : null,
+                    ),
+                  ],
                 ),
-                OverflowBar(
+                KeyNestSettingsGroup(
                   children: <Widget>[
-                    TextButton.icon(
-                      icon: const Icon(KeyNestSymbols.refresh),
-                      label: Text(loc.databaseReload),
-                      onPressed: asyncTaskCallback((progress) async {
+                    KeyNestSettingsTile(
+                      icon: KeyNestSymbols.refresh,
+                      title: loc.databaseReload,
+                      trailing: const SizedBox.shrink(),
+                      onTap: asyncTaskCallback((progress) async {
                         final appender = MemoryAppender()
                           ..attachToLogger(Logger.root);
                         var lastStatus = ReloadStatus.error;
@@ -339,19 +360,22 @@ class _ManageFileState extends State<ManageFile> with FutureTaskStateMixin {
                         }
                       }),
                     ),
-                    TextButton.icon(
-                      onPressed: () {
+                    KeyNestSettingsTile(
+                      icon: KeyNestSymbols.key,
+                      title: loc.changeMasterPasswordActionLabel,
+                      onTap: () {
                         Navigator.of(context).push(
                           MasterPasswordChangeScreen.route(
                             fileSource: widget.fileSource,
                           ),
                         );
                       },
-                      icon: const Icon(KeyNestSymbols.lock),
-                      label: Text(loc.changeMasterPasswordActionLabel),
                     ),
-                    TextButton(
-                      onPressed: () async {
+                    KeyNestSettingsTile(
+                      icon: KeyNestSymbols.lock,
+                      title: loc.closeAndLockFile,
+                      trailing: const SizedBox.shrink(),
+                      onTap: () async {
                         final navigator = Navigator.of(context);
                         final kdbxFile = _file?.kdbxFile;
                         if (kdbxFile != null) {
@@ -361,11 +385,12 @@ class _ManageFileState extends State<ManageFile> with FutureTaskStateMixin {
                           navigator.pop();
                         }
                       },
-                      child: Text(loc.closeAndLockFile),
                     ),
                     if (env.isDebug && kDebugMode) ...[
-                      TextButton(
-                        onPressed: () async {
+                      KeyNestSettingsTile(
+                        icon: KeyNestSymbols.code,
+                        trailing: const SizedBox.shrink(),
+                        onTap: () async {
                           await Clipboard.setData(
                             ClipboardData(
                               text: _file!.kdbxFile.body.toXml().toXmlString(
@@ -374,10 +399,8 @@ class _ManageFileState extends State<ManageFile> with FutureTaskStateMixin {
                             ),
                           );
                         },
-                        child: Text(
-                          nonNls(
-                            'DEBUG: Copy XML (${_file!.kdbxFile.dirtyObjects.length} dirty)',
-                          ),
+                        title: nonNls(
+                          'DEBUG: Copy XML (${_file!.kdbxFile.dirtyObjects.length} dirty)',
                         ),
                       ),
                     ],
@@ -430,7 +453,6 @@ class CircleColor extends StatelessWidget {
     this.circleSize,
   });
 
-  static const double _kColorElevation = 4.0;
   final Color? color;
   final double? elevation;
   final double? circleSize;
@@ -438,7 +460,8 @@ class CircleColor extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      elevation: elevation ?? _kColorElevation,
+      elevation: elevation ?? 0,
+      color: Colors.transparent,
       shape: const CircleBorder(),
       child: CircleAvatar(
         radius: circleSize! / 2,
@@ -491,7 +514,7 @@ class _ColorPickerDialogState extends State<ColorPickerDialog> {
     _logger.finest('selectedColor:$_selectedColor');
     final matLoc = MaterialLocalizations.of(context);
     return AlertDialog(
-      contentPadding: const EdgeInsets.all(6.0),
+      title: Text(AppLocalizations.of(context).databaseColor),
       content: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 320),
         child: Column(
@@ -500,6 +523,33 @@ class _ColorPickerDialogState extends State<ColorPickerDialog> {
             BlockPicker(
               availableColors: KeyNestTheme.defaultFileColors,
               pickerColor: _selectedColor ?? Colors.white,
+              layoutBuilder: (context, colors, child) => Wrap(
+                spacing: 4,
+                runSpacing: 4,
+                children: [for (final color in colors) child(color)],
+              ),
+              itemBuilder: (color, isSelected, onSelect) => InkResponse(
+                radius: 24,
+                onTap: onSelect,
+                child: SizedBox.square(
+                  dimension: 48,
+                  child: Center(
+                    child: CircleAvatar(
+                      radius: 18,
+                      backgroundColor: color,
+                      child: isSelected
+                          ? Icon(
+                              KeyNestSymbols.check,
+                              size: 20,
+                              color: useWhiteForeground(color)
+                                  ? Colors.white
+                                  : Colors.black,
+                            )
+                          : null,
+                    ),
+                  ),
+                ),
+              ),
               onColorChanged: (color) {
                 setState(() {
                   _selectedColor = color;

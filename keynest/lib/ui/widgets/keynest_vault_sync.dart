@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:keynest/bloc/kdbx_bloc.dart';
 import 'package:keynest/services/keynest_preferences_service.dart';
-import 'package:keynest/ui/design_system/design_tokens.dart';
+import 'package:keynest/ui/widgets/keynest_settings_tile.dart';
 import 'package:logging/logging.dart';
 
 final _logger = Logger('keynest.vault_sync');
@@ -29,14 +29,12 @@ Future<void> keyNestSyncOpenVaults(
   messenger
     ..clearSnackBars()
     ..showSnackBar(
-      SnackBar(
-        content: Text(
-          [
-            if (synced.isNotEmpty) 'Up to date: ${synced.join(', ')}',
-            if (failed.isNotEmpty) 'Not synchronized: ${failed.join(', ')}',
-          ].join('\n'),
-        ),
-        backgroundColor: failed.isEmpty ? null : KeyNestTokens.error,
+      keyNestStatusSnackBar(
+        [
+          if (synced.isNotEmpty) 'Up to date: ${synced.join(', ')}',
+          if (failed.isNotEmpty) 'Not synchronized: ${failed.join(', ')}',
+        ].join('\n'),
+        isError: failed.isNotEmpty,
         duration: Duration(seconds: failed.isEmpty ? 3 : 6),
       ),
     );

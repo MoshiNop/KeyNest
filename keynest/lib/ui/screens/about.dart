@@ -16,9 +16,9 @@ class AboutScreen extends StatefulWidget {
   const AboutScreen({super.key});
 
   static MaterialPageRoute<void> route() => MaterialPageRoute(
-        settings: const RouteSettings(name: '/about'),
-        builder: (context) => const AboutScreen(),
-      );
+    settings: const RouteSettings(name: '/about'),
+    builder: (context) => const AboutScreen(),
+  );
 
   @override
   State<AboutScreen> createState() => _AboutScreenState();
@@ -28,8 +28,6 @@ class _AboutScreenState extends State<AboutScreen> {
   late Future<KeyNestAboutData> _aboutDataFuture;
   PackageInfo? _packageInfo;
   bool _isRefreshing = false;
-
-
 
   @override
   void initState() {
@@ -52,7 +50,9 @@ class _AboutScreenState extends State<AboutScreen> {
   Future<void> _handleRefresh() async {
     setState(() {
       _isRefreshing = true;
-      _aboutDataFuture = KeyNestGitHubService.fetchAboutData(forceRefresh: true);
+      _aboutDataFuture = KeyNestGitHubService.fetchAboutData(
+        forceRefresh: true,
+      );
     });
     try {
       await _aboutDataFuture;
@@ -92,29 +92,13 @@ class _AboutScreenState extends State<AboutScreen> {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    final accentColor = isDark
-        ? KeyNestPalette.primaryDark
-        : KeyNestPalette.primary;
-    final bgColor = isDark
-        ? KeyNestTokens.darkBackground
-        : KeyNestTokens.lightBackground;
     return Scaffold(
-      backgroundColor: bgColor,
       appBar: AppBar(
-        title: const Text(
-          'About KeyNest',
-        ),
-        centerTitle: false,
-        backgroundColor: Colors.transparent,
-        elevation: 0,
+        title: const Text('About KeyNest'),
         actions: [
           IconButton(
             icon: _isRefreshing
-                ? SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: KeyNestLoader(),
-                  )
+                ? const KeyNestLoader(size: 26)
                 : const Icon(KeyNestSymbols.refresh),
             tooltip: 'Refresh Repository Info',
             onPressed: _isRefreshing ? null : _handleRefresh,
@@ -122,11 +106,10 @@ class _AboutScreenState extends State<AboutScreen> {
         ],
       ),
       body: RefreshIndicator(
-        color: accentColor,
         onRefresh: _handleRefresh,
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          padding: EdgeInsets.symmetric(horizontal: keyNestPageInset),
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 600),
@@ -152,53 +135,46 @@ class _AboutScreenState extends State<AboutScreen> {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           if (data.isRateLimited) ...[
-                            _buildNoticeBanner(
+                            KeyNestNotice(
+                              tone: KeyNestSemanticTone.warning,
                               icon: KeyNestSymbols.speed,
                               title: 'GitHub API Rate Limit',
                               message:
                                   'Showing cached repository details. Rate limit resets shortly.',
-                              isDark: isDark,
                             ),
-                            const SizedBox(height: 14),
+                            const SizedBox(height: 24),
                           ] else if (data.errorMessage != null) ...[
-                            _buildNoticeBanner(
+                            KeyNestNotice(
+                              tone: KeyNestSemanticTone.warning,
                               icon: KeyNestSymbols.wifiOff,
                               title: 'Offline / Cached View',
                               message: data.errorMessage!,
-                              isDark: isDark,
                             ),
-                            const SizedBox(height: 14),
+                            const SizedBox(height: 24),
                           ],
 
                           // Project Information
-                          _buildProjectInfoCard(data.repo, isDark),
-                          const SizedBox(height: 16),
+                          _buildProjectInfoCard(data.repo),
 
                           // Latest Release
                           if (data.latestRelease != null) ...[
                             _buildReleaseCard(data.latestRelease!, isDark),
-                            const SizedBox(height: 16),
                           ],
 
                           // Open-Source Licenses & Legal
-                          _buildLicensesCard(data.repo, isDark),
-                          const SizedBox(height: 16),
+                          _buildLicensesCard(data.repo),
 
                           // Contact & Support
-                          _buildSupportCard(isDark),
-                          const SizedBox(height: 28),
+                          _buildSupportCard(),
+                          const SizedBox(height: 4),
 
                           // Footer
                           Center(
                             child: Text(
                               'KeyNest • Secure KeePass Password Manager\nZero-Knowledge Architecture',
                               textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontSize: 12,
-                                height: 1.5,
-                                color: isDark
-                                    ? KeyNestPalette.textTertiaryDark
-                                    : KeyNestPalette.textTertiaryLight,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: KeyNestTokens.textTertiaryFor(isDark),
                               ),
                             ),
                           ),
@@ -226,15 +202,15 @@ class _AboutScreenState extends State<AboutScreen> {
       color: KeyNestTokens.textSecondaryFor(isDark),
     );
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 16),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
       child: Column(
         children: [
           KeyNestEntrance(
             child: Image.asset(
               'assets/images/logo_icon.png',
-            width: 88,
-            height: 88,
-            filterQuality: FilterQuality.medium,
+              width: 88,
+              height: 88,
+              filterQuality: FilterQuality.medium,
             ),
           ),
           const SizedBox(height: 12),
@@ -258,57 +234,8 @@ class _AboutScreenState extends State<AboutScreen> {
     );
   }
 
-  Widget _buildNoticeBanner({
-    required IconData icon,
-    required String title,
-    required String message,
-    required bool isDark,
-  }) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: BoxDecoration(
-        color: (isDark ? const Color(0xFF262015) : const Color(0xFFFFF9E6)),
-        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-        border: Border.all(
-          color: (isDark ? Colors.amber.shade700 : Colors.amber.shade400).withValues(alpha: 0.35),
-        ),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, size: 20, color: Colors.amber.shade600),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.bold,
-                    color: isDark ? Colors.amber.shade200 : Colors.amber.shade900,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  message,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: isDark ? Colors.amber.shade100 : Colors.amber.shade800,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildProjectInfoCard(
     GitHubRepoInfo repo,
-    bool isDark,
   ) {
     return _buildSectionCard(
       title: 'Project Information',
@@ -323,7 +250,8 @@ class _AboutScreenState extends State<AboutScreen> {
           icon: KeyNestSymbols.menuBook,
           title: 'User Guide & Documentation',
           subtitle: 'Read the official handbook',
-          onTap: () => _safeLaunchUrl(KeyNestSupportService.officialUserGuideUrl),
+          onTap: () =>
+              _safeLaunchUrl(KeyNestSupportService.officialUserGuideUrl),
         ),
         _buildListRow(
           icon: KeyNestSymbols.bugReport,
@@ -335,7 +263,8 @@ class _AboutScreenState extends State<AboutScreen> {
           icon: KeyNestSymbols.volunteerActivism,
           title: 'Contribution Guidelines',
           subtitle: 'Learn how to contribute to KeyNest',
-          onTap: () => _safeLaunchUrl('${repo.htmlUrl}/blob/main/CONTRIBUTING.md'),
+          onTap: () =>
+              _safeLaunchUrl('${repo.htmlUrl}/blob/main/CONTRIBUTING.md'),
         ),
       ],
     );
@@ -345,6 +274,7 @@ class _AboutScreenState extends State<AboutScreen> {
     GitHubRelease release,
     bool isDark,
   ) {
+    final theme = Theme.of(context);
     return _buildSectionCard(
       title: 'Latest Release',
       children: [
@@ -359,60 +289,49 @@ class _AboutScreenState extends State<AboutScreen> {
                   Expanded(
                     child: Text(
                       release.name.isNotEmpty ? release.name : release.tagName,
-                      style: const TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.bold,
-                      ),
+                      style: theme.textTheme.titleMedium,
                     ),
                   ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: KeyNestTokens.hover(isDark),
-                      borderRadius: BorderRadius.circular(KeyNestTokens.radiusPill),
-                    ),
-                    child: Text(
-                      release.tagName,
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: KeyNestPalette.primaryColorFor(isDark),
-                      ),
+                  const SizedBox(width: 12),
+                  Text(
+                    release.tagName,
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: KeyNestTokens.textSecondaryFor(isDark),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 4),
               Text(
                 release.body.trim().isNotEmpty
-                    ? release.body.split('\n').first.replaceAll(RegExp(r'^[#*\s]+'), '')
+                    ? release.body
+                          .split('\n')
+                          .first
+                          .replaceAll(RegExp(r'^[#*\s]+'), '')
                     : 'Initial production release for Android and Desktop.',
                 maxLines: 3,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 13,
-                  height: 1.35,
-                  color: isDark
-                      ? KeyNestPalette.textSecondaryDark
-                      : KeyNestPalette.textSecondaryLight,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: KeyNestTokens.textSecondaryFor(isDark),
                 ),
               ),
-              const SizedBox(height: 14),
-              Row(
+              const SizedBox(height: 16),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
                 children: [
-                  OutlinedButton.icon(
-                    icon: const Icon(KeyNestSymbols.openInNew, size: 16),
+                  FilledButton.tonalIcon(
+                    style: keyNestTonalButton(context),
+                    icon: const Icon(KeyNestSymbols.openInNew, size: 18),
                     label: const Text('Release Notes'),
                     onPressed: () => _safeLaunchUrl(release.htmlUrl),
                   ),
-                  if (release.apkDownloadUrl != null) ...[
-                    const SizedBox(width: 10),
-                    ElevatedButton.icon(
-                      icon: const Icon(KeyNestSymbols.download, size: 16),
+                  if (release.apkDownloadUrl != null)
+                    FilledButton.icon(
+                      icon: const Icon(KeyNestSymbols.download, size: 18),
                       label: const Text('APK Asset'),
                       onPressed: () => _safeLaunchUrl(release.apkDownloadUrl!),
                     ),
-                  ],
                 ],
               ),
             ],
@@ -424,7 +343,6 @@ class _AboutScreenState extends State<AboutScreen> {
 
   Widget _buildLicensesCard(
     GitHubRepoInfo repo,
-    bool isDark,
   ) {
     return _buildSectionCard(
       title: 'Open-Source Licenses',
@@ -475,7 +393,7 @@ class _AboutScreenState extends State<AboutScreen> {
     );
   }
 
-  Widget _buildSupportCard(bool isDark) {
+  Widget _buildSupportCard() {
     return _buildSectionCard(
       title: 'Help & Contact',
       children: [
@@ -499,9 +417,9 @@ class _AboutScreenState extends State<AboutScreen> {
     required String title,
     required List<Widget> children,
   }) {
-    return KeyNestFieldGroup(
-      title: title,
-      margin: EdgeInsets.zero,
+    return KeyNestSettingsGroup(
+      header: title,
+      margin: const EdgeInsets.only(bottom: 24),
       children: children,
     );
   }
@@ -526,15 +444,13 @@ class _AboutScreenState extends State<AboutScreen> {
       child: Center(
         child: Column(
           children: [
-            KeyNestLoader(),
-            const SizedBox(height: 16),
+            const KeyNestLoader(size: 56),
+            const SizedBox(height: 20),
             Text(
               'Loading KeyNest project data from GitHub...',
-              style: TextStyle(
-                fontSize: 13,
-                color: isDark
-                    ? KeyNestPalette.textSecondaryDark
-                    : KeyNestPalette.textSecondaryLight,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: KeyNestTokens.textSecondaryFor(isDark),
               ),
             ),
           ],

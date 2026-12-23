@@ -20,13 +20,13 @@ import 'package:keynest/cloud_storage/keynest_cloud_sync_manager.dart';
 import 'package:keynest/l10n-generated/app_localizations.dart';
 import 'package:keynest/services/key_file_store.dart';
 import 'package:keynest/services/keynest_preferences_service.dart';
-import 'package:keynest/theme.dart';
 import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/ui/screens/locked_screen.dart';
 import 'package:keynest/ui/screens/select_file_screen.dart';
 import 'package:keynest/ui/widgets/keynest_dispose_scope.dart';
 import 'package:keynest/ui/widgets/keynest_key_file_creation_section.dart';
 import 'package:keynest/ui/widgets/keynest_popup_menu.dart';
+import 'package:keynest/ui/widgets/keynest_settings_tile.dart';
 import 'package:keynest/ui/widgets/keynest_vault_sync.dart';
 import 'package:keynest/ui/widgets/password_input_field.dart';
 import 'package:keynest/utils/constants.dart';
@@ -81,8 +81,7 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final kdbxBloc = context.watch<KdbxBloc>();
     final openedFiles = kdbxBloc.openedFiles.entries.toList();
 
@@ -111,20 +110,20 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
         ],
       ),
       body: _isProcessing
-          ? Center(
-              child: KeyNestLoader(),
-            )
+          ? const Center(child: KeyNestLoader(size: 56))
           : openedFiles.isEmpty
-          ? _buildEmptyState(context, isDark)
+          ? _buildEmptyState(context)
           : ListView(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 16,
-                vertical: 12,
+              padding: EdgeInsets.fromLTRB(
+                keyNestPageInset,
+                8,
+                keyNestPageInset,
+                24,
               ),
               children: [
-                _buildTopActionsBar(context, isDark, kdbxBloc),
-                const SizedBox(height: 16),
-                KeyNestSectionLabel(
+                _buildTopActionsBar(context, kdbxBloc),
+                const SizedBox(height: 20),
+                KeyNestGroupTitle(
                   openedFiles.length == 1
                       ? 'Open vault'
                       : 'Open vaults (${openedFiles.length})',
@@ -149,72 +148,40 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                     totalVaultsCount: openedFiles.length,
                   );
                 }),
-                const SizedBox(height: 32),
               ],
             ),
     );
   }
 
-  Widget _buildTopActionsBar(
-    BuildContext context,
-    bool isDark,
-    KdbxBloc kdbxBloc,
-  ) {
-    final height = KeyNestPlatform.isDesktopOrWeb ? 36.0 : 48.0;
+  Widget _buildTopActionsBar(BuildContext context, KdbxBloc kdbxBloc) {
     return Row(
       children: [
         Expanded(
-          child: SizedBox(
-            height: height,
-            child: FilledButton.icon(
-              onPressed: () => _showCreateVaultDialog(context, kdbxBloc),
-              icon: const Icon(KeyNestSymbols.add, size: 18),
-              label: const Text('New Vault'),
-            ),
+          child: FilledButton.icon(
+            onPressed: () => _showCreateVaultDialog(context, kdbxBloc),
+            icon: const Icon(KeyNestSymbols.add, size: 18),
+            label: const Text('New Vault'),
           ),
         ),
-        const SizedBox(width: 10),
+        const SizedBox(width: 8),
         Expanded(
-          child: SizedBox(
-            height: height,
-            child: OutlinedButton.icon(
-              onPressed: () => _openExistingVault(context),
-              icon: const Icon(KeyNestSymbols.folderOpen, size: 18),
-              label: const Text('Open Vault'),
-            ),
+          child: FilledButton.tonalIcon(
+            style: keyNestTonalButton(context),
+            onPressed: () => _openExistingVault(context),
+            icon: const Icon(KeyNestSymbols.folderOpen, size: 18),
+            label: const Text('Open Vault'),
           ),
         ),
       ],
     );
   }
 
-  Widget _buildEmptyState(BuildContext context, bool isDark) {
-    final theme = Theme.of(context);
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(28),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 360),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text('No vault is open', style: theme.textTheme.titleLarge),
-              const SizedBox(height: 4),
-              Text(
-                'Open an existing .kdbx database or create a new encrypted vault.',
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: KeyNestTokens.textSecondaryFor(isDark),
-                ),
-              ),
-              const SizedBox(height: 20),
-              _buildTopActionsBar(context, isDark, context.read<KdbxBloc>()),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+  Widget _buildEmptyState(BuildContext context) => KeyNestPlaceholder(
+    icon: KeyNestSymbols.inventory2,
+    title: 'No vault is open',
+    message: 'Open an existing .kdbx database or create a new encrypted vault.',
+    action: _buildTopActionsBar(context, context.read<KdbxBloc>()),
+  );
 
   Widget _buildVaultCard({
     required BuildContext context,
@@ -244,11 +211,8 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
         )
         .length;
 
-    final vaultColor =
-        openedFile.openedFile.color ?? KeyNestTokens.textSecondaryFor(isDark);
-
     return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.only(bottom: 12),
       child: KeyNestSurfaceCard(
         padding: EdgeInsets.zero,
         child: Column(
@@ -266,34 +230,32 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                 });
               },
               child: Padding(
-                padding: const EdgeInsets.only(
-                  left: 14,
-                  top: 10,
-                  bottom: 10,
-                  right: 8,
-                ),
+                padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
                 child: Row(
                   children: [
-                    KeyNestCompactIconTile(
+                    KeyNestTileIcon(
                       icon: KeyNestSymbols.inventory2,
-                      tint: vaultColor,
-                      containerColor: vaultColor.withValues(alpha: 0.14),
+                      color: isDark && openedFile.openedFile.color != null
+                          ? Color.lerp(
+                              openedFile.openedFile.color,
+                              Colors.white,
+                              0.4,
+                            )
+                          : openedFile.openedFile.color,
                     ),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: 14),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
                             vaultName,
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.w600,
-                            ),
+                            style: theme.textTheme.titleMedium,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             softWrap: true,
                           ),
-                          const SizedBox(height: 1),
+                          const SizedBox(height: 2),
                           Text(
                             '$totalEntries items · $allGroups folders',
                             style: theme.textTheme.bodySmall?.copyWith(
@@ -325,6 +287,10 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                             contentColor: KeyNestTokens.textSecondaryFor(
                               isDark,
                             ),
+                            textStyle: theme.textTheme.labelSmall?.copyWith(
+                              fontSize: 10.5,
+                              letterSpacing: 0.2,
+                            ),
                           ),
                         ),
                         const SizedBox(height: 4),
@@ -333,19 +299,16 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                           children: [
                             IconButton(
                               tooltip: isCollapsed ? 'Expand' : 'Collapse',
-                              visualDensity: VisualDensity.compact,
-                              padding: const EdgeInsets.all(4),
-                              constraints: const BoxConstraints(
-                                minWidth: 32,
-                                minHeight: 32,
+                              padding: EdgeInsets.zero,
+                              constraints: BoxConstraints.tightFor(
+                                width: keyNestRowActionSize,
+                                height: keyNestRowActionSize,
                               ),
                               icon: Icon(
                                 isCollapsed
                                     ? KeyNestSymbols.expandMore
                                     : KeyNestSymbols.expandLess,
-                                color: isDark
-                                    ? KeyNestTokens.textSecondaryDark
-                                    : KeyNestTokens.textSecondaryLight,
+                                color: KeyNestTokens.textSecondaryFor(isDark),
                                 size: 22,
                               ),
                               onPressed: () {
@@ -359,7 +322,10 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                               },
                             ),
                             KeyNestPopupMenuButton<_VaultAction>(
-                              icon: const Icon(KeyNestSymbols.moreVert, size: 18),
+                              icon: const Icon(
+                                KeyNestSymbols.moreVert,
+                                size: 18,
+                              ),
                               padding: EdgeInsets.zero,
                               tooltip: 'Vault options',
                               onSelected: (action) => _handleVaultAction(
@@ -374,7 +340,9 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                                   value: _VaultAction.addRootFolder,
                                   child: ListTile(
                                     dense: true,
-                                    leading: Icon(KeyNestSymbols.createNewFolder),
+                                    leading: Icon(
+                                      KeyNestSymbols.createNewFolder,
+                                    ),
                                     title: Text('Add Root Folder'),
                                   ),
                                 ),
@@ -399,7 +367,9 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                                     value: _VaultAction.moveVault,
                                     child: ListTile(
                                       dense: true,
-                                      leading: Icon(KeyNestSymbols.driveFileMove),
+                                      leading: Icon(
+                                        KeyNestSymbols.driveFileMove,
+                                      ),
                                       title: Text('Move Vault'),
                                     ),
                                   ),
@@ -408,10 +378,7 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                                   value: _VaultAction.closeVault,
                                   child: ListTile(
                                     dense: true,
-                                    leading: Icon(
-                                      KeyNestSymbols.lock,
-                                      color: KeyNestTokens.textSecondaryLight,
-                                    ),
+                                    leading: Icon(KeyNestSymbols.lock),
                                     title: Text('Close / Lock Vault'),
                                   ),
                                 ),
@@ -421,11 +388,17 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                                     dense: true,
                                     leading: Icon(
                                       KeyNestSymbols.linkOff,
-                                      color: Theme.of(context).colorScheme.error,
+                                      color: Theme.of(
+                                        context,
+                                      ).colorScheme.error,
                                     ),
                                     title: Text(
                                       'Disconnect / Remove Vault',
-                                      style: TextStyle(color: Theme.of(context).colorScheme.error),
+                                      style: TextStyle(
+                                        color: Theme.of(
+                                          context,
+                                        ).colorScheme.error,
+                                      ),
                                     ),
                                   ),
                                 ),
@@ -442,28 +415,21 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
 
             // Collapsible Folder Hierarchy
             if (!isCollapsed) ...[
-              Divider(
-                height: 1,
-                color: isDark
-                    ? KeyNestTokens.borderDark
-                    : KeyNestTokens.borderLight,
-              ),
+              const Divider(height: 1),
               Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 8,
-                ),
+                padding: const EdgeInsets.fromLTRB(16, 4, 8, 0),
                 child: Row(
                   children: [
-                    Text(
-                      'Folders',
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        color: KeyNestTokens.textSecondaryFor(isDark),
+                    Expanded(
+                      child: Text(
+                        'Folders',
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          color: KeyNestTokens.textSecondaryFor(isDark),
+                        ),
                       ),
                     ),
-                    const Spacer(),
                     TextButton.icon(
-                      icon: const Icon(KeyNestSymbols.add, size: 16),
+                      icon: const Icon(KeyNestSymbols.add, size: 18),
                       label: const Text('New folder'),
                       onPressed: () => _promptCreateSubfolder(
                         context,
@@ -477,17 +443,11 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
               ),
               if (rootGroup.groups.isEmpty)
                 Padding(
-                  padding: const EdgeInsets.only(
-                    left: 16,
-                    right: 16,
-                    bottom: 14,
-                  ),
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
                   child: Text(
                     'No subfolders. All entries are in root.',
                     style: theme.textTheme.bodySmall?.copyWith(
-                      color: isDark
-                          ? KeyNestTokens.textSecondaryDark
-                          : KeyNestTokens.textSecondaryLight,
+                      color: KeyNestTokens.textSecondaryFor(isDark),
                     ),
                   ),
                 )
@@ -545,10 +505,9 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
           },
           child: Padding(
             padding: EdgeInsets.only(
-              left: 16.0 + (depth * 20.0),
+              left:
+                  (KeyNestPlatform.isDesktopOrWeb ? 2.0 : 6.0) + (depth * 20.0),
               right: 8.0,
-              top: 4.0,
-              bottom: 4.0,
             ),
             child: Row(
               children: [
@@ -564,42 +523,34 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                         }
                       });
                     },
-                    child: Padding(
-                      padding: const EdgeInsets.only(
-                        right: 6,
-                        left: 2,
-                        top: 2,
-                        bottom: 2,
-                      ),
+                    child: SizedBox(
+                      width: 32,
+                      height: keyNestRowActionSize,
                       child: Icon(
                         isFolderCollapsed
                             ? KeyNestSymbols.chevronRight
                             : KeyNestSymbols.expandMore,
                         size: 20,
-                        color: isDark
-                            ? KeyNestPalette.textSecondaryDark
-                            : KeyNestPalette.textSecondaryLight,
+                        color: KeyNestTokens.textSecondaryFor(isDark),
                       ),
                     ),
                   )
                 else
-                  const SizedBox(width: 24),
+                  SizedBox(width: 32, height: keyNestRowActionSize),
                 Icon(
                   isRecycleBin
                       ? KeyNestSymbols.delete
                       : hasSubgroups && !isFolderCollapsed
                       ? KeyNestSymbols.folderOpen
                       : KeyNestSymbols.folder,
-                  size: 18,
+                  size: 20,
                   color: KeyNestTokens.textSecondaryFor(isDark),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Text(
                     groupName,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w500,
-                    ),
+                    style: theme.textTheme.bodyMedium,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
@@ -652,7 +603,9 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                           ),
                           title: Text(
                             'Permanently Delete',
-                            style: TextStyle(color: Theme.of(context).colorScheme.error),
+                            style: TextStyle(
+                              color: Theme.of(context).colorScheme.error,
+                            ),
                           ),
                         ),
                       ),
@@ -692,7 +645,9 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                           ),
                           title: Text(
                             'Delete Folder',
-                            style: TextStyle(color: Theme.of(context).colorScheme.error),
+                            style: TextStyle(
+                              color: Theme.of(context).colorScheme.error,
+                            ),
                           ),
                         ),
                       ),
@@ -710,7 +665,9 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                           ),
                           title: Text(
                             'Empty Trash',
-                            style: TextStyle(color: Theme.of(context).colorScheme.error),
+                            style: TextStyle(
+                              color: Theme.of(context).colorScheme.error,
+                            ),
                           ),
                         ),
                       ),
@@ -819,83 +776,26 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
               to != null
                   ? 'Are you sure you want to move this vault? The vault file will be relocated to the selected destination.'
                   : 'Next, choose where the vault should be stored. KeyNest uses the new file from then on.',
-              style: const TextStyle(fontSize: 13),
             ),
             const SizedBox(height: 16),
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: Theme.of(ctx).brightness == Brightness.dark
-                    ? KeyNestTokens.surfaceContainerDark
-                    : KeyNestTokens.surfaceLight,
-                borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                border: Border.all(
-                  color: Theme.of(ctx).brightness == Brightness.dark
-                      ? KeyNestTokens.borderDark
-                      : KeyNestTokens.borderLight,
+            KeyNestInsetPanel(
+              children: [
+                KeyNestInsetFact(
+                  icon: KeyNestSymbols.inventory2,
+                  value: vaultName,
                 ),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Icon(
-                        KeyNestSymbols.security,
-                        size: 16,
-                        color: KeyNestTokens.primaryColor(ctx),
-                      ),
-                      const SizedBox(width: 6),
-                      Expanded(
-                        child: Text(
-                          vaultName,
-                          style: const TextStyle(fontWeight: FontWeight.bold),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ],
+                KeyNestInsetFact(
+                  icon: KeyNestSymbols.folder,
+                  value: from,
+                  label: 'Current Location:',
+                ),
+                if (to != null)
+                  KeyNestInsetFact(
+                    icon: KeyNestSymbols.driveFileMove,
+                    value: to,
+                    label: 'New Destination:',
                   ),
-                  const Divider(height: 16),
-                  Text(
-                    'Current Location:',
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: Theme.of(ctx).brightness == Brightness.dark
-                          ? KeyNestTokens.textSecondaryDark
-                          : KeyNestTokens.textSecondaryLight,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    from,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                  if (to != null) ...[
-                    const SizedBox(height: 10),
-                    Text(
-                      'New Destination:',
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: Theme.of(ctx).brightness == Brightness.dark
-                            ? KeyNestTokens.textSecondaryDark
-                            : KeyNestTokens.textSecondaryLight,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      to,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                        color: KeyNestTokens.primary,
-                      ),
-                    ),
-                  ],
-                ],
-              ),
+              ],
             ),
           ],
         ),
@@ -959,9 +859,10 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
     // Ensure all pending saves have completed
     await kdbxBloc.waitForPendingSaves();
 
-    final defaultFileName = fileSource.displayNameFromPath
-            .toLowerCase()
-            .endsWith(AppConstants.kdbxExtension)
+    final defaultFileName =
+        fileSource.displayNameFromPath.toLowerCase().endsWith(
+          AppConstants.kdbxExtension,
+        )
         ? fileSource.displayNameFromPath
         : '${fileSource.displayNameFromPath}${AppConstants.kdbxExtension}';
 
@@ -1207,10 +1108,7 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
     } catch (e, stack) {
       _logger.severe('Failed to move vault: $e', e, stack);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Failed to move vault: $e'),
-          backgroundColor: KeyNestTokens.error,
-        ),
+        keyNestStatusSnackBar('Failed to move vault: $e', isError: true),
       );
     } finally {
       if (mounted) {
@@ -1252,9 +1150,6 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(KeyNestTokens.radiusDialog),
-        ),
         title: const Text('Close Vault?'),
         content: Text(
           'Are you sure you want to lock and close "${fileEntry.key.displayName}"? '
@@ -1316,67 +1211,21 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(KeyNestTokens.radiusDialog),
-        ),
-        title: Row(
-          children: [
-            Icon(KeyNestSymbols.linkOff, color: Theme.of(context).colorScheme.error),
-            SizedBox(width: 8),
-            Text('Disconnect Vault?'),
-          ],
-        ),
+        title: const Text('Disconnect Vault?'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               'Are you sure you want to disconnect "${fileEntry.key.displayName}" from KeyNest?',
-              style: const TextStyle(fontWeight: FontWeight.w600),
             ),
-            const SizedBox(height: 12),
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color:
-                    (Theme.of(ctx).brightness == Brightness.dark
-                            ? KeyNestPalette.primaryDark
-                            : KeyNestTokens.primary)
-                        .withValues(
-                          alpha: Theme.of(ctx).brightness == Brightness.dark
-                              ? 0.20
-                              : 0.08,
-                        ),
-                borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
-                border: Border.all(
-                  color:
-                      (Theme.of(ctx).brightness == Brightness.dark
-                              ? KeyNestPalette.primaryDark
-                              : KeyNestTokens.primary)
-                          .withValues(alpha: 0.2),
-                ),
-              ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(
-                    KeyNestSymbols.info,
-                    size: 20,
-                    color: Theme.of(ctx).brightness == Brightness.dark
-                        ? KeyNestPalette.primaryDark
-                        : KeyNestTokens.primary,
-                  ),
-                  SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      'Your original KDBX database file on disk will NOT be deleted or modified. '
-                      'This only disconnects and removes the vault from KeyNest so it is no longer opened or remembered in your recent vaults. '
-                      'You can reopen it at any time using "Open Existing Vault".',
-                      style: TextStyle(fontSize: 13),
-                    ),
-                  ),
-                ],
-              ),
+            const SizedBox(height: 16),
+            const KeyNestNotice(
+              isInset: true,
+              message:
+                  'Your original KDBX database file on disk will NOT be deleted or modified. '
+                  'This only disconnects and removes the vault from KeyNest so it is no longer opened or remembered in your recent vaults. '
+                  'You can reopen it at any time using "Open Existing Vault".',
             ),
           ],
         ),
@@ -1521,9 +1370,6 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
       builder: (ctx) => KeyNestDisposeScope(
         disposables: [textController],
         child: AlertDialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(KeyNestTokens.radiusDialog),
-          ),
           title: const Text('New Folder'),
           content: TextField(
             controller: textController,
@@ -1543,15 +1389,7 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                 final val = textController.text.trim();
                 if (val.isNotEmpty) Navigator.of(ctx).pop(val);
               },
-              child: Text(
-                'Create',
-                style: TextStyle(
-                  color: Theme.of(ctx).brightness == Brightness.dark
-                      ? KeyNestPalette.onPrimaryDark
-                      : Colors.white,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
+              child: const Text('Create'),
             ),
           ],
         ),
@@ -1591,9 +1429,6 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
       builder: (ctx) => KeyNestDisposeScope(
         disposables: [textController],
         child: AlertDialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(KeyNestTokens.radiusDialog),
-          ),
           title: const Text('Rename Folder'),
           content: TextField(
             controller: textController,
@@ -1610,15 +1445,7 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                 final val = textController.text.trim();
                 if (val.isNotEmpty) Navigator.of(ctx).pop(val);
               },
-              child: Text(
-                'Rename',
-                style: TextStyle(
-                  color: Theme.of(ctx).brightness == Brightness.dark
-                      ? KeyNestPalette.onPrimaryDark
-                      : Colors.white,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
+              child: const Text('Rename'),
             ),
           ],
         ),
@@ -1669,28 +1496,20 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
     final selectedTarget = await showDialog<KdbxGroup>(
       context: context,
       builder: (ctx) => SimpleDialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(KeyNestTokens.radiusDialog),
-        ),
         title: const Text('Select Destination Folder'),
         children: candidates.map((target) {
           final isRoot = target == root;
           final title = isRoot
               ? 'Root Folder (${KeyNestVaultScope.cleanVaultName(kdbxBloc, kdbxFile)})'
               : (target.name.get() ?? 'Folder');
-          return SimpleDialogOption(
-            onPressed: () => Navigator.of(ctx).pop(target),
-            child: ListTile(
-              leading: Icon(
-                isRoot
-                    ? KeyNestSymbols.homeRepairService
-                    : KeyNestSymbols.folder,
-                color: Theme.of(ctx).brightness == Brightness.dark
-                    ? KeyNestPalette.primaryDark
-                    : KeyNestTokens.primary,
-              ),
-              title: Text(title),
+          return ListTile(
+            contentPadding: const EdgeInsets.symmetric(horizontal: 24),
+            leading: Icon(
+              isRoot ? KeyNestSymbols.homeRepairService : KeyNestSymbols.folder,
+              size: 22,
             ),
+            title: Text(title),
+            onTap: () => Navigator.of(ctx).pop(target),
           );
         }).toList(),
       ),
@@ -1724,9 +1543,6 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(KeyNestTokens.radiusDialog),
-        ),
         title: const Text('Delete Folder?'),
         content: Text(
           'Delete folder "${group.name.get() ?? 'Folder'}" and move its contents to Recycle Bin?',
@@ -1801,9 +1617,6 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(KeyNestTokens.radiusDialog),
-        ),
         title: const Text('Permanently Delete Folder?'),
         content: Text(contentMessage),
         actions: [
@@ -1835,15 +1648,8 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
         await kdbxBloc.saveFile(kdbxFile);
 
         if (mounted) {
-          final isDark = Theme.of(context).brightness == Brightness.dark;
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text('Permanently deleted "$folderName".'),
-              backgroundColor: isDark
-                  ? KeyNestTokens.darkPrimaryContainer
-                  : KeyNestTokens.primary,
-              behavior: SnackBarBehavior.floating,
-            ),
+            keyNestStatusSnackBar('Permanently deleted "$folderName".'),
           );
         }
       } catch (e) {
@@ -1872,12 +1678,8 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
       await kdbxBloc.saveFile(kdbxFile);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              'Restored "${group.name.get() ?? 'Folder'}" to root.',
-            ),
-            backgroundColor: KeyNestTokens.primary,
-            behavior: SnackBarBehavior.floating,
+          keyNestStatusSnackBar(
+            'Restored "${group.name.get() ?? 'Folder'}" to root.',
           ),
         );
       }
@@ -1903,9 +1705,6 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(KeyNestTokens.radiusDialog),
-        ),
         title: const Text('Empty Trash?'),
         content: const Text(
           'Permanently delete all folders and entries in Trash? This action cannot be undone.',
@@ -1944,21 +1743,8 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
         await kdbxBloc.saveFile(kdbxFile);
         KeyNestVaultScope.instance.notifyScopeChanged();
         if (mounted) {
-          final isDark = Theme.of(context).brightness == Brightness.dark;
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                'Trash emptied permanently.',
-                style: TextStyle(
-                  color: isDark ? KeyNestPalette.onPrimaryDark : Colors.white,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              backgroundColor: isDark
-                  ? KeyNestPalette.primaryDark
-                  : KeyNestPalette.primary,
-              behavior: SnackBarBehavior.floating,
-            ),
+            keyNestStatusSnackBar('Trash emptied permanently.'),
           );
         }
       } catch (e) {
@@ -1977,42 +1763,42 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
 
   // Vault Creation and Open Dialogs
   void _showAddVaultSheet(BuildContext context) {
-    KeyNestBottomSheet.show(
+    KeyNestBottomSheet.show<void>(
       context: context,
-      title: 'Add KDBX Vault',
       child: Column(
         mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          KeyNestCompactCard(
-            leading: KeyNestCompactIconTile(
-              icon: KeyNestSymbols.createNewFolder,
-              tint: Theme.of(context).brightness == Brightness.dark
-                  ? KeyNestPalette.primaryDark
-                  : KeyNestTokens.primary,
-            ),
-            title: 'Create New Vault',
-            subtitle:
-                'Set up a new encrypted KDBX database with a master password',
-            onTap: () {
-              Navigator.of(context).pop();
-              _showCreateVaultDialog(context, context.read<KdbxBloc>());
-            },
+          const KeyNestPanelHeader(
+            title: 'Add KDBX Vault',
+            icon: KeyNestSymbols.inventory2,
           ),
-          const SizedBox(height: 10),
-          KeyNestCompactCard(
-            leading: KeyNestCompactIconTile(
-              icon: KeyNestSymbols.folderOpen,
-              tint: KeyNestTokens.accent,
-            ),
-            title: 'Open Existing Vault',
-            subtitle:
-                'Choose a .kdbx file from your device and unlock with master password',
-            onTap: () {
-              Navigator.of(context).pop();
-              _openExistingVault(context);
-            },
+          const SizedBox(height: 16),
+          KeyNestFieldGroup(
+            margin: EdgeInsets.zero,
+            children: [
+              KeyNestSettingsTile(
+                icon: KeyNestSymbols.add,
+                title: 'Create New Vault',
+                subtitle:
+                    'Set up a new encrypted KDBX database with a master password',
+                onTap: () {
+                  Navigator.of(context).pop();
+                  _showCreateVaultDialog(context, context.read<KdbxBloc>());
+                },
+              ),
+              KeyNestSettingsTile(
+                icon: KeyNestSymbols.folderOpen,
+                title: 'Open Existing Vault',
+                subtitle:
+                    'Choose a .kdbx file from your device and unlock with master password',
+                onTap: () {
+                  Navigator.of(context).pop();
+                  _openExistingVault(context);
+                },
+              ),
+            ],
           ),
-          const SizedBox(height: 12),
         ],
       ),
     );
@@ -2065,19 +1851,11 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
 
           if (existing != null) {
             if (mounted) {
-              final isDark = Theme.of(context).brightness == Brightness.dark;
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   content: Text(
                     'Vault "${existing.fileSource.displayName}" is already open.',
-                    style: TextStyle(
-                      color: isDark ? KeyNestPalette.onPrimaryDark : Colors.white,
-                      fontWeight: FontWeight.w600,
-                    ),
                   ),
-                  backgroundColor: isDark
-                      ? KeyNestPalette.primaryDark
-                      : KeyNestPalette.primary,
                 ),
               );
               Navigator.of(context).pop(existing.kdbxFile.body.rootGroup);
@@ -2137,19 +1915,11 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
 
         if (existing != null) {
           if (mounted) {
-            final isDark = Theme.of(context).brightness == Brightness.dark;
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text(
                   'Vault "${existing.fileSource.displayName}" is already open.',
-                  style: TextStyle(
-                    color: isDark ? KeyNestPalette.onPrimaryDark : Colors.white,
-                    fontWeight: FontWeight.w600,
-                  ),
                 ),
-                backgroundColor: isDark
-                    ? KeyNestPalette.primaryDark
-                    : KeyNestPalette.primary,
               ),
             );
             Navigator.of(context).pop(existing.kdbxFile.body.rootGroup);
@@ -2279,21 +2049,7 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
             }
 
             return AlertDialog(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(KeyNestTokens.radiusDialog),
-              ),
-              title: Row(
-                children: [
-                  Icon(
-                    KeyNestSymbols.shield,
-                    color: Theme.of(ctx).brightness == Brightness.dark
-                        ? KeyNestPalette.primaryDark
-                        : KeyNestTokens.primary,
-                  ),
-                  const SizedBox(width: 8),
-                  const Text('Create KDBX Vault'),
-                ],
-              ),
+              title: const Text('Create KDBX Vault'),
               content: ConstrainedBox(
                 constraints: BoxConstraints(
                   maxWidth: KeyNestPlatform.isDesktopOrWeb
@@ -2302,264 +2058,143 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                 ),
                 child: SingleChildScrollView(
                   child: Form(
-                  key: formKey,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      TextFormField(
-                        controller: nameController,
-                        decoration: const InputDecoration(
-                          labelText: 'Vault Name',
-                          suffixText: '.kdbx',
-                          filled: true,
+                    key: formKey,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        TextFormField(
+                          controller: nameController,
+                          decoration: const InputDecoration(
+                            labelText: 'Vault Name',
+                            suffixText: '.kdbx',
+                          ),
+                          validator: (val) {
+                            if (val == null || val.trim().isEmpty) {
+                              return 'Please enter a vault name';
+                            }
+                            return null;
+                          },
                         ),
-                        validator: (val) {
-                          if (val == null || val.trim().isEmpty) {
-                            return 'Please enter a vault name';
-                          }
-                          return null;
-                        },
-                      ),
-                      const SizedBox(height: 14),
-                      PasswordInputField(
-                        controller: passwordController,
-                        labelText: 'Master Password',
-                        validator: (val) {
-                          if (val == null || val.isEmpty) {
-                            return 'Please enter a master password';
-                          }
-                          if (val.length < 6) {
-                            return 'Password must be at least 6 characters';
-                          }
-                          return null;
-                        },
-                      ),
-                      const SizedBox(height: 14),
-                      PasswordInputField(
-                        controller: confirmController,
-                        labelText: 'Confirm Master Password',
-                        validator: (val) {
-                          if (val != passwordController.text) {
-                            return 'Passwords do not match';
-                          }
-                          return null;
-                        },
-                      ),
-                      const SizedBox(height: 14),
-                      // Key File Creation Section
-                      Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: Theme.of(ctx).brightness == Brightness.dark
-                              ? KeyNestTokens.surfaceContainerDark
-                              : KeyNestTokens.surfaceLight,
-                          borderRadius: BorderRadius.circular(
-                            KeyNestTokens.radiusCard,
-                          ),
-                          border: Border.all(
-                            color: Theme.of(ctx).brightness == Brightness.dark
-                                ? KeyNestTokens.borderDark
-                                : KeyNestTokens.borderLight,
-                          ),
+                        const SizedBox(height: 12),
+                        PasswordInputField(
+                          controller: passwordController,
+                          labelText: 'Master Password',
+                          validator: (val) {
+                            if (val == null || val.isEmpty) {
+                              return 'Please enter a master password';
+                            }
+                            if (val.length < 6) {
+                              return 'Password must be at least 6 characters';
+                            }
+                            return null;
+                          },
                         ),
-                        child: KeyNestKeyFileCreationSection(
-                          controller: keyFileController,
-                          getVaultName: () => nameController.text,
+                        const SizedBox(height: 12),
+                        PasswordInputField(
+                          controller: confirmController,
+                          labelText: 'Confirm Master Password',
+                          validator: (val) {
+                            if (val != passwordController.text) {
+                              return 'Passwords do not match';
+                            }
+                            return null;
+                          },
                         ),
-                      ),
-                      if (biometricSupported) ...[
-                        const SizedBox(height: 14),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 10,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Theme.of(ctx).brightness == Brightness.dark
-                                ? KeyNestTokens.surfaceContainerDark
-                                : KeyNestTokens.surfaceLight,
-                            borderRadius: BorderRadius.circular(
-                              KeyNestTokens.radiusCard,
-                            ),
-                            border: Border.all(
-                              color: Theme.of(ctx).brightness == Brightness.dark
-                                  ? KeyNestTokens.borderDark
-                                  : KeyNestTokens.borderLight,
-                            ),
-                          ),
-                          child: Row(
-                            children: [
-                              Icon(
-                                KeyNestSymbols.fingerprint,
-                                size: 22,
-                                color:
-                                    Theme.of(ctx).brightness == Brightness.dark
-                                    ? KeyNestPalette.primaryDark
-                                    : KeyNestTokens.primary,
-                              ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      AppLocalizations.of(
-                                        ctx,
-                                      ).saveMasterPasswordBiometric,
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.bold,
-                                        fontSize: 13,
-                                      ),
-                                    ),
-                                    Text(
-                                      'Unlock this vault quickly with biometrics',
-                                      style: TextStyle(
-                                        fontSize: 11,
-                                        color:
-                                            Theme.of(ctx).brightness ==
-                                                Brightness.dark
-                                            ? KeyNestTokens.textSecondaryDark
-                                            : KeyNestTokens.textSecondaryLight,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              Switch.adaptive(
-                                value: biometricEnabled,
-                                onChanged: (val) {
-                                  setDialogState(() {
-                                    biometricEnabled = val;
-                                  });
-                                },
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                      const SizedBox(height: 14),
-                      // Storage Location Section
-                      Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: Theme.of(ctx).brightness == Brightness.dark
-                              ? KeyNestTokens.surfaceContainerDark
-                              : KeyNestTokens.surfaceLight,
-                          borderRadius: BorderRadius.circular(
-                            KeyNestTokens.radiusCard,
-                          ),
-                          border: Border.all(
-                            color: Theme.of(ctx).brightness == Brightness.dark
-                                ? KeyNestTokens.borderDark
-                                : KeyNestTokens.borderLight,
-                          ),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                        const SizedBox(height: 16),
+                        // Key File Creation Section
+                        KeyNestInsetPanel(
                           children: [
-                            Row(
-                              children: [
-                                Icon(
-                                  KeyNestSymbols.folderSpecial,
-                                  size: 18,
-                                  color:
-                                      Theme.of(ctx).brightness ==
-                                          Brightness.dark
-                                      ? KeyNestPalette.primaryDark
-                                      : KeyNestTokens.primary,
-                                ),
-                                const SizedBox(width: 8),
-                                Text(
-                                  'Save Location',
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 13,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              useCustomPath && customPathLabel != null
-                                  ? customPathLabel!
-                                  : 'App Storage (Default)',
-                              style: TextStyle(
-                                fontSize: 12,
-                                color:
-                                    Theme.of(ctx).brightness == Brightness.dark
-                                    ? KeyNestTokens.textSecondaryDark
-                                    : KeyNestTokens.textSecondaryLight,
+                            Padding(
+                              padding: const EdgeInsets.all(14),
+                              child: KeyNestKeyFileCreationSection(
+                                controller: keyFileController,
+                                getVaultName: () => nameController.text,
                               ),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
                             ),
-                            const SizedBox(height: 8),
-                            Row(
-                              children: [
-                                OutlinedButton.icon(
-                                  style: OutlinedButton.styleFrom(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 10,
-                                      vertical: 6,
-                                    ),
-                                    minimumSize: Size.zero,
-                                    tapTargetSize:
-                                        MaterialTapTargetSize.shrinkWrap,
-                                  ),
-                                  icon: const Icon(
-                                    KeyNestSymbols.folderOpen,
-                                    size: 16,
-                                  ),
-                                  label: Text(
-                                    useCustomPath
-                                        ? 'Change Location'
-                                        : 'Choose Custom Location',
-                                    style: const TextStyle(fontSize: 12),
-                                  ),
-                                  onPressed: pickLocation,
+                            if (biometricSupported)
+                              KeyNestInsetFact(
+                                icon: KeyNestSymbols.fingerprint,
+                                value: AppLocalizations.of(
+                                  ctx,
+                                ).saveMasterPasswordBiometric,
+                                detail:
+                                    'Unlock this vault quickly with biometrics',
+                                trailing: Switch.adaptive(
+                                  value: biometricEnabled,
+                                  onChanged: (val) {
+                                    setDialogState(() {
+                                      biometricEnabled = val;
+                                    });
+                                  },
                                 ),
-                                if (useCustomPath) ...[
-                                  const SizedBox(width: 8),
-                                  TextButton(
-                                    style: TextButton.styleFrom(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 8,
-                                        vertical: 6,
-                                      ),
-                                      minimumSize: Size.zero,
-                                      tapTargetSize:
-                                          MaterialTapTargetSize.shrinkWrap,
-                                      foregroundColor: Theme.of(context).colorScheme.onSurfaceVariant,
-                                    ),
-                                    child: const Text(
-                                      'Reset',
-                                      style: TextStyle(fontSize: 12),
-                                    ),
-                                    onPressed: () {
-                                      setDialogState(() {
-                                        useCustomPath = false;
-                                        customFileSource = null;
-                                        customPathLabel = null;
-                                      });
-                                    },
+                              ),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                KeyNestInsetFact(
+                                  icon: KeyNestSymbols.folderSpecial,
+                                  value: 'Save Location',
+                                  detail:
+                                      useCustomPath && customPathLabel != null
+                                      ? customPathLabel!
+                                      : 'App Storage (Default)',
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.fromLTRB(
+                                    12,
+                                    0,
+                                    12,
+                                    10,
                                   ),
-                                ],
+                                  child: OverflowBar(
+                                    alignment: MainAxisAlignment.end,
+                                    overflowAlignment: OverflowBarAlignment.end,
+                                    spacing: 8,
+                                    children: [
+                                      if (useCustomPath)
+                                        TextButton(
+                                          child: const Text('Reset'),
+                                          onPressed: () {
+                                            setDialogState(() {
+                                              useCustomPath = false;
+                                              customFileSource = null;
+                                              customPathLabel = null;
+                                            });
+                                          },
+                                        ),
+                                      FilledButton.tonalIcon(
+                                        style: keyNestRowButton(ctx),
+                                        icon: const Icon(
+                                          KeyNestSymbols.folderOpen,
+                                          size: 18,
+                                        ),
+                                        label: Text(
+                                          useCustomPath
+                                              ? 'Change Location'
+                                              : 'Choose Custom Location',
+                                        ),
+                                        onPressed: pickLocation,
+                                      ),
+                                    ],
+                                  ),
+                                ),
                               ],
                             ),
                           ],
                         ),
-                      ),
-                      const SizedBox(height: 10),
-                      Text(
-                        'This creates a 100% standard KDBX file with Argon2/AES encryption, compatible with all KeePass applications.',
-                        style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
-                      ),
-                    ],
+                        const SizedBox(height: 12),
+                        Text(
+                          'This creates a 100% standard KDBX file with Argon2/AES encryption, compatible with all KeePass applications.',
+                          style: Theme.of(ctx).textTheme.bodySmall?.copyWith(
+                            color: Theme.of(ctx).colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
-            ),
               actions: [
                 TextButton(
                   onPressed: () => Navigator.of(ctx).pop(false),
@@ -2581,15 +2216,7 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                       Navigator.of(ctx).pop(true);
                     }
                   },
-                  child: Text(
-                    'Create Vault',
-                    style: TextStyle(
-                      color: Theme.of(ctx).brightness == Brightness.dark
-                          ? KeyNestPalette.onPrimaryDark
-                          : Colors.white,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
+                  child: const Text('Create Vault'),
                 ),
               ],
             );
@@ -2618,9 +2245,8 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
         await KeyNestPreferencesService.setCompletedOnboarding(true);
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text('Vault "$cleanName.kdbx" created and opened!'),
-              backgroundColor: KeyNestPalette.success,
+            keyNestStatusSnackBar(
+              'Vault "$cleanName.kdbx" created and opened!',
             ),
           );
         }

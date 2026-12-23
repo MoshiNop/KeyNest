@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:keynest/cloud_storage/cloud_storage_provider.dart';
 import 'package:keynest/cloud_storage/cloud_storage_ui_adapt.dart';
 import 'package:keynest/l10n-generated/app_localizations.dart';
-import 'package:keynest/ui/design_system/symbols.dart';
+import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/ui/widgets/link_button.dart';
 import 'package:keynest/ui/widgets/primary_button.dart';
 import 'package:keynest/utils/dialog_utils.dart';
@@ -29,11 +28,13 @@ class CloudStorageAuthentication extends StatelessWidget {
     final theme = Theme.of(context);
     final provider = this.provider;
     final defaultLoginWidget = PrimaryButton(
-      icon: const FaIcon(FontAwesomeIcons.rightToBracket),
+      icon: const Icon(KeyNestSymbols.login),
       onPressed: () async {
         await _startLoginFlow(context);
       },
-      child: Text(loc.cloudStorageLogInActionLabel(provider.displayName)),
+      child: Flexible(
+        child: Text(loc.cloudStorageLogInActionLabel(provider.displayName)),
+      ),
     );
     final loginWidget = provider is CloudStorageCustomLoginButtonAdapter
         ? provider.getCustomLoginWidget(
@@ -41,27 +42,31 @@ class CloudStorageAuthentication extends StatelessWidget {
             defaultWidget: defaultLoginWidget,
           )
         : defaultLoginWidget;
-    return Padding(
+    return SingleChildScrollView(
       padding: const EdgeInsets.all(32.0),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
+          const KeyNestShapeIcon(icon: KeyNestSymbols.cloud),
+          const SizedBox(height: 24),
           loginWidget,
           const SizedBox(height: 16),
-          Text(
-            loc.cloudStorageLogInCaption,
-            style: theme.textTheme.bodySmall,
-            textAlign: TextAlign.center,
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 360),
+            child: Text(
+              loc.cloudStorageLogInCaption,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+              textAlign: TextAlign.center,
+            ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 8),
           LinkButton(
             onPressed: () async {
               await _startLoginFlow(context, forceNoOpenUrl: true);
             },
-            child: Text(
-              loc.cloudStorageLogInCode,
-              textScaler: const TextScaler.linear(0.75),
-            ),
+            child: Text(loc.cloudStorageLogInCode, textAlign: TextAlign.center),
           ),
         ],
       ),
