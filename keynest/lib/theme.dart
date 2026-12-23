@@ -568,7 +568,8 @@ ThemeData _buildTheme(Brightness brightness) {
         ),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(KeyNestShapes.radiusCard),
-          side: BorderSide(color: hairline),
+          // The shadow does not show on dark ground.
+          side: isDark ? BorderSide(color: hairline) : BorderSide.none,
         ),
       ),
       bottomSheetTheme: BottomSheetThemeData(
@@ -646,9 +647,8 @@ ThemeData _buildTheme(Brightness brightness) {
         ).copyWith(shape: buttonShape),
       ),
       filledButtonTheme: FilledButtonThemeData(
+        // No colors here: they would also paint over the tonal variant.
         style: FilledButton.styleFrom(
-          backgroundColor: primary,
-          foregroundColor: onPrimary,
           minimumSize: buttonSize,
           padding: buttonPadding,
           textStyle: buttonText,

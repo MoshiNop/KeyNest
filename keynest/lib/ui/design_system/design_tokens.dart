@@ -228,7 +228,6 @@ class KeyNestTokens {
   static const double contentPaddingExpanded = 32.0;
   static const double itemSpacing = 12.0;
   static const double compactCardSpacing = 6.0;
-  static const double sheetSideInset = 8.0;
   static const double contentMaxWidth = 640.0;
 
   // Border & Outline Constants
