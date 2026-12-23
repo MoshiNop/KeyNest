@@ -7,6 +7,7 @@ import 'package:keynest/ui/design_system/symbols.dart';
 import 'package:keynest/ui/screens/keynest_vault_manager_screen.dart';
 import 'package:keynest/ui/screens/preferences.dart';
 import 'package:keynest/ui/widgets/keynest_lock.dart';
+import 'package:keynest/ui/widgets/keynest_nav_bar.dart';
 import 'package:keynest/utils/constants.dart';
 
 /// A folder shown in the sidebar.
@@ -98,9 +99,9 @@ class KeyNestDesktopNavRail extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SizedBox(
-            height: 68,
+            height: 64,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               child: _VaultSwitcher(
                 name: vaultName ?? AppConstants.keyNest,
                 isCompact: isCompact,
@@ -111,11 +112,11 @@ class KeyNestDesktopNavRail extends StatelessWidget {
           ),
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(12, 6, 12, 12),
+              padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
               children: [
                 Stack(
                   children: [
-                    // One pill for all types, so that it can travel.
+                    // One block for all types, so that it can travel.
                     AnimatedPositioned(
                       duration: KeyNestMotion.duration(
                         context,
@@ -129,12 +130,16 @@ class KeyNestDesktopNavRail extends StatelessWidget {
                       child: AnimatedContainer(
                         duration: KeyNestMotion.effects.duration,
                         decoration: BoxDecoration(
-                          color: KeyNestHue.forTab(
+                          color: KeyNestBottomNav.blockColor(
                             currentIndex,
-                          ).container(isDark),
-                          borderRadius: BorderRadius.circular(
-                            KeyNestTokens.radiusPill,
+                            isDark,
+                            // In light mode lighter than the sidebar, like
+                            // everything else that is raised from it.
+                            isDark
+                                ? KeyNestTokens.sidebarDark
+                                : KeyNestTokens.lightSurface,
                           ),
+                          borderRadius: _RailTile.radius,
                         ),
                       ),
                     ),
@@ -164,7 +169,7 @@ class KeyNestDesktopNavRail extends StatelessWidget {
                 ),
                 if (!isCompact && folders.isNotEmpty) ...[
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 20, 10, 8),
+                    padding: const EdgeInsets.fromLTRB(12, 24, 12, 8),
                     child: Text(
                       'Folders',
                       style: Theme.of(context).textTheme.labelMedium?.copyWith(
@@ -189,7 +194,7 @@ class KeyNestDesktopNavRail extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(12, 6, 12, 12),
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -260,8 +265,8 @@ class _VaultSwitcher extends StatelessWidget {
   Widget build(BuildContext context) {
     final logo = Image.asset(
       AssetConstants.logoIcon,
-      width: 34,
-      height: 34,
+      width: 32,
+      height: 32,
       filterQuality: FilterQuality.medium,
     );
     return Tooltip(
@@ -269,10 +274,10 @@ class _VaultSwitcher extends StatelessWidget {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
+          borderRadius: _RailTile.radius,
           onTap: onTap == null ? null : () => onTap!(context),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8),
+            padding: const EdgeInsets.fromLTRB(6, 0, 10, 0),
             child: isCompact
                 ? Center(child: logo)
                 : Row(
@@ -319,7 +324,11 @@ class _RailTile extends StatelessWidget {
     this.hue,
   });
 
-  /// Set for item types, whose selection pill is drawn behind the tiles.
+  static const radius = BorderRadius.all(
+    Radius.circular(KeyNestTokens.radiusCompact),
+  );
+
+  /// Set for item types, whose selection block is drawn behind the tiles.
   final KeyNestHue? hue;
 
   static double extent(bool isCompact) => isCompact ? 52 : 44;
@@ -345,11 +354,8 @@ class _RailTile extends StatelessWidget {
         ? foreground
         : KeyNestTokens.textPrimaryFor(isDark);
     final fill = isSelected && hue == null
-        ? (isDark
-              ? Colors.white.withValues(alpha: 0.08)
-              : Colors.black.withValues(alpha: 0.06))
+        ? KeyNestTokens.segment(isDark)
         : Colors.transparent;
-    final radius = BorderRadius.circular(KeyNestTokens.radiusPill);
 
     final tile = Padding(
       padding: EdgeInsets.symmetric(vertical: isQuiet ? 1 : 2),
@@ -362,13 +368,13 @@ class _RailTile extends StatelessWidget {
           child: SizedBox(
             height: isQuiet ? 36 : extent(isCompact) - 4,
             child: isCompact
-                ? Center(child: Icon(icon, size: 23, color: foreground))
+                ? Center(child: Icon(icon, size: 22, color: foreground))
                 : Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
                     child: Row(
                       children: [
                         Icon(icon, size: 20, color: foreground),
-                        const SizedBox(width: 13),
+                        const SizedBox(width: 12),
                         Expanded(
                           child: Text(
                             label,
@@ -378,7 +384,7 @@ class _RailTile extends StatelessWidget {
                                 ?.copyWith(
                                   color: labelColor,
                                   fontWeight: isSelected
-                                      ? FontWeight.w700
+                                      ? FontWeight.w600
                                       : FontWeight.w500,
                                 ),
                           ),

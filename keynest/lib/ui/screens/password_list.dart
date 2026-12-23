@@ -35,15 +35,13 @@ import 'package:keynest/ui/screens/password_generator.dart';
 import 'package:keynest/ui/screens/select_file_screen.dart';
 import 'package:keynest/ui/widgets/backup_warning_banner.dart';
 import 'package:keynest/ui/widgets/keyboard_handler.dart';
-import 'package:keynest/ui/widgets/keynest_category_picker.dart';
-import 'package:keynest/ui/widgets/keynest_chips.dart';
 import 'package:keynest/ui/widgets/keynest_destination_picker.dart';
 import 'package:keynest/ui/widgets/keynest_dispose_scope.dart';
 import 'package:keynest/ui/widgets/keynest_empty_state.dart';
 import 'package:keynest/ui/widgets/keynest_entry_count_header.dart';
 import 'package:keynest/ui/widgets/keynest_popup_menu.dart';
-import 'package:keynest/ui/widgets/keynest_search_bar.dart';
 import 'package:keynest/ui/widgets/keynest_tab_navigation_handler.dart';
+import 'package:keynest/ui/widgets/keynest_top_chips_bar.dart';
 import 'package:keynest/ui/widgets/primary_button.dart';
 import 'package:keynest/ui/widgets/savefile/save_file_diag_button.dart';
 import 'package:keynest/ui/widgets/shortcut/keynest_intents.dart';
@@ -809,19 +807,11 @@ class _PasswordListContentState extends State<PasswordListContent>
         widget.kdbxBloc,
         dest.file,
       );
-      final isDarkSnack = Theme.of(context).brightness == Brightness.dark;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            '$count ${count == 1 ? 'item' : 'items'} copied to "$folderName" in $vaultName.',
-            style: TextStyle(
-              color: isDarkSnack ? KeyNestPalette.onPrimaryDark : Colors.white,
-            ),
+            '$count ${count == 1 ? 'item' : 'items'} copied to "$folderName" in $vaultName.'
           ),
-          backgroundColor: isDarkSnack
-              ? KeyNestPalette.primaryDark
-              : KeyNestPalette.primary,
-          behavior: SnackBarBehavior.floating,
         ),
       );
       _exitSelectionMode();
@@ -836,8 +826,6 @@ class _PasswordListContentState extends State<PasswordListContent>
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Failed to copy items: $e'),
-          backgroundColor: KeyNestPalette.error,
-          behavior: SnackBarBehavior.floating,
         ),
       );
     } finally {
@@ -872,19 +860,11 @@ class _PasswordListContentState extends State<PasswordListContent>
         widget.kdbxBloc,
         dest.file,
       );
-      final isDarkSnack = Theme.of(context).brightness == Brightness.dark;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            '$count ${count == 1 ? 'item' : 'items'} moved to "$folderName" in $vaultName.',
-            style: TextStyle(
-              color: isDarkSnack ? KeyNestPalette.onPrimaryDark : Colors.white,
-            ),
+            '$count ${count == 1 ? 'item' : 'items'} moved to "$folderName" in $vaultName.'
           ),
-          backgroundColor: isDarkSnack
-              ? KeyNestPalette.primaryDark
-              : KeyNestPalette.primary,
-          behavior: SnackBarBehavior.floating,
         ),
       );
       _exitSelectionMode();
@@ -899,8 +879,6 @@ class _PasswordListContentState extends State<PasswordListContent>
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Failed to move items: $e'),
-          backgroundColor: KeyNestPalette.error,
-          behavior: SnackBarBehavior.floating,
         ),
       );
     } finally {
@@ -921,42 +899,19 @@ class _PasswordListContentState extends State<PasswordListContent>
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard)),
-        title: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.error.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-              ),
-              child: Icon(
-                allInTrash
-                    ? KeyNestSymbols.deleteForever
-                    : KeyNestSymbols.delete,
-                color: Theme.of(context).colorScheme.error,
-                size: 22,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                allInTrash
-                    ? 'Permanently Delete $count ${count == 1 ? 'Entry' : 'Entries'}?'
-                    : 'Delete $count ${count == 1 ? 'Entry' : 'Entries'}?',
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 18,
-                ),
-              ),
-            ),
-          ],
-        ),
-        content: Text(
+        title: Text(
           allInTrash
-              ? 'Are you sure you want to permanently delete $count selected ${count == 1 ? 'item' : 'items'}? This action cannot be undone.'
-              : 'Are you sure you want to delete $count selected ${count == 1 ? 'item' : 'items'}? '
-                  'They will be moved to the Recycle Bin (or permanently deleted if recycle bin is disabled).',
+              ? 'Permanently Delete $count ${count == 1 ? 'Entry' : 'Entries'}?'
+              : 'Delete $count ${count == 1 ? 'Entry' : 'Entries'}?',
+        ),
+        content: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 400),
+          child: Text(
+            allInTrash
+                ? 'Are you sure you want to permanently delete $count selected ${count == 1 ? 'item' : 'items'}? This action cannot be undone.'
+                : 'Are you sure you want to delete $count selected ${count == 1 ? 'item' : 'items'}? '
+                    'They will be moved to the Recycle Bin (or permanently deleted if recycle bin is disabled).',
+          ),
         ),
         actions: [
           TextButton(
@@ -966,10 +921,7 @@ class _PasswordListContentState extends State<PasswordListContent>
           ElevatedButton(
             style: keyNestDangerButton,
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: Text(
-              allInTrash ? 'Delete Permanently' : 'Delete',
-              style: const TextStyle(fontWeight: FontWeight.bold),
-            ),
+            child: Text(allInTrash ? 'Delete Permanently' : 'Delete'),
           ),
         ],
       ),
@@ -988,21 +940,13 @@ class _PasswordListContentState extends State<PasswordListContent>
       if (!mounted) {
         return;
       }
-      final isDarkSnack = Theme.of(context).brightness == Brightness.dark;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
             allInTrash
                 ? '$count ${count == 1 ? 'item' : 'items'} permanently deleted.'
-                : '$count ${count == 1 ? 'item' : 'items'} deleted.',
-            style: TextStyle(
-              color: isDarkSnack ? KeyNestPalette.onPrimaryDark : Colors.white,
-            ),
+                : '$count ${count == 1 ? 'item' : 'items'} deleted.'
           ),
-          backgroundColor: isDarkSnack
-              ? KeyNestPalette.primaryDark
-              : KeyNestPalette.primary,
-          behavior: SnackBarBehavior.floating,
         ),
       );
       _exitSelectionMode();
@@ -1017,8 +961,6 @@ class _PasswordListContentState extends State<PasswordListContent>
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Failed to delete items: $e'),
-          backgroundColor: KeyNestPalette.error,
-          behavior: SnackBarBehavior.floating,
         ),
       );
     } finally {
@@ -1039,71 +981,63 @@ class _PasswordListContentState extends State<PasswordListContent>
 
     final canAct = hasSelection && !_isBulkActionRunning;
     return Material(
-      color: isDark ? KeyNestTokens.darkSurface : KeyNestTokens.lightSurface,
+      color: KeyNestTokens.segment(isDark),
+      shape: Border(top: BorderSide(color: KeyNestTokens.hairline(isDark))),
       child: SafeArea(
         top: false,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            border: Border(
-              top: BorderSide(color: KeyNestTokens.hairline(isDark)),
-            ),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(8, 6, 8, 8),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Row(
-                  children: [
-                    TextButton(
-                      onPressed: _exitSelectionMode,
-                      child: const Text('Cancel'),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                children: [
+                  TextButton(
+                    onPressed: _exitSelectionMode,
+                    child: const Text('Cancel'),
+                  ),
+                  Expanded(
+                    child: Text(
+                      '${_selectedEntries.length} Selected',
+                      textAlign: TextAlign.center,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleMedium,
                     ),
-                    Expanded(
-                      child: Text(
-                        '${_selectedEntries.length} Selected',
-                        textAlign: TextAlign.center,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.titleSmall,
-                      ),
+                  ),
+                  TextButton(
+                    onPressed: () => _toggleSelectAll(visibleEntries),
+                    child: Text(allSelected ? 'Deselect All' : 'Select All'),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 4),
+              Row(
+                children: [
+                  Expanded(
+                    child: _buildToolbarButton(
+                      icon: KeyNestSymbols.contentCopy,
+                      label: 'Copy',
+                      onPressed: canAct ? _handleBulkCopy : null,
                     ),
-                    TextButton(
-                      onPressed: () => _toggleSelectAll(visibleEntries),
-                      child: Text(allSelected ? 'Deselect All' : 'Select All'),
+                  ),
+                  Expanded(
+                    child: _buildToolbarButton(
+                      icon: KeyNestSymbols.driveFileMove,
+                      label: 'Move',
+                      onPressed: canAct ? _handleBulkMove : null,
                     ),
-                  ],
-                ),
-                const SizedBox(height: 4),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _buildToolbarButton(
-                        icon: KeyNestSymbols.contentCopy,
-                        label: 'Copy',
-                        onPressed: canAct ? _handleBulkCopy : null,
-                      ),
+                  ),
+                  Expanded(
+                    child: _buildToolbarButton(
+                      icon: KeyNestSymbols.delete,
+                      label: 'Delete',
+                      color: KeyNestTokens.errorColorFor(isDark),
+                      onPressed: canAct ? _handleBulkDelete : null,
                     ),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: _buildToolbarButton(
-                        icon: KeyNestSymbols.driveFileMove,
-                        label: 'Move',
-                        onPressed: canAct ? _handleBulkMove : null,
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: _buildToolbarButton(
-                        icon: KeyNestSymbols.delete,
-                        label: 'Delete',
-                        color: KeyNestTokens.errorColorFor(isDark),
-                        onPressed: canAct ? _handleBulkDelete : null,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
+                  ),
+                ],
+              ),
+            ],
           ),
         ),
       ),
@@ -1115,266 +1049,26 @@ class _PasswordListContentState extends State<PasswordListContent>
     required String label,
     required VoidCallback? onPressed,
     Color? color,
-  }) => OutlinedButton.icon(
-    style: OutlinedButton.styleFrom(
-      foregroundColor: color,
-      padding: const EdgeInsets.symmetric(horizontal: 8),
-      minimumSize: Size(0, KeyNestPlatform.isDesktopOrWeb ? 34 : 44),
+  }) => TextButton(
+    style: TextButton.styleFrom(
+      foregroundColor: color ?? Theme.of(context).colorScheme.onSurface,
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+      minimumSize: const Size(0, 56),
+      visualDensity: VisualDensity.standard,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
+      ),
     ),
     onPressed: onPressed,
-    icon: Icon(icon, size: 17),
-    label: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 22),
+        const SizedBox(height: 4),
+        Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+      ],
+    ),
   );
-
-  String _sortLabel() {
-    switch (KeyNestVaultScope.instance.getSortMode(KeyNestTab.secrets)) {
-      case VaultSortMode.alphabeticalAsc:
-        return 'Sort: A-Z';
-      case VaultSortMode.alphabeticalDesc:
-        return 'Sort: Z-A';
-      case VaultSortMode.lastModified:
-        return 'Sort: Modified';
-      case VaultSortMode.dateCreated:
-        return 'Sort: Created';
-    }
-  }
-
-  void _showSortModal(BuildContext context) {
-    showModalBottomSheet<void>(
-      context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (ctx) {
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 16),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 24,
-                    vertical: 8,
-                  ),
-                  child: Text(
-                    'Sort Vault Items',
-                    style: Theme.of(ctx).textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-                const Divider(),
-                RadioGroup<VaultSortMode>(
-                  groupValue: KeyNestVaultScope.instance.getSortMode(
-                    KeyNestTab.secrets,
-                  ),
-                  onChanged: (val) {
-                    if (val != null) {
-                      KeyNestVaultScope.instance.setSortMode(
-                        val,
-                        KeyNestTab.secrets,
-                      );
-                      Navigator.pop(ctx);
-                    }
-                  },
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      RadioListTile<VaultSortMode>(
-                        title: const Text('Title (A → Z)'),
-                        subtitle: const Text('Alphabetical order'),
-                        value: VaultSortMode.alphabeticalAsc,
-                      ),
-                      RadioListTile<VaultSortMode>(
-                        title: const Text('Title (Z → A)'),
-                        subtitle: const Text('Reverse alphabetical order'),
-                        value: VaultSortMode.alphabeticalDesc,
-                      ),
-                      RadioListTile<VaultSortMode>(
-                        title: const Text('Date Modified'),
-                        subtitle: const Text('Recently updated items first'),
-                        value: VaultSortMode.lastModified,
-                      ),
-                      RadioListTile<VaultSortMode>(
-                        title: const Text('Date Created'),
-                        subtitle: const Text('Newest items first'),
-                        value: VaultSortMode.dateCreated,
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-  void _showVaultSelectionSheet(BuildContext context, KdbxBloc kdbxBloc) {
-    final openedFiles = kdbxBloc.openedFilesKdbx;
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final selectedVault = KeyNestVaultScope.instance.getSelectedVault(
-      kdbxBloc,
-      KeyNestTab.secrets,
-    );
-
-    showModalBottomSheet<void>(
-      context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (ctx) {
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 16),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 24,
-                    vertical: 8,
-                  ),
-                  child: Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color:
-                              (isDark
-                                      ? KeyNestPalette.primaryDark
-                                      : KeyNestPalette.primary)
-                                  .withValues(alpha: isDark ? 0.20 : 0.12),
-                          borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                        ),
-                        child: Icon(
-                          KeyNestSymbols.inventory2,
-                          color: isDark
-                              ? KeyNestPalette.primaryDark
-                              : KeyNestPalette.primary,
-                          size: 20,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Select Vault',
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          Text(
-                            'Switch active database or view all',
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: isDark
-                                  ? KeyNestPalette.textSecondaryDark
-                                  : KeyNestPalette.textSecondaryLight,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-                const Divider(),
-                ListTile(
-                  leading: Icon(
-                    KeyNestSymbols.allInclusive,
-                    color: isDark
-                        ? KeyNestPalette.primaryDark
-                        : KeyNestPalette.primary,
-                  ),
-                  title: const Text(
-                    'All Vault Items',
-                    style: TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  subtitle: Text(
-                    'Displays items from all opened vaults (${openedFiles.length})',
-                  ),
-                  trailing: selectedVault == null
-                      ? Icon(
-                          KeyNestSymbols.checkCircleFilled,
-                          color: isDark
-                              ? KeyNestPalette.primaryDark
-                              : KeyNestPalette.primary,
-                        )
-                      : null,
-                  onTap: () {
-                    KeyNestVaultScope.instance.setSelectedVault(
-                      kdbxBloc,
-                      null,
-                      KeyNestTab.secrets,
-                    );
-                    Navigator.pop(ctx);
-                  },
-                ),
-                if (openedFiles.isNotEmpty)
-                  const Divider(indent: 16, endIndent: 16),
-                ...openedFiles.map((file) {
-                  final isSelected = file == selectedVault;
-                  final vaultName = KeyNestVaultScope.cleanVaultName(
-                    kdbxBloc,
-                    file,
-                  );
-                  final count = file.body.rootGroup
-                      .getAllEntries()
-                      .where((e) => !KeyNestItemTypeHelper.isEntryInTrash(e))
-                      .length;
-                  return ListTile(
-                    leading: Icon(
-                      KeyNestSymbols.shield,
-                      color: isSelected
-                          ? (isDark
-                                ? KeyNestPalette.primaryDark
-                                : KeyNestPalette.primary)
-                          : Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
-                    title: Text(
-                      vaultName,
-                      style: TextStyle(
-                        fontWeight: isSelected
-                            ? FontWeight.bold
-                            : FontWeight.w500,
-                        color: isSelected
-                            ? (isDark
-                                  ? KeyNestPalette.primaryDark
-                                  : KeyNestPalette.primary)
-                            : null,
-                      ),
-                    ),
-                    subtitle: Text('$count items'),
-                    trailing: isSelected
-                        ? Icon(
-                            KeyNestSymbols.checkCircleFilled,
-                            color: isDark
-                                ? KeyNestPalette.primaryDark
-                                : KeyNestPalette.primary,
-                          )
-                        : null,
-                    onTap: () {
-                      KeyNestVaultScope.instance.setSelectedVault(
-                        kdbxBloc,
-                        file,
-                        KeyNestTab.secrets,
-                      );
-                      Navigator.pop(ctx);
-                    },
-                  );
-                }),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
 
   Widget _buildFolderBreadcrumbsSection(
     BuildContext context,
@@ -1402,6 +1096,7 @@ class _PasswordListContentState extends State<PasswordListContent>
   ) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final isDesktop = KeyNestPlatform.isDesktopOrWeb;
     final kdbxBloc = context.read<KdbxBloc>();
     final vaultName = KeyNestVaultScope.cleanVaultName(kdbxBloc, vault);
 
@@ -1413,9 +1108,13 @@ class _PasswordListContentState extends State<PasswordListContent>
     }
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(10, 0, 8, 0),
+      padding: EdgeInsets.fromLTRB(
+        isDesktop ? 14 : 8,
+        0,
+        isDesktop ? 12 : 8,
+        isDesktop ? 8 : 4,
+      ),
       child: Row(
-        mainAxisSize: MainAxisSize.max,
         children: [
           KeyNestRowAction(
             icon: KeyNestSymbols.arrowUpward,
@@ -1427,7 +1126,7 @@ class _PasswordListContentState extends State<PasswordListContent>
               );
             },
           ),
-          const SizedBox(width: 6),
+          const SizedBox(width: 4),
           Expanded(
             child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
@@ -1435,71 +1134,30 @@ class _PasswordListContentState extends State<PasswordListContent>
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  InkWell(
-                    borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
+                  _Breadcrumb(
+                    label: vaultName,
                     onTap: () {
                       _isNavigatingDeeper = false;
                       KeyNestVaultScope.instance.setCurrentFolder(
                         vault.body.rootGroup,
                       );
                     },
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 4,
-                        vertical: 2,
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            vaultName,
-                            style: TextStyle(
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w500,
-                              color: KeyNestTokens.textSecondaryFor(isDark),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
                   ),
                   for (int i = 1; i < crumbs.length; i++) ...[
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 2),
-                      child: Icon(
-                        KeyNestSymbols.chevronRight,
-                        size: 12,
-                        color: Theme.of(context).colorScheme.outline,
-                      ),
+                    Icon(
+                      KeyNestSymbols.chevronRight,
+                      size: 16,
+                      color: KeyNestTokens.textTertiaryFor(isDark),
                     ),
-                    InkWell(
-                      borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
+                    _Breadcrumb(
+                      label: crumbs[i].name.get() ?? 'Folder',
+                      isCurrent: i == crumbs.length - 1,
                       onTap: () {
                         if (i < crumbs.length - 1) {
                           _isNavigatingDeeper = false;
                         }
                         KeyNestVaultScope.instance.setCurrentFolder(crumbs[i]);
                       },
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 4,
-                          vertical: 2,
-                        ),
-                        child: Text(
-                          crumbs[i].name.get() ?? 'Folder',
-                          style: TextStyle(
-                            fontSize: 12.5,
-                            fontWeight: i == crumbs.length - 1
-                                ? FontWeight.w600
-                                : FontWeight.w500,
-                            color: i == crumbs.length - 1
-                                ? (isDark
-                                      ? KeyNestPalette.textPrimaryDark
-                                      : KeyNestPalette.textPrimaryLight)
-                                : KeyNestTokens.textSecondaryFor(isDark),
-                          ),
-                        ),
-                      ),
                     ),
                   ],
                 ],
@@ -1509,16 +1167,16 @@ class _PasswordListContentState extends State<PasswordListContent>
           KeyNestPopupMenuButton<String>(
             tooltip: 'Folder options',
             padding: EdgeInsets.zero,
-            iconSize: 18,
-            splashRadius: 16,
-            // 16dp glyph, 40dp hit area.
-            constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+            iconSize: 20,
+            // Hit area.
+            constraints: BoxConstraints(
+              minWidth: isDesktop ? 40 : 48,
+              minHeight: isDesktop ? 40 : 48,
+            ),
             icon: Icon(
               KeyNestSymbols.moreVert,
-              size: 16,
-              color: isDark
-                  ? KeyNestPalette.textSecondaryDark
-                  : KeyNestPalette.textSecondaryLight,
+              size: 20,
+              color: KeyNestTokens.textSecondaryFor(isDark),
             ),
             onSelected: (action) async {
               if (action == 'rename') {
@@ -1563,10 +1221,10 @@ class _PasswordListContentState extends State<PasswordListContent>
                       children: [
                         Icon(
                           KeyNestSymbols.deleteForever,
-                          size: 18,
+                          size: 20,
                           color: Theme.of(context).colorScheme.error,
                         ),
-                        SizedBox(width: 8),
+                        SizedBox(width: 12),
                         Text(
                           'Empty Trash',
                           style: TextStyle(color: Theme.of(context).colorScheme.error),
@@ -1581,8 +1239,8 @@ class _PasswordListContentState extends State<PasswordListContent>
                   value: 'rename',
                   child: Row(
                     children: [
-                      Icon(KeyNestSymbols.driveFileRenameOutline, size: 18),
-                      SizedBox(width: 8),
+                      Icon(KeyNestSymbols.driveFileRenameOutline, size: 20),
+                      SizedBox(width: 12),
                       Text('Rename Folder'),
                     ],
                   ),
@@ -1591,8 +1249,8 @@ class _PasswordListContentState extends State<PasswordListContent>
                   value: 'subfolder',
                   child: Row(
                     children: [
-                      Icon(KeyNestSymbols.createNewFolder, size: 18),
-                      SizedBox(width: 8),
+                      Icon(KeyNestSymbols.createNewFolder, size: 20),
+                      SizedBox(width: 12),
                       Text('Add Subfolder'),
                     ],
                   ),
@@ -1604,10 +1262,10 @@ class _PasswordListContentState extends State<PasswordListContent>
                     children: [
                       Icon(
                         KeyNestSymbols.delete,
-                        size: 18,
+                        size: 20,
                         color: Theme.of(context).colorScheme.error,
                       ),
-                      SizedBox(width: 8),
+                      SizedBox(width: 12),
                       Text(
                         'Delete Folder',
                         style: TextStyle(color: Theme.of(context).colorScheme.error),
@@ -1874,11 +1532,14 @@ class _PasswordListContentState extends State<PasswordListContent>
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Empty Trash?'),
-        content: Text(
-          'Are you sure you want to permanently delete all items in the Trash '
-          '($entryCount ${entryCount == 1 ? 'entry' : 'entries'}, '
-          '$subfolderCount ${subfolderCount == 1 ? 'subfolder' : 'subfolders'})?\n\n'
-          'This action cannot be undone.',
+        content: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 400),
+          child: Text(
+            'Are you sure you want to permanently delete all items in the Trash '
+            '($entryCount ${entryCount == 1 ? 'entry' : 'entries'}, '
+            '$subfolderCount ${subfolderCount == 1 ? 'subfolder' : 'subfolders'})?\n\n'
+            'This action cannot be undone.',
+          ),
         ),
         actions: [
           TextButton(
@@ -1969,7 +1630,7 @@ class _PasswordListContentState extends State<PasswordListContent>
       ),
       trailing: Icon(
         KeyNestSymbols.chevronRight,
-        size: 18,
+        size: 20,
         color: KeyNestTokens.textTertiaryFor(isDark),
       ),
       onTap: () {
@@ -2555,14 +2216,10 @@ class _PasswordListContentState extends State<PasswordListContent>
     }
     final loc = AppLocalizations.of(context);
     return [
-      MaterialBanner(
-        backgroundColor:
-            (Theme.of(context).brightness == Brightness.dark
-                    ? KeyNestTokens.primaryAccent
-                    : KeyNestTokens.lightPrimary)
-                .withValues(alpha: 0.15),
-        content: Text(_groupFilter.name(loc)),
-        actions: <Widget>[
+      KeyNestListNotice(
+        icon: KeyNestSymbols.filterList,
+        text: _groupFilter.name(loc),
+        actions: [
           TextButton(
             onPressed: () {
               _groupFilterNotifier.value = GroupFilter.defaultGroupFilter;
@@ -2581,175 +2238,100 @@ class _PasswordListContentState extends State<PasswordListContent>
       );
       return null;
     }
+    final textTheme = Theme.of(context).textTheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final meta = _autofillMetadata;
     final term = meta?.searchTerm ?? 'Current App / Site';
 
     return [
-      Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-        child: Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: isDark ? KeyNestPalette.cardDark : KeyNestPalette.cardLight,
-            borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
-            border: Border.all(
-              color:
-                  (isDark ? KeyNestPalette.primaryDark : KeyNestPalette.primary)
-                      .withValues(alpha: 0.35),
-              width: 1.5,
+      Container(
+        margin: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: KeyNestTokens.segment(isDark),
+          borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                const KeyNestItemAvatar(
+                  icon: KeyNestSymbols.shield,
+                  hue: KeyNestHue.secrets,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 4,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Text(
+                            'KeyNest Autofill Active',
+                            style: textTheme.titleMedium,
+                          ),
+                          KeyNestStatusBadge.compact(
+                            text: _autofillMatchedByUrl
+                                ? 'Domain Matched'
+                                : 'Active',
+                            tone: KeyNestSemanticTone.success,
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        'Select any account below to autofill into $term',
+                        style: textTheme.bodySmall?.copyWith(
+                          color: KeyNestTokens.textSecondaryFor(isDark),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
-            boxShadow: [
-              BoxShadow(
-                color:
-                    (isDark
-                            ? KeyNestPalette.primaryDark
-                            : KeyNestPalette.primary)
-                        .withValues(alpha: 0.08),
-                blurRadius: 16,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color:
-                          (isDark
-                                  ? KeyNestPalette.primaryDark
-                                  : KeyNestPalette.primary)
-                              .withValues(alpha: isDark ? 0.20 : 0.15),
-                      borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                    ),
-                    child: Icon(
-                      KeyNestSymbols.shield,
-                      color: isDark
-                          ? KeyNestPalette.primaryDark
-                          : KeyNestPalette.primary,
-                      size: 20,
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Text(
-                              'KeyNest Autofill Active',
-                              style: TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.bold,
-                                color: isDark
-                                    ? KeyNestPalette.primaryDark
-                                    : KeyNestPalette.primary,
-                              ),
-                            ),
-                            const SizedBox(width: 6),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 6,
-                                vertical: 2,
-                              ),
-                              decoration: BoxDecoration(
-                                color: KeyNestPalette.successColorFor(
-                                  isDark,
-                                ).withValues(alpha: 0.15),
-                                borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                              ),
-                              child: Text(
-                                _autofillMatchedByUrl
-                                    ? 'Domain Matched'
-                                    : 'Active',
-                                style: TextStyle(
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.bold,
-                                  color: KeyNestPalette.successColorFor(isDark),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          'Select any account below to autofill into $term',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: isDark
-                                ? KeyNestPalette.textSecondaryDark
-                                : KeyNestPalette.textSecondaryLight,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  Expanded(
-                    child: ElevatedButton.icon(
-                      onPressed: () {
-                        Navigator.of(context).push(
-                          KeyNestAutofillSheet.route(
-                            kdbxBloc: widget.kdbxBloc,
-                          ),
-                        );
-                      },
-                      icon: Icon(
-                        KeyNestSymbols.flashOn,
-                        size: 16,
-                        color: isDark ? KeyNestPalette.onPrimaryDark : Colors.white,
+            const SizedBox(height: 16),
+            OverflowBar(
+              spacing: 8,
+              overflowSpacing: 8,
+              alignment: MainAxisAlignment.end,
+              overflowAlignment: OverflowBarAlignment.center,
+              children: [
+                FilledButton.icon(
+                  onPressed: () {
+                    Navigator.of(context).push(
+                      KeyNestAutofillSheet.route(kdbxBloc: widget.kdbxBloc),
+                    );
+                  },
+                  icon: const Icon(KeyNestSymbols.flashOn, size: 20),
+                  label: const Text('Open Autofill Sheet'),
+                ),
+                FilledButton.tonalIcon(
+                  style: KeyNestPlaceholder.actionStyle(context),
+                  onPressed: () async {
+                    final generated = await Navigator.of(context).push<String>(
+                      PasswordGeneratorScreen.route(
+                        finishButton: FinishButtonStyle.done,
                       ),
-                      label: Text(
-                        'Open Autofill Sheet',
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 12,
-                          color: isDark
-                              ? KeyNestPalette.onPrimaryDark
-                              : Colors.white,
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  OutlinedButton.icon(
-                    onPressed: () async {
-                      final generated = await Navigator.of(context)
-                          .push<String>(
-                            PasswordGeneratorScreen.route(
-                              finishButton: FinishButtonStyle.done,
-                            ),
-                          );
-                      if (generated != null && generated.isNotEmpty) {
-                        await AutofillService().resultWithDataset(
-                          label: 'Generated Password',
-                          username: '',
-                          password: generated,
-                        );
-                      }
-                    },
-                    icon: const Icon(KeyNestSymbols.key, size: 16),
-                    label: const Text(
-                      'Generate',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w600,
-                        fontSize: 12,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
+                    );
+                    if (generated != null && generated.isNotEmpty) {
+                      await AutofillService().resultWithDataset(
+                        label: 'Generated Password',
+                        username: '',
+                        password: generated,
+                      );
+                    }
+                  },
+                  icon: const Icon(KeyNestSymbols.key, size: 20),
+                  label: const Text('Generate'),
+                ),
+              ],
+            ),
+          ],
         ),
       ),
     ];
@@ -2840,17 +2422,18 @@ class _PasswordListContentState extends State<PasswordListContent>
     final loc = AppLocalizations.of(context);
     final analytics = context.watch<Analytics>();
     return [
-      MaterialBanner(
-        content: Text(loc.enableAutofillSuggestionBanner),
+      KeyNestListNotice(
+        icon: KeyNestSymbols.editNote,
+        text: loc.enableAutofillSuggestionBanner,
         actions: [
-          TextButton(
+          KeyNestNoticeDismissButton(
+            label: loc.dismissAutofillSuggestionBannerButton,
             onPressed: () async {
               await context.read<AppDataBloc>().update((builder, data) {
                 builder.dismissedAutofillSuggestion = true;
               });
               analytics.events.trackAutofillBanner(BannerAction.dismissed);
             },
-            child: Text(loc.dismissAutofillSuggestionBannerButton),
           ),
           TextButton(
             onPressed: () async {
@@ -3000,107 +2583,23 @@ class _PasswordListContentState extends State<PasswordListContent>
       child: Column(
         children: [
           if (!KeyNestPlatform.isDesktopOrWeb)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(0, 4, 0, 8),
-            child: SingleChildScrollView(
-              controller: _chipsScrollController,
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Row(
-                children: [
-                  KeyNestExpandableSearchChip(
-                    controller: _filterTextEditingController,
-                    focusNode: _filterFocusNode,
-                    isExpanded: isSearchActive,
-                    hintText: 'Search vault...',
-                    onChanged: (newQuery) {
-                      _onSearchQueryChanged(newQuery);
-                    },
-                    onExpand: () {
-                      _searchOpenedAt = clock.now();
-                      _keyboardWasVisible = false;
-                      setState(() {
-                        _isSearchExpanded = true;
-                      });
-                      if (_chipsScrollController.hasClients &&
-                          _chipsScrollController.offset > 0) {
-                        _chipsScrollController.animateTo(
-                          0,
-                          duration: const Duration(milliseconds: 250),
-                          curve: Curves.easeOut,
-                        );
-                      }
-                      WidgetsBinding.instance.addPostFrameCallback((_) {
-                        if (mounted && _isSearchExpanded) {
-                          _filterFocusNode.requestFocus();
-                        }
-                      });
-                    },
-                    onCollapse: () {
-                      _cancelFilter();
-                      _filterFocusNode.unfocus();
-                      setState(() {
-                        _isSearchExpanded = false;
-                      });
-                    },
-                  ),
-                  const SizedBox(width: 8),
-                  KeyNestChip(
-                    label: selectedVault == null
-                        ? 'All Vault Items'
-                        : KeyNestVaultScope.cleanVaultName(
-                            kdbxBloc,
-                            selectedVault,
-                          ),
-                    icon: KeyNestSymbols.keyboardArrowDown,
-                    isSelected: selectedVault != null,
-                    onTap: () => _showVaultSelectionSheet(context, kdbxBloc),
-                  ),
-                  const SizedBox(width: 8),
-                  KeyNestChip(
-                    label: _sortLabel(),
-                    icon: KeyNestSymbols.sort,
-                    isSelected: scope.sortMode != VaultSortMode.alphabeticalAsc,
-                    onTap: () => _showSortModal(context),
-                  ),
-                  const SizedBox(width: 8),
-                  KeyNestChip(
-                    label: scope.selectedCategory ?? 'Category',
-                    icon: KeyNestSymbols.keyboardArrowDown,
-                    isSelected: scope.selectedCategory != null,
-                    onTap: () async {
-                      final cat = await KeyNestCategoryPicker.show(
-                        context,
-                        selectedCategory: scope.selectedCategory,
-                      );
-                      if (cat != null) {
-                        scope.setSelectedCategory(cat == 'All' ? null : cat);
-                      }
-                    },
-                  ),
-                  const SizedBox(width: 8),
-                  KeyNestChip(
-                    label: 'Favorites',
-                    icon: KeyNestSymbols.starFilled,
-                    isSelected: scope.favoritesOnly,
-                    onTap: () {
-                      scope.setFavoritesOnly(!scope.favoritesOnly);
-                    },
-                  ),
-                  if (scope.selectedCategory != null) ...[
-                    const SizedBox(width: 8),
-                    KeyNestChip(
-                      label: 'Clear category',
-                      icon: KeyNestSymbols.close,
-                      onTap: () {
-                        scope.setSelectedCategory(null);
-                      },
-                    ),
-                  ],
-                ],
-              ),
+            KeyNestTopChipsBar(
+              searchController: _filterTextEditingController,
+              searchFocusNode: _filterFocusNode,
+              isSearchExpanded: isSearchActive,
+              scrollController: _chipsScrollController,
+              showCategoryChip: true,
+              onSearchChanged: _onSearchQueryChanged,
+              onSearchExpandedChanged: (expanded) {
+                if (!expanded) {
+                  _cancelFilter();
+                  return;
+                }
+                _searchOpenedAt = clock.now();
+                _keyboardWasVisible = false;
+                setState(() => _isSearchExpanded = true);
+              },
             ),
-          ),
           if (selectedVault != null &&
               currentFolder != null &&
               currentFolder != selectedVault.body.rootGroup)
@@ -3109,7 +2608,6 @@ class _PasswordListContentState extends State<PasswordListContent>
               selectedVault,
               currentFolder,
             ),
-          const SizedBox(height: 4),
           Expanded(
             child: AnimatedSwitcher(
               duration: KeyNestPlatform.isDesktopOrWeb
@@ -3179,8 +2677,11 @@ class _PasswordListContentState extends State<PasswordListContent>
                               : 'This folder is empty',
                           action: _filterQuery != null
                               ? null
-                              : OutlinedButton.icon(
-                                  icon: const Icon(KeyNestSymbols.add, size: 17),
+                              : FilledButton.tonalIcon(
+                                  style: KeyNestPlaceholder.actionStyle(
+                                    context,
+                                  ),
+                                  icon: const Icon(KeyNestSymbols.add, size: 20),
                                   label: const Text('Add Entry'),
                                   onPressed: () {
                                     final entry = kdbxBloc.createEntry(
@@ -3232,7 +2733,7 @@ class _PasswordListContentState extends State<PasswordListContent>
                                   pluralLabel: 'entries',
                                   padding: EdgeInsets.fromLTRB(
                                     20,
-                                    subfolders.isNotEmpty ? 14 : 6,
+                                    subfolders.isNotEmpty ? 24 : 4,
                                     20,
                                     8,
                                   ),
@@ -3244,7 +2745,7 @@ class _PasswordListContentState extends State<PasswordListContent>
 
                             if (index >= (entries?.length ?? 0)) {
                               return Padding(
-                                padding: const EdgeInsets.only(top: 14),
+                                padding: const EdgeInsets.only(top: 16),
                                 child: _buildSubfolderCard(
                                   context,
                                   trash!,
@@ -3384,7 +2885,6 @@ class PasswordEntryListTileWrapper extends StatelessWidget {
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context);
     final commonFields = Provider.of<CommonFields>(context);
-    final theme = Theme.of(context);
     return Semantics(
       customSemanticsActions: {
         CustomSemanticsAction(label: loc.swipeCopyPassword): () =>
@@ -3408,35 +2908,17 @@ class PasswordEntryListTileWrapper extends StatelessWidget {
             ? DismissDirection.none
             : DismissDirection.horizontal,
         resizeDuration: null,
-        background: Container(
+        background: _SwipeAction(
+          segment: segment,
           alignment: Alignment.centerLeft,
-          color: theme.brightness == Brightness.dark
-              ? KeyNestPalette.primaryDark.withValues(alpha: 0.25)
-              : KeyNestPalette.primary.withValues(alpha: 0.15),
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              const Icon(KeyNestSymbols.lock),
-              const SizedBox(height: 4),
-              Text(loc.swipeCopyPassword),
-            ],
-          ),
+          icon: KeyNestSymbols.lock,
+          label: loc.swipeCopyPassword,
         ),
-        secondaryBackground: Container(
+        secondaryBackground: _SwipeAction(
+          segment: segment,
           alignment: Alignment.centerRight,
-          color: theme.brightness == Brightness.dark
-              ? KeyNestPalette.surfaceContainerDark
-              : KeyNestPalette.primaryContainerLight,
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              const Icon(KeyNestSymbols.accountCircle),
-              const SizedBox(height: 4),
-              Text(loc.swipeCopyUsername),
-            ],
-          ),
+          icon: KeyNestSymbols.accountCircle,
+          label: loc.swipeCopyUsername,
         ),
         confirmDismiss: (direction) async {
           if (direction == DismissDirection.endToStart) {
@@ -3520,46 +3002,21 @@ class UnsupportedWrite extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final loc = AppLocalizations.of(context);
-    return Padding(
-      padding: const EdgeInsets.all(8.0),
-      child: Card(
-        color: theme.colorScheme.error.withValues(alpha: 0.2),
-        child: Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: Row(
-            children: <Widget>[
-              Icon(KeyNestSymbols.warning, color: theme.colorScheme.error),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  children: [
-                    Text(loc.changesWithoutSaving(source.displayName)),
-                    const SizedBox(height: 4),
-                    Text(source.displayPath, style: theme.textTheme.bodySmall),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: <Widget>[
-                        TextButton(
-                          onPressed: () {
-                            final bloc = Provider.of<KdbxBloc>(
-                              context,
-                              listen: false,
-                            );
-                            bloc.saveLocally(source);
-                          },
-                          child: Text(loc.changesSaveLocally),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
+    return KeyNestListNotice(
+      icon: KeyNestSymbols.warning,
+      tone: KeyNestSemanticTone.error,
+      text: loc.changesWithoutSaving(source.displayName),
+      detail: source.displayPath,
+      actions: [
+        TextButton(
+          onPressed: () {
+            final bloc = Provider.of<KdbxBloc>(context, listen: false);
+            bloc.saveLocally(source);
+          },
+          child: Text(loc.changesSaveLocally),
         ),
-      ),
+      ],
     );
   }
 }
@@ -3692,7 +3149,12 @@ class PasswordEntryTile extends StatelessWidget {
     final star = KeyNestRowAction(
       icon: isFavorite ? KeyNestSymbols.starFilled : KeyNestSymbols.star,
       tooltip: isFavorite ? 'Remove from favorites' : 'Add to favorites',
-      color: isFavorite ? KeyNestTokens.favorite : null,
+      color: isFavorite
+          ? KeyNestTokens.favorite
+          : KeyNestTokens.textTertiaryFor(isDarkTheme),
+      size: KeyNestPlatform.isDesktopOrWeb
+          ? null
+          : KeyNestTokens.minTouchTarget,
       onPressed: () => _toggleFavorite(context),
     );
     final hasPassword =
@@ -3704,6 +3166,7 @@ class PasswordEntryTile extends StatelessWidget {
       isSelected: isSelected,
       onTap: onTap,
       onLongPress: onLongPress,
+      trailingIsAction: !KeyNestPlatform.isDesktopOrWeb,
       leading: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -3725,10 +3188,11 @@ class PasswordEntryTile extends StatelessWidget {
           : (KeyNestPlatform.isDesktopOrWeb
                 ? (isFavorite
                       ? const Padding(
-                          padding: EdgeInsets.only(right: 7),
+                          // Centered where the star button appears on hover.
+                          padding: EdgeInsets.only(right: 2),
                           child: Icon(
                             KeyNestSymbols.starFilled,
-                            size: 15,
+                            size: 16,
                             color: KeyNestTokens.favorite,
                           ),
                         )
@@ -3820,7 +3284,7 @@ class PasswordEntryTile extends StatelessWidget {
         TextSpan(
           text: text.substring(match.start, match.end),
           style: TextStyle(
-            fontWeight: FontWeight.bold,
+            fontWeight: FontWeight.w600,
             color: highlightColor,
           ),
         ),
@@ -3834,6 +3298,86 @@ class PasswordEntryTile extends StatelessWidget {
   }
 }
 
+/// What a swipe uncovers behind a row.
+class _SwipeAction extends StatelessWidget {
+  const _SwipeAction({
+    required this.segment,
+    required this.alignment,
+    required this.icon,
+    required this.label,
+  });
+
+  final KeyNestSegment segment;
+  final Alignment alignment;
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final color = KeyNestTokens.onSelection(isDark);
+    final inset = KeyNestPlatform.isDesktopOrWeb ? 12.0 : 16.0;
+    return Container(
+      margin: EdgeInsets.fromLTRB(inset, 0, inset, KeyNestTokens.segmentGap),
+      padding: const EdgeInsets.symmetric(horizontal: 24),
+      alignment: alignment,
+      decoration: BoxDecoration(
+        color: KeyNestTokens.selection(isDark),
+        borderRadius: segment.radius(),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 22, color: color),
+          const SizedBox(height: 4),
+          Text(
+            label,
+            style: theme.textTheme.labelMedium?.copyWith(color: color),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Breadcrumb extends StatelessWidget {
+  const _Breadcrumb({
+    required this.label,
+    required this.onTap,
+    this.isCurrent = false,
+  });
+
+  final String label;
+  final VoidCallback onTap;
+  final bool isCurrent;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    return InkWell(
+      borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
+      onTap: onTap,
+      child: Container(
+        constraints: BoxConstraints(
+          minHeight: KeyNestPlatform.isDesktopOrWeb ? 32 : 44,
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        alignment: Alignment.center,
+        child: Text(
+          label,
+          style: theme.textTheme.labelLarge?.copyWith(
+            color: isCurrent
+                ? KeyNestTokens.textPrimaryFor(isDark)
+                : KeyNestTokens.textSecondaryFor(isDark),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _SelectionMark extends StatelessWidget {
   const _SelectionMark({required this.isSelected, required this.isDark});
 
@@ -3844,8 +3388,8 @@ class _SelectionMark extends StatelessWidget {
   Widget build(BuildContext context) {
     final primary = KeyNestTokens.primaryColorFor(isDark);
     return Container(
-      width: 20,
-      height: 20,
+      width: 22,
+      height: 22,
       margin: const EdgeInsets.only(right: 12),
       decoration: BoxDecoration(
         shape: BoxShape.circle,
@@ -3858,8 +3402,8 @@ class _SelectionMark extends StatelessWidget {
       child: isSelected
           ? Icon(
               KeyNestSymbols.check,
-              size: 14,
-              color: isDark ? KeyNestPalette.onPrimaryDark : Colors.white,
+              size: 16,
+              color: Theme.of(context).colorScheme.onPrimary,
             )
           : null,
     );
@@ -3923,7 +3467,10 @@ class EntryAvatar extends StatelessWidget {
           KeyNestItemType.twoFactor => KeyNestHue.twoFactor,
           KeyNestItemType.login => KeyNestHue.secrets,
         },
-        shape: switch (KeyNestItemTypeHelper.getItemType(entry)) {
+        // In a list the tiles are all alike; the shape is for a heading.
+        shape: extent <= KeyNestItemAvatar.defaultSize
+            ? null
+            : switch (KeyNestItemTypeHelper.getItemType(entry)) {
           KeyNestItemType.record => KeyNestShape.records,
           KeyNestItemType.card => KeyNestShape.cards,
           KeyNestItemType.note => KeyNestShape.notes,

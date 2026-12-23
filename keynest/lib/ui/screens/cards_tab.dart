@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:kdbx/kdbx.dart';
 import 'package:keynest/bloc/kdbx_bloc.dart';
 import 'package:keynest/services/keynest_preferences_service.dart';
-import 'package:keynest/theme.dart';
 import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/ui/screens/add_payment_card.dart';
 import 'package:keynest/ui/screens/card_details.dart';
@@ -247,64 +246,64 @@ class _CardsTabState extends State<CardsTab> with WidgetsBindingObserver {
           // Consistent Top Chip Bar Across Tabs (No Category chip)
           if (!KeyNestPlatform.isDesktopOrWeb)
             KeyNestTopChipsBar(
-            tab: KeyNestTab.cards,
-            searchController: _searchController,
-            searchFocusNode: _searchFocusNode,
-            isSearchExpanded: _isSearchExpanded,
-            scrollController: _chipsScrollController,
-            searchHintText: 'Search cards...',
-            showCategoryChip: false,
-            extraChips: [
-              const SizedBox(width: 8),
-              KeyNestChip(
-                label: 'Credit',
-                isSelected: _cardTypeFilter == 'Credit',
-                onTap: () {
-                  setState(() {
-                    _cardTypeFilter = _cardTypeFilter == 'Credit'
-                        ? null
-                        : 'Credit';
-                  });
-                },
-              ),
-              const SizedBox(width: 8),
-              KeyNestChip(
-                label: 'Debit',
-                isSelected: _cardTypeFilter == 'Debit',
-                onTap: () {
-                  setState(() {
-                    _cardTypeFilter = _cardTypeFilter == 'Debit'
-                        ? null
-                        : 'Debit';
-                  });
-                },
-              ),
-            ],
-            onSearchExpandedChanged: (expanded) {
-              if (expanded) {
-                _searchOpenedAt = clock.now();
-                _keyboardWasVisible = false;
-              }
-              setState(() {
-                _isSearchExpanded = expanded;
-                if (!expanded) {
-                  _searchQuery = '';
-                  _searchController.clear();
-                  _searchFocusNode.unfocus();
+              tab: KeyNestTab.cards,
+              searchController: _searchController,
+              searchFocusNode: _searchFocusNode,
+              isSearchExpanded: _isSearchExpanded,
+              scrollController: _chipsScrollController,
+              searchHintText: 'Search cards...',
+              showCategoryChip: false,
+              extraChips: [
+                const SizedBox(width: 8),
+                KeyNestChip(
+                  label: 'Credit',
+                  isSelected: _cardTypeFilter == 'Credit',
+                  onTap: () {
+                    setState(() {
+                      _cardTypeFilter = _cardTypeFilter == 'Credit'
+                          ? null
+                          : 'Credit';
+                    });
+                  },
+                ),
+                const SizedBox(width: 8),
+                KeyNestChip(
+                  label: 'Debit',
+                  isSelected: _cardTypeFilter == 'Debit',
+                  onTap: () {
+                    setState(() {
+                      _cardTypeFilter = _cardTypeFilter == 'Debit'
+                          ? null
+                          : 'Debit';
+                    });
+                  },
+                ),
+              ],
+              onSearchExpandedChanged: (expanded) {
+                if (expanded) {
+                  _searchOpenedAt = clock.now();
+                  _keyboardWasVisible = false;
                 }
-              });
-            },
-            onSearchChanged: (val) {
-              setState(() {
-                _searchQuery = val.trim();
-              });
-            },
-          ),
+                setState(() {
+                  _isSearchExpanded = expanded;
+                  if (!expanded) {
+                    _searchQuery = '';
+                    _searchController.clear();
+                    _searchFocusNode.unfocus();
+                  }
+                });
+              },
+              onSearchChanged: (val) {
+                setState(() {
+                  _searchQuery = val.trim();
+                });
+              },
+            ),
 
           if (KeyNestPlatform.isDesktopOrWeb &&
               (allCardEntries.isNotEmpty || _cardTypeFilter != null))
             Padding(
-              padding: const EdgeInsets.fromLTRB(18, 2, 18, 6),
+              padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
               child: Row(
                 children: [
                   KeyNestChip(
@@ -338,7 +337,8 @@ class _CardsTabState extends State<CardsTab> with WidgetsBindingObserver {
           Expanded(
             child:
                 allCardEntries.isEmpty &&
-                    effectiveQuery.isEmpty && !scope.favoritesOnly &&
+                    effectiveQuery.isEmpty &&
+                    !scope.favoritesOnly &&
                     _cardTypeFilter == null
                 ? KeyNestEmptyState(
                     type: EmptyStateType.cards,
@@ -366,11 +366,11 @@ class _CardsTabState extends State<CardsTab> with WidgetsBindingObserver {
                   )
                 : displayedCardEntries.isEmpty
                 ? KeyNestListMessage(
-                      effectiveQuery.isNotEmpty
-                          ? 'No cards found matching "$effectiveQuery"'
-                          : (scope.favoritesOnly
-                                ? 'No favorite cards found'
-                                : 'No cards found'),
+                    effectiveQuery.isNotEmpty
+                        ? 'No cards found matching "$effectiveQuery"'
+                        : (scope.favoritesOnly
+                              ? 'No favorite cards found'
+                              : 'No cards found'),
                   )
                 : Center(
                     child: ConstrainedBox(
@@ -380,7 +380,7 @@ class _CardsTabState extends State<CardsTab> with WidgetsBindingObserver {
                       child: ListView.builder(
                         padding: KeyNestPlatform.isDesktopOrWeb
                             ? const EdgeInsets.only(bottom: 24)
-                            : const EdgeInsets.fromLTRB(16, 0, 16, 96),
+                            : const EdgeInsets.fromLTRB(12, 0, 12, 96),
                         itemCount: displayedCardEntries.length + 1,
                         itemBuilder: (context, index) {
                           if (index == 0) {
@@ -388,7 +388,7 @@ class _CardsTabState extends State<CardsTab> with WidgetsBindingObserver {
                               count: displayedCardEntries.length,
                               singularLabel: 'card',
                               pluralLabel: 'cards',
-                              padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
+                              padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
                             );
                           }
                           final entry = displayedCardEntries[index - 1];
@@ -427,10 +427,15 @@ class _CardsTabState extends State<CardsTab> with WidgetsBindingObserver {
                           final isSelected = widget.selectedEntry == entry;
 
                           if (KeyNestPlatform.isDesktopOrWeb) {
-                            final cleanNumber = number.replaceAll(RegExp(r'\D'), '');
+                            final cleanNumber = number.replaceAll(
+                              RegExp(r'\D'),
+                              '',
+                            );
                             final last4 = cleanNumber.length >= 4
                                 ? cleanNumber.substring(cleanNumber.length - 4)
-                                : (cleanNumber.isNotEmpty ? cleanNumber : '••••');
+                                : (cleanNumber.isNotEmpty
+                                      ? cleanNumber
+                                      : '••••');
                             final hasHolder =
                                 holder.isNotEmpty &&
                                 holder.toLowerCase() != 'cardholder name';
@@ -481,52 +486,53 @@ class _CardsTabState extends State<CardsTab> with WidgetsBindingObserver {
                                   );
                                 }
                               },
-                              child: Container(
-                                padding: const EdgeInsets.all(4),
-                                decoration: isSelected
-                                    ? BoxDecoration(
-                                        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
-                                        border: Border.all(
-                                          color: isDark
-                                              ? KeyNestPalette.primaryDark
-                                              : KeyNestPalette.primary,
-                                          width: 2.5,
+                              child: Center(
+                                child: Container(
+                                  constraints: const BoxConstraints(
+                                    maxWidth: 408,
+                                  ),
+                                  padding: const EdgeInsets.all(4),
+                                  decoration: isSelected
+                                      ? BoxDecoration(
+                                          borderRadius: BorderRadius.circular(
+                                            KeyNestTokens.radiusPane + 4,
+                                          ),
+                                          border: Border.all(
+                                            color: theme.colorScheme.primary,
+                                            width: 2,
+                                          ),
+                                        )
+                                      : null,
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      if (showCustomTitle)
+                                        Padding(
+                                          padding: const EdgeInsets.only(
+                                            bottom: 8,
+                                            left: 4,
+                                          ),
+                                          child: KeyNestSearchHighlight.text(
+                                            text: title,
+                                            query: effectiveQuery,
+                                            isDark: isDark,
+                                            style: theme.textTheme.titleSmall,
+                                          ),
                                         ),
-                                      )
-                                    : null,
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    if (showCustomTitle)
-                                      Padding(
-                                        padding: const EdgeInsets.only(
-                                          bottom: 6,
-                                          left: 4,
-                                        ),
-                                        child: KeyNestSearchHighlight.text(
-                                          text: title,
-                                          query: effectiveQuery,
-                                          isDark: isDark,
-                                          style: theme.textTheme.titleSmall
-                                              ?.copyWith(
-                                                fontWeight: FontWeight.bold,
-                                                color: isDark
-                                                    ? KeyNestPalette
-                                                          .textPrimaryDark
-                                                    : KeyNestPalette
-                                                          .textPrimaryLight,
-                                              ),
+                                      FittedBox(
+                                        fit: BoxFit.fitWidth,
+                                        child: KeyNestPaymentCardView(
+                                          cardholderName: holder,
+                                          cardNumber: number,
+                                          expiry: expiry,
+                                          cardNetwork: network,
+                                          cardColor: color,
+                                          searchQuery: effectiveQuery,
                                         ),
                                       ),
-                                    KeyNestPaymentCardView(
-                                      cardholderName: holder,
-                                      cardNumber: number,
-                                      expiry: expiry,
-                                      cardNetwork: network,
-                                      cardColor: color,
-                                      searchQuery: effectiveQuery,
-                                    ),
-                                  ],
+                                    ],
+                                  ),
                                 ),
                               ),
                             ),

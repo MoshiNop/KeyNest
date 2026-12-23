@@ -290,7 +290,6 @@ class _RecordsTabState extends State<RecordsTab> with WidgetsBindingObserver {
                               count: displayedRecordEntries.length,
                               singularLabel: 'record',
                               pluralLabel: 'records',
-                              padding: const EdgeInsets.fromLTRB(20, 4, 20, 6),
                             );
                           }
                           final entry = displayedRecordEntries[index - 1];

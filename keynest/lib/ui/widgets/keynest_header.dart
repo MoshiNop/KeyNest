@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:keynest/theme.dart';
+import 'package:keynest/ui/design_system/motion.dart';
 import 'package:keynest/ui/design_system/symbols.dart';
 import 'package:keynest/ui/screens/keynest_vault_manager_screen.dart';
 import 'package:keynest/ui/screens/preferences.dart';
@@ -26,11 +26,10 @@ class KeyNestHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
     return SizedBox(
-      height: 76,
+      height: 72,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 0, 10, 0),
+        padding: const EdgeInsets.fromLTRB(20, 0, 4, 0),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
@@ -43,8 +42,11 @@ class KeyNestHeader extends StatelessWidget {
                   SizedBox(
                     height: 40,
                     child: AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 260),
-                      reverseDuration: const Duration(milliseconds: 150),
+                      duration: KeyNestMotion.duration(
+                        context,
+                        KeyNestMotion.spatialFast,
+                      ),
+                      reverseDuration: KeyNestMotion.effects.duration,
                       switchInCurve: Curves.easeOutCubic,
                       switchOutCurve: Curves.easeInCubic,
                       layoutBuilder: (currentChild, previousChildren) => Stack(
@@ -74,11 +76,7 @@ class KeyNestHeader extends StatelessWidget {
                           title,
                           maxLines: 1,
                           softWrap: false,
-                          style: theme.textTheme.displaySmall?.copyWith(
-                            color: isDark
-                                ? KeyNestPalette.textPrimaryDark
-                                : KeyNestPalette.textPrimaryLight,
-                          ),
+                          style: theme.textTheme.headlineLarge,
                         ),
                       ),
                     ),
@@ -136,5 +134,5 @@ class _HeaderIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      IconButton(icon: Icon(icon, size: 23), tooltip: tooltip, onPressed: onPressed);
+      IconButton(icon: Icon(icon), tooltip: tooltip, onPressed: onPressed);
 }

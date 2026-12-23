@@ -135,7 +135,6 @@ class KeyNestCompactCard extends StatelessWidget {
                  titleWidget = Text(
                    title,
                    style: theme.textTheme.titleMedium?.copyWith(
-                     fontWeight: FontWeight.w600,
                      color: isDark
                          ? KeyNestTokens.textPrimaryDark
                          : KeyNestTokens.textPrimaryLight,
@@ -261,7 +260,7 @@ class KeyNestCompactIconTile extends StatelessWidget {
         child: DefaultTextStyle(
           style: theme.textTheme.labelMedium!.copyWith(
             color: contentColor ?? defaultContent,
-            fontWeight: FontWeight.bold,
+            fontWeight: FontWeight.w600,
           ),
           child: child,
         ),

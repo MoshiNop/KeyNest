@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:keynest/bloc/analytics.dart';
 import 'package:keynest/bloc/app_data.dart';
 import 'package:keynest/bloc/deps.dart';
@@ -7,7 +6,6 @@ import 'package:keynest/bloc/kdbx/file_source_ui.dart';
 import 'package:keynest/bloc/kdbx_bloc.dart';
 import 'package:keynest/l10n-generated/app_localizations.dart';
 import 'package:keynest/services/keynest_support_service.dart';
-import 'package:keynest/theme.dart';
 import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/ui/screens/keynest_duplicates_screen.dart';
 import 'package:keynest/ui/screens/keynest_import_export.dart';
@@ -39,69 +37,39 @@ class AppBarMenu {
     await showDialog<void>(
       context: context,
       builder: (ctx) {
+        Widget choice(IconData icon, String label, AppDataTheme? value) =>
+            ListTile(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(
+                  KeyNestTokens.radiusCompact,
+                ),
+              ),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+              horizontalTitleGap: 12,
+              leading: Icon(icon, size: 22),
+              title: Text(label),
+              selected: currentTheme == value,
+              trailing: currentTheme == value
+                  ? Icon(
+                      KeyNestSymbols.check,
+                      size: 20,
+                      color: Theme.of(ctx).colorScheme.primary,
+                    )
+                  : null,
+              onTap: () async {
+                Navigator.of(ctx).pop();
+                await deps.appDataBloc.update((b, _) => b.theme = value);
+              },
+            );
         return AlertDialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
-          ),
           title: const Text('Theme Selection'),
+          contentPadding: const EdgeInsets.fromLTRB(12, 16, 12, 0),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              ListTile(
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                ),
-                leading: const Icon(KeyNestSymbols.brightnessAuto),
-                title: const Text('System Default'),
-                trailing: currentTheme == null
-                    ? Icon(
-                        KeyNestSymbols.checkCircleFilled,
-                        color: KeyNestPalette.primaryColor(ctx),
-                      )
-                    : null,
-                onTap: () async {
-                  Navigator.of(ctx).pop();
-                  await deps.appDataBloc.update((b, _) => b.theme = null);
-                },
-              ),
-              ListTile(
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                ),
-                leading: const Icon(KeyNestSymbols.lightMode),
-                title: const Text('Light Theme'),
-                trailing: currentTheme == AppDataTheme.light
-                    ? Icon(
-                        KeyNestSymbols.checkCircleFilled,
-                        color: KeyNestPalette.primaryColor(ctx),
-                      )
-                    : null,
-                onTap: () async {
-                  Navigator.of(ctx).pop();
-                  await deps.appDataBloc.update(
-                    (b, _) => b.theme = AppDataTheme.light,
-                  );
-                },
-              ),
-              ListTile(
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                ),
-                leading: const Icon(KeyNestSymbols.darkMode),
-                title: const Text('Dark Theme'),
-                trailing: currentTheme == AppDataTheme.dark
-                    ? Icon(
-                        KeyNestSymbols.checkCircleFilled,
-                        color: KeyNestPalette.primaryColor(ctx),
-                      )
-                    : null,
-                onTap: () async {
-                  Navigator.of(ctx).pop();
-                  await deps.appDataBloc.update(
-                    (b, _) => b.theme = AppDataTheme.dark,
-                  );
-                },
-              ),
+              choice(KeyNestSymbols.brightnessAuto, 'System Default', null),
+              choice(KeyNestSymbols.lightMode, 'Light Theme', AppDataTheme.light),
+              choice(KeyNestSymbols.darkMode, 'Dark Theme', AppDataTheme.dark),
             ],
           ),
           actions: [
@@ -134,27 +102,27 @@ class AppBarMenu {
             analytics.events.trackActionPressed(action: 'themeSelection');
             await _showThemeSelectionDialog(context);
           },
-          child: const ListTile(
-            leading: Icon(KeyNestSymbols.palette),
-            title: Text('Theme Selection'),
+          child: _menuTile(
+            leading: const Icon(KeyNestSymbols.palette),
+            title: const Text('Theme Selection'),
           ),
         ),
         PopupMenuItem(
           value: () {
             KeyNestSupportService.sendLogs(context);
           },
-          child: const ListTile(
-            leading: Icon(KeyNestSymbols.description),
-            title: Text('Send Logs'),
+          child: _menuTile(
+            leading: const Icon(KeyNestSymbols.description),
+            title: const Text('Send Logs'),
           ),
         ),
         PopupMenuItem(
           value: () {
             KeyNestSupportService.openAbout(context);
           },
-          child: const ListTile(
-            leading: ImageIcon(AssetImage('assets/images/logo_mark.png')),
-            title: Text('About'),
+          child: _menuTile(
+            leading: const ImageIcon(AssetImage('assets/images/logo_mark.png')),
+            title: const Text('About'),
           ),
         ),
       ];
@@ -167,9 +135,9 @@ class AppBarMenu {
             PasswordGeneratorScreen.route(finishButton: FinishButtonStyle.save),
           );
         },
-        child: ListTile(
+        child: _menuTile(
           key: const ValueKey('openPasswordGenerator'),
-          leading: const FaIcon(FontAwesomeIcons.shuffle),
+          leading: const Icon(KeyNestSymbols.password),
           title: Text(loc.menuItemGeneratePassword),
         ),
       ),
@@ -178,8 +146,8 @@ class AppBarMenu {
           analytics.events.trackActionPressed(action: 'preferences');
           Navigator.of(context).push(PreferencesScreen.route());
         },
-        child: ListTile(
-          leading: const FaIcon(FontAwesomeIcons.gears),
+        child: _menuTile(
+          leading: const Icon(KeyNestSymbols.settings),
           title: Text(loc.menuItemPreferences),
         ),
       ),
@@ -188,9 +156,9 @@ class AppBarMenu {
           analytics.events.trackActionPressed(action: 'importExport');
           Navigator.of(context).push(KeyNestImportExportScreen.route());
         },
-        child: const ListTile(
-          leading: Icon(KeyNestSymbols.swapVert),
-          title: Text('Import & Export'),
+        child: _menuTile(
+          leading: const Icon(KeyNestSymbols.swapVert),
+          title: const Text('Import & Export'),
         ),
       ),
       PopupMenuItem(
@@ -198,9 +166,9 @@ class AppBarMenu {
           analytics.events.trackActionPressed(action: 'vaultHealth');
           Navigator.of(context).push(KeyNestVaultHealthScreen.route());
         },
-        child: const ListTile(
-          leading: Icon(KeyNestSymbols.healthAndSafety),
-          title: Text('Vault Health'),
+        child: _menuTile(
+          leading: const Icon(KeyNestSymbols.healthAndSafety),
+          title: const Text('Vault Health'),
         ),
       ),
       PopupMenuItem(
@@ -208,9 +176,9 @@ class AppBarMenu {
           analytics.events.trackActionPressed(action: 'findDuplicates');
           Navigator.of(context).push(KeyNestDuplicatesScreen.route());
         },
-        child: const ListTile(
-          leading: Icon(KeyNestSymbols.copyAll),
-          title: Text('Find Duplicates'),
+        child: _menuTile(
+          leading: const Icon(KeyNestSymbols.copyAll),
+          title: const Text('Find Duplicates'),
         ),
       ),
       if (openedFiles.isNotEmpty)
@@ -219,9 +187,9 @@ class AppBarMenu {
             final kdbxBloc = context.read<KdbxBloc>();
             await keyNestSyncOpenVaults(context, kdbxBloc);
           },
-          child: const ListTile(
-            leading: Icon(KeyNestSymbols.sync),
-            title: Text('Sync Open Vaults'),
+          child: _menuTile(
+            leading: const Icon(KeyNestSymbols.sync),
+            title: const Text('Sync Open Vaults'),
           ),
         ),
       ...?(openedFiles.isNotEmpty != true
@@ -238,7 +206,7 @@ class AppBarMenu {
                       rootNavigator: true,
                     ).push(ManageFileScreen.route(file.fileSource));
                   },
-                  child: ListTile(
+                  child: _menuTile(
                     leading: file.fileSource.displayIcon.iconData.widget(
                       color: file.openedFile.color,
                     ),
@@ -262,9 +230,9 @@ class AppBarMenu {
               rootNavigator: true,
             ).push(SelectFileScreen.route());
           },
-          child: ListTile(
+          child: _menuTile(
             key: const ValueKey('openAnotherFile'),
-            leading: const FaIcon(FontAwesomeIcons.folderPlus),
+            leading: const Icon(KeyNestSymbols.createNewFolder),
             title: Text(loc.menuItemOpenAnotherFile),
           ),
         ),
@@ -275,7 +243,7 @@ class AppBarMenu {
         value: () {
           KeyNestSupportService.sendLogs(context);
         },
-        child: ListTile(
+        child: _menuTile(
           leading: const Icon(KeyNestSymbols.description),
           title: Text(loc.menuItemSupport),
           subtitle: const Text('Share diagnostic logs'),
@@ -297,7 +265,7 @@ class AppBarMenu {
           _logger.finer('opening url (${url.length}): $url');
           await DialogUtils.openUrl(url);
         },
-        child: ListTile(
+        child: _menuTile(
           leading: const Icon(KeyNestSymbols.support),
           title: Text(loc.menuItemForum),
           subtitle: Text(loc.menuItemForumSubtitle),
@@ -307,7 +275,7 @@ class AppBarMenu {
         value: () {
           KeyNestSupportService.openUserGuide(context);
         },
-        child: ListTile(
+        child: _menuTile(
           leading: const Icon(KeyNestSymbols.help),
           title: Text(loc.menuItemHelp),
           subtitle: Text(loc.menuItemHelpSubtitle),
@@ -317,7 +285,7 @@ class AppBarMenu {
         value: () {
           KeyNestSupportService.openAbout(context);
         },
-        child: ListTile(
+        child: _menuTile(
           leading: const ImageIcon(AssetImage('assets/images/logo_mark.png')),
           title: Text(loc.menuItemAbout),
         ),
@@ -348,3 +316,22 @@ class AppBarMenu {
     );
   }
 }
+
+/// Menu entries bring their own inset, so the tile inside needs hardly any.
+ListTile _menuTile({
+  Key? key,
+  required Widget leading,
+  required Widget title,
+  Widget? subtitle,
+}) => ListTile(
+  key: key,
+  contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+  horizontalTitleGap: 12,
+  minLeadingWidth: 24,
+  leading: IconTheme.merge(
+    data: const IconThemeData(size: 20),
+    child: leading,
+  ),
+  title: title,
+  subtitle: subtitle,
+);

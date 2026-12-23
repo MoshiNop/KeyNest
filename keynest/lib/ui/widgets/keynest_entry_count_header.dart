@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:keynest/theme.dart';
+import 'package:keynest/ui/design_system/design_tokens.dart';
 import 'package:keynest/ui/design_system/shell_scope.dart';
 
 class KeyNestEntryCountHeader extends StatelessWidget {
@@ -9,7 +9,7 @@ class KeyNestEntryCountHeader extends StatelessWidget {
     this.singularLabel = 'entry',
     this.pluralLabel = 'entries',
     this.customText,
-    this.padding = const EdgeInsets.fromLTRB(20, 6, 20, 8),
+    this.padding = const EdgeInsets.fromLTRB(20, 4, 20, 8),
     this.trailing,
     this.followsGroup = false,
   });
@@ -28,7 +28,7 @@ class KeyNestEntryCountHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     if (trailing == null &&
         (KeyNestShellScope.maybeOf(context)?.toolbarShowsCount ?? false)) {
-      return SizedBox(height: followsGroup ? 14 : 2);
+      return SizedBox(height: followsGroup ? 16 : 0);
     }
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
@@ -43,9 +43,7 @@ class KeyNestEntryCountHeader extends StatelessWidget {
           Text(
             text,
             style: theme.textTheme.labelLarge?.copyWith(
-              color: isDark
-                  ? KeyNestPalette.textSecondaryDark
-                  : KeyNestPalette.textSecondaryLight,
+              color: KeyNestTokens.textSecondaryFor(isDark),
             ),
           ),
           ?trailing,
