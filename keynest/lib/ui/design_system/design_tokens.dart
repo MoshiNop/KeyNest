@@ -25,10 +25,10 @@ class KeyNestTokens {
   static const Color lightErrorContainer = Color(0xFFFFDAD6);
   static const Color lightOnError = Color(0xFFFFFFFF);
   static const Color lightOnErrorContainer = Color(0xFF690005);
-  static const Color lightWarning = Color(0xFF795900);
+  static const Color lightWarning = Color(0xFF7C5800);
   static const Color lightWarningContainer = Color(0xFFFFDEA0);
   static const Color lightOnWarningContainer = Color(0xFF402D00);
-  static const Color lightSuccess = Color(0xFF066D2D);
+  static const Color lightSuccess = Color(0xFF286C2A);
   static const Color lightSuccessContainer = Color(0xFFBDF2C1);
   static const Color lightOnSuccessContainer = Color(0xFF003913);
   static const Color lightBackground = Color(0xFFF4F1FB);
@@ -63,10 +63,10 @@ class KeyNestTokens {
   static const Color darkErrorContainer = Color(0xFF93000A);
   static const Color darkOnError = Color(0xFF690005);
   static const Color darkOnErrorContainer = Color(0xFFFFDAD6);
-  static const Color darkWarning = Color(0xFFF9BD26);
+  static const Color darkWarning = Color(0xFFF5BD48);
   static const Color darkWarningContainer = Color(0xFF5C4300);
   static const Color darkOnWarningContainer = Color(0xFFFFDEA0);
-  static const Color darkSuccess = Color(0xFF80DA8B);
+  static const Color darkSuccess = Color(0xFF90D889);
   static const Color darkSuccessContainer = Color(0xFF00531F);
   static const Color darkOnSuccessContainer = Color(0xFFB6F5BC);
   static const Color darkBackground = Color(0xFF15151B);

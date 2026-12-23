@@ -391,11 +391,8 @@ void main() {
       expect(pushedRoute.settings.name, equals('/entry'));
 
       final itemElement = tester.element(find.byType(KeyNestTotpCardItem));
-      final screen = (pushedRoute as PageRoute).buildPage(
-        itemElement,
-        const AlwaysStoppedAnimation(1.0),
-        const AlwaysStoppedAnimation(0.0),
-      ) as EntryDetailsScreen;
+      final screen = (pushedRoute as MaterialPageRoute).builder(itemElement)
+          as EntryDetailsScreen;
       expect(screen.isEditing, isTrue);
       expect(screen.entry, equals(entry));
     });
@@ -495,11 +492,8 @@ void main() {
       expect(pushedRoute.settings.name, equals('/entry'));
 
       final itemElement = tester.element(find.byType(KeyNestTotpCardItem));
-      final screen = (pushedRoute as PageRoute).buildPage(
-        itemElement,
-        const AlwaysStoppedAnimation(1.0),
-        const AlwaysStoppedAnimation(0.0),
-      ) as EntryDetailsScreen;
+      final screen = (pushedRoute as MaterialPageRoute).builder(itemElement)
+          as EntryDetailsScreen;
       expect(screen.isEditing, isFalse);
       expect(screen.entry, equals(entry));
     });
