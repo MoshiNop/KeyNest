@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:kdbx/kdbx.dart';
-import 'package:keynest/theme.dart';
 import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/ui/screens/barcodescan_screen.dart';
 import 'package:keynest/ui/widgets/keynest_dispose_scope.dart';
+import 'package:keynest/ui/widgets/keynest_sheet_frame.dart';
 import 'package:keynest/utils/dialog_utils.dart';
 import 'package:keynest/utils/platform.dart';
 import 'package:keynest/utils/totp_parser.dart';
@@ -94,9 +94,6 @@ class KeyNestCustomFieldSheet extends StatelessWidget {
         context: context,
         barrierDismissible: true,
         builder: (context) => Dialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
-          ),
           clipBehavior: Clip.antiAlias,
           insetPadding: const EdgeInsets.symmetric(
             horizontal: 24,
@@ -479,22 +476,11 @@ class KeyNestCustomFieldSheet extends StatelessWidget {
               final isDark = Theme.of(ctx).brightness == Brightness.dark;
 
               return AlertDialog(
-                clipBehavior: Clip.antiAlias,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
-                ),
                 insetPadding: KeyNestDialogDefaults.insetPadding,
                 actionsOverflowDirection: VerticalDirection.down,
-                actionsPadding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 12,
-                ),
                 title: KeyNestDialogTitle(
                   title: titleText,
                   icon: typeItem.icon,
-                  iconColor: isDark
-                      ? KeyNestPalette.primaryDark
-                      : KeyNestPalette.primary,
                 ),
                 content: SingleChildScrollView(
                   child: Column(
@@ -508,64 +494,18 @@ class KeyNestCustomFieldSheet extends StatelessWidget {
                           decoration: InputDecoration(
                             labelText: 'Field Name',
                             hintText: hintName,
-                            border: const OutlineInputBorder(),
-                            contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 12,
-                            ),
                           ),
                         ),
                         const SizedBox(height: 16),
                       ],
                       if (kind == CustomFieldKind.yesNo) ...[
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 6,
-                          ),
-                          decoration: BoxDecoration(
-                            color: isDark
-                                ? KeyNestPalette.surfaceDark
-                                : KeyNestPalette.surfaceLight,
-                            borderRadius: BorderRadius.circular(
-                              KeyNestTokens.radiusCompact,
-                            ),
-                            border: Border.all(
-                              color: isDark
-                                  ? KeyNestPalette.cardBorderDark
-                                  : KeyNestPalette.cardBorderLight,
-                            ),
-                          ),
-                          child: Material(
-                            color: Colors.transparent,
-                            child: SwitchListTile(
-                              contentPadding: EdgeInsets.zero,
-                              title: Text(
-                                isYesNoTrue ? 'State: On' : 'State: Off',
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                              subtitle: Text(
-                                isYesNoTrue ? 'Enabled' : 'Disabled',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: isDark
-                                      ? KeyNestPalette.textSecondaryDark
-                                      : KeyNestPalette.textSecondaryLight,
-                                ),
-                              ),
-                              value: isYesNoTrue,
-                              activeThumbColor: isDark
-                                  ? KeyNestPalette.primaryDark
-                                  : KeyNestPalette.primary,
-                              onChanged: (val) {
-                                setDialogState(() {
-                                  isYesNoTrue = val;
-                                });
-                              },
-                            ),
-                          ),
+                        SwitchListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(isYesNoTrue ? 'State: On' : 'State: Off'),
+                          subtitle: Text(isYesNoTrue ? 'Enabled' : 'Disabled'),
+                          value: isYesNoTrue,
+                          onChanged: (val) =>
+                              setDialogState(() => isYesNoTrue = val),
                         ),
                       ] else if (kind == CustomFieldKind.date) ...[
                         InkWell(
@@ -592,27 +532,21 @@ class KeyNestCustomFieldSheet extends StatelessWidget {
                           child: InputDecorator(
                             decoration: const InputDecoration(
                               labelText: 'Date Value',
-                              border: OutlineInputBorder(),
                               suffixIcon: Icon(
                                 KeyNestSymbols.calendarToday,
                                 size: 20,
-                              ),
-                              contentPadding: EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 12,
                               ),
                             ),
                             child: Text(
                               valueController.text.isNotEmpty
                                   ? valueController.text
                                   : 'Tap to pick date (YYYY-MM-DD)',
-                              style: TextStyle(
-                                color: valueController.text.isNotEmpty
-                                    ? (isDark ? Colors.white : Colors.black87)
-                                    : Theme.of(
-                                        context,
-                                      ).colorScheme.onSurfaceVariant,
-                              ),
+                              style: Theme.of(ctx).textTheme.bodyLarge
+                                  ?.copyWith(
+                                    color: valueController.text.isNotEmpty
+                                        ? null
+                                        : KeyNestTokens.textTertiaryFor(isDark),
+                                  ),
                             ),
                           ),
                         ),
@@ -638,11 +572,6 @@ class KeyNestCustomFieldSheet extends StatelessWidget {
                                 : (kind == CustomFieldKind.authenticator
                                       ? 'Base32 secret (e.g. JBSWY3DPEHPK3PXP)'
                                       : 'Value'),
-                            border: const OutlineInputBorder(),
-                            contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 12,
-                            ),
                             suffixIcon:
                                 (kind == CustomFieldKind.hidden ||
                                     kind == CustomFieldKind.pin)
@@ -779,133 +708,17 @@ class KeyNestCustomFieldSheet extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-
-    final bg = isDark
-        ? KeyNestPalette.surfaceDark
-        : KeyNestPalette.surfaceLight;
-
-    return Container(
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: isDialog
-            ? BorderRadius.circular(KeyNestTokens.radiusCard)
-            : const BorderRadius.vertical(
-                top: Radius.circular(KeyNestShapes.radiusSheet),
-              ),
-      ),
-      padding: EdgeInsets.symmetric(vertical: isDialog ? 12 : 20),
-      child: Material(
-        type: MaterialType.transparency,
-        child: SafeArea(
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (!isDialog) ...[
-                  // Handle bar
-                  Center(
-                    child: Container(
-                      width: 44,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: isDark
-                            ? KeyNestPalette.cardBorderDark
-                            : KeyNestPalette.dividerLight,
-                        borderRadius: BorderRadius.circular(2),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 18),
-                ],
-                if (isDialog) ...[
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 24,
-                      vertical: 4,
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            'Select Field Type',
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 17,
-                              color: isDark
-                                  ? KeyNestPalette.textPrimaryDark
-                                  : KeyNestPalette.textPrimaryLight,
-                            ),
-                          ),
-                        ),
-                        IconButton(
-                          tooltip: 'Close',
-                          icon: const Icon(KeyNestSymbols.close, size: 20),
-                          splashRadius: 18,
-                          onPressed: () => Navigator.pop(context),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                ],
-                // Field Types
-                ...fieldTypes.map(
-                  (item) => ListTile(
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 24,
-                      vertical: 4,
-                    ),
-                    onTap: () => Navigator.pop(context, item.kind),
-                    leading: Container(
-                      width: 42,
-                      height: 42,
-                      decoration: BoxDecoration(
-                        color: isDark
-                            ? KeyNestPalette.primaryContainerDark
-                            : KeyNestPalette.primaryContainerLight,
-                        borderRadius: BorderRadius.circular(
-                          KeyNestTokens.radiusCompact,
-                        ),
-                      ),
-                      alignment: Alignment.center,
-                      child: Icon(
-                        item.icon,
-                        size: 22,
-                        color: isDark
-                            ? KeyNestPalette.primaryDark
-                            : KeyNestPalette.primary,
-                      ),
-                    ),
-                    title: Text(
-                      item.title,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 16,
-                        color: isDark
-                            ? KeyNestPalette.textPrimaryDark
-                            : KeyNestPalette.textPrimaryLight,
-                      ),
-                    ),
-                    subtitle: Text(
-                      item.subtitle,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        fontSize: 13,
-                        color: isDark
-                            ? KeyNestPalette.textSecondaryDark
-                            : KeyNestPalette.textSecondaryLight,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
+  Widget build(BuildContext context) => KeyNestSheetFrame(
+    title: 'Select Field Type',
+    isDialog: isDialog,
+    children: [
+      for (final item in fieldTypes)
+        KeyNestChoiceRow(
+          leading: KeyNestItemAvatar(size: 40, icon: item.icon),
+          title: item.title,
+          subtitle: item.subtitle,
+          onTap: () => Navigator.pop(context, item.kind),
         ),
-      ),
-    );
-  }
+    ],
+  );
 }

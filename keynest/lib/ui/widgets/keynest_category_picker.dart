@@ -3,9 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:kdbx/kdbx.dart';
 import 'package:keynest/bloc/kdbx_bloc.dart';
 import 'package:keynest/services/keynest_preferences_service.dart';
-import 'package:keynest/theme.dart';
 import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/ui/screens/add_record_catalog.dart';
+import 'package:keynest/ui/widgets/keynest_sheet_frame.dart';
+import 'package:keynest/utils/dialog_utils.dart';
 import 'package:keynest/utils/item_type_helper.dart';
 import 'package:keynest/utils/platform.dart';
 import 'package:provider/provider.dart';
@@ -195,6 +196,22 @@ class KeyNestCategories {
     KeyNestSymbols.label,
     KeyNestSymbols.category,
   ];
+
+  /// Quiet background and readable icon color made from a stored [color].
+  static ({Color container, Color content}) tones(Color color, bool isDark) {
+    final hsl = HSLColor.fromColor(color);
+    final saturation = hsl.saturation;
+    return (
+      container: hsl
+          .withSaturation(saturation * (isDark ? 0.35 : 0.6))
+          .withLightness(isDark ? 0.19 : 0.94)
+          .toColor(),
+      content: hsl
+          .withSaturation(saturation * 0.6)
+          .withLightness(isDark ? 0.78 : 0.28)
+          .toColor(),
+    );
+  }
 
   static IconData getIconFromCode(int? codePoint) {
     if (codePoint == null) {
@@ -491,223 +508,106 @@ class _CategoryBottomSheetState extends State<_CategoryBottomSheet> {
     final files = shownFile != null ? [shownFile] : kdbxBloc.openedFilesKdbx;
     final currentFile = files.firstOrNull;
     final categories = KeyNestCategoryService.categoriesOf(files);
-    final bg = isDark
-        ? KeyNestPalette.surfaceDark
-        : KeyNestPalette.surfaceLight;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: widget.isDialog
-            ? BorderRadius.circular(KeyNestTokens.radiusCard)
-            : const BorderRadius.vertical(
-                top: Radius.circular(KeyNestShapes.radiusSheet),
-              ),
-      ),
-      padding: EdgeInsets.symmetric(vertical: widget.isDialog ? 12 : 20),
-      child: Material(
-        type: MaterialType.transparency,
-        child: SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (!widget.isDialog) ...[
-              // Handle bar
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: isDark
-                        ? KeyNestPalette.cardBorderDark
-                        : KeyNestPalette.dividerLight,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 18),
-            ],
-            // Title
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      widget.showAllOption
-                          ? 'Filter by Category'
-                          : 'Choose a Category',
-                      style: theme.textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: isDark
-                            ? KeyNestPalette.textPrimaryDark
-                            : KeyNestPalette.textPrimaryLight,
-                      ),
-                    ),
-                  ),
-                  if (widget.isDialog)
-                    IconButton(
-                      tooltip: 'Close',
-                      icon: const Icon(KeyNestSymbols.close, size: 20),
-                      splashRadius: 18,
-                      onPressed: () => Navigator.of(context).pop(),
-                    ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 8),
-            // Add Category button
-            ListTile(
-              contentPadding: const EdgeInsets.symmetric(horizontal: 24),
-              leading: Icon(
-                KeyNestSymbols.addCircle,
-                color: isDark
-                    ? KeyNestPalette.primaryDark
-                    : KeyNestPalette.primary,
-                size: 24,
-              ),
-              title: Text(
-                'New Category',
-                style: TextStyle(
-                  color: isDark
-                      ? KeyNestPalette.primaryDark
-                      : KeyNestPalette.primary,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 16,
-                ),
-              ),
-              onTap: () async {
-                final navigator = Navigator.of(context);
-                final newCat = await KeyNestCategories.showCategoryEditorDialog(
-                  context,
-                  takenNames: {for (final c in categories) c.name},
+    return KeyNestSheetFrame(
+      title: widget.showAllOption ? 'Filter by Category' : 'Choose a Category',
+      isDialog: widget.isDialog,
+      children: [
+        KeyNestChoiceRow(
+          leading: _CategoryTile(
+            icon: KeyNestSymbols.add,
+            background: Colors.transparent,
+            foreground: theme.colorScheme.primary,
+          ),
+          title: 'New Category',
+          color: theme.colorScheme.primary,
+          onTap: () async {
+            final navigator = Navigator.of(context);
+            final newCat = await KeyNestCategories.showCategoryEditorDialog(
+              context,
+              takenNames: {for (final c in categories) c.name},
+            );
+            if (newCat != null && newCat.name.isNotEmpty) {
+              if (currentFile != null) {
+                await KeyNestCategoryService.addCategory(
+                  file: currentFile,
+                  kdbxBloc: kdbxBloc,
+                  category: newCat,
                 );
-                if (newCat != null && newCat.name.isNotEmpty) {
-                  if (currentFile != null) {
-                    await KeyNestCategoryService.addCategory(
-                      file: currentFile,
-                      kdbxBloc: kdbxBloc,
-                      category: newCat,
-                    );
-                  }
-                  navigator.pop(newCat.name);
-                }
-              },
-            ),
-            Divider(
-              height: 1,
-              color: isDark
-                  ? KeyNestPalette.cardBorderDark
-                  : KeyNestPalette.dividerLight,
-            ),
-            // List of categories
-            Flexible(
-              child: ListView(
-                shrinkWrap: true,
-                padding: const EdgeInsets.symmetric(vertical: 4),
-                children: [
-                  if (widget.showAllOption)
-                    _CategoryRadioTile(
-                      name: 'All',
-                      icon: KeyNestSymbols.allInclusive,
-                      color: isDark
-                          ? KeyNestPalette.primaryDark
-                          : KeyNestPalette.primary,
-                      isSelected:
-                          widget.selectedCategory == null ||
-                          widget.selectedCategory == 'All',
-                      onTap: () => Navigator.pop(context, 'All'),
-                    ),
-                  ...categories.map(
-                    (cat) => _CategoryRadioTile(
-                      name: cat.name,
-                      icon: cat.icon,
-                      color:
-                          cat.color ??
-                          (isDark
-                              ? KeyNestPalette.primaryDark
-                              : KeyNestPalette.primary),
-                      isSelected: widget.selectedCategory == cat.name,
-                      onTap: () => Navigator.pop(context, cat.name),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
+              }
+              navigator.pop(newCat.name);
+            }
+          },
         ),
-      ),
-      ),
+        if (widget.showAllOption)
+          KeyNestChoiceRow(
+            leading: _CategoryTile(
+              icon: KeyNestSymbols.allInclusive,
+              background: KeyNestHue.neutral.container(isDark),
+              foreground: KeyNestHue.neutral.content(isDark),
+            ),
+            title: 'All',
+            isSelected:
+                widget.selectedCategory == null ||
+                widget.selectedCategory == 'All',
+            onTap: () => Navigator.pop(context, 'All'),
+          ),
+        for (final category in categories)
+          KeyNestChoiceRow(
+            leading: _CategoryTile.of(
+              category.icon,
+              category.color ?? theme.colorScheme.primary,
+              isDark,
+            ),
+            title: category.name,
+            isSelected: widget.selectedCategory == category.name,
+            onTap: () => Navigator.pop(context, category.name),
+          ),
+      ],
     );
   }
 }
 
-class _CategoryRadioTile extends StatelessWidget {
-  const _CategoryRadioTile({
-    required this.name,
+/// Icon of a category on a soft tint of its color.
+class _CategoryTile extends StatelessWidget {
+  const _CategoryTile({
     required this.icon,
-    required this.color,
-    required this.isSelected,
-    required this.onTap,
+    required this.background,
+    required this.foreground,
+    this.size = 36,
   });
 
-  final String name;
-  final IconData icon;
-  final Color color;
-  final bool isSelected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-
-    final textColor = isSelected
-        ? (isDark ? KeyNestPalette.primaryDark : KeyNestPalette.primary)
-        : (isDark
-              ? KeyNestPalette.textPrimaryDark
-              : KeyNestPalette.textPrimaryLight);
-
-    return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 2),
-      onTap: onTap,
-      leading: Icon(
-        isSelected
-            ? KeyNestSymbols.checkCircleFilled
-            : KeyNestSymbols.radioButtonUnchecked,
-        color: isSelected
-            ? (isDark ? KeyNestPalette.primaryDark : KeyNestPalette.primary)
-            : (isDark
-                  ? KeyNestPalette.textTertiaryDark
-                  : KeyNestPalette.textTertiaryLight),
-        size: 22,
-      ),
-      title: Row(
-        children: [
-          Container(
-            width: 32,
-            height: 32,
-            decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.15),
-              borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-            ),
-            alignment: Alignment.center,
-            child: Icon(icon, size: 18, color: color),
-          ),
-          const SizedBox(width: 14),
-          Text(
-            name,
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
-              color: textColor,
-            ),
-          ),
-        ],
-      ),
+  factory _CategoryTile.of(
+    IconData icon,
+    Color color,
+    bool isDark, {
+    double size = 36,
+  }) {
+    final tones = KeyNestCategories.tones(color, isDark);
+    return _CategoryTile(
+      icon: icon,
+      background: tones.container,
+      foreground: tones.content,
+      size: size,
     );
   }
+
+  final IconData icon;
+  final Color background;
+  final Color foreground;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: size,
+    height: size,
+    alignment: Alignment.center,
+    decoration: BoxDecoration(
+      color: background,
+      borderRadius: BorderRadius.circular(size * 0.32),
+    ),
+    child: Icon(icon, size: size * 0.55, color: foreground),
+  );
 }
 
 /// Dialog for creating or editing a category.
@@ -754,114 +654,60 @@ class _CategoryEditorDialogState extends State<_CategoryEditorDialog> {
     final isDark = theme.brightness == Brightness.dark;
     final isEditing = widget.existing != null;
 
-    return Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard)),
-      backgroundColor: isDark ? KeyNestPalette.surfaceDark : Colors.white,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxWidth: KeyNestPlatform.isDesktopOrWeb ? 460 : double.infinity,
-        ),
+    final chosen = KeyNestCategories.tones(_selectedColor, isDark);
+
+    return AlertDialog(
+      insetPadding: KeyNestDialogDefaults.insetPadding,
+      title: KeyNestDialogTitle(
+        title: isEditing ? 'Edit Category' : 'New Custom Category',
+        icon: isEditing ? KeyNestSymbols.edit : KeyNestSymbols.add,
+      ),
+      content: SizedBox(
+        width: 400,
         child: SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Title
               Row(
                 children: [
-                  Icon(
-                    isEditing
-                        ? KeyNestSymbols.edit
-                        : KeyNestSymbols.addCircle,
-                    color: isDark
-                        ? KeyNestPalette.primaryDark
-                        : KeyNestPalette.primary,
-                    size: 24,
+                  _CategoryTile.of(
+                    _selectedIcon,
+                    _selectedColor,
+                    isDark,
+                    size: 48,
                   ),
-                  const SizedBox(width: 10),
-                  Expanded(child: Text(
-                    isEditing ? 'Edit Category' : 'New Custom Category',
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        ValueListenableBuilder<TextEditingValue>(
+                          valueListenable: _nameController,
+                          builder: (context, value, _) {
+                            final text = value.text.trim();
+                            return Text(
+                              text.isEmpty ? 'Category Name' : text,
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                color: text.isEmpty
+                                    ? KeyNestTokens.textSecondaryFor(isDark)
+                                    : KeyNestTokens.textPrimaryFor(isDark),
+                              ),
+                            );
+                          },
+                        ),
+                        Text(
+                          isEditing ? 'Editing Category' : 'Live Preview',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: KeyNestTokens.textSecondaryFor(isDark),
+                          ),
+                        ),
+                      ],
                     ),
-                  ),),
+                  ),
                 ],
               ),
-              const SizedBox(height: 16),
-
-              // Live Preview Pill
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 12,
-                ),
-                decoration: BoxDecoration(
-                  color: isDark
-                      ? KeyNestPalette.bgDark
-                      : KeyNestPalette.bgLight,
-                  borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
-                  border: Border.all(
-                    color: isDark
-                        ? KeyNestPalette.cardBorderDark
-                        : KeyNestPalette.dividerLight,
-                  ),
-                ),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 44,
-                      height: 44,
-                      decoration: BoxDecoration(
-                        color: _selectedColor.withValues(alpha: 0.18),
-                        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                      ),
-                      alignment: Alignment.center,
-                      child: Icon(
-                        _selectedIcon,
-                        color: _selectedColor,
-                        size: 24,
-                      ),
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          ValueListenableBuilder<TextEditingValue>(
-                            valueListenable: _nameController,
-                            builder: (context, value, _) {
-                              final text = value.text.trim();
-                              return Text(
-                                text.isEmpty ? 'Category Name' : text,
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.bold,
-                                  color: text.isEmpty ? Colors.grey : null,
-                                ),
-                              );
-                            },
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            isEditing ? 'Editing Category' : 'Live Preview',
-                            style: const TextStyle(
-                              fontSize: 12,
-                              color: Colors.grey,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
               const SizedBox(height: 20),
-
-              // Name input
               TextField(
                 controller: _nameController,
                 // A built-in name would come back next to the new one.
@@ -880,163 +726,116 @@ class _CategoryEditorDialogState extends State<_CategoryEditorDialog> {
                       ? 'Built-in categories keep their name'
                       : null,
                   hintText: 'e.g., Gaming, Crypto, Taxes',
-                  prefixIcon: const Icon(KeyNestSymbols.label),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                  ),
+                  prefixIcon: const Icon(KeyNestSymbols.label, size: 20),
                 ),
               ),
               const SizedBox(height: 20),
-
-              // Color Selection
-              const Text(
-                'Category Color',
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.grey,
-                ),
-              ),
-              const SizedBox(height: 8),
+              const KeyNestSectionLabel('Category Color'),
               Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: KeyNestCategories.availableColors.map((color) {
-                  final isSelected =
-                      _selectedColor.toARGB32() == color.toARGB32();
-                  return GestureDetector(
-                    onTap: () => setState(() => _selectedColor = color),
-                    child: Container(
-                      width: 38,
-                      height: 38,
-                      decoration: BoxDecoration(
-                        color: color,
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: isSelected ? Colors.white : Colors.transparent,
-                          width: 2.5,
-                        ),
-                        boxShadow: isSelected
-                            ? [
-                                BoxShadow(
-                                  color: color.withValues(alpha: 0.5),
-                                  blurRadius: 6,
-                                  offset: const Offset(0, 2),
-                                ),
-                              ]
-                            : null,
-                      ),
-                      child: isSelected
-                          ? const Icon(
-                              KeyNestSymbols.check,
-                              size: 20,
-                              color: Colors.white,
-                            )
-                          : null,
-                    ),
-                  );
-                }).toList(),
-              ),
-              const SizedBox(height: 20),
-
-              // Icon Selection
-              const Text(
-                'Category Icon',
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.grey,
-                ),
-              ),
-              const SizedBox(height: 8),
-              SizedBox(
-                height: 160,
-                child: GridView.builder(
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 6,
-                    crossAxisSpacing: 8,
-                    mainAxisSpacing: 8,
-                  ),
-                  itemCount: KeyNestCategories.availableIcons.length,
-                  itemBuilder: (context, index) {
-                    final icon = KeyNestCategories.availableIcons[index];
-                    final isSelected =
-                        _selectedIcon.codePoint == icon.codePoint;
-                    return GestureDetector(
-                      onTap: () => setState(() => _selectedIcon = icon),
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: isSelected
-                              ? _selectedColor.withValues(alpha: 0.2)
-                              : (isDark
-                                    ? KeyNestPalette.surfaceDark
-                                    : KeyNestPalette.surfaceLight),
-                          borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                          border: Border.all(
-                            color: isSelected
-                                ? _selectedColor
-                                : Colors.transparent,
-                            width: 2,
-                          ),
-                        ),
-                        alignment: Alignment.center,
-                        child: Icon(
-                          icon,
-                          size: 22,
-                          color: isSelected
-                              ? _selectedColor
-                              : (isDark ? Colors.white70 : Colors.black87),
-                        ),
-                      ),
-                    );
-                  },
-                ),
-              ),
-              const SizedBox(height: 24),
-
-              // Action Buttons
-              OverflowBar(
-                alignment: MainAxisAlignment.end,
-                overflowAlignment: OverflowBarAlignment.end,
-                spacing: 8,
-                overflowSpacing: 4,
                 children: [
-                  TextButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    child: const Text('Cancel'),
-                  ),
-                  ElevatedButton(
-                    onPressed: () {
-                      final name = _nameController.text.trim();
-                      if (name.isEmpty ||
-                          widget.takenNames.contains(name.toLowerCase())) {
-                        setState(
-                          () => _nameError = name.isEmpty
-                              ? 'Enter a name'
-                              : 'This category already exists',
-                        );
-                        return;
-                      }
-                      Navigator.of(context).pop(
-                        KeyNestCategoryItem(
-                          name: name,
-                          icon: _selectedIcon,
-                          color: _selectedColor,
-                          isCustom: true,
-                        ),
-                      );
-                    },
-                    child: Text(isEditing ? 'Save Changes' : 'Create Category'),
-                  ),
+                  for (final color in KeyNestCategories.availableColors)
+                    KeyNestSwatch(
+                      color: color,
+                      isSelected: _selectedColor.toARGB32() == color.toARGB32(),
+                      onTap: () => setState(() => _selectedColor = color),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              const KeyNestSectionLabel('Category Icon'),
+              Wrap(
+                spacing: 4,
+                runSpacing: 4,
+                children: [
+                  for (final icon in KeyNestCategories.availableIcons)
+                    _IconChoice(
+                      icon: icon,
+                      isSelected: _selectedIcon.codePoint == icon.codePoint,
+                      background: chosen.container,
+                      foreground: chosen.content,
+                      onTap: () => setState(() => _selectedIcon = icon),
+                    ),
                 ],
               ),
             ],
           ),
         ),
       ),
-    ),
-  );
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: () {
+            final name = _nameController.text.trim();
+            if (name.isEmpty ||
+                widget.takenNames.contains(name.toLowerCase())) {
+              setState(
+                () => _nameError = name.isEmpty
+                    ? 'Enter a name'
+                    : 'This category already exists',
+              );
+              return;
+            }
+            Navigator.of(context).pop(
+              KeyNestCategoryItem(
+                name: name,
+                icon: _selectedIcon,
+                color: _selectedColor,
+                isCustom: true,
+              ),
+            );
+          },
+          child: Text(isEditing ? 'Save Changes' : 'Create Category'),
+        ),
+      ],
+    );
+  }
 }
+
+class _IconChoice extends StatelessWidget {
+  const _IconChoice({
+    required this.icon,
+    required this.isSelected,
+    required this.background,
+    required this.foreground,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final bool isSelected;
+  final Color background;
+  final Color foreground;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final radius = BorderRadius.circular(KeyNestTokens.radiusCompact);
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      child: Material(
+        color: isSelected ? background : Colors.transparent,
+        borderRadius: radius,
+        child: InkWell(
+          borderRadius: radius,
+          onTap: onTap,
+          child: SizedBox.square(
+            dimension: 44,
+            child: Icon(
+              icon,
+              size: 22,
+              color: isSelected
+                  ? foreground
+                  : KeyNestTokens.textSecondaryFor(isDark),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class KeyNestCategoryPicker {

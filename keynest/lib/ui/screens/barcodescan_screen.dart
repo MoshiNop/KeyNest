@@ -299,132 +299,102 @@ class _BarcodeScanScreenState extends State<BarcodeScanScreen>
     final theme = Theme.of(context);
     final isPermissionDenied = _isPermissionDenied;
 
+    final openSettings = FilledButton.icon(
+      onPressed: () async {
+        final messenger = ScaffoldMessenger.of(context);
+        final opened = await _openAppSettings();
+        if (opened) {
+          _openedSettings = true;
+        } else {
+          if (!mounted) {
+            return;
+          }
+          messenger
+            ..clearSnackBars()
+            ..showSnackBar(
+              const SnackBar(
+                content: Text(
+                  'Could not open settings automatically. Please enable camera permission in device Settings.',
+                ),
+                duration: Duration(milliseconds: 3000),
+              ),
+            );
+        }
+      },
+      icon: const Icon(KeyNestSymbols.settings, size: 20),
+      label: const Text('Open Settings'),
+    );
+    final onTryAgain = _isStartingCamera
+        ? null
+        : () => _startScanner(isRetry: true);
+    const tryAgainIcon = Icon(KeyNestSymbols.refresh, size: 20);
+    const tryAgainLabel = Text('Try Again');
+
     return Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
-        child: Card(
-          color: isDark ? const Color(0xFF1E212B) : Colors.white,
-          elevation: 4,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
-            side: BorderSide(
-              color: isPermissionDenied
-                  ? (isDark
-                            ? KeyNestPalette.primaryDark
-                            : KeyNestPalette.primary)
-                        .withValues(alpha: 0.5)
-                  : Colors.grey.withValues(alpha: 0.3),
-              width: 1.5,
-            ),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: 64,
-                  height: 64,
-                  decoration: BoxDecoration(
-                    color:
-                        (isPermissionDenied
-                                ? (isDark
-                                      ? KeyNestPalette.primaryDark
-                                      : KeyNestPalette.primary)
-                                : Colors.grey)
-                            .withValues(alpha: isDark ? 0.20 : 0.15),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    isPermissionDenied
-                        ? KeyNestSymbols.noPhotography
-                        : KeyNestSymbols.videocamOff,
-                    size: 32,
-                    color: isPermissionDenied
-                        ? (isDark
-                              ? KeyNestPalette.primaryDark
-                              : KeyNestPalette.primary)
-                        : Colors.grey,
-                  ),
+        padding: const EdgeInsets.all(24),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 360),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: KeyNestShapeIcon(
+                  icon: isPermissionDenied
+                      ? KeyNestSymbols.noPhotography
+                      : KeyNestSymbols.videocamOff,
                 ),
-                const SizedBox(height: 18),
-                Text(
-                  isPermissionDenied
+              ),
+              const SizedBox(height: 24),
+              Text.rich(
+                TextSpan(
+                  text: isPermissionDenied
                       ? 'Camera Permission Required'
-                      : 'Camera Unavailable (${_errorMessage ?? "Error"})',
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  isPermissionDenied
-                      ? 'KeyNest needs camera access to scan QR codes. Please allow camera permissions in your device settings, or tap "Try Again".'
-                      : 'Could not access device camera. You can enter the secret key or paste the QR code URI manually.',
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: isDark
-                        ? KeyNestPalette.textSecondaryDark
-                        : KeyNestPalette.textSecondaryLight,
-                  ),
-                ),
-                const SizedBox(height: 24),
-                Wrap(
-                  alignment: WrapAlignment.center,
-                  spacing: 12,
-                  runSpacing: 12,
+                      : 'Camera Unavailable ',
                   children: [
-                    OutlinedButton(
-                      onPressed: () => Navigator.of(context).pop(),
-                      child: const Text('Enter Manually'),
-                    ),
-                    if (isPermissionDenied) ...[
-                      ElevatedButton.icon(
-                        onPressed: () async {
-                          final messenger = ScaffoldMessenger.of(context);
-                          final opened = await _openAppSettings();
-                          if (opened) {
-                            _openedSettings = true;
-                          } else {
-                            if (!mounted) {
-                              return;
-                            }
-                            messenger
-                              ..clearSnackBars()
-                              ..showSnackBar(
-                                const SnackBar(
-                                  content: Text(
-                                    'Could not open settings automatically. Please enable camera permission in device Settings.',
-                                  ),
-                                  duration: Duration(milliseconds: 3000),
-                                ),
-                              );
-                          }
-                        },
-                        icon: const Icon(KeyNestSymbols.settings, size: 18),
-                        label: const Text('Open Settings'),
+                    if (!isPermissionDenied)
+                      TextSpan(
+                        text: '(${_errorMessage ?? "Error"})',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: KeyNestTokens.textSecondaryFor(isDark),
+                        ),
                       ),
-                      OutlinedButton.icon(
-                        onPressed: _isStartingCamera
-                            ? null
-                            : () => _startScanner(isRetry: true),
-                        icon: const Icon(KeyNestSymbols.refresh, size: 18),
-                        label: const Text('Try Again'),
-                      ),
-                    ] else ...[
-                      OutlinedButton.icon(
-                        onPressed: _isStartingCamera
-                            ? null
-                            : () => _startScanner(isRetry: true),
-                        icon: const Icon(KeyNestSymbols.refresh, size: 18),
-                        label: const Text('Try Again'),
-                      ),
-                    ],
                   ],
                 ),
-              ],
-            ),
+                textAlign: TextAlign.center,
+                style: theme.textTheme.titleLarge,
+              ),
+              const SizedBox(height: 8),
+              Text(
+                isPermissionDenied
+                    ? 'KeyNest needs camera access to scan QR codes. Please allow camera permissions in your device settings, or tap "Try Again".'
+                    : 'Could not access device camera. You can enter the secret key or paste the QR code URI manually.',
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: KeyNestTokens.textSecondaryFor(isDark),
+                ),
+              ),
+              const SizedBox(height: 28),
+              if (isPermissionDenied) ...[
+                openSettings,
+                const SizedBox(height: 8),
+                OutlinedButton.icon(
+                  onPressed: onTryAgain,
+                  icon: tryAgainIcon,
+                  label: tryAgainLabel,
+                ),
+              ] else
+                FilledButton.icon(
+                  onPressed: onTryAgain,
+                  icon: tryAgainIcon,
+                  label: tryAgainLabel,
+                ),
+              const SizedBox(height: 8),
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: const Text('Enter Manually'),
+              ),
+            ],
           ),
         ),
       ),
@@ -489,103 +459,49 @@ class _BarcodeScanScreenState extends State<BarcodeScanScreen>
                 ),
 
                 if (_isStartingCamera && !isCameraRunning)
-                  Container(
+                  const ColoredBox(
                     color: Colors.black,
-                    child: Center(
-                      child: KeyNestLoader(
-                        color: isDark
-                            ? KeyNestPalette.primaryDark
-                            : KeyNestPalette.primary,
-                      ),
-                    ),
+                    child: Center(child: KeyNestLoader(color: Colors.white)),
                   ),
 
-                // Viewfinder Frame and Guide Text - ONLY show when camera has no error and permission is not denied
                 IgnorePointer(
-                  child: Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          width: 260,
-                          height: 260,
-                          decoration: BoxDecoration(
-                            border: Border.all(
-                              color: _validationError != null
-                                  ? KeyNestPalette.error
-                                  : (isDark
-                                        ? KeyNestPalette.primaryDark
-                                        : KeyNestPalette.primary),
-                              width: 3,
-                            ),
-                            borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 6,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.black.withValues(alpha: 0.65),
-                            borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
-                          ),
-                          child: const Text(
-                            'Align QR code within the frame',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                  child: _Viewfinder(hasError: _validationError != null),
                 ),
 
-                // Non-closing validation warning banner
+                // Shown while the camera keeps running.
                 if (_validationError != null)
                   Positioned(
                     bottom: 40,
                     left: 24,
                     right: 24,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 12,
-                      ),
-                      decoration: BoxDecoration(
-                        color: KeyNestPalette.error.withValues(alpha: 0.95),
-                        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                        boxShadow: const [
-                          BoxShadow(
-                            color: Colors.black38,
-                            blurRadius: 8,
-                            offset: Offset(0, 4),
+                    child: Center(
+                      child: Container(
+                        constraints: const BoxConstraints(maxWidth: 440),
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: KeyNestTokens.segment(isDark),
+                          borderRadius: BorderRadius.circular(
+                            KeyNestTokens.radiusCard,
                           ),
-                        ],
-                      ),
-                      child: Row(
-                        children: [
-                          const Icon(
-                            KeyNestSymbols.warning,
-                            color: Colors.white,
-                            size: 22,
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Text(
-                              _validationError!,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600,
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(
+                              KeyNestSymbols.warning,
+                              color: theme.colorScheme.error,
+                              size: 22,
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Text(
+                                _validationError!,
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                  color: KeyNestTokens.textPrimaryFor(isDark),
+                                ),
                               ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -605,6 +521,98 @@ class _BarcodeScanScreenState extends State<BarcodeScanScreen>
     // Finally, dispose of the controller.
     controller.dispose();
   }
+}
+
+/// Frame to hold a code in, with everything around it dimmed. Drawn over the
+/// camera picture, so its colors do not follow the theme.
+class _Viewfinder extends StatelessWidget {
+  const _Viewfinder({required this.hasError});
+
+  final bool hasError;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final side = (constraints.biggest.shortestSide * 0.7).clamp(120.0, 280.0);
+      final frame = Rect.fromCenter(
+        center: Offset(
+          constraints.maxWidth / 2,
+          constraints.maxHeight * 0.45,
+        ),
+        width: side,
+        height: side,
+      );
+      return CustomPaint(
+        painter: _ViewfinderPainter(
+          frame: frame,
+          color: hasError ? KeyNestPalette.errorDark : Colors.white,
+        ),
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(24, frame.bottom + 20, 24, 0),
+          child: Text(
+            'Align QR code within the frame',
+            textAlign: TextAlign.center,
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(color: Colors.white),
+          ),
+        ),
+      );
+    },
+  );
+}
+
+class _ViewfinderPainter extends CustomPainter {
+  const _ViewfinderPainter({required this.frame, required this.color});
+
+  final Rect frame;
+  final Color color;
+
+  static const _radius = KeyNestTokens.radiusCard;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.drawPath(
+      Path()
+        ..fillType = PathFillType.evenOdd
+        ..addRect(Offset.zero & size)
+        ..addRRect(
+          RRect.fromRectAndRadius(frame, const Radius.circular(_radius)),
+        ),
+      Paint()..color = Colors.black.withValues(alpha: 0.6),
+    );
+    final brackets = Path();
+    final arm = frame.width * 0.14;
+    const corner = Radius.circular(_radius);
+    for (final (x, y, dx, dy) in [
+      (frame.left, frame.top, 1.0, 1.0),
+      (frame.right, frame.top, -1.0, 1.0),
+      (frame.right, frame.bottom, -1.0, -1.0),
+      (frame.left, frame.bottom, 1.0, -1.0),
+    ]) {
+      brackets
+        ..moveTo(x, y + dy * (_radius + arm))
+        ..lineTo(x, y + dy * _radius)
+        ..arcToPoint(
+          Offset(x + dx * _radius, y),
+          radius: corner,
+          clockwise: dx == dy,
+        )
+        ..lineTo(x + dx * (_radius + arm), y);
+    }
+    canvas.drawPath(
+      brackets,
+      Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeCap = StrokeCap.round
+        ..strokeWidth = 3,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_ViewfinderPainter oldDelegate) =>
+      oldDelegate.frame != frame || oldDelegate.color != color;
 }
 
 enum BarcodeFormat {

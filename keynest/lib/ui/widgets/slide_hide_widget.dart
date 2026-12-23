@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:keynest/ui/design_system/motion.dart';
 
 class SlideHideWidget extends StatelessWidget {
   const SlideHideWidget({
@@ -13,23 +14,12 @@ class SlideHideWidget extends StatelessWidget {
   final EdgeInsetsGeometry? padding;
 
   @override
-  Widget build(BuildContext context) {
-    return AnimatedSize(
-      duration: const Duration(milliseconds: 300),
-      //      firstChild: child,
-      //      secondChild: Container(
-      //        height: 0,
-      //      ),
-      child: hide
-          ? Container(
-              height: 0,
-            )
-          : padding != null
-          ? Padding(
-              padding: padding!,
-              child: child,
-            )
-          : child,
-    );
-  }
+  Widget build(BuildContext context) => AnimatedSize(
+    duration: KeyNestMotion.duration(context, KeyNestMotion.spatial),
+    curve: Curves.easeOutCubic,
+    alignment: Alignment.topCenter,
+    child: hide
+        ? const SizedBox(width: double.infinity)
+        : Padding(padding: padding ?? EdgeInsets.zero, child: child),
+  );
 }

@@ -6,8 +6,8 @@ import 'package:keynest/services/keynest_preferences_service.dart';
 import 'package:keynest/theme.dart';
 import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/ui/screens/barcodescan_screen.dart';
-import 'package:keynest/ui/widgets/keynest_card.dart';
 import 'package:keynest/ui/widgets/keynest_destination_picker.dart';
+import 'package:keynest/ui/widgets/keynest_item_detail.dart';
 import 'package:keynest/utils/item_type_helper.dart';
 import 'package:keynest/utils/platform.dart';
 import 'package:keynest/utils/totp_parser.dart';
@@ -172,7 +172,6 @@ class _AddTwoFactorScreenState extends State<AddTwoFactorScreen> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text('Scanned code is not a supported TOTP format'),
-              backgroundColor: Theme.of(context).colorScheme.error,
             ),
           );
         }
@@ -202,7 +201,6 @@ class _AddTwoFactorScreenState extends State<AddTwoFactorScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Clipboard does not contain valid TOTP data'),
-          backgroundColor: Theme.of(context).colorScheme.error,
         ),
       );
     }
@@ -237,7 +235,6 @@ class _AddTwoFactorScreenState extends State<AddTwoFactorScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Please select a valid open destination vault'),
-          backgroundColor: Theme.of(context).colorScheme.error,
         ),
       );
       return;
@@ -251,7 +248,6 @@ class _AddTwoFactorScreenState extends State<AddTwoFactorScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Secret key must be a valid Base32 string (A-Z, 2-7)'),
-          backgroundColor: Theme.of(context).colorScheme.error,
         ),
       );
       return;
@@ -317,7 +313,6 @@ class _AddTwoFactorScreenState extends State<AddTwoFactorScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Failed to save 2FA entry: $e'),
-            backgroundColor: Theme.of(context).colorScheme.error,
           ),
         );
       }
@@ -351,80 +346,76 @@ class _AddTwoFactorScreenState extends State<AddTwoFactorScreen> {
               )
             : null,
         actions: [
-          TextButton(
-            onPressed: _isSaving ? null : _onSave,
-            child: _isSaving
-                ? const SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: KeyNestLoader(),
-                  )
-                : Text(
-                    'Save',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 16,
-                      color: isDark
-                          ? KeyNestPalette.primaryDark
-                          : KeyNestPalette.primary,
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: Center(
+              child: _isSaving
+                  ? const Padding(
+                      padding: EdgeInsets.all(12),
+                      child: KeyNestLoader(size: 20),
+                    )
+                  : KeyNestActionPillButton(
+                      tone: KeyNestActionPillTone.primary,
+                      icon: const Icon(KeyNestSymbols.check),
+                      label: 'Save',
+                      onClick: _onSave,
                     ),
-                  ),
+            ),
           ),
         ],
       ),
       body: SafeArea(
         child: Form(
           key: _formKey,
-          child: ListView(
-            padding: const EdgeInsets.only(bottom: 32),
+          child: KeyNestDetailBody(
             children: [
-              // Destination Vault & Folder Selector
-              if (effectiveFile != null)
-                KeyNestDestinationTile(
-                  file: effectiveFile,
-                  group: _selectedGroup ?? effectiveFile.body.rootGroup,
-                  onChangeDestination: _onChangeDestination,
-                  margin: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-                ),
-
-              // Action row: Scan QR / Paste Code
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        icon: const Icon(KeyNestSymbols.qrCodeScanner, size: 18),
-                        label: const Text('Scan QR Code'),
-                        onPressed: _onScanQrCode,
-                      ),
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final buttons = [
+                    FilledButton.tonalIcon(
+                      icon: const Icon(KeyNestSymbols.qrCodeScanner, size: 20),
+                      label: const Text('Scan QR Code'),
+                      onPressed: _onScanQrCode,
+                      style: _tonal(isDark),
                     ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        icon: const Icon(KeyNestSymbols.contentPaste, size: 18),
-                        label: const Text('Paste Key / URI'),
-                        onPressed: _onPasteUri,
-                      ),
+                    FilledButton.tonalIcon(
+                      icon: const Icon(KeyNestSymbols.contentPaste, size: 20),
+                      label: const Text('Paste Key / URI'),
+                      onPressed: _onPasteUri,
+                      style: _tonal(isDark),
                     ),
-                  ],
-                ),
+                  ];
+                  return constraints.maxWidth <
+                          MediaQuery.textScalerOf(context).scale(340)
+                      ? Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            buttons.first,
+                            const SizedBox(height: 8),
+                            buttons.last,
+                          ],
+                        )
+                      : Row(
+                          children: [
+                            Expanded(child: buttons.first),
+                            const SizedBox(width: 8),
+                            Expanded(child: buttons.last),
+                          ],
+                        );
+                },
               ),
+              const SizedBox(height: 20),
 
-              // Account & Secret Inputs Card
-              KeyNestCard(
-                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Title
-                    TextFormField(
+              KeyNestFieldGroup(
+                children: [
+                  KeyNestFieldRow(
+                    label: 'Entry Title *',
+                    icon: KeyNestSymbols.title,
+                    value: TextFormField(
                       controller: _titleController,
-                      decoration: const InputDecoration(
-                        labelText: 'Entry Title *',
-                        hintText: 'e.g. GitHub (work), Google, Slack',
-                        prefixIcon: Icon(KeyNestSymbols.label),
-                        border: OutlineInputBorder(),
+                      style: theme.textTheme.bodyLarge,
+                      decoration: keyNestInlineInput(
+                        'e.g. GitHub (work), Google, Slack',
                       ),
                       validator: (val) {
                         if (val == null || val.trim().isEmpty) {
@@ -433,31 +424,23 @@ class _AddTwoFactorScreenState extends State<AddTwoFactorScreen> {
                         return null;
                       },
                     ),
-                    const SizedBox(height: 14),
-
-                    // Secret Key
-                    TextFormField(
+                  ),
+                  KeyNestFieldRow(
+                    label: 'Secret Key (Base32) *',
+                    icon: KeyNestSymbols.key,
+                    value: TextFormField(
                       controller: _secretController,
                       obscureText: _isSecretObscured,
                       autocorrect: false,
                       enableSuggestions: false,
-                      decoration: InputDecoration(
-                        labelText: 'Secret Key (Base32) *',
-                        hintText: 'e.g. JBSWY3DPEHPK3PXP',
-                        prefixIcon: const Icon(KeyNestSymbols.key),
-                        suffixIcon: IconButton(
-                          tooltip: _isSecretObscured ? 'Show value' : 'Hide value',
-                          icon: Icon(
-                            _isSecretObscured
-                                ? KeyNestSymbols.visibility
-                                : KeyNestSymbols.visibilityOff,
-                          ),
-                          onPressed: () => setState(
-                            () => _isSecretObscured = !_isSecretObscured,
-                          ),
-                        ),
-                        border: const OutlineInputBorder(),
-                      ),
+                      style: _isSecretObscured
+                          ? theme.textTheme.bodyLarge?.copyWith(
+                              letterSpacing: 2.5,
+                            )
+                          : theme.textTheme.bodyLarge?.copyWith(
+                              fontFamily: KeyNestTheme.monoFontFamily,
+                            ),
+                      decoration: keyNestInlineInput('e.g. JBSWY3DPEHPK3PXP'),
                       validator: (val) {
                         if (val == null || val.trim().isEmpty) {
                           return 'Please enter a secret key';
@@ -469,128 +452,130 @@ class _AddTwoFactorScreenState extends State<AddTwoFactorScreen> {
                         return null;
                       },
                     ),
-                    const SizedBox(height: 14),
-
-                    // Account / Username
-                    TextFormField(
+                    actions: [
+                      KeyNestRowAction(
+                        icon: _isSecretObscured
+                            ? KeyNestSymbols.visibility
+                            : KeyNestSymbols.visibilityOff,
+                        tooltip: _isSecretObscured
+                            ? 'Show value'
+                            : 'Hide value',
+                        onPressed: () => setState(
+                          () => _isSecretObscured = !_isSecretObscured,
+                        ),
+                      ),
+                    ],
+                  ),
+                  KeyNestFieldRow(
+                    label: 'Account / Username (Optional)',
+                    icon: KeyNestSymbols.person,
+                    value: TextFormField(
                       controller: _accountController,
-                      decoration: const InputDecoration(
-                        labelText: 'Account / Username (Optional)',
-                        hintText: 'e.g. alice@example.com or user123',
-                        prefixIcon: Icon(KeyNestSymbols.person),
-                        border: OutlineInputBorder(),
+                      style: theme.textTheme.bodyLarge,
+                      decoration: keyNestInlineInput(
+                        'e.g. alice@example.com or user123',
                       ),
                     ),
-                    const SizedBox(height: 14),
-
-                    // Issuer / Service
-                    TextFormField(
+                  ),
+                  KeyNestFieldRow(
+                    label: 'Issuer / Service (Optional)',
+                    icon: KeyNestSymbols.business,
+                    value: TextFormField(
                       controller: _issuerController,
-                      decoration: const InputDecoration(
-                        labelText: 'Issuer / Service (Optional)',
-                        hintText: 'e.g. GitHub, Google, Microsoft',
-                        prefixIcon: Icon(KeyNestSymbols.business),
-                        border: OutlineInputBorder(),
+                      style: theme.textTheme.bodyLarge,
+                      decoration: keyNestInlineInput(
+                        'e.g. GitHub, Google, Microsoft',
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
 
-              // Advanced Parameters Toggle
-              KeyNestCard(
-                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                child: Column(
-                  children: [
-                    InkWell(
-                      onTap: () =>
-                          setState(() => _showAdvanced = !_showAdvanced),
+              if (effectiveFile != null)
+                KeyNestDestinationTile(
+                  file: effectiveFile,
+                  group: _selectedGroup ?? effectiveFile.body.rootGroup,
+                  onChangeDestination: _onChangeDestination,
+                ),
+
+              KeyNestFieldGroup(
+                children: [
+                  InkWell(
+                    onTap: () => setState(() => _showAdvanced = !_showAdvanced),
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
                       child: Row(
                         children: [
-                          Icon(
-                            _showAdvanced
-                                ? KeyNestSymbols.tune
-                                : KeyNestSymbols.tune,
-                            size: 20,
-                            color: KeyNestTokens.textSecondaryFor(isDark),
-                          ),
-                          const SizedBox(width: 10),
-                          const Expanded(
+                          const KeyNestFieldGlyph(KeyNestSymbols.tune),
+                          Expanded(
                             child: Text(
                               'Advanced TOTP Settings',
-                              style: TextStyle(fontWeight: FontWeight.w500),
+                              style: theme.textTheme.bodyLarge,
                             ),
                           ),
                           Icon(
                             _showAdvanced
                                 ? KeyNestSymbols.keyboardArrowUp
                                 : KeyNestSymbols.keyboardArrowDown,
+                            size: 22,
                           ),
                         ],
                       ),
                     ),
-                    if (_showAdvanced) ...[
-                      const Divider(height: 24),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: DropdownButtonFormField<int>(
-                              initialValue: _digits,
-                              decoration: const InputDecoration(
-                                labelText: 'Digits',
-                                border: OutlineInputBorder(),
-                              ),
-                              items: const [
-                                DropdownMenuItem(
-                                  value: 6,
-                                  child: Text('6 Digits'),
-                                ),
-                                DropdownMenuItem(
-                                  value: 8,
-                                  child: Text('8 Digits'),
-                                ),
-                              ],
-                              onChanged: (val) {
-                                if (val != null) {
-                                  setState(() => _digits = val);
-                                }
-                              },
-                            ),
+                  ),
+                  if (_showAdvanced) ...[
+                    KeyNestFieldRow(
+                      label: 'Digits',
+                      icon: KeyNestSymbols.pin,
+                      value: DropdownButtonFormField<int>(
+                        initialValue: _digits,
+                        isExpanded: true,
+                        style: _choiceStyle(theme),
+                        decoration: keyNestInlineInput(''),
+                        items: const [
+                          DropdownMenuItem(value: 6, child: Text('6 Digits')),
+                          DropdownMenuItem(value: 8, child: Text('8 Digits')),
+                        ],
+                        onChanged: (val) {
+                          if (val != null) {
+                            setState(() => _digits = val);
+                          }
+                        },
+                      ),
+                    ),
+                    KeyNestFieldRow(
+                      label: 'Period',
+                      icon: KeyNestSymbols.timer,
+                      value: DropdownButtonFormField<int>(
+                        initialValue: _period,
+                        isExpanded: true,
+                        style: _choiceStyle(theme),
+                        decoration: keyNestInlineInput(''),
+                        items: const [
+                          DropdownMenuItem(
+                            value: 30,
+                            child: Text('30 Seconds'),
                           ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: DropdownButtonFormField<int>(
-                              initialValue: _period,
-                              decoration: const InputDecoration(
-                                labelText: 'Period',
-                                border: OutlineInputBorder(),
-                              ),
-                              items: const [
-                                DropdownMenuItem(
-                                  value: 30,
-                                  child: Text('30 Seconds'),
-                                ),
-                                DropdownMenuItem(
-                                  value: 60,
-                                  child: Text('60 Seconds'),
-                                ),
-                              ],
-                              onChanged: (val) {
-                                if (val != null) {
-                                  setState(() => _period = val);
-                                }
-                              },
-                            ),
+                          DropdownMenuItem(
+                            value: 60,
+                            child: Text('60 Seconds'),
                           ),
                         ],
+                        onChanged: (val) {
+                          if (val != null) {
+                            setState(() => _period = val);
+                          }
+                        },
                       ),
-                      const SizedBox(height: 12),
-                      DropdownButtonFormField<String>(
+                    ),
+                    KeyNestFieldRow(
+                      label: 'Algorithm',
+                      icon: KeyNestSymbols.tag,
+                      value: DropdownButtonFormField<String>(
                         initialValue: _algorithm,
-                        decoration: const InputDecoration(
-                          labelText: 'Algorithm',
-                          border: OutlineInputBorder(),
-                        ),
+                        isExpanded: true,
+                        style: _choiceStyle(theme),
+                        decoration: keyNestInlineInput(''),
                         items: const [
                           DropdownMenuItem(
                             value: 'SHA1',
@@ -611,9 +596,9 @@ class _AddTwoFactorScreenState extends State<AddTwoFactorScreen> {
                           }
                         },
                       ),
-                    ],
+                    ),
                   ],
-                ),
+                ],
               ),
             ],
           ),
@@ -621,4 +606,17 @@ class _AddTwoFactorScreenState extends State<AddTwoFactorScreen> {
       ),
     );
   }
+
+  static ButtonStyle _tonal(bool isDark) => FilledButton.styleFrom(
+    backgroundColor: KeyNestTokens.selection(isDark),
+    foregroundColor: KeyNestTokens.onSelection(isDark),
+    padding: const EdgeInsets.symmetric(horizontal: 12),
+  );
+
+  static TextStyle? _choiceStyle(ThemeData theme) =>
+      theme.textTheme.bodyLarge?.copyWith(
+        color: KeyNestTokens.textPrimaryFor(
+          theme.brightness == Brightness.dark,
+        ),
+      );
 }

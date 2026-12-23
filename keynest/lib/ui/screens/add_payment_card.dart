@@ -51,35 +51,35 @@ class AddPaymentCardScreen extends StatefulWidget {
 
   /// Fields with a meaning of their own on a card.
   static const systemKeys = {
-      'Title',
-      'Cardholder',
-      'Password',
-      'CardNumber',
-      'Expiry',
-      'CVV',
-      'PIN',
-      'Network',
-      'CardType',
-      'CardColorHex',
-      'CardSecondaryColorHex',
-      'CardFinish',
-      'CardOrientation',
-      'CardGradient',
-      'CardNamePos',
-      'ItemCategory',
-      'KeyNest_Category',
-      'RecordType',
-      'IsDeleted',
-      'ItemType',
-      'KeyNest_ItemType',
-      'KeyNest.ItemType',
-      'Tags',
-      'is_favorite',
-      'IsFavorite',
-      'UserName',
-      'URL',
-      'Notes',
-    };
+    'Title',
+    'Cardholder',
+    'Password',
+    'CardNumber',
+    'Expiry',
+    'CVV',
+    'PIN',
+    'Network',
+    'CardType',
+    'CardColorHex',
+    'CardSecondaryColorHex',
+    'CardFinish',
+    'CardOrientation',
+    'CardGradient',
+    'CardNamePos',
+    'ItemCategory',
+    'KeyNest_Category',
+    'RecordType',
+    'IsDeleted',
+    'ItemType',
+    'KeyNest_ItemType',
+    'KeyNest.ItemType',
+    'Tags',
+    'is_favorite',
+    'IsFavorite',
+    'UserName',
+    'URL',
+    'Notes',
+  };
 
   @override
   State<AddPaymentCardScreen> createState() => _AddPaymentCardScreenState();
@@ -152,8 +152,7 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
 
     if (widget.existingEntry != null) {
       final e = widget.existingEntry!;
-      _titleController.text =
-          e.getString(KdbxKeyCommon.TITLE)?.getText() ?? '';
+      _titleController.text = e.getString(KdbxKeyCommon.TITLE)?.getText() ?? '';
       _nameController.text =
           e.getString(KdbxKey('Cardholder'))?.getText() ?? '';
       _initialHolder = _nameController.text.trim();
@@ -286,7 +285,8 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
       context: context,
       params: ConfirmDialogParams(
         title: 'Discard Changes?',
-        content: 'You have unsaved card changes that will be lost. Discard them?',
+        content:
+            'You have unsaved card changes that will be lost. Discard them?',
         positiveButtonText: 'Discard',
         negativeButtonText: 'Keep Editing',
       ),
@@ -350,7 +350,6 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
         ..showSnackBar(
           const SnackBar(
             content: Text('No vault selected to save card.'),
-            backgroundColor: Colors.redAccent,
           ),
         );
       return;
@@ -363,7 +362,6 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
         ..showSnackBar(
           const SnackBar(
             content: Text('Cardholder name is required.'),
-            backgroundColor: KeyNestPalette.error,
             duration: Duration(milliseconds: 2500),
           ),
         );
@@ -378,7 +376,6 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
         ..showSnackBar(
           const SnackBar(
             content: Text('Card number is required.'),
-            backgroundColor: KeyNestPalette.error,
             duration: Duration(milliseconds: 2500),
           ),
         );
@@ -390,7 +387,6 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
         ..showSnackBar(
           const SnackBar(
             content: Text('Card number must be 13 to 19 digits.'),
-            backgroundColor: KeyNestPalette.error,
             duration: Duration(milliseconds: 2500),
           ),
         );
@@ -404,7 +400,6 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
         ..showSnackBar(
           const SnackBar(
             content: Text('Expiration date is required.'),
-            backgroundColor: KeyNestPalette.error,
             duration: Duration(milliseconds: 2500),
           ),
         );
@@ -420,7 +415,6 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
         ..showSnackBar(
           const SnackBar(
             content: Text('Invalid expiration date format (MM/YY expected).'),
-            backgroundColor: KeyNestPalette.error,
             duration: Duration(milliseconds: 2500),
           ),
         );
@@ -435,7 +429,6 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
         ..showSnackBar(
           const SnackBar(
             content: Text('Card has expired.'),
-            backgroundColor: KeyNestPalette.error,
             duration: Duration(milliseconds: 2500),
           ),
         );
@@ -449,7 +442,6 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
         ..showSnackBar(
           const SnackBar(
             content: Text('CVC is required.'),
-            backgroundColor: KeyNestPalette.error,
             duration: Duration(milliseconds: 2500),
           ),
         );
@@ -461,7 +453,6 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
         ..showSnackBar(
           const SnackBar(
             content: Text('CVC must be a valid 3 or 4-digit code.'),
-            backgroundColor: KeyNestPalette.error,
             duration: Duration(milliseconds: 2500),
           ),
         );
@@ -663,7 +654,6 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
           ..showSnackBar(
             SnackBar(
               content: Text('Failed to save card: $e'),
-              backgroundColor: Colors.redAccent,
               duration: const Duration(seconds: 4),
             ),
           );
@@ -690,206 +680,63 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
         return StatefulBuilder(
           builder: (dialogCtx, setDialogState) {
             return AlertDialog(
-              backgroundColor: isDark
-                  ? KeyNestPalette.surfaceDark
-                  : KeyNestPalette.surfaceLight,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(20),
-                side: BorderSide(
-                  color: isDark
-                      ? KeyNestPalette.entryBorderDark
-                      : KeyNestPalette.entryBorderLight,
-                ),
-              ),
-              titlePadding: const EdgeInsets.fromLTRB(20, 20, 20, 10),
-              contentPadding: const EdgeInsets.symmetric(horizontal: 20),
-              actionsPadding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
-              title: Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: isDark
-                          ? KeyNestPalette.primaryContainerDark
-                          : KeyNestPalette.primaryContainerLight,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Icon(
-                      KeyNestSymbols.calendarMonth,
-                      size: 20,
-                      color: isDark
-                          ? KeyNestPalette.primaryDark
-                          : KeyNestPalette.lightIcon,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  const Text(
-                    'Expiry Date',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                  ),
-                ],
+              insetPadding: KeyNestDialogDefaults.insetPadding,
+              title: const KeyNestDialogTitle(
+                title: 'Expiry Date',
+                icon: KeyNestSymbols.event,
               ),
               content: SizedBox(
                 width: 320,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    // Year Selector Bar
-                    Container(
-                      margin: const EdgeInsets.symmetric(vertical: 8),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: isDark
-                            ? KeyNestPalette.surfaceContainerDark
-                            : KeyNestPalette.bgLight,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: isDark
-                              ? KeyNestPalette.entryBorderDark
-                              : KeyNestPalette.entryBorderLight,
-                        ),
-                      ),
-                      child: Row(
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           IconButton(
                             tooltip: 'Previous year',
                             icon: const Icon(KeyNestSymbols.chevronLeft),
-                            iconSize: 22,
                             onPressed: tempYear > currentYear - 5
-                                ? () {
-                                    setDialogState(() {
-                                      tempYear--;
-                                    });
-                                  }
+                                ? () => setDialogState(() => tempYear--)
                                 : null,
                           ),
                           Text(
                             '$tempYear',
-                            style: const TextStyle(
-                              fontSize: 17,
-                              fontWeight: FontWeight.bold,
-                              fontFamily: 'JetBrainsMono',
+                            style: theme.textTheme.titleLarge?.copyWith(
+                              color: KeyNestTokens.textPrimaryFor(isDark),
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
                             ),
                           ),
                           IconButton(
                             tooltip: 'Next year',
                             icon: const Icon(KeyNestSymbols.chevronRight),
-                            iconSize: 22,
                             onPressed: tempYear < currentYear + 30
-                                ? () {
-                                    setDialogState(() {
-                                      tempYear++;
-                                    });
-                                  }
+                                ? () => setDialogState(() => tempYear++)
                                 : null,
                           ),
                         ],
                       ),
-                    ),
-                    const SizedBox(height: 8),
-                    // Month Grid (4 columns x 3 rows)
-                    GridView.builder(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      gridDelegate:
-                          const SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 4,
-                            mainAxisSpacing: 8,
-                            crossAxisSpacing: 8,
-                            childAspectRatio: 1.6,
-                          ),
-                      itemCount: 12,
-                      itemBuilder: (context, index) {
-                        final month = index + 1;
-                        final isSelected = tempMonth == month;
-                        const monthNames = [
-                          'Jan',
-                          'Feb',
-                          'Mar',
-                          'Apr',
-                          'May',
-                          'Jun',
-                          'Jul',
-                          'Aug',
-                          'Sep',
-                          'Oct',
-                          'Nov',
-                          'Dec',
-                        ];
-                        final mStr = month.toString().padLeft(2, '0');
-                        return InkWell(
-                          borderRadius: BorderRadius.circular(10),
-                          onTap: () {
-                            setDialogState(() {
-                              tempMonth = month;
-                            });
-                          },
-                          child: Container(
-                            decoration: BoxDecoration(
-                              color: isSelected
-                                  ? (isDark
-                                        ? KeyNestPalette.primaryDark
-                                        : KeyNestPalette.primary)
-                                  : (isDark
-                                        ? KeyNestPalette.surfaceContainerDark
-                                        : KeyNestPalette.bgLight),
-                              borderRadius: BorderRadius.circular(10),
-                              border: Border.all(
-                                color: isSelected
-                                    ? (isDark
-                                          ? KeyNestPalette.primaryDark
-                                          : KeyNestPalette.primary)
-                                    : (isDark
-                                          ? KeyNestPalette.entryBorderDark
-                                          : KeyNestPalette.entryBorderLight),
+                      const SizedBox(height: 8),
+                      for (var row = 0; row < 3; row++)
+                        Row(
+                          children: [
+                            for (var column = 1; column <= 4; column++)
+                              Expanded(
+                                child: _MonthCell(
+                                  month: row * 4 + column,
+                                  isSelected: tempMonth == row * 4 + column,
+                                  onTap: () => setDialogState(
+                                    () => tempMonth = row * 4 + column,
+                                  ),
+                                ),
                               ),
-                            ),
-                            alignment: Alignment.center,
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Text(
-                                  mStr,
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.bold,
-                                    color: isSelected
-                                        ? (isDark
-                                              ? KeyNestPalette.onPrimaryDark
-                                              : Colors.white)
-                                        : (isDark
-                                              ? KeyNestPalette.textPrimaryDark
-                                              : KeyNestPalette
-                                                    .textPrimaryLight),
-                                  ),
-                                ),
-                                Text(
-                                  monthNames[index],
-                                  style: TextStyle(
-                                    fontSize: 10,
-                                    color: isSelected
-                                        ? (isDark
-                                              ? const Color(
-                                                  0xFF00315D,
-                                                ).withValues(alpha: 0.8)
-                                              : Colors.white70)
-                                        : (isDark
-                                              ? KeyNestPalette.textSecondaryDark
-                                              : KeyNestPalette
-                                                    .textSecondaryLight),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                  ],
+                          ],
+                        ),
+                    ],
+                  ),
                 ),
               ),
               actions: [
@@ -969,6 +816,15 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
     return '$mStr/$yStr';
   }
 
+  /// Style of a number being typed: aligned digits, or plain dots.
+  static TextStyle? _digits(ThemeData theme, {bool isMasked = false}) =>
+      isMasked
+      ? theme.textTheme.bodyLarge?.copyWith(letterSpacing: 2.5)
+      : theme.textTheme.bodyLarge?.copyWith(
+          fontFamily: KeyNestTheme.monoFontFamily,
+          letterSpacing: 0.4,
+        );
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -983,7 +839,9 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
         await _handleBackRequest();
       },
       child: Scaffold(
-        backgroundColor: isDark ? KeyNestPalette.bgDark : KeyNestPalette.bgLight,
+        backgroundColor: isDark
+            ? KeyNestPalette.bgDark
+            : KeyNestPalette.bgLight,
         appBar: AppBar(
           title: Text(
             widget.existingEntry != null ? 'Edit Card' : 'Add Card',
@@ -998,156 +856,46 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
             onPressed: _handleBackRequest,
           ),
         ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-        child: Center(
-        child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 600),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (_selectedFile != null) ...[
-              KeyNestDestinationTile(
-                file: _selectedFile!,
-                group: _selectedGroup,
-                onChangeDestination: () async {
-                  final dest = await KeyNestDestinationPickerSheet.show(
-                    context,
-                    initialFile: _selectedFile!,
-                    initialGroup: _selectedGroup,
-                  );
-                  if (dest != null && mounted) {
-                    _change(() {
-                      _selectedFile = dest.file;
-                      _selectedGroup = dest.group;
-                    });
-                  }
-                },
+        body: SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(
+            KeyNestPlatform.isDesktopOrWeb ? 28 : 16,
+            12,
+            KeyNestPlatform.isDesktopOrWeb ? 28 : 16,
+            32,
+          ),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                maxWidth: KeyNestTokens.contentMaxWidth,
               ),
-              const SizedBox(height: 12),
-            ],
-
-            // Live Interactive Card Preview
-            KeyNestPaymentCardView(
-              cardholderName: _nameController.text,
-              cardNumber: _numberController.text,
-              expiry: _expiryController.text,
-              cardNetwork: _selectedNetwork,
-              cardColor: _selectedColor,
-              secondaryColor: _secondaryColor,
-              finish: _finish,
-              gradientDirection: _gradientDirection,
-              orientation: _orientation,
-              namePosition: _namePosition,
-              isMasked: _isNumberMasked,
-              onToggleMask: () =>
-                  setState(() => _isNumberMasked = !_isNumberMasked),
-            ),
-            const SizedBox(height: 20),
-
-            KeyNestFieldGroup(
-              children: [
-                // Card Title Input (Optional — preserves custom card titles)
-                _InputFieldContainer(
-                  label: 'Card Title (Optional)',
-                  child: TextField(
-                    controller: _titleController,
-                    maxLines: 1,
-                    style: theme.textTheme.bodyLarge?.copyWith(
-                      color: isDark
-                          ? KeyNestPalette.textPrimaryDark
-                          : KeyNestPalette.textPrimaryLight,
-                    ),
-                    decoration: keyNestInlineInput('e.g. Personal Amex, Travel Visa'),
-                  ),
-                ),
-
-                // Cardholder Name Input
-                _InputFieldContainer(
-                  label: 'Cardholder Name',
-                  child: TextField(
-                    controller: _nameController,
-                    textCapitalization: TextCapitalization.characters,
-                    minLines: 1,
-                    maxLines: 2,
-                    style: theme.textTheme.bodyLarge?.copyWith(
-                      color: isDark
-                          ? KeyNestPalette.textPrimaryDark
-                          : KeyNestPalette.textPrimaryLight,
-                    ),
-                    onChanged: (_) => setState(() {}),
-                    decoration: keyNestInlineInput('Name on card'),
-                  ),
-                ),
-
-                // Card Number Input (16 digits strictly, non-numeric prevented, single line)
-                _InputFieldContainer(
-                  label: 'Card Number',
-                  trailing: IconButton(
-                    tooltip: _isNumberMasked ? 'Show value' : 'Hide value',
-                    padding: EdgeInsets.zero,
-                    // 18dp glyph, 40dp hit area.
-                    constraints: const BoxConstraints(
-                      minWidth: 40,
-                      minHeight: 40,
-                    ),
-                    iconSize: 18,
-                    icon: Icon(
-                      _isNumberMasked
-                          ? KeyNestSymbols.visibilityOff
-                          : KeyNestSymbols.visibility,
-                      size: 18,
-                      color: isDark
-                          ? KeyNestPalette.textSecondaryDark
-                          : KeyNestPalette.textSecondaryLight,
-                    ),
-                    onPressed: () =>
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // Live Interactive Card Preview
+                  KeyNestPaymentCardView(
+                    cardholderName: _nameController.text,
+                    cardNumber: _numberController.text,
+                    expiry: _expiryController.text,
+                    cardNetwork: _selectedNetwork,
+                    cardColor: _selectedColor,
+                    secondaryColor: _secondaryColor,
+                    finish: _finish,
+                    gradientDirection: _gradientDirection,
+                    orientation: _orientation,
+                    namePosition: _namePosition,
+                    isMasked: _isNumberMasked,
+                    onToggleMask: () =>
                         setState(() => _isNumberMasked = !_isNumberMasked),
                   ),
-                  child: TextField(
-                    controller: _numberController,
-                    obscureText: _isNumberMasked,
-                    enableSuggestions: false,
-                    autocorrect: false,
-                    keyboardType: TextInputType.number,
-                    maxLines: 1,
-                    inputFormatters: [
-                      FilteringTextInputFormatter.digitsOnly,
-                      LengthLimitingTextInputFormatter(19),
-                    ],
-                    style: theme.textTheme.bodyLarge?.copyWith(
-                      fontFamily: KeyNestTheme.monoFontFamily,
-                      letterSpacing: _isNumberMasked ? 1.5 : 0.8,
-                      color: isDark
-                          ? KeyNestPalette.textPrimaryDark
-                          : KeyNestPalette.textPrimaryLight,
-                    ),
-                    onChanged: (_) => setState(() {}),
-                    decoration: keyNestInlineInput('13 to 19 digits'),
-                  ),
-                ),
-                // Expiry & CVV Row (Both on single line, MM/YY format with validation)
-                Row(
-                  children: [
-                    Expanded(
-                      child: _InputFieldContainer(
+                  const SizedBox(height: 24),
+
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final expiry = _InputFieldContainer(
                         label: 'Expiry Date',
-                        trailing: IconButton(
-                          padding: EdgeInsets.zero,
-                          // 18dp glyph, 40dp hit area.
-                          constraints: const BoxConstraints(
-                            minWidth: 40,
-                            minHeight: 40,
-                          ),
-                          iconSize: 18,
+                        trailing: KeyNestRowAction(
+                          icon: KeyNestSymbols.editCalendar,
                           tooltip: 'Select Expiry Date',
-                          icon: Icon(
-                            KeyNestSymbols.editCalendar,
-                            size: 18,
-                            color: isDark
-                                ? KeyNestPalette.textSecondaryDark
-                                : KeyNestPalette.textSecondaryLight,
-                          ),
                           onPressed: () => _showExpiryPicker(context),
                         ),
                         child: InkWell(
@@ -1157,40 +905,16 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
                               controller: _expiryController,
                               keyboardType: TextInputType.number,
                               maxLines: 1,
-                              style: theme.textTheme.bodyLarge?.copyWith(
-                                fontFamily: KeyNestTheme.monoFontFamily,
-                                letterSpacing: 0.8,
-                                color: isDark
-                                    ? KeyNestPalette.textPrimaryDark
-                                    : KeyNestPalette.textPrimaryLight,
-                              ),
+                              style: _digits(theme),
                               decoration: keyNestInlineInput('MM/YY'),
                             ),
                           ),
                         ),
-                      ),
-                    ),
-                    Expanded(
-                      child: _InputFieldContainer(
+                      );
+                      final securityCode = _InputFieldContainer(
                         label: 'CVV / CVC',
-                        trailing: IconButton(
-                          tooltip: _isCvvMasked ? 'Show value' : 'Hide value',
-                          padding: EdgeInsets.zero,
-                          // 18dp glyph, 40dp hit area.
-                          constraints: const BoxConstraints(
-                            minWidth: 40,
-                            minHeight: 40,
-                          ),
-                          iconSize: 18,
-                          icon: Icon(
-                            _isCvvMasked
-                                ? KeyNestSymbols.visibilityOff
-                                : KeyNestSymbols.visibility,
-                            size: 18,
-                            color: isDark
-                                ? KeyNestPalette.textSecondaryDark
-                                : KeyNestPalette.textSecondaryLight,
-                          ),
+                        trailing: _MaskAction(
+                          isMasked: _isCvvMasked,
                           onPressed: () =>
                               setState(() => _isCvvMasked = !_isCvvMasked),
                         ),
@@ -1205,365 +929,445 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
                             FilteringTextInputFormatter.digitsOnly,
                             LengthLimitingTextInputFormatter(4),
                           ],
-                          style: theme.textTheme.bodyLarge?.copyWith(
-                            fontFamily: KeyNestTheme.monoFontFamily,
-                            letterSpacing: _isCvvMasked ? 1.5 : 0.8,
-                            color: isDark
-                                ? KeyNestPalette.textPrimaryDark
-                                : KeyNestPalette.textPrimaryLight,
-                          ),
+                          style: _digits(theme, isMasked: _isCvvMasked),
                           onChanged: (_) => setState(() {}),
                           decoration: keyNestInlineInput('3-4 digits'),
                         ),
-                      ),
-                    ),
-                  ],
-                ),
-                // Card PIN (optional)
-                _InputFieldContainer(
-                  label: 'Card PIN (optional)',
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      IconButton(
-                        padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints(
-                          minWidth: 28,
-                          minHeight: 28,
-                        ),
-                        iconSize: 18,
-                        icon: const Icon(KeyNestSymbols.shuffle, size: 18),
-                        tooltip: 'Generate Random PIN',
-                        onPressed: () {
-                          final random = Random.secure();
-                          final pin = List.generate(
-                            4,
-                            (_) => random.nextInt(10),
-                          ).join();
-                          setState(() {
-                            _pinController.text = pin;
-                            _isPinMasked = false;
+                      );
+                      final isWide =
+                          constraints.maxWidth >=
+                          MediaQuery.textScalerOf(context).scale(460);
+                      return KeyNestFieldGroup(
+                        children: [
+                          _InputFieldContainer(
+                            label: 'Card Title (Optional)',
+                            child: TextField(
+                              controller: _titleController,
+                              maxLines: 1,
+                              style: theme.textTheme.bodyLarge,
+                              decoration: keyNestInlineInput(
+                                'e.g. Personal Amex, Travel Visa',
+                              ),
+                            ),
+                          ),
+                          _InputFieldContainer(
+                            label: 'Cardholder Name',
+                            child: TextField(
+                              controller: _nameController,
+                              textCapitalization: TextCapitalization.characters,
+                              minLines: 1,
+                              maxLines: 2,
+                              style: theme.textTheme.bodyLarge,
+                              onChanged: (_) => setState(() {}),
+                              decoration: keyNestInlineInput('Name on card'),
+                            ),
+                          ),
+                          _InputFieldContainer(
+                            label: 'Card Number',
+                            trailing: _MaskAction(
+                              isMasked: _isNumberMasked,
+                              onPressed: () => setState(
+                                () => _isNumberMasked = !_isNumberMasked,
+                              ),
+                            ),
+                            child: TextField(
+                              controller: _numberController,
+                              obscureText: _isNumberMasked,
+                              enableSuggestions: false,
+                              autocorrect: false,
+                              keyboardType: TextInputType.number,
+                              maxLines: 1,
+                              inputFormatters: [
+                                FilteringTextInputFormatter.digitsOnly,
+                                LengthLimitingTextInputFormatter(19),
+                              ],
+                              style: _digits(theme, isMasked: _isNumberMasked),
+                              onChanged: (_) => setState(() {}),
+                              decoration: keyNestInlineInput('13 to 19 digits'),
+                            ),
+                          ),
+                          if (isWide)
+                            Row(
+                              children: [
+                                Expanded(child: expiry),
+                                Expanded(child: securityCode),
+                              ],
+                            )
+                          else ...[
+                            expiry,
+                            securityCode,
+                          ],
+                          _InputFieldContainer(
+                            label: 'Card PIN (optional)',
+                            trailing: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                KeyNestRowAction(
+                                  icon: KeyNestSymbols.shuffle,
+                                  tooltip: 'Generate Random PIN',
+                                  onPressed: () {
+                                    final random = Random.secure();
+                                    final pin = List.generate(
+                                      4,
+                                      (_) => random.nextInt(10),
+                                    ).join();
+                                    setState(() {
+                                      _pinController.text = pin;
+                                      _isPinMasked = false;
+                                    });
+                                  },
+                                ),
+                                _MaskAction(
+                                  isMasked: _isPinMasked,
+                                  onPressed: () => setState(
+                                    () => _isPinMasked = !_isPinMasked,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            child: TextField(
+                              controller: _pinController,
+                              obscureText: _isPinMasked,
+                              enableSuggestions: false,
+                              autocorrect: false,
+                              keyboardType: TextInputType.number,
+                              maxLines: 1,
+                              inputFormatters: [
+                                FilteringTextInputFormatter.digitsOnly,
+                                LengthLimitingTextInputFormatter(6),
+                              ],
+                              style: _digits(theme, isMasked: _isPinMasked),
+                              decoration: keyNestInlineInput('4 to 6 digits'),
+                            ),
+                          ),
+                          _InputFieldContainer(
+                            label: 'Notes (Optional)',
+                            child: TextField(
+                              controller: _notesController,
+                              minLines: 1,
+                              maxLines: 4,
+                              style: theme.textTheme.bodyLarge,
+                              decoration: keyNestInlineInput(
+                                'Billing address, customer support number, etc.',
+                              ),
+                            ),
+                          ),
+                        ],
+                      );
+                    },
+                  ),
+
+                  if (_selectedFile != null)
+                    KeyNestDestinationTile(
+                      file: _selectedFile!,
+                      group: _selectedGroup,
+                      onChangeDestination: () async {
+                        final dest = await KeyNestDestinationPickerSheet.show(
+                          context,
+                          initialFile: _selectedFile!,
+                          initialGroup: _selectedGroup,
+                        );
+                        if (dest != null && mounted) {
+                          _change(() {
+                            _selectedFile = dest.file;
+                            _selectedGroup = dest.group;
                           });
-                        },
+                        }
+                      },
+                    ),
+
+                  KeyNestFieldGroup(
+                    children: [
+                      KeyNestFieldRow(
+                        label: 'Network',
+                        icon: KeyNestSymbols.contactless,
+                        isTall: true,
+                        value: MediaQuery.withClampedTextScaling(
+                          maxScaleFactor: 1.6,
+                          child: Wrap(
+                            spacing: 8,
+                            children: [
+                              for (final net in cardNetworks)
+                                KeyNestFilterChip(
+                                  label: net,
+                                  selected: _selectedNetwork == net,
+                                  onClick: () =>
+                                      _change(() => _selectedNetwork = net),
+                                ),
+                            ],
+                          ),
+                        ),
                       ),
-                      const SizedBox(width: 4),
-                      IconButton(
-                        tooltip: _isPinMasked ? 'Show value' : 'Hide value',
-                        padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints(
-                          minWidth: 28,
-                          minHeight: 28,
+                      KeyNestFieldRow(
+                        label: 'Card type',
+                        icon: KeyNestSymbols.creditCard,
+                        isTall: true,
+                        value: Wrap(
+                          spacing: 8,
+                          children: [
+                            for (final type in {
+                              ..._cardTypes,
+                              if (_cardType.isNotEmpty) _cardType,
+                            })
+                              KeyNestFilterChip(
+                                label: type,
+                                selected: _cardType == type,
+                                onClick: () => _change(
+                                  () =>
+                                      _cardType = _cardType == type ? '' : type,
+                                ),
+                              ),
+                          ],
                         ),
-                        iconSize: 18,
-                        icon: Icon(
-                          _isPinMasked
-                              ? KeyNestSymbols.visibilityOff
-                              : KeyNestSymbols.visibility,
-                          size: 18,
-                          color: isDark
-                              ? KeyNestPalette.textSecondaryDark
-                              : KeyNestPalette.textSecondaryLight,
-                        ),
-                        onPressed: () =>
-                            setState(() => _isPinMasked = !_isPinMasked),
                       ),
                     ],
                   ),
-                  child: TextField(
-                    controller: _pinController,
-                    obscureText: _isPinMasked,
-                    enableSuggestions: false,
-                    autocorrect: false,
-                    keyboardType: TextInputType.number,
-                    maxLines: 1,
-                    inputFormatters: [
-                      FilteringTextInputFormatter.digitsOnly,
-                      LengthLimitingTextInputFormatter(6),
+
+                  KeyNestCustomFieldsEditor(
+                    fields: _customFields,
+                    reservedKeys: AddPaymentCardScreen.systemKeys,
+                    onChange: _change,
+                  ),
+
+                  KeyNestFieldGroup(
+                    title: 'Appearance',
+                    children: [
+                      _OptionRow(
+                        label: 'Card colour',
+                        child: _Swatches(
+                          selected: _selectedColor,
+                          onSelected: (color) => _change(() {
+                            _selectedColor = color;
+                            _secondaryColor =
+                                Color.lerp(color, Colors.black, 0.3) ?? color;
+                          }),
+                        ),
+                      ),
+                      _OptionRow(
+                        label: 'Secondary colour',
+                        child: _Swatches(
+                          selected: _secondaryColor,
+                          onSelected: (color) =>
+                              _change(() => _secondaryColor = color),
+                        ),
+                      ),
+                      _OptionRow(
+                        label: 'Gradient',
+                        child: _SegmentedPills<GradientDirection>(
+                          values: GradientDirection.values,
+                          selectedValue: _gradientDirection,
+                          labelBuilder: (direction) => switch (direction) {
+                            GradientDirection.diagonal => 'Diagonal',
+                            GradientDirection.horizontal => 'Horizontal',
+                            GradientDirection.vertical => 'Vertical',
+                          },
+                          onSelected: (val) =>
+                              _change(() => _gradientDirection = val),
+                        ),
+                      ),
+                      _OptionRow(
+                        label: 'Finish',
+                        child: _SegmentedPills<CardFinish>(
+                          values: CardFinish.values,
+                          selectedValue: _finish,
+                          labelBuilder: (finish) => switch (finish) {
+                            CardFinish.matte => 'Matte',
+                            CardFinish.metal => 'Metal',
+                            CardFinish.plastic => 'Plastic',
+                          },
+                          onSelected: (val) => _change(() => _finish = val),
+                        ),
+                      ),
+                      _OptionRow(
+                        label: 'Orientation',
+                        child: _SegmentedPills<CardOrientation>(
+                          values: CardOrientation.values,
+                          selectedValue: _orientation,
+                          labelBuilder: (orientation) =>
+                              orientation == CardOrientation.landscape
+                              ? 'Landscape'
+                              : 'Portrait',
+                          onSelected: (val) =>
+                              _change(() => _orientation = val),
+                        ),
+                      ),
+                      _OptionRow(
+                        label: 'Name position',
+                        child: _SegmentedPills<NamePosition>(
+                          values: NamePosition.values,
+                          selectedValue: _namePosition,
+                          labelBuilder: (position) => switch (position) {
+                            NamePosition.left => 'Left',
+                            NamePosition.center => 'Center',
+                            NamePosition.right => 'Right',
+                          },
+                          onSelected: (val) =>
+                              _change(() => _namePosition = val),
+                        ),
+                      ),
                     ],
-                    style: theme.textTheme.bodyLarge?.copyWith(
-                      fontFamily: KeyNestTheme.monoFontFamily,
-                      letterSpacing: _isPinMasked ? 1.5 : 0.8,
-                      color: isDark
-                          ? KeyNestPalette.textPrimaryDark
-                          : KeyNestPalette.textPrimaryLight,
-                    ),
-                    decoration: keyNestInlineInput('4 to 6 digits'),
                   ),
-                ),
-                // Optional Notes Field
-                _InputFieldContainer(
-                  label: 'Notes (Optional)',
-                  child: TextField(
-                    controller: _notesController,
-                    minLines: 1,
-                    maxLines: 4,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: isDark
-                          ? KeyNestPalette.textPrimaryDark
-                          : KeyNestPalette.textPrimaryLight,
-                    ),
-                    decoration: keyNestInlineInput('Billing address, customer support number, etc.'),
+                  const SizedBox(height: 4),
+
+                  // Save Card Button
+                  ElevatedButton(
+                    onPressed: _isSaving ? null : _onSaveCard,
+                    child: _isSaving
+                        ? const KeyNestLoader(size: 20)
+                        : const Text('Save Card'),
                   ),
-                ),
-              ],
-            ),
-
-            // Card Network Chips
-            _SectionLabel(title: 'Network'),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: cardNetworks.map((net) {
-                final isSelected = _selectedNetwork == net;
-                return KeyNestFilterChip(
-                  label: net,
-                  selected: isSelected,
-                  onClick: () => _change(() => _selectedNetwork = net),
-                );
-              }).toList(),
-            ),
-            const SizedBox(height: 20),
-
-            _SectionLabel(title: 'Card type'),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final type in {
-                  ..._cardTypes,
-                  if (_cardType.isNotEmpty) _cardType,
-                })
-                  KeyNestFilterChip(
-                    label: type,
-                    selected: _cardType == type,
-                    onClick: () => _change(
-                      () => _cardType = _cardType == type ? '' : type,
-                    ),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 20),
-
-            KeyNestCustomFieldsEditor(
-              fields: _customFields,
-              reservedKeys: AddPaymentCardScreen.systemKeys,
-              onChange: _change,
-            ),
-            const SizedBox(height: 16),
-
-            // Card Colour Swatches
-            _SectionLabel(title: 'Card colour'),
-            const SizedBox(height: 8),
-            SizedBox(
-              height: 48,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                itemCount: colorPresets.length,
-                separatorBuilder: (_, _) => const SizedBox(width: 10),
-                itemBuilder: (context, index) {
-                  final col = colorPresets[index];
-                  final isSelected = _selectedColor == col;
-                  return GestureDetector(
-                    onTap: () {
-                      _change(() {
-                        _selectedColor = col;
-                        _secondaryColor =
-                            Color.lerp(col, Colors.black, 0.3) ?? col;
-                      });
-                    },
-                    child: Container(
-                      width: 44,
-                      height: 44,
-                      decoration: BoxDecoration(
-                        color: col,
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: isSelected ? Colors.white : Colors.transparent,
-                          width: 3,
-                        ),
-                        boxShadow: [
-                          if (isSelected)
-                            BoxShadow(
-                              color: col.withValues(alpha: 0.6),
-                              blurRadius: 8,
-                              spreadRadius: 1,
-                            ),
-                        ],
-                      ),
-                      child: isSelected
-                          ? const Icon(
-                              KeyNestSymbols.check,
-                              color: Colors.white,
-                              size: 20,
-                            )
-                          : null,
-                    ),
-                  );
-                },
+                ],
               ),
             ),
-            const SizedBox(height: 20),
-
-            // Secondary Colour Swatches
-            _SectionLabel(title: 'Secondary colour'),
-            const SizedBox(height: 8),
-            SizedBox(
-              height: 48,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                itemCount: colorPresets.length,
-                separatorBuilder: (_, _) => const SizedBox(width: 10),
-                itemBuilder: (context, index) {
-                  final col = colorPresets[index];
-                  final isSelected =
-                      _secondaryColor.toARGB32() == col.toARGB32();
-                  return GestureDetector(
-                    onTap: () {
-                      _change(() {
-                        _secondaryColor = col;
-                      });
-                    },
-                    child: Container(
-                      width: 44,
-                      height: 44,
-                      decoration: BoxDecoration(
-                        color: col,
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: isSelected ? Colors.white : Colors.transparent,
-                          width: 3,
-                        ),
-                        boxShadow: [
-                          if (isSelected)
-                            BoxShadow(
-                              color: col.withValues(alpha: 0.6),
-                              blurRadius: 8,
-                              spreadRadius: 1,
-                            ),
-                        ],
-                      ),
-                      child: isSelected
-                          ? const Icon(
-                              KeyNestSymbols.check,
-                              color: Colors.white,
-                              size: 20,
-                            )
-                          : null,
-                    ),
-                  );
-                },
-              ),
-            ),
-            const SizedBox(height: 20),
-
-            // Gradient Direction Selector
-            _SectionLabel(title: 'Gradient'),
-            const SizedBox(height: 8),
-            _SegmentedPills<GradientDirection>(
-              values: GradientDirection.values,
-              selectedValue: _gradientDirection,
-              labelBuilder: (g) {
-                switch (g) {
-                  case GradientDirection.diagonal:
-                    return 'Diagonal';
-                  case GradientDirection.horizontal:
-                    return 'Horizontal';
-                  case GradientDirection.vertical:
-                    return 'Vertical';
-                }
-              },
-              onSelected: (val) => _change(() => _gradientDirection = val),
-            ),
-            const SizedBox(height: 20),
-
-            // Finish Selector
-            _SectionLabel(title: 'Finish'),
-            const SizedBox(height: 8),
-            _SegmentedPills<CardFinish>(
-              values: CardFinish.values,
-              selectedValue: _finish,
-              labelBuilder: (f) {
-                switch (f) {
-                  case CardFinish.matte:
-                    return 'Matte';
-                  case CardFinish.metal:
-                    return 'Metal';
-                  case CardFinish.plastic:
-                    return 'Plastic';
-                }
-              },
-              onSelected: (val) => _change(() => _finish = val),
-            ),
-            const SizedBox(height: 20),
-
-            // Orientation Selector
-            _SectionLabel(title: 'Orientation'),
-            const SizedBox(height: 8),
-            _SegmentedPills<CardOrientation>(
-              values: CardOrientation.values,
-              selectedValue: _orientation,
-              labelBuilder: (o) =>
-                  o == CardOrientation.landscape ? 'Landscape' : 'Portrait',
-              onSelected: (val) => _change(() => _orientation = val),
-            ),
-            const SizedBox(height: 20),
-
-            // Name Position Selector
-            _SectionLabel(title: 'Name position'),
-            const SizedBox(height: 8),
-            _SegmentedPills<NamePosition>(
-              values: NamePosition.values,
-              selectedValue: _namePosition,
-              labelBuilder: (p) {
-                switch (p) {
-                  case NamePosition.left:
-                    return 'Left';
-                  case NamePosition.center:
-                    return 'Center';
-                  case NamePosition.right:
-                    return 'Right';
-                }
-              },
-              onSelected: (val) => _change(() => _namePosition = val),
-            ),
-            const SizedBox(height: 24),
-
-            // Save Card Button
-            ElevatedButton(
-              onPressed: _isSaving ? null : _onSaveCard,
-              child: _isSaving
-                  ? SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: KeyNestLoader(),
-                    )
-                  : const Text(
-                      'Save Card',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-            ),
-            const SizedBox(height: 32),
-          ],
+          ),
         ),
-        ),
-        ),
-      ),
       ),
     );
   }
 }
 
-class _SectionLabel extends StatelessWidget {
-  const _SectionLabel({required this.title});
-  final String title;
+class _MaskAction extends StatelessWidget {
+  const _MaskAction({required this.isMasked, required this.onPressed});
+
+  final bool isMasked;
+  final VoidCallback onPressed;
 
   @override
-  Widget build(BuildContext context) => KeyNestSectionLabel(title);
+  Widget build(BuildContext context) => KeyNestRowAction(
+    icon: isMasked ? KeyNestSymbols.visibility : KeyNestSymbols.visibilityOff,
+    tooltip: isMasked ? 'Show value' : 'Hide value',
+    onPressed: onPressed,
+  );
+}
+
+class _MonthCell extends StatelessWidget {
+  const _MonthCell({
+    required this.month,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  final int month;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  static const _names = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final color = isSelected
+        ? theme.colorScheme.onPrimary
+        : KeyNestTokens.textPrimaryFor(isDark);
+    final radius = BorderRadius.circular(KeyNestTokens.radiusCompact);
+    return Semantics(
+      selected: isSelected,
+      button: true,
+      child: Padding(
+        padding: const EdgeInsets.all(3),
+        child: Material(
+          color: isSelected ? theme.colorScheme.primary : Colors.transparent,
+          borderRadius: radius,
+          child: InkWell(
+            borderRadius: radius,
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Column(
+                children: [
+                  Text(
+                    _names[month - 1],
+                    style: theme.textTheme.labelLarge?.copyWith(color: color),
+                  ),
+                  Text(
+                    month.toString().padLeft(2, '0'),
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: isSelected
+                          ? color
+                          : KeyNestTokens.textSecondaryFor(isDark),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Name of an option with its choices: side by side, or one below the other
+/// where the page is narrow.
+class _OptionRow extends StatelessWidget {
+  const _OptionRow({required this.label, required this.child});
+
+  final String label;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final name = Text(label, style: theme.textTheme.bodyLarge);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 10, 10, 10),
+      child: LayoutBuilder(
+        builder: (context, constraints) =>
+            constraints.maxWidth < MediaQuery.textScalerOf(context).scale(500)
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [name, const SizedBox(height: 8), child],
+              )
+            : Row(
+                children: [
+                  Expanded(child: name),
+                  const SizedBox(width: 16),
+                  child,
+                ],
+              ),
+      ),
+    );
+  }
+}
+
+class _Swatches extends StatelessWidget {
+  const _Swatches({required this.selected, required this.onSelected});
+
+  final Color selected;
+  final ValueChanged<Color> onSelected;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      const colors = _AddPaymentCardScreenState.colorPresets;
+      return Wrap(
+        children: [
+          for (final color in colors)
+            KeyNestSwatch(
+              color: color,
+              // All in one row where that leaves room to tap them.
+              extent: (constraints.maxWidth / colors.length).clamp(40, 44),
+              isSelected: selected.toARGB32() == color.toARGB32(),
+              onTap: () => onSelected(color),
+            ),
+        ],
+      );
+    },
+  );
 }
 
 class CardExpiryInputFormatter extends TextInputFormatter {
@@ -1630,13 +1434,12 @@ class _InputFieldContainer extends StatelessWidget {
   final Widget? trailing;
 
   @override
-  Widget build(BuildContext context) =>
-      KeyNestFieldRow(
-        label: label,
-        icon: keyNestFieldIcon(label),
-        value: child,
-        actions: [?trailing],
-      );
+  Widget build(BuildContext context) => KeyNestFieldRow(
+    label: label,
+    icon: keyNestFieldIcon(label),
+    value: child,
+    actions: [?trailing],
+  );
 }
 
 class _SegmentedPills<T> extends StatelessWidget {
@@ -1653,13 +1456,15 @@ class _SegmentedPills<T> extends StatelessWidget {
   final ValueChanged<T> onSelected;
 
   @override
-  Widget build(BuildContext context) => SegmentedButton<T>(
-    showSelectedIcon: false,
-    segments: [
-      for (final value in values)
-        ButtonSegment(value: value, label: Text(labelBuilder(value))),
-    ],
-    selected: {selectedValue},
-    onSelectionChanged: (selection) => onSelected(selection.first),
+  Widget build(BuildContext context) => SizedBox(
+    width: 320,
+    child: KeyNestSegmentedControl<T>(
+      options: [
+        for (final value in values)
+          (value: value, label: labelBuilder(value), icon: null),
+      ],
+      selected: selectedValue,
+      onChanged: onSelected,
+    ),
   );
 }
