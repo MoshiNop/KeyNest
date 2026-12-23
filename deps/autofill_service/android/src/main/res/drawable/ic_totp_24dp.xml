@@ -1,10 +1,12 @@
+<!-- Material Symbols Rounded, Apache License 2.0.
+     Made by keynest/tool/generate_android_icons.py -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
-    android:viewportWidth="24.0"
-    android:viewportHeight="24.0"
+    android:viewportWidth="960"
+    android:viewportHeight="960"
     android:tint="?android:attr/colorControlNormal">
     <path
         android:fillColor="@android:color/white"
-        android:pathData="M12,1L3,5v6c0,5.55 3.84,10.74 9,12c5.16,-1.26 9,-6.45 9,-12V5L12,1zM12,11.99h7c-0.53,4.12 -3.28,7.79 -7,8.94V12H5V6.3l7,-3.11v8.8z" />
+        android:pathData="M456 861Q325 816 248 698Q170 580 170 444V259Q170 236 184 216Q198 197 220 189L453 101Q467 96 480 96Q493 96 507 101L740 189Q762 197 776 216Q790 236 790 259V444Q790 580 712 698Q635 816 504 861Q499 863 493 864Q487 865 480 865Q473 865 467 864Q461 863 456 861ZM480 796Q584 763 652 664Q720 565 720 444V259Q720 257 719 256Q718 254 716 253L482 166Q481 166 480 166Q479 166 478 166L244 253Q242 254 241 256Q240 257 240 259V444Q240 565 308 664Q376 763 480 796ZM480 480Q480 480 480 480Q480 480 480 480Q480 480 480 480Q480 480 480 480Q480 480 480 480Q480 480 480 480Q480 480 480 480Q480 480 480 480Q480 480 480 480Q480 480 480 480Z" />
 </vector>
