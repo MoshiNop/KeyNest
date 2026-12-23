@@ -436,9 +436,9 @@ class _KeyNestCloudVaultBrowserScreenState
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(KeyNestTokens.radiusDialog),
         ),
-        title: const Row(
+        title: Row(
           children: [
-            Icon(Icons.warning_amber_rounded, color: KeyNestTokens.error),
+            Icon(Icons.warning_amber_rounded, color: Theme.of(context).colorScheme.error),
             SizedBox(width: 8),
             Text('Delete Cloud Vault?'),
           ],
@@ -455,10 +455,10 @@ class _KeyNestCloudVaultBrowserScreenState
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: KeyNestTokens.error.withValues(alpha: 0.1),
+                color: Theme.of(context).colorScheme.error.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                 border: Border.all(
-                  color: KeyNestTokens.error.withValues(alpha: 0.3),
+                  color: Theme.of(context).colorScheme.error.withValues(alpha: 0.3),
                 ),
               ),
               child: Column(
@@ -482,12 +482,12 @@ class _KeyNestCloudVaultBrowserScreenState
                     style: const TextStyle(fontSize: 12),
                   ),
                   const SizedBox(height: 8),
-                  const Text(
+                  Text(
                     'WARNING: This action deletes the vault file directly from your cloud storage. '
                     'Depending on your cloud provider, this may be irreversible or unrecoverable through KeyNest.',
                     style: TextStyle(
                       fontSize: 11.5,
-                      color: KeyNestTokens.error,
+                      color: Theme.of(context).colorScheme.error,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -646,10 +646,10 @@ class _KeyNestCloudVaultBrowserScreenState
           horizontal: 16,
           vertical: 12,
         ),
-        title: const KeyNestDialogTitle(
+        title: KeyNestDialogTitle(
           title: 'Delete Selected Vaults?',
           icon: Icons.warning_amber_rounded,
-          iconColor: KeyNestTokens.error,
+          iconColor: Theme.of(context).colorScheme.error,
         ),
         content: SingleChildScrollView(
           child: Column(
@@ -665,10 +665,10 @@ class _KeyNestCloudVaultBrowserScreenState
                 width: double.infinity,
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: KeyNestTokens.error.withValues(alpha: 0.1),
+                  color: Theme.of(context).colorScheme.error.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                   border: Border.all(
-                    color: KeyNestTokens.error.withValues(alpha: 0.3),
+                    color: Theme.of(context).colorScheme.error.withValues(alpha: 0.3),
                   ),
                 ),
                 child: Column(
@@ -688,12 +688,12 @@ class _KeyNestCloudVaultBrowserScreenState
                       ),
                     ),
                     const SizedBox(height: 8),
-                    const Text(
+                    Text(
                       'WARNING: This action deletes the files directly from your cloud storage. '
                       'This operation cannot be undone through KeyNest.',
                       style: TextStyle(
                         fontSize: 11.5,
-                        color: KeyNestTokens.error,
+                        color: Theme.of(context).colorScheme.error,
                         fontWeight: FontWeight.w600,
                       ),
                       softWrap: true,
@@ -1242,9 +1242,9 @@ class _KeyNestCloudVaultBrowserScreenState
           if (hasSelection)
             IconButton(
               tooltip: 'Delete Selected from Cloud',
-              icon: const Icon(
+              icon: Icon(
                 Icons.delete_outline_rounded,
-                color: KeyNestTokens.error,
+                color: Theme.of(context).colorScheme.error,
               ),
               onPressed: _isActionRunning ? null : _confirmAndDeleteSelectedVaults,
             ),
@@ -1290,14 +1290,14 @@ class _KeyNestCloudVaultBrowserScreenState
                             color: brandColor,
                           ),
                           const SizedBox(width: 8),
-                          Text(
+                          Expanded(child: Text(
                             'Vault Storage & Portability',
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: 13,
                               color: brandColor,
                             ),
-                          ),
+                          ),),
                         ],
                       ),
                       const SizedBox(height: 6),
@@ -1322,16 +1322,16 @@ class _KeyNestCloudVaultBrowserScreenState
                     child: Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: KeyNestTokens.error.withValues(alpha: 0.12),
+                        color: Theme.of(context).colorScheme.error.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                         border: Border.all(
-                          color: KeyNestTokens.error.withValues(alpha: 0.3),
+                          color: Theme.of(context).colorScheme.error.withValues(alpha: 0.3),
                         ),
                       ),
                       child: Text(
                         _errorMessage!,
-                        style: const TextStyle(
-                          color: KeyNestTokens.error,
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.error,
                           fontSize: 12,
                         ),
                       ),
@@ -1389,7 +1389,7 @@ class _KeyNestCloudVaultBrowserScreenState
                         )
                       : _vaults.isEmpty
                       ? Center(
-                          child: Column(
+                          child: SingleChildScrollView(child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               Icon(
@@ -1412,7 +1412,7 @@ class _KeyNestCloudVaultBrowserScreenState
                                 ),
                               ),
                             ],
-                          ),
+                          ),),
                         )
                       : ListView.separated(
                           padding: const EdgeInsets.symmetric(
@@ -1524,10 +1524,10 @@ class _KeyNestCloudVaultBrowserScreenState
                                   ),
                                   IconButton(
                                     tooltip: 'Delete from Cloud',
-                                    icon: const Icon(
+                                    icon: Icon(
                                       Icons.delete_outline_rounded,
                                       size: 20,
-                                      color: KeyNestTokens.error,
+                                      color: Theme.of(context).colorScheme.error,
                                     ),
                                     onPressed: _isActionRunning
                                         ? null

@@ -415,17 +415,17 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                                     title: Text('Close / Lock Vault'),
                                   ),
                                 ),
-                                const PopupMenuItem(
+                                PopupMenuItem(
                                   value: _VaultAction.disconnectVault,
                                   child: ListTile(
                                     dense: true,
                                     leading: Icon(
                                       Icons.link_off_rounded,
-                                      color: KeyNestTokens.error,
+                                      color: Theme.of(context).colorScheme.error,
                                     ),
                                     title: Text(
                                       'Disconnect / Remove Vault',
-                                      style: TextStyle(color: KeyNestTokens.error),
+                                      style: TextStyle(color: Theme.of(context).colorScheme.error),
                                     ),
                                   ),
                                 ),
@@ -1068,7 +1068,7 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                 ),
                 TextButton(
                   style: TextButton.styleFrom(
-                    foregroundColor: KeyNestTokens.error,
+                    foregroundColor: Theme.of(context).colorScheme.error,
                   ),
                   onPressed: () => Navigator.of(ctx).pop(true),
                   child: const Text('Overwrite'),
@@ -1319,9 +1319,9 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(KeyNestTokens.radiusDialog),
         ),
-        title: const Row(
+        title: Row(
           children: [
-            Icon(Icons.link_off_rounded, color: KeyNestTokens.error),
+            Icon(Icons.link_off_rounded, color: Theme.of(context).colorScheme.error),
             SizedBox(width: 8),
             Text('Disconnect Vault?'),
           ],

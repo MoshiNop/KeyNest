@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:file_picker_writable/file_picker_writable.dart';
 import 'package:file_selector/file_selector.dart';
@@ -104,19 +105,19 @@ class _IconSelectorState extends State<IconSelector> {
 
   @override
   Widget build(BuildContext context) {
-    final mq = MediaQuery.of(context);
-    final width = mq.size.width * 0.8;
     return SizedBox(
-      width: width,
-      height: mq.size.height * 0.8,
-      child: GridView.count(
-        crossAxisCount: width ~/ 80,
+      width: 480,
+      height: math.min(560, MediaQuery.sizeOf(context).height * 0.7),
+      child: GridView.extent(
+        maxCrossAxisExtent: 64,
+        mainAxisSpacing: 6,
+        crossAxisSpacing: 6,
         children: <Widget>[
-          InkWell(
-            onTap: () {
-              _readFile();
-            },
-            child: const FaIcon(FontAwesomeIcons.plus),
+          _IconCell(
+            isSelected: false,
+            onTap: _readFile,
+            builder: (color) =>
+                FaIcon(FontAwesomeIcons.plus, size: 20, color: color),
           ),
           ..._kdbxFile!.body.meta.customIcons.values.map(
             (value) => IconSelectorCustomIcon(
@@ -210,6 +211,48 @@ class _IconSelectorState extends State<IconSelector> {
   }
 }
 
+/// One choice of the grid. The chosen one is filled and rounder.
+class _IconCell extends StatelessWidget {
+  const _IconCell({
+    required this.isSelected,
+    required this.onTap,
+    required this.builder,
+  });
+
+  final bool isSelected;
+  final VoidCallback? onTap;
+  final Widget Function(Color color) builder;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final radius = BorderRadius.circular(
+      isSelected ? KeyNestTokens.radiusCard : KeyNestTokens.radiusCompact,
+    );
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      child: Material(
+        color: isSelected
+            ? KeyNestTokens.selection(isDark)
+            : Colors.transparent,
+        borderRadius: radius,
+        child: InkWell(
+          borderRadius: radius,
+          onTap: onTap,
+          child: Center(
+            child: builder(
+              isSelected
+                  ? KeyNestTokens.onSelection(isDark)
+                  : KeyNestTokens.textSecondaryFor(isDark),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class IconSelectorIcon extends StatelessWidget {
   const IconSelectorIcon({
     super.key,
@@ -224,13 +267,10 @@ class IconSelectorIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Ink(
-      color: isSelected! ? theme.primaryColorLight : null,
-      child: InkWell(
-        onTap: onTap,
-        child: FaIcon(iconData, color: isSelected! ? null : theme.primaryColor),
-      ),
+    return _IconCell(
+      isSelected: isSelected ?? false,
+      onTap: onTap,
+      builder: (color) => FaIcon(iconData, size: 20, color: color),
     );
   }
 }
@@ -249,26 +289,16 @@ class IconSelectorCustomIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final iconTheme = IconTheme.of(context);
-    final iconSize = iconTheme.size;
-
-    return Ink(
-      color: isSelected! ? theme.primaryColorLight : null,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(8.0),
-          child: Image.memory(
-            iconData!,
-            width: iconSize,
-            height: iconSize,
-            cacheWidth: iconSize == null
-                ? null
-                : (iconSize * MediaQuery.devicePixelRatioOf(context)).round(),
-            fit: BoxFit.contain,
-          ),
-        ),
+    const size = 28.0;
+    return _IconCell(
+      isSelected: isSelected ?? false,
+      onTap: onTap,
+      builder: (_) => Image.memory(
+        iconData!,
+        width: size,
+        height: size,
+        cacheWidth: (size * MediaQuery.devicePixelRatioOf(context)).round(),
+        fit: BoxFit.contain,
       ),
     );
   }
@@ -326,24 +356,24 @@ class IconSelectorFormField extends StatelessWidget {
             },
             child: KeyNestItemAvatar(
               size: 52,
-                  child: value.map(
-                    predefined: (predefined) => CenteredIcon(
-                      icon: PredefinedIcons.iconFor(predefined.icon).data,
-                      size: iconSize,
-                      color: KeyNestTokens.textSecondaryFor(
-                        theme.brightness == Brightness.dark,
-                      ),
-                    ),
-                    custom: (custom) => Image.memory(
-                      custom.custom.data,
-                      width: iconSize,
-                      height: iconSize,
-                      cacheWidth:
-                          (iconSize * MediaQuery.devicePixelRatioOf(context))
-                              .round(),
-                      fit: BoxFit.contain,
-                    ),
+              child: value.map(
+                predefined: (predefined) => CenteredIcon(
+                  icon: PredefinedIcons.iconFor(predefined.icon).data,
+                  size: iconSize,
+                  color: KeyNestTokens.textSecondaryFor(
+                    theme.brightness == Brightness.dark,
                   ),
+                ),
+                custom: (custom) => Image.memory(
+                  custom.custom.data,
+                  width: iconSize,
+                  height: iconSize,
+                  cacheWidth:
+                      (iconSize * MediaQuery.devicePixelRatioOf(context))
+                          .round(),
+                  fit: BoxFit.contain,
+                ),
+              ),
             ),
           ),
         );

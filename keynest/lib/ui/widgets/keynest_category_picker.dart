@@ -782,13 +782,13 @@ class _CategoryEditorDialogState extends State<_CategoryEditorDialog> {
                     size: 24,
                   ),
                   const SizedBox(width: 10),
-                  Text(
+                  Expanded(child: Text(
                     isEditing ? 'Edit Category' : 'New Custom Category',
                     style: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
                     ),
-                  ),
+                  ),),
                 ],
               ),
               const SizedBox(height: 16),
@@ -995,14 +995,16 @@ class _CategoryEditorDialogState extends State<_CategoryEditorDialog> {
               const SizedBox(height: 24),
 
               // Action Buttons
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
+              OverflowBar(
+                alignment: MainAxisAlignment.end,
+                overflowAlignment: OverflowBarAlignment.end,
+                spacing: 8,
+                overflowSpacing: 4,
                 children: [
                   TextButton(
                     onPressed: () => Navigator.of(context).pop(),
                     child: const Text('Cancel'),
                   ),
-                  const SizedBox(width: 8),
                   ElevatedButton(
                     onPressed: () {
                       final name = _nameController.text.trim();

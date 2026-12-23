@@ -1386,7 +1386,7 @@
   "@fileTypePngs": {
     "description": "When selecting custom icons, users can choose a png image. This is the name of the 'file group'"
   },
-  "selectIconDialogAction": "SELECT ICON",
+  "selectIconDialogAction": "Select icon",
   "@selectIconDialogAction": {
     "description": ""
   },

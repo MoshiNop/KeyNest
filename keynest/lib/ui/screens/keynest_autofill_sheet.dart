@@ -1477,17 +1477,16 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
 
                                       const Divider(height: 1),
 
-                                      // Bottom Actions (New Login + Password Generator + Close)
+                                      // Bottom Actions (New Login + Password Generator)
                                       Padding(
                                         padding: const EdgeInsets.symmetric(
                                           horizontal: 16,
                                           vertical: 12,
                                         ),
-                                        child: Wrap(
+                                        child: Row(
                                           spacing: 8,
-                                          runSpacing: 4,
                                           children: [
-                                            FilledButton.icon(
+                                            Expanded(child: FilledButton.icon(
                                               style: FilledButton.styleFrom(
                                                 padding: const EdgeInsets.symmetric(
                                                   horizontal: 14,
@@ -1501,8 +1500,8 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                                               onPressed: openedFiles.isEmpty
                                                   ? null
                                                   : _startNewLoginFlow,
-                                            ),
-                                            OutlinedButton.icon(
+                                            ),),
+                                            Expanded(child: OutlinedButton.icon(
                                               style: OutlinedButton.styleFrom(
                                                 padding: const EdgeInsets.symmetric(
                                                   horizontal: 14,
@@ -1532,23 +1531,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                                                   );
                                                 }
                                               },
-                                            ),
-                                            TextButton(
-                                              style: TextButton.styleFrom(
-                                                padding: const EdgeInsets.symmetric(
-                                                  horizontal: 14,
-                                                ),
-                                                foregroundColor: isDark
-                                                    ? KeyNestPalette
-                                                          .textSecondaryDark
-                                                    : KeyNestPalette
-                                                          .textSecondaryLight,
-                                              ),
-                                              onPressed: () {
-                                                widget.onClose?.call();
-                                              },
-                                              child: const Text('Close'),
-                                            ),
+                                            ),),
                                           ],
                                         ),
                                       ),
@@ -1903,6 +1886,12 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
         children: [
           Row(
             children: [
+              // Both pills scroll when long folder names need the room.
+              Expanded(
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
               // Vault Selector Pill
               KeyNestPopupMenuButton<KdbxFile?>(
                 tooltip: 'Select Vault',
@@ -2209,9 +2198,10 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                   ),
                 ),
               ),
-
-              const Spacer(),
-
+                    ],
+                  ),
+                ),
+              ),
               // Quick Tree Browse Action
               IconButton(
                 visualDensity: VisualDensity.compact,

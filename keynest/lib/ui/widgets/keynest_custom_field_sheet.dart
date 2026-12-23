@@ -98,7 +98,10 @@ class KeyNestCustomFieldSheet extends StatelessWidget {
             borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
           ),
           clipBehavior: Clip.antiAlias,
-          insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+          insetPadding: const EdgeInsets.symmetric(
+            horizontal: 24,
+            vertical: 24,
+          ),
           child: ConstrainedBox(
             constraints: const BoxConstraints(
               maxWidth: 440,
@@ -419,9 +422,7 @@ class KeyNestCustomFieldSheet extends StatelessWidget {
     // Secret-bearing kinds must never feed the keyboard's learning dictionary,
     // even while the value is revealed.
     final isSecretValue =
-        kind == CustomFieldKind.hidden ||
-        kind == CustomFieldKind.pin ||
-        isAuth;
+        kind == CustomFieldKind.hidden || kind == CustomFieldKind.pin || isAuth;
 
     DateTime? selectedDate;
     if (kind == CustomFieldKind.date &&
@@ -526,7 +527,9 @@ class KeyNestCustomFieldSheet extends StatelessWidget {
                             color: isDark
                                 ? KeyNestPalette.surfaceDark
                                 : KeyNestPalette.surfaceLight,
-                            borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
+                            borderRadius: BorderRadius.circular(
+                              KeyNestTokens.radiusCompact,
+                            ),
                             border: Border.all(
                               color: isDark
                                   ? KeyNestPalette.cardBorderDark
@@ -539,7 +542,9 @@ class KeyNestCustomFieldSheet extends StatelessWidget {
                               contentPadding: EdgeInsets.zero,
                               title: Text(
                                 isYesNoTrue ? 'State: On' : 'State: Off',
-                                style: const TextStyle(fontWeight: FontWeight.w600),
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
                               subtitle: Text(
                                 isYesNoTrue ? 'Enabled' : 'Disabled',
@@ -581,7 +586,9 @@ class KeyNestCustomFieldSheet extends StatelessWidget {
                               });
                             }
                           },
-                          borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
+                          borderRadius: BorderRadius.circular(
+                            KeyNestTokens.radiusCompact,
+                          ),
                           child: InputDecorator(
                             decoration: const InputDecoration(
                               labelText: 'Date Value',
@@ -602,7 +609,9 @@ class KeyNestCustomFieldSheet extends StatelessWidget {
                               style: TextStyle(
                                 color: valueController.text.isNotEmpty
                                     ? (isDark ? Colors.white : Colors.black87)
-                                    : Theme.of(context).colorScheme.onSurfaceVariant,
+                                    : Theme.of(
+                                        context,
+                                      ).colorScheme.onSurfaceVariant,
                               ),
                             ),
                           ),
@@ -621,7 +630,9 @@ class KeyNestCustomFieldSheet extends StatelessWidget {
                               ? [FilteringTextInputFormatter.digitsOnly]
                               : null,
                           decoration: InputDecoration(
-                            labelText: isAuth ? 'Secret Key (TOTP)' : 'Field Value',
+                            labelText: isAuth
+                                ? 'Secret Key (TOTP)'
+                                : 'Field Value',
                             hintText: kind == CustomFieldKind.pin
                                 ? 'Digits only'
                                 : (kind == CustomFieldKind.authenticator
@@ -636,7 +647,9 @@ class KeyNestCustomFieldSheet extends StatelessWidget {
                                 (kind == CustomFieldKind.hidden ||
                                     kind == CustomFieldKind.pin)
                                 ? IconButton(
-                                    tooltip: obscureValue ? 'Show value' : 'Hide value',
+                                    tooltip: obscureValue
+                                        ? 'Show value'
+                                        : 'Hide value',
                                     icon: Icon(
                                       obscureValue
                                           ? Icons.visibility_rounded
@@ -650,44 +663,49 @@ class KeyNestCustomFieldSheet extends StatelessWidget {
                                     },
                                   )
                                 : (isAuth
-                                    ? IconButton(
-                                        icon: const Icon(
-                                          Icons.qr_code_scanner_rounded,
-                                          size: 20,
-                                        ),
-                                        tooltip: 'Scan QR Code',
-                                        onPressed: () async {
-                                          final barcodeResult =
-                                              await BarcodeScanHelper.scanBarcode(
-                                            ctx,
-                                            titleText: 'Scan TOTP QR Code',
-                                            formats: const [
-                                              BarcodeFormat.qrCode,
-                                              BarcodeFormat.microQRCode,
-                                            ],
-                                            validator: (rawText) {
-                                              final parsed =
-                                                  TotpQrData.parse(rawText.trim());
-                                              if (parsed == null) {
-                                                return 'Not a valid TOTP QR code. Align a TOTP QR code within the frame.';
-                                              }
-                                              return null;
-                                            },
-                                          );
-                                          if (barcodeResult
-                                              case ScanResultValid(
-                                                barcode: final barcode,
-                                              )) {
-                                            final raw = barcode.text.trim();
-                                            final parsed = TotpQrData.parse(raw);
-                                            setDialogState(() {
-                                              valueController.text =
-                                                  _storedTotp(parsed, raw);
-                                            });
-                                          }
-                                        },
-                                      )
-                                    : null),
+                                      ? IconButton(
+                                          icon: const Icon(
+                                            Icons.qr_code_scanner_rounded,
+                                            size: 20,
+                                          ),
+                                          tooltip: 'Scan QR Code',
+                                          onPressed: () async {
+                                            final barcodeResult =
+                                                await BarcodeScanHelper.scanBarcode(
+                                                  ctx,
+                                                  titleText:
+                                                      'Scan TOTP QR Code',
+                                                  formats: const [
+                                                    BarcodeFormat.qrCode,
+                                                    BarcodeFormat.microQRCode,
+                                                  ],
+                                                  validator: (rawText) {
+                                                    final parsed =
+                                                        TotpQrData.parse(
+                                                          rawText.trim(),
+                                                        );
+                                                    if (parsed == null) {
+                                                      return 'Not a valid TOTP QR code. Align a TOTP QR code within the frame.';
+                                                    }
+                                                    return null;
+                                                  },
+                                                );
+                                            if (barcodeResult
+                                                case ScanResultValid(
+                                                  barcode: final barcode,
+                                                )) {
+                                              final raw = barcode.text.trim();
+                                              final parsed = TotpQrData.parse(
+                                                raw,
+                                              );
+                                              setDialogState(() {
+                                                valueController.text =
+                                                    _storedTotp(parsed, raw);
+                                              });
+                                            }
+                                          },
+                                        )
+                                      : null),
                           ),
                         ),
                       ],
@@ -704,10 +722,10 @@ class KeyNestCustomFieldSheet extends StatelessWidget {
                       final rawKeyName = nameController.text.trim();
                       final keyName = isAuth
                           ? (rawKeyName.isNotEmpty
-                              ? rawKeyName
-                              : (existing?.key.isNotEmpty == true
-                                  ? existing!.key
-                                  : 'Authenticator'))
+                                ? rawKeyName
+                                : (existing?.key.isNotEmpty == true
+                                      ? existing!.key
+                                      : 'Authenticator'))
                           : rawKeyName;
                       final problem = fieldNameProblem(
                         keyName,
@@ -727,7 +745,10 @@ class KeyNestCustomFieldSheet extends StatelessWidget {
 
                       String val;
                       if (kind == CustomFieldKind.yesNo) {
-                        val = boolToString(isYesNoTrue, originalValue: existing?.value);
+                        val = boolToString(
+                          isYesNoTrue,
+                          originalValue: existing?.value,
+                        );
                       } else if (kind == CustomFieldKind.date) {
                         val = valueController.text.trim();
                         if (val.isEmpty && selectedDate != null) {
@@ -779,104 +800,111 @@ class KeyNestCustomFieldSheet extends StatelessWidget {
       child: Material(
         type: MaterialType.transparency,
         child: SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (!isDialog) ...[
-              // Handle bar
-              Center(
-                child: Container(
-                  width: 44,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: isDark
-                        ? KeyNestPalette.cardBorderDark
-                        : KeyNestPalette.dividerLight,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 18),
-            ],
-            if (isDialog) ...[
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 4),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        'Select Field Type',
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 17,
-                          color: isDark
-                              ? KeyNestPalette.textPrimaryDark
-                              : KeyNestPalette.textPrimaryLight,
-                        ),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (!isDialog) ...[
+                  // Handle bar
+                  Center(
+                    child: Container(
+                      width: 44,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: isDark
+                            ? KeyNestPalette.cardBorderDark
+                            : KeyNestPalette.dividerLight,
+                        borderRadius: BorderRadius.circular(2),
                       ),
                     ),
-                    IconButton(
-                      tooltip: 'Close',
-                      icon: const Icon(Icons.close_rounded, size: 20),
-                      splashRadius: 18,
-                      onPressed: () => Navigator.pop(context),
+                  ),
+                  const SizedBox(height: 18),
+                ],
+                if (isDialog) ...[
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 24,
+                      vertical: 4,
                     ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 8),
-            ],
-            // Field Types
-            ...fieldTypes.map(
-              (item) => ListTile(
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 24,
-                  vertical: 4,
-                ),
-                onTap: () => Navigator.pop(context, item.kind),
-                leading: Container(
-                  width: 42,
-                  height: 42,
-                  decoration: BoxDecoration(
-                    color: isDark
-                        ? KeyNestPalette.primaryContainerDark
-                        : KeyNestPalette.primaryContainerLight,
-                    borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            'Select Field Type',
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 17,
+                              color: isDark
+                                  ? KeyNestPalette.textPrimaryDark
+                                  : KeyNestPalette.textPrimaryLight,
+                            ),
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: 'Close',
+                          icon: const Icon(Icons.close_rounded, size: 20),
+                          splashRadius: 18,
+                          onPressed: () => Navigator.pop(context),
+                        ),
+                      ],
+                    ),
                   ),
-                  alignment: Alignment.center,
-                  child: Icon(
-                    item.icon,
-                    size: 22,
-                    color: isDark
-                        ? KeyNestPalette.primaryDark
-                        : KeyNestPalette.primary,
+                  const SizedBox(height: 8),
+                ],
+                // Field Types
+                ...fieldTypes.map(
+                  (item) => ListTile(
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 24,
+                      vertical: 4,
+                    ),
+                    onTap: () => Navigator.pop(context, item.kind),
+                    leading: Container(
+                      width: 42,
+                      height: 42,
+                      decoration: BoxDecoration(
+                        color: isDark
+                            ? KeyNestPalette.primaryContainerDark
+                            : KeyNestPalette.primaryContainerLight,
+                        borderRadius: BorderRadius.circular(
+                          KeyNestTokens.radiusCompact,
+                        ),
+                      ),
+                      alignment: Alignment.center,
+                      child: Icon(
+                        item.icon,
+                        size: 22,
+                        color: isDark
+                            ? KeyNestPalette.primaryDark
+                            : KeyNestPalette.primary,
+                      ),
+                    ),
+                    title: Text(
+                      item.title,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                        color: isDark
+                            ? KeyNestPalette.textPrimaryDark
+                            : KeyNestPalette.textPrimaryLight,
+                      ),
+                    ),
+                    subtitle: Text(
+                      item.subtitle,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        fontSize: 13,
+                        color: isDark
+                            ? KeyNestPalette.textSecondaryDark
+                            : KeyNestPalette.textSecondaryLight,
+                      ),
+                    ),
                   ),
                 ),
-                title: Text(
-                  item.title,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 16,
-                    color: isDark
-                        ? KeyNestPalette.textPrimaryDark
-                        : KeyNestPalette.textPrimaryLight,
-                  ),
-                ),
-                subtitle: Text(
-                  item.subtitle,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    fontSize: 13,
-                    color: isDark
-                        ? KeyNestPalette.textSecondaryDark
-                        : KeyNestPalette.textSecondaryLight,
-                  ),
-                ),
-              ),
+              ],
             ),
-          ],
+          ),
         ),
-      ),
       ),
     );
   }

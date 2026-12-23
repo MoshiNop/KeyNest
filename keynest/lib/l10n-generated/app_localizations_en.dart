@@ -1087,7 +1087,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fileTypePngs => 'Images (png)';
 
   @override
-  String get selectIconDialogAction => 'SELECT ICON';
+  String get selectIconDialogAction => 'Select icon';
 
   @override
   String get retryDialogActionLabel => 'RETRY';

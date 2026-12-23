@@ -203,6 +203,9 @@ void main() {
       final fileContent = FileContent(bytes);
       fileSource.setCachedContent(fileContent);
 
+      // The first call also compiles the code, which takes 1 to 10 ms and says
+      // nothing about the cache.
+      await fileSource.content().last;
       final sw = Stopwatch()..start();
       final cachedContent = await fileSource.content().last;
       sw.stop();

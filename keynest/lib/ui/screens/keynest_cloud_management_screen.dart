@@ -331,17 +331,17 @@ class _KeyNestCloudManagementScreenState
                             },
                           ),
                           TextButton.icon(
-                            icon: const Icon(
+                            icon: Icon(
                               Icons.link_off_rounded,
                               size: 16,
-                              color: KeyNestTokens.error,
+                              color: Theme.of(context).colorScheme.error,
                             ),
-                            label: const Text(
+                            label: Text(
                               'Disconnect',
                               style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
-                                color: KeyNestTokens.error,
+                                color: Theme.of(context).colorScheme.error,
                               ),
                             ),
                             style: TextButton.styleFrom(
@@ -448,12 +448,12 @@ class _KeyNestCloudManagementScreenState
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text(
+                              Expanded(child: Text(
                                 'Per-Vault Synchronization',
                                 style: theme.textTheme.titleMedium?.copyWith(
                                   fontWeight: FontWeight.bold,
                                 ),
-                              ),
+                              ),),
                               syncBtn,
                             ],
                           ),
@@ -482,7 +482,7 @@ class _KeyNestCloudManagementScreenState
                       color:
                           _syncSummaryMessage!.contains('fail') ||
                               _syncSummaryMessage!.contains('error')
-                          ? KeyNestTokens.error.withValues(alpha: 0.12)
+                          ? Theme.of(context).colorScheme.error.withValues(alpha: 0.12)
                           : (isDark
                                     ? KeyNestPalette.successDark
                                     : KeyNestPalette.success)
@@ -492,7 +492,7 @@ class _KeyNestCloudManagementScreenState
                         color:
                             _syncSummaryMessage!.contains('fail') ||
                                 _syncSummaryMessage!.contains('error')
-                            ? KeyNestTokens.error.withValues(alpha: 0.3)
+                            ? Theme.of(context).colorScheme.error.withValues(alpha: 0.3)
                             : (isDark
                                     ? KeyNestPalette.successDark
                                     : KeyNestPalette.success)
@@ -507,7 +507,7 @@ class _KeyNestCloudManagementScreenState
                         color:
                             _syncSummaryMessage!.contains('fail') ||
                                 _syncSummaryMessage!.contains('error')
-                            ? KeyNestTokens.error
+                            ? Theme.of(context).colorScheme.error
                             : (isDark
                                   ? KeyNestPalette.successDark
                                   : KeyNestPalette.success),
@@ -671,18 +671,18 @@ class _KeyNestCloudManagementScreenState
         );
         break;
       case KeyNestSyncStatus.error:
-        statusBadge = const Row(
+        statusBadge = Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
               Icons.error_outline_rounded,
               size: 13,
-              color: KeyNestTokens.error,
+              color: Theme.of(context).colorScheme.error,
             ),
             SizedBox(width: 4),
             Text(
               'Sync failed',
-              style: TextStyle(fontSize: 11, color: KeyNestTokens.error),
+              style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.error),
             ),
           ],
         );

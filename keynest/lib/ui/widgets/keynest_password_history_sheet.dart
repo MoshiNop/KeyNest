@@ -94,7 +94,9 @@ class _KeyNestPasswordHistorySheetState
                 width: 44,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.3),
+                  color: Theme.of(
+                    context,
+                  ).colorScheme.outline.withValues(alpha: 0.3),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -104,39 +106,45 @@ class _KeyNestPasswordHistorySheetState
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Row(
-                      children: [
-                        Container(
-                          width: 36,
-                          height: 36,
-                          decoration: BoxDecoration(
-                            color:
-                                (isDark
-                                        ? KeyNestPalette.primaryDark
-                                        : KeyNestPalette.primary)
-                                    .withValues(alpha: isDark ? 0.20 : 0.15),
-                            borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
+                    Expanded(
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 36,
+                            height: 36,
+                            decoration: BoxDecoration(
+                              color:
+                                  (isDark
+                                          ? KeyNestPalette.primaryDark
+                                          : KeyNestPalette.primary)
+                                      .withValues(alpha: isDark ? 0.20 : 0.15),
+                              borderRadius: BorderRadius.circular(
+                                KeyNestTokens.radiusCompact,
+                              ),
+                            ),
+                            child: Icon(
+                              Icons.history_rounded,
+                              color: isDark
+                                  ? KeyNestPalette.primaryDark
+                                  : KeyNestPalette.primary,
+                              size: 20,
+                            ),
                           ),
-                          child: Icon(
-                            Icons.history_rounded,
-                            color: isDark
-                                ? KeyNestPalette.primaryDark
-                                : KeyNestPalette.primary,
-                            size: 20,
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              '$_noun History',
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                                color: isDark
+                                    ? KeyNestPalette.textPrimaryDark
+                                    : KeyNestPalette.textPrimaryLight,
+                              ),
+                            ),
                           ),
-                        ),
-                        const SizedBox(width: 12),
-                        Text(
-                          '$_noun History',
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                            color: isDark
-                                ? KeyNestPalette.textPrimaryDark
-                                : KeyNestPalette.textPrimaryLight,
-                          ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                     IconButton(
                       tooltip: 'Close',
@@ -158,7 +166,9 @@ class _KeyNestPasswordHistorySheetState
                               Icon(
                                 Icons.history_toggle_off_rounded,
                                 size: 56,
-                                color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.5),
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.outline.withValues(alpha: 0.5),
                               ),
                               const SizedBox(height: 16),
                               Text(
@@ -172,7 +182,9 @@ class _KeyNestPasswordHistorySheetState
                                 'Previous versions are kept whenever this item is changed.',
                                 textAlign: TextAlign.center,
                                 style: theme.textTheme.bodySmall?.copyWith(
-                                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.onSurfaceVariant,
                                   height: 1.4,
                                 ),
                               ),
@@ -190,10 +202,7 @@ class _KeyNestPasswordHistorySheetState
                         itemBuilder: (context, index) {
                           final hEntry = historyList[index];
                           final pass =
-                              hEntry
-                                  .getString(_field)
-                                  ?.getText() ??
-                              '';
+                              hEntry.getString(_field)?.getText() ?? '';
                           final modTime = hEntry.times.lastModificationTime
                               .get();
                           final dateStr = modTime != null
@@ -220,14 +229,18 @@ class _KeyNestPasswordHistorySheetState
                                           Icon(
                                             Icons.access_time_rounded,
                                             size: 14,
-                                            color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                            color: Theme.of(
+                                              context,
+                                            ).colorScheme.onSurfaceVariant,
                                           ),
                                           const SizedBox(width: 6),
                                           Text(
                                             dateStr,
                                             style: TextStyle(
                                               fontSize: 12,
-                                              color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                              color: Theme.of(
+                                                context,
+                                              ).colorScheme.onSurfaceVariant,
                                               fontWeight: FontWeight.w500,
                                             ),
                                           ),
@@ -244,7 +257,9 @@ class _KeyNestPasswordHistorySheetState
                                               : Colors.black.withValues(
                                                   alpha: 0.05,
                                                 ),
-                                          borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
+                                          borderRadius: BorderRadius.circular(
+                                            KeyNestTokens.radiusCompact,
+                                          ),
                                         ),
                                         child: Text(
                                           'v${historyList.length - index}',
@@ -331,7 +346,9 @@ class _KeyNestPasswordHistorySheetState
                                         ),
                                         minimumSize: Size.zero,
                                         shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
+                                          borderRadius: BorderRadius.circular(
+                                            KeyNestTokens.radiusCompact,
+                                          ),
                                         ),
                                       ),
                                       icon: const Icon(
