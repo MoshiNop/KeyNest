@@ -211,6 +211,7 @@ class KeyNestExpandableSearchChip extends StatelessWidget {
             child: isExpanded
                 // Laid out at its final width while the field still grows.
                 ? OverflowBox(
+                    key: const ValueKey('search_expanded'),
                     alignment: Alignment.centerLeft,
                     minWidth: _expandedWidth,
                     maxWidth: _expandedWidth,
@@ -268,6 +269,7 @@ class KeyNestExpandableSearchChip extends StatelessWidget {
                     ),
                   )
                 : Tooltip(
+                    key: const ValueKey('search_collapsed'),
                     message: 'Search',
                     child: InkWell(
                       onTap: onExpand,
