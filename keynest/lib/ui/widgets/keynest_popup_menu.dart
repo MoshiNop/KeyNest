@@ -1,9 +1,7 @@
 import 'dart:math' as math;
-import 'dart:ui';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
-import 'package:keynest/theme.dart';
 import 'package:keynest/ui/design_system/design_system.dart';
 
 /// A drop-in replacement for [PopupMenuButton] that does not block underlying scrolling.
@@ -217,7 +215,10 @@ class _KeyNestPopupMenuRoute<T> extends PopupRoute<T> {
   }
 
   @override
-  Duration get transitionDuration => const Duration(milliseconds: 220);
+  Duration get transitionDuration => const Duration(milliseconds: 280);
+
+  @override
+  Duration get reverseTransitionDuration => const Duration(milliseconds: 180);
 
   @override
   bool get barrierDismissible => true;
@@ -244,8 +245,8 @@ class _KeyNestPopupMenuRoute<T> extends PopupRoute<T> {
 
   CurvedAnimation get opacityAnimation => _opacity ??= CurvedAnimation(
     parent: animation!,
-    curve: Curves.easeOutCubic,
-    reverseCurve: Curves.easeInCubic,
+    curve: const Interval(0, 0.5, curve: Curves.easeOut),
+    reverseCurve: Curves.easeIn,
   );
 
   Animation<double> get scaleAnimation => _scale ??=
@@ -255,7 +256,7 @@ class _KeyNestPopupMenuRoute<T> extends PopupRoute<T> {
       ).animate(
         CurvedAnimation(
           parent: animation!,
-          curve: Curves.easeOutCubic,
+          curve: KeyNestMotion.spatial.curve,
           reverseCurve: Curves.easeInCubic,
         ),
       );
@@ -496,28 +497,12 @@ class _KeyNestPopupMenuCard<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final baseBg = isDark ? KeyNestPalette.surfaceDark : Colors.white;
-    final cardColor = color ?? theme.popupMenuTheme.color ?? baseBg;
-    final borderColor = isDark
-        ? Colors.white.withValues(alpha: 0.12)
-        : Colors.black.withValues(alpha: 0.08);
-    final cardShape =
-        shape ??
-        theme.popupMenuTheme.shape ??
-        RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-          side: BorderSide(
-            color: borderColor,
-            width: 1,
-          ),
-        );
+    final theme = Theme.of(context).popupMenuTheme;
 
     final Widget menuContent = ConstrainedBox(
       constraints:
           constraints ??
-          const BoxConstraints(minWidth: 2.0 * 56.0, maxWidth: 5.0 * 56.0),
+          const BoxConstraints(minWidth: 3.0 * 56.0, maxWidth: 6.0 * 56.0),
       child: IntrinsicWidth(
         stepWidth: 56.0,
         child: Semantics(
@@ -528,7 +513,15 @@ class _KeyNestPopupMenuCard<T> extends StatelessWidget {
           label: MaterialLocalizations.of(context).popupMenuLabel,
           child: SingleChildScrollView(
             padding: const EdgeInsets.symmetric(vertical: 8.0),
-            child: ListBody(children: items),
+            // Entries made of a ListTile line up with those made of a Row.
+            child: IconTheme.merge(
+              data: const IconThemeData(size: 20),
+              child: ListTileTheme.merge(
+                horizontalTitleGap: 12,
+                minLeadingWidth: 20,
+                child: ListBody(children: items),
+              ),
+            ),
           ),
         ),
       ),
@@ -537,9 +530,11 @@ class _KeyNestPopupMenuCard<T> extends StatelessWidget {
     final Widget card = RepaintBoundary(
       child: Material(
         type: MaterialType.card,
-        color: cardColor,
+        color: color ?? theme.color,
+        surfaceTintColor: Colors.transparent,
         elevation: elevation ?? 8.0,
-        shape: cardShape,
+        shadowColor: theme.shadowColor,
+        shape: shape ?? keyNestFloatingShape(context),
         clipBehavior: clipBehavior == Clip.none ? Clip.antiAlias : clipBehavior,
         child: menuContent,
       ),

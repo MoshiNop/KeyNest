@@ -55,6 +55,18 @@ static void my_application_activate(GApplication* application) {
   fl_dart_project_set_dart_entrypoint_arguments(project, self->dart_entrypoint_arguments);
 
   FlView* view = fl_view_new(project);
+  // Shown until the first frame of Flutter, instead of black.
+  gboolean prefers_dark = FALSE;
+  g_autofree gchar* theme_name = nullptr;
+  g_object_get(gtk_settings_get_default(),
+               "gtk-application-prefer-dark-theme", &prefers_dark,
+               "gtk-theme-name", &theme_name, nullptr);
+  if (theme_name != nullptr && g_str_has_suffix(theme_name, "-dark")) {
+    prefers_dark = TRUE;
+  }
+  GdkRGBA background_color;
+  gdk_rgba_parse(&background_color, prefers_dark ? "#111114" : "#F4F4F8");
+  fl_view_set_background_color(view, &background_color);
   gtk_widget_show(GTK_WIDGET(view));
   gtk_container_add(GTK_CONTAINER(window), GTK_WIDGET(view));
 

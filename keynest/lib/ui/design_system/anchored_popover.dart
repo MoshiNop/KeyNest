@@ -4,6 +4,18 @@ import 'package:flutter/material.dart';
 import 'package:keynest/ui/design_system/animations.dart';
 import 'package:keynest/ui/design_system/design_tokens.dart';
 
+/// Shape of everything that floats over the page: menus and popovers. Light
+/// surfaces stand apart by their shadow, dark ones need a hairline.
+ShapeBorder keyNestFloatingShape(BuildContext context) {
+  final isDark = Theme.of(context).brightness == Brightness.dark;
+  return RoundedRectangleBorder(
+    borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
+    side: isDark
+        ? BorderSide(color: KeyNestTokens.hairline(isDark))
+        : BorderSide.none,
+  );
+}
+
 /// Layout delegate to center a popover directly over an anchor rect, clamped to screen bounds.
 class _CenteredOnAnchorDelegate extends SingleChildLayoutDelegate {
   const _CenteredOnAnchorDelegate({
@@ -130,7 +142,7 @@ Future<T?> showAnchoredPopover<T>({
     );
   }
 
-  final isDark = Theme.of(anchorContext).brightness == Brightness.dark;
+  final theme = Theme.of(anchorContext);
 
   return showGeneralDialog<T>(
     context: anchorContext,
@@ -139,33 +151,20 @@ Future<T?> showAnchoredPopover<T>({
     barrierColor: Colors.transparent,
     transitionDuration: const Duration(milliseconds: 240),
     pageBuilder: (dialogContext, animation, secondaryAnimation) {
-      final popoverCard = Material(
-        type: MaterialType.transparency,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            maxWidth: width,
-            maxHeight: effectiveMaxHeight,
-          ),
-          child: Container(
-            decoration: BoxDecoration(
-              color: isDark
-                  ? const Color(0xFF24242D)
-                  : const Color(0xFFFCFAFF),
-              borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(
-                    alpha: isDark ? 0.50 : 0.16,
-                  ),
-                  blurRadius: 28,
-                  offset: const Offset(0, 10),
-                ),
-              ],
-            ),
-            clipBehavior: Clip.antiAlias,
-            child: ScaffoldMessenger(
-              child: builder(dialogContext),
-            ),
+      final popoverCard = ConstrainedBox(
+        constraints: BoxConstraints(
+          maxWidth: width,
+          maxHeight: effectiveMaxHeight,
+        ),
+        child: Material(
+          color: theme.popupMenuTheme.color,
+          surfaceTintColor: Colors.transparent,
+          elevation: 8,
+          shadowColor: theme.popupMenuTheme.shadowColor,
+          shape: keyNestFloatingShape(anchorContext),
+          clipBehavior: Clip.antiAlias,
+          child: ScaffoldMessenger(
+            child: builder(dialogContext),
           ),
         ),
       );

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:keynest/ui/design_system/animations.dart';
 import 'package:keynest/ui/design_system/design_tokens.dart';
+import 'package:keynest/utils/platform.dart';
 
 enum KeyNestActionPillTone {
   neutral,
@@ -45,6 +46,13 @@ class KeyNestActionPillButton extends StatefulWidget {
 class _KeyNestActionPillButtonState extends State<KeyNestActionPillButton> {
   String? _activeConfirmation;
 
+  static BoxConstraints get _touchTarget {
+    final side = KeyNestPlatform.isDesktopOrWeb
+        ? 44.0
+        : KeyNestTokens.minTouchTarget;
+    return BoxConstraints(minHeight: side, minWidth: side);
+  }
+
   void _handleClick() {
     if (!widget.enabled) {
       return;
@@ -80,18 +88,13 @@ class _KeyNestActionPillButtonState extends State<KeyNestActionPillButton> {
             : theme.textTheme.titleSmall) ??
         const TextStyle();
 
-    // Color resolution based on tone
     Color containerColor;
     Color contentColor;
 
     if (widget.destructive ||
         widget.tone == KeyNestActionPillTone.destructive) {
-      containerColor = isDark
-          ? KeyNestTokens.darkErrorContainer.withValues(alpha: 0.35)
-          : KeyNestTokens.lightErrorContainer.withValues(alpha: 0.5);
-      contentColor = isDark
-          ? KeyNestTokens.darkError
-          : KeyNestTokens.lightError;
+      contentColor = KeyNestTokens.errorColorFor(isDark);
+      containerColor = contentColor.withValues(alpha: isDark ? 0.14 : 0.08);
     } else {
       switch (widget.tone) {
         case KeyNestActionPillTone.primary:
@@ -146,7 +149,7 @@ class _KeyNestActionPillButtonState extends State<KeyNestActionPillButton> {
             _activeConfirmation!,
             style: textStyle.copyWith(
               color: contentColor,
-              fontWeight: FontWeight.w600,
+              fontWeight: FontWeight.w500,
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -167,13 +170,13 @@ class _KeyNestActionPillButtonState extends State<KeyNestActionPillButton> {
             child: widget.icon,
           ),
           if (widget.label != null) ...[
-            const SizedBox(width: 6.0),
+            const SizedBox(width: 8.0),
             Flexible(
               child: Text(
                 widget.label!,
                 style: textStyle.copyWith(
                   color: contentColor,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.w500,
                 ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -202,7 +205,7 @@ class _KeyNestActionPillButtonState extends State<KeyNestActionPillButton> {
         onTap: _handleClick,
         enabled: widget.enabled,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 44.0, minWidth: 44.0),
+          constraints: _touchTarget,
           child: Center(widthFactor: 1.0, child: button),
         ),
       );
@@ -216,10 +219,7 @@ class _KeyNestActionPillButtonState extends State<KeyNestActionPillButton> {
             behavior: HitTestBehavior.opaque,
             onTap: _handleClick,
             child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                minHeight: 44.0,
-                minWidth: 44.0,
-              ),
+              constraints: _touchTarget,
               child: Center(widthFactor: 1.0, child: button),
             ),
           ),
@@ -227,7 +227,7 @@ class _KeyNestActionPillButtonState extends State<KeyNestActionPillButton> {
       );
     } else {
       button = ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 44.0, minWidth: 44.0),
+        constraints: _touchTarget,
         child: Center(widthFactor: 1.0, child: button),
       );
     }

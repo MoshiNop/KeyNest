@@ -9,13 +9,13 @@ import 'package:keynest/l10n-generated/app_localizations.dart';
 import 'package:keynest/services/keynest_dynamic_icon_service.dart';
 import 'package:keynest/services/keynest_pending_login_memory.dart';
 import 'package:keynest/services/keynest_preferences_service.dart';
-import 'package:keynest/theme.dart';
 import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/ui/screens/locked_screen.dart';
 import 'package:keynest/ui/screens/password_generator.dart';
 import 'package:keynest/ui/screens/select_file_screen.dart';
 import 'package:keynest/ui/widgets/keynest_destination_picker.dart';
 import 'package:keynest/ui/widgets/keynest_popup_menu.dart';
+import 'package:keynest/utils/dialog_utils.dart';
 import 'package:keynest/utils/entry_totp_helper.dart';
 import 'package:keynest/utils/item_type_helper.dart';
 import 'package:keynest/utils/password_generator.dart';
@@ -25,6 +25,51 @@ import 'package:provider/provider.dart';
 final _logger = Logger('keynest_autofill_sheet');
 
 enum _AutofillViewMode { suggested, allLogins }
+
+/// Asks before a login is filled into a site it does not belong to. Pops true
+/// if it should be filled in anyway.
+class AutofillOriginWarningDialog extends StatelessWidget {
+  const AutofillOriginWarningDialog({
+    super.key,
+    required this.entryUrl,
+    required this.target,
+  });
+
+  final String entryUrl;
+  final String target;
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    insetPadding: KeyNestDialogDefaults.insetPadding,
+    constraints: KeyNestDialogDefaults.constraints,
+    icon: const Center(
+      child: KeyNestShapeIcon(
+        icon: KeyNestSymbols.warning,
+        hue: KeyNestHue.amber,
+        shape: KeyNestShape.gem,
+        size: 64,
+      ),
+    ),
+    title: const Text('Website Mismatch Warning'),
+    scrollable: true,
+    content: Text(
+      'This login is saved for "$entryUrl", but you are currently filling into "$target".\n\n'
+      'Filling credentials into an unrelated website may expose your password to phishing or unintended recipients.\n\n'
+      'Are you sure you want to fill this credential into $target?',
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.of(context).pop(false),
+        child: const Text('Cancel'),
+      ),
+      FilledButton(
+        style: keyNestDangerButton,
+        onPressed: () => Navigator.of(context).pop(true),
+        child: const Text('Fill Anyway'),
+      ),
+    ],
+  );
+}
 
 class KeyNestAutofillSheet extends StatefulWidget {
   const KeyNestAutofillSheet({
@@ -51,7 +96,7 @@ class KeyNestAutofillSheet extends StatefulWidget {
         );
         return SlideTransition(
           position: Tween<Offset>(
-            begin: const Offset(0.0, 0.20),
+            begin: const Offset(0.0, 0.06),
             end: Offset.zero,
           ).animate(curved),
           child: FadeTransition(
@@ -114,7 +159,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
   List<String>? _cachedUsernameSuggestions;
   String? _lastQueryForSuggestions;
   KdbxFile? _cachedFolderOptionsFile;
-  List<({KdbxGroup group, String displayName})>? _cachedFolderOptions;
+  List<({KdbxGroup group, String name, int depth})>? _cachedFolderOptions;
 
   void _invalidateCaches() {
     _cachedAllUsernames = null;
@@ -498,45 +543,8 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
     final result = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
-      builder: (ctx) => AlertDialog(
-        title: Row(
-          children: [
-            Icon(
-              KeyNestSymbols.warning,
-              color: KeyNestPalette.warningColorFor(Theme.of(context).brightness == Brightness.dark),
-              size: 24,
-            ),
-            SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                'Website Mismatch Warning',
-                overflow: TextOverflow.ellipsis,
-                maxLines: 2,
-              ),
-            ),
-          ],
-        ),
-        content: SingleChildScrollView(
-          child: Text(
-            'This login is saved for "$entryUrl", but you are currently filling into "$target".\n\n'
-            'Filling credentials into an unrelated website may expose your password to phishing or unintended recipients.\n\n'
-            'Are you sure you want to fill this credential into $target?',
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: KeyNestPalette.warning,
-            ),
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Fill Anyway'),
-          ),
-        ],
-      ),
+      builder: (_) =>
+          AutofillOriginWarningDialog(entryUrl: entryUrl, target: target),
     );
     return result == true;
   }
@@ -732,22 +740,9 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
 
   Color _qualityColor(CredentialMatchQuality? quality, bool isCarryover) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    if (isCarryover) {
-      return KeyNestPalette.primaryColorFor(isDark);
-    }
-    switch (quality) {
-      case CredentialMatchQuality.host:
-        return KeyNestPalette.successColorFor(isDark);
-      case CredentialMatchQuality.registrableDomain:
-        return KeyNestPalette.primaryColorFor(isDark);
-      case CredentialMatchQuality.application:
-      case CredentialMatchQuality.associatedApplication:
-        return KeyNestPalette.primaryColorFor(isDark);
-      case null:
-        return isDark
-            ? KeyNestPalette.textSecondaryDark
-            : KeyNestPalette.textSecondaryLight;
-    }
+    return quality == CredentialMatchQuality.host && !isCarryover
+        ? KeyNestTokens.successColorFor(isDark)
+        : KeyNestTokens.primaryColorFor(isDark);
   }
 
   @override
@@ -807,39 +802,30 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
               );
 
               return Center(
-                child: Material(
-                  color: Colors.transparent,
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  curve: Curves.easeOutCubic,
+                  constraints: BoxConstraints(
+                    maxWidth: 520,
+                    maxHeight: dialogMaxHeight,
+                  ),
+                  margin: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
                   child: RepaintBoundary(
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 200),
-                      curve: Curves.easeOutCubic,
-                      constraints: BoxConstraints(
-                        maxWidth: 520,
-                        maxHeight: dialogMaxHeight,
-                      ),
-                      margin: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 12,
-                      ),
-                      decoration: BoxDecoration(
-                        color: isDark
-                            ? KeyNestPalette.cardDark
-                            : KeyNestPalette.cardLight,
-                        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(
-                              alpha: isDark ? 0.5 : 0.2,
-                            ),
-                            blurRadius: 30,
-                            offset: const Offset(0, 10),
-                          ),
-                        ],
-                        border: Border.all(
-                          color: isDark
-                              ? KeyNestPalette.entryBorderDark
-                              : KeyNestPalette.entryBorderLight,
+                    child: Material(
+                      color: theme.scaffoldBackgroundColor,
+                      elevation: 16,
+                      shadowColor: theme.dialogTheme.shadowColor,
+                      clipBehavior: Clip.antiAlias,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(
+                          KeyNestTokens.radiusDialog,
                         ),
+                        side: isDark
+                            ? BorderSide(color: KeyNestTokens.hairline(isDark))
+                            : BorderSide.none,
                       ),
                       child: AnimatedSize(
                         duration: const Duration(milliseconds: 240),
@@ -873,278 +859,32 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                                   key: const ValueKey('sheet_main_view'),
                                   child: Column(
                                     mainAxisSize: MainAxisSize.min,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
                                     children: [
-                                      // Header
-                                      Padding(
-                                        padding: const EdgeInsets.fromLTRB(
-                                          20,
-                                          18,
-                                          16,
-                                          12,
-                                        ),
-                                        child: Row(
-                                          children: [
-                                            Container(
-                                              padding: const EdgeInsets.all(8),
-                                              decoration: BoxDecoration(
-                                                color:
-                                                    (isDark
-                                                            ? KeyNestPalette
-                                                                  .primaryDark
-                                                            : KeyNestPalette
-                                                                  .primary)
-                                                        .withValues(
-                                                          alpha: 0.12,
-                                                        ),
-                                                borderRadius:
-                                                    BorderRadius.circular(KeyNestTokens.radiusCompact),
-                                              ),
-                                              child: Icon(
-                                                KeyNestSymbols.key,
-                                                color: isDark
-                                                    ? KeyNestPalette.primaryDark
-                                                    : KeyNestPalette.primary,
-                                                size: 22,
-                                              ),
-                                            ),
-                                            const SizedBox(width: 12),
-                                            Expanded(
-                                              child: Column(
-                                                crossAxisAlignment:
-                                                    CrossAxisAlignment.start,
-                                                children: [
-                                                  Row(
-                                                    children: [
-                                                      Flexible(
-                                                        child: Text(
-                                                          targetTitle,
-                                                          style: theme
-                                                              .textTheme
-                                                              .titleMedium
-                                                              ?.copyWith(
-                                                                fontWeight:
-                                                                    FontWeight
-                                                                        .bold,
-                                                                fontSize: 17,
-                                                                decoration:
-                                                                    TextDecoration
-                                                                        .none,
-                                                              ),
-                                                          maxLines: 1,
-                                                          overflow: TextOverflow
-                                                              .ellipsis,
-                                                        ),
-                                                      ),
-                                                      const SizedBox(width: 6),
-                                                      Container(
-                                                        padding:
-                                                            const EdgeInsets.symmetric(
-                                                              horizontal: 6,
-                                                              vertical: 2,
-                                                            ),
-                                                        decoration: BoxDecoration(
-                                                          color:
-                                                              (isDark
-                                                                      ? KeyNestPalette
-                                                                            .primaryDark
-                                                                      : KeyNestPalette
-                                                                            .primary)
-                                                                  .withValues(
-                                                                    alpha: 0.12,
-                                                                  ),
-                                                          borderRadius:
-                                                              BorderRadius.circular(KeyNestTokens.radiusCompact),
-                                                        ),
-                                                        child: Text(
-                                                          'KeyNest',
-                                                          style: TextStyle(
-                                                            fontSize: 10,
-                                                            fontWeight:
-                                                                FontWeight.w700,
-                                                            color: isDark
-                                                                ? KeyNestPalette
-                                                                      .primaryDark
-                                                                : KeyNestPalette
-                                                                      .primary,
-                                                            decoration:
-                                                                TextDecoration
-                                                                    .none,
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    ],
-                                                  ),
-                                                  const SizedBox(height: 2),
-                                                  Text(
-                                                    openedFiles.isEmpty
-                                                        ? 'No vaults unlocked'
-                                                        : (hasDirectMatches
-                                                              ? '${suggestedMatches.length} matching account${suggestedMatches.length == 1 ? '' : 's'}'
-                                                              : '${allLogins.length} vault credential${allLogins.length == 1 ? '' : 's'}'),
-                                                    style: TextStyle(
-                                                      fontSize: 12,
-                                                      decoration:
-                                                          TextDecoration.none,
-                                                      color: isDark
-                                                          ? KeyNestPalette
-                                                                .textSecondaryDark
-                                                          : KeyNestPalette
-                                                                .textSecondaryLight,
-                                                    ),
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-                                            IconButton(
-                                              icon: const Icon(
-                                                KeyNestSymbols.close,
-                                              ),
-                                              onPressed: () {
-                                                if (!_hasFilled) {
-                                                  AutofillService()
-                                                      .cancelAutofill();
-                                                }
-                                                if (Navigator.of(
-                                                  context,
-                                                ).canPop()) {
-                                                  Navigator.of(context).pop();
-                                                } else {
-                                                  final appData = widget
-                                                      .kdbxBloc
-                                                      .appDataBloc
-                                                      .store
-                                                      .cachedValue;
-                                                  final hasPreviousFiles =
-                                                      appData != null &&
-                                                      appData
-                                                          .previousFiles
-                                                          .isNotEmpty;
-                                                  final baseRoute =
-                                                      (hasPreviousFiles
-                                                              ? LockedScreen.route()
-                                                              : SelectFileScreen.route())
-                                                          as Route<dynamic>;
-                                                  Navigator.of(
-                                                    context,
-                                                  ).pushReplacement(baseRoute);
-                                                }
-                                              },
-                                              tooltip: 'Cancel',
-                                            ),
-                                          ],
-                                        ),
+                                      _buildHeader(
+                                        theme,
+                                        title: targetTitle,
+                                        subtitle: openedFiles.isEmpty
+                                            ? 'No vaults unlocked'
+                                            : (hasDirectMatches
+                                                  ? '${suggestedMatches.length} matching account${suggestedMatches.length == 1 ? '' : 's'}'
+                                                  : '${allLogins.length} vault credential${allLogins.length == 1 ? '' : 's'}'),
                                       ),
-
                                       if (isUnverified)
-                                        Container(
-                                          margin: const EdgeInsets.symmetric(
-                                            horizontal: 16,
-                                            vertical: 4,
+                                        _buildNotice(
+                                          theme,
+                                          icon: KeyNestSymbols.warning,
+                                          color: KeyNestTokens.warningColorFor(
+                                            isDark,
                                           ),
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 12,
-                                            vertical: 8,
-                                          ),
-                                          decoration: BoxDecoration(
-                                            color: KeyNestPalette.warningColorFor(Theme.of(context).brightness == Brightness.dark)
-                                                .withValues(alpha: 0.12),
-                                            borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                                            border: Border.all(
-                                              color: KeyNestPalette.warningColorFor(Theme.of(context).brightness == Brightness.dark)
-                                                  .withValues(alpha: 0.3),
-                                            ),
-                                          ),
-                                          child: Row(
-                                            children: [
-                                              Icon(
-                                                KeyNestSymbols.warning,
-                                                size: 18,
-                                                color: KeyNestPalette.warningColorFor(Theme.of(context).brightness == Brightness.dark),
-                                              ),
-                                              SizedBox(width: 8),
-                                              Expanded(
-                                                child: Text(
-                                                  'Unverified origin: Please verify website before filling.',
-                                                  style: TextStyle(
-                                                    fontSize: 11,
-                                                    color:
-                                                        KeyNestPalette.warningColorFor(Theme.of(context).brightness == Brightness.dark),
-                                                    decoration:
-                                                        TextDecoration.none,
-                                                  ),
-                                                ),
-                                              ),
-                                            ],
-                                          ),
+                                          text:
+                                              'Unverified origin: Please verify website before filling.',
                                         ),
-
-                                      const Divider(height: 1),
-
-                                      // Search Bar
-                                      Padding(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 16,
-                                          vertical: 8,
-                                        ),
-                                        child: TextField(
-                                          controller: _searchController,
-                                          decoration: InputDecoration(
-                                            hintText: 'Search all logins...',
-                                            prefixIcon: const Icon(
-                                              KeyNestSymbols.search,
-                                              size: 20,
-                                            ),
-                                            suffixIcon: _searchQuery.isNotEmpty
-                                                ? IconButton(
-                                                    tooltip: 'Clear',
-                                                    icon: const Icon(
-                                                      KeyNestSymbols.close,
-                                                      size: 18,
-                                                    ),
-                                                    onPressed: () {
-                                                      setState(() {
-                                                        _searchController
-                                                            .clear();
-                                                        _searchQuery = '';
-                                                      });
-                                                    },
-                                                  )
-                                                : null,
-                                            isDense: true,
-                                            contentPadding:
-                                                const EdgeInsets.symmetric(
-                                                  horizontal: 14,
-                                                  vertical: 10,
-                                                ),
-                                            border: OutlineInputBorder(
-                                              borderRadius:
-                                                  BorderRadius.circular(KeyNestTokens.radiusCompact),
-                                              borderSide: BorderSide(
-                                                color: isDark
-                                                    ? KeyNestPalette
-                                                          .entryBorderDark
-                                                    : KeyNestPalette
-                                                          .entryBorderLight,
-                                              ),
-                                            ),
-                                            filled: true,
-                                            fillColor: isDark
-                                                ? KeyNestPalette.surfaceDark
-                                                : KeyNestPalette.surfaceLight,
-                                          ),
-                                          onChanged: (val) {
-                                            setState(() {
-                                              _searchQuery = val;
-                                            });
-                                          },
-                                        ),
-                                      ),
-
-                                      // Mode Selector / Guidance Banner
+                                      _buildSearchField(),
                                       if (hasDirectMatches &&
                                           _searchQuery.isEmpty)
                                         _buildModeSelector(
-                                          isDark: isDark,
                                           suggestedCount:
                                               suggestedMatches.length,
                                           allCount: allLogins.length,
@@ -1152,68 +892,27 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                                       else if (!hasDirectMatches &&
                                           _searchQuery.isEmpty &&
                                           allLogins.isNotEmpty)
-                                        Container(
-                                          margin: const EdgeInsets.symmetric(
-                                            horizontal: 16,
-                                            vertical: 4,
-                                          ),
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 12,
-                                            vertical: 8,
-                                          ),
-                                          decoration: BoxDecoration(
-                                            color:
-                                                (isDark
-                                                        ? KeyNestPalette
-                                                              .primaryDark
-                                                        : KeyNestPalette
-                                                              .primary)
-                                                    .withValues(
-                                                      alpha: isDark
-                                                          ? 0.16
-                                                          : 0.08,
-                                                    ),
-                                            borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                                          ),
-                                          child: Row(
-                                            children: [
-                                              Icon(
-                                                KeyNestSymbols.info,
-                                                size: 16,
-                                                color: isDark
-                                                    ? KeyNestPalette.primaryDark
-                                                    : KeyNestPalette.primary,
+                                        _buildNotice(
+                                          theme,
+                                          icon: KeyNestSymbols.info,
+                                          color:
+                                              KeyNestTokens.textSecondaryFor(
+                                                isDark,
                                               ),
-                                              const SizedBox(width: 8),
-                                              Expanded(
-                                                child: Text(
-                                                  'No direct match for "$targetTitle". Select any credential from your vault below:',
-                                                  style: const TextStyle(
-                                                    fontSize: 12,
-                                                    decoration:
-                                                        TextDecoration.none,
-                                                  ),
-                                                ),
-                                              ),
-                                            ],
-                                          ),
+                                          text:
+                                              'No direct match for "$targetTitle". Select any credential from your vault below:',
                                         ),
-
-                                      // Vault & Folder Navigation Filter Bar
                                       _buildVaultAndFolderNavBar(
                                         isDark: isDark,
                                         theme: theme,
                                         openedFiles: openedFiles,
                                       ),
-
-                                      // Content Area
                                       Flexible(
                                         child: _isLoading
                                             ? const Center(
                                                 child: Padding(
                                                   padding: EdgeInsets.all(32),
-                                                  child:
-                                                      KeyNestLoader(),
+                                                  child: KeyNestLoader(),
                                                 ),
                                               )
                                             : openedFiles.isEmpty
@@ -1222,319 +921,37 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                                                 theme,
                                               )
                                             : displayEntries.isEmpty
-                                            ? _buildNoMatchesView(isDark, theme)
-                                            : ListView.separated(
+                                            ? _buildNoMatchesView(
+                                                isDark,
+                                                theme,
+                                              )
+                                            : ListView.builder(
                                                 padding:
                                                     const EdgeInsets.symmetric(
-                                                      horizontal: 16,
                                                       vertical: 8,
+                                                      horizontal: 2,
                                                     ),
                                                 itemCount:
                                                     displayEntries.length,
-                                                separatorBuilder: (ctx, idx) =>
-                                                    const SizedBox(height: 8),
                                                 itemBuilder: (context, index) {
                                                   final item =
                                                       displayEntries[index];
-                                                  final entry = item.entry;
-                                                  final quality = item.quality;
-                                                  final isCarryover =
-                                                      item.isCarryover;
-                                                  final username =
-                                                      entry
-                                                          .getString(
-                                                            KdbxKeyCommon
-                                                                .USER_NAME,
-                                                          )
-                                                          ?.getText() ??
-                                                      '';
-                                                  final hasTotp =
-                                                      EntryTotpHelper.hasTotp(
-                                                        entry,
-                                                      );
-
-                                                  final cardBg = isCarryover
-                                                      ? KeyNestPalette
-                                                            .primaryDark
-                                                            .withValues(
-                                                              alpha: 0.12,
-                                                            )
-                                                      : (quality ==
-                                                                CredentialMatchQuality
-                                                                    .host
-                                                            ? KeyNestPalette
-                                                                  .primaryDark
-                                                                  .withValues(
-                                                                    alpha: 0.08,
-                                                                  )
-                                                            : (isDark
-                                                                      ? KeyNestTokens
-                                                                            .darkSurfaceVariant
-                                                                      : const Color(
-                                                                          0xFFF4F7FC,
-                                                                        ))
-                                                                  .withValues(
-                                                                    alpha:
-                                                                        isDark
-                                                                        ? 0.85
-                                                                        : 0.95,
-                                                                  ));
-                                                  final cardBorder = isCarryover
-                                                      ? KeyNestPalette
-                                                            .primaryDark
-                                                            .withValues(
-                                                              alpha: 0.6,
-                                                            )
-                                                      : (quality ==
-                                                                CredentialMatchQuality
-                                                                    .host
-                                                            ? KeyNestPalette
-                                                                  .primaryDark
-                                                                  .withValues(
-                                                                    alpha: 0.45,
-                                                                  )
-                                                            : (isDark
-                                                                  ? KeyNestPalette
-                                                                        .entryBorderDark
-                                                                  : KeyNestPalette
-                                                                        .entryBorderLight));
-
-                                                  return InkWell(
-                                                    onTap: () =>
-                                                        _fillEntry(entry),
-                                                    borderRadius:
-                                                        BorderRadius.circular(KeyNestTokens.radiusCard),
-                                                    child: Container(
-                                                      padding:
-                                                          const EdgeInsets.all(
-                                                            12,
-                                                          ),
-                                                      decoration: BoxDecoration(
-                                                        color: cardBg,
-                                                        borderRadius:
-                                                            BorderRadius.circular(KeyNestTokens.radiusCard),
-                                                        border: Border.all(
-                                                          color: cardBorder,
-                                                        ),
-                                                      ),
-                                                      child: Row(
-                                                        children: [
-                                                          _buildEntryLeadingIcon(
-                                                            entry,
-                                                            isCarryover,
-                                                          ),
-                                                          const SizedBox(
-                                                            width: 12,
-                                                          ),
-                                                          Expanded(
-                                                            child: Column(
-                                                              crossAxisAlignment:
-                                                                  CrossAxisAlignment
-                                                                      .start,
-                                                              children: [
-                                                                Row(
-                                                                  children: [
-                                                                    Flexible(
-                                                                      child: Text(
-                                                                        entry.label ??
-                                                                            'Entry',
-                                                                        style: const TextStyle(
-                                                                          fontWeight:
-                                                                              FontWeight.bold,
-                                                                          fontSize:
-                                                                              14.5,
-                                                                        ),
-                                                                        maxLines:
-                                                                            1,
-                                                                        overflow:
-                                                                            TextOverflow.ellipsis,
-                                                                      ),
-                                                                    ),
-                                                                    const SizedBox(
-                                                                      width: 6,
-                                                                    ),
-                                                                    if (quality !=
-                                                                            null ||
-                                                                        isCarryover)
-                                                                      Container(
-                                                                        padding: const EdgeInsets.symmetric(
-                                                                          horizontal:
-                                                                              7,
-                                                                          vertical:
-                                                                              2,
-                                                                        ),
-                                                                        decoration: BoxDecoration(
-                                                                          color:
-                                                                              _qualityColor(
-                                                                                quality,
-                                                                                isCarryover,
-                                                                              ).withValues(
-                                                                                alpha: 0.15,
-                                                                              ),
-                                                                          borderRadius:
-                                                                              BorderRadius.circular(KeyNestTokens.radiusCompact),
-                                                                        ),
-                                                                        child: Text(
-                                                                          _qualityLabel(
-                                                                            quality,
-                                                                            isCarryover,
-                                                                          ),
-                                                                          style: TextStyle(
-                                                                            fontSize:
-                                                                                10,
-                                                                            fontWeight:
-                                                                                FontWeight.w700,
-                                                                            color: _qualityColor(
-                                                                              quality,
-                                                                              isCarryover,
-                                                                            ),
-                                                                          ),
-                                                                        ),
-                                                                      ),
-                                                                  ],
-                                                                ),
-                                                                const SizedBox(
-                                                                  height: 3,
-                                                                ),
-                                                                Text(
-                                                                  username.isNotEmpty
-                                                                      ? username
-                                                                      : 'No username',
-                                                                  style: TextStyle(
-                                                                    fontSize:
-                                                                        13,
-                                                                    color:
-                                                                        isDark
-                                                                        ? KeyNestPalette
-                                                                              .textSecondaryDark
-                                                                        : KeyNestPalette
-                                                                              .textSecondaryLight,
-                                                                  ),
-                                                                  maxLines: 1,
-                                                                  overflow:
-                                                                      TextOverflow
-                                                                          .ellipsis,
-                                                                ),
-                                                                if (hasTotp) ...[
-                                                                  const SizedBox(
-                                                                    height: 4,
-                                                                  ),
-                                                                  Row(
-                                                                    children: [
-                                                                      Icon(
-                                                                        Icons
-                                                                            .timer_outlined,
-                                                                        size:
-                                                                            13,
-                                                                        color:
-                                                                            isDark
-                                                                            ? KeyNestPalette.primaryDark
-                                                                            : KeyNestPalette.primary,
-                                                                      ),
-                                                                      const SizedBox(
-                                                                        width:
-                                                                            4,
-                                                                      ),
-                                                                      Text(
-                                                                        '2FA Code ready',
-                                                                        style: TextStyle(
-                                                                          fontSize:
-                                                                              11,
-                                                                          fontWeight:
-                                                                              FontWeight.w500,
-                                                                          color:
-                                                                              isDark
-                                                                              ? KeyNestPalette.primaryDark
-                                                                              : KeyNestPalette.primary,
-                                                                        ),
-                                                                      ),
-                                                                    ],
-                                                                  ),
-                                                                ],
-                                                              ],
-                                                            ),
-                                                          ),
-                                                          const SizedBox(
-                                                            width: 8,
-                                                          ),
-                                                          Icon(
-                                                            Icons
-                                                                .arrow_forward_ios_rounded,
-                                                            size: 13,
-                                                            color: isDark
-                                                                ? KeyNestPalette
-                                                                      .textTertiaryDark
-                                                                : KeyNestPalette
-                                                                      .textTertiaryLight,
-                                                          ),
-                                                        ],
-                                                      ),
+                                                  return _buildEntryRow(
+                                                    theme,
+                                                    entry: item.entry,
+                                                    quality: item.quality,
+                                                    isCarryover:
+                                                        item.isCarryover,
+                                                    segment: KeyNestSegment.of(
+                                                      index,
+                                                      displayEntries.length,
                                                     ),
                                                   );
                                                 },
                                               ),
                                       ),
-
                                       const Divider(height: 1),
-
-                                      // Bottom Actions (New Login + Password Generator)
-                                      Padding(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 16,
-                                          vertical: 12,
-                                        ),
-                                        child: Row(
-                                          spacing: 8,
-                                          children: [
-                                            Expanded(child: FilledButton.icon(
-                                              style: FilledButton.styleFrom(
-                                                padding: const EdgeInsets.symmetric(
-                                                  horizontal: 14,
-                                                ),
-                                              ),
-                                              icon: const Icon(
-                                                KeyNestSymbols.add,
-                                                size: 16,
-                                              ),
-                                              label: const Text('New Login'),
-                                              onPressed: openedFiles.isEmpty
-                                                  ? null
-                                                  : _startNewLoginFlow,
-                                            ),),
-                                            Expanded(child: OutlinedButton.icon(
-                                              style: OutlinedButton.styleFrom(
-                                                padding: const EdgeInsets.symmetric(
-                                                  horizontal: 14,
-                                                ),
-                                              ),
-                                              icon: const Icon(
-                                                KeyNestSymbols.password,
-                                                size: 16,
-                                              ),
-                                              label: const Text('Generate'),
-                                              onPressed: () async {
-                                                final generated =
-                                                    await Navigator.of(
-                                                      context,
-                                                    ).push<String>(
-                                                      PasswordGeneratorScreen.route(
-                                                        finishButton:
-                                                            FinishButtonStyle
-                                                                .done,
-                                                      ),
-                                                    );
-                                                if (generated != null &&
-                                                    generated.isNotEmpty) {
-                                                  await _fillCredentialsDirect(
-                                                    '',
-                                                    generated,
-                                                  );
-                                                }
-                                              },
-                                            ),),
-                                          ],
-                                        ),
-                                      ),
+                                      _buildBottomActions(openedFiles),
                                     ],
                                   ),
                                 ),
@@ -1551,6 +968,256 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
     );
   }
 
+  Widget _buildHeader(
+    ThemeData theme, {
+    required String title,
+    required String subtitle,
+  }) => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 16, 8, 12),
+    child: Row(
+      children: [
+        Image.asset(
+          'assets/images/logo_icon.png',
+          width: 40,
+          height: 40,
+          excludeFromSemantics: true,
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: theme.textTheme.titleLarge,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              const SizedBox(height: 1),
+              Row(
+                children: [
+                  Text(
+                    'KeyNest',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.primary,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Text(
+                      subtitle,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 4),
+        IconButton(
+          icon: const Icon(KeyNestSymbols.close, size: 22),
+          onPressed: () {
+            if (!_hasFilled) {
+              AutofillService().cancelAutofill();
+            }
+            if (Navigator.of(context).canPop()) {
+              Navigator.of(context).pop();
+            } else {
+              final appData = widget.kdbxBloc.appDataBloc.store.cachedValue;
+              final hasPreviousFiles =
+                  appData != null && appData.previousFiles.isNotEmpty;
+              final baseRoute =
+                  (hasPreviousFiles
+                          ? LockedScreen.route()
+                          : SelectFileScreen.route())
+                      as Route<dynamic>;
+              Navigator.of(context).pushReplacement(baseRoute);
+            }
+          },
+          tooltip: 'Cancel',
+        ),
+      ],
+    ),
+  );
+
+  /// One line of guidance above the list.
+  Widget _buildNotice(
+    ThemeData theme, {
+    required IconData icon,
+    required Color color,
+    required String text,
+  }) => Padding(
+    padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, size: 18, color: color),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Text(
+            text,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+
+  Widget _buildSearchField() => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+    child: TextField(
+      controller: _searchController,
+      decoration: InputDecoration(
+        hintText: 'Search all logins...',
+        prefixIcon: const Icon(KeyNestSymbols.search, size: 22),
+        suffixIcon: _searchQuery.isNotEmpty
+            ? IconButton(
+                tooltip: 'Clear',
+                icon: const Icon(KeyNestSymbols.close, size: 20),
+                onPressed: () {
+                  setState(() {
+                    _searchController.clear();
+                    _searchQuery = '';
+                  });
+                },
+              )
+            : null,
+        isDense: true,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 14,
+        ),
+      ),
+      onChanged: (val) {
+        setState(() {
+          _searchQuery = val;
+        });
+      },
+    ),
+  );
+
+  Widget _buildEntryRow(
+    ThemeData theme, {
+    required KdbxEntry entry,
+    required CredentialMatchQuality? quality,
+    required bool isCarryover,
+    required KeyNestSegment segment,
+  }) {
+    final username = entry.getString(KdbxKeyCommon.USER_NAME)?.getText() ?? '';
+    final matchColor = _qualityColor(quality, isCarryover);
+    return KeyNestListRow(
+      segment: segment,
+      onTap: () => _fillEntry(entry),
+      leading: _buildEntryLeadingIcon(entry),
+      title: Row(
+        children: [
+          Flexible(
+            child: Text(
+              entry.label ?? 'Entry',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          if (quality != null || isCarryover) ...[
+            const SizedBox(width: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+              decoration: ShapeDecoration(
+                color: matchColor.withValues(alpha: 0.1),
+                shape: const StadiumBorder(),
+              ),
+              child: Text(
+                _qualityLabel(quality, isCarryover),
+                style: theme.textTheme.labelSmall?.copyWith(color: matchColor),
+              ),
+            ),
+          ],
+        ],
+      ),
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(username.isNotEmpty ? username : 'No username'),
+          if (EntryTotpHelper.hasTotp(entry))
+            Padding(
+              padding: const EdgeInsets.only(top: 3),
+              child: Row(
+                children: [
+                  Icon(
+                    KeyNestSymbols.timer,
+                    size: 16,
+                    color: theme.colorScheme.primary,
+                  ),
+                  const SizedBox(width: 4),
+                  Flexible(
+                    child: Text(
+                      '2FA Code ready',
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: theme.colorScheme.primary,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+      trailing: Icon(
+        KeyNestSymbols.chevronRight,
+        size: 20,
+        color: KeyNestTokens.textTertiaryFor(
+          theme.brightness == Brightness.dark,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBottomActions(List<KdbxFile> openedFiles) => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+    child: Row(
+      spacing: 12,
+      children: [
+        Expanded(
+          child: OutlinedButton.icon(
+            style: OutlinedButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+            ),
+            icon: const Icon(KeyNestSymbols.password, size: 18),
+            label: const Text('Generate'),
+            onPressed: () async {
+              final generated = await Navigator.of(context).push<String>(
+                PasswordGeneratorScreen.route(
+                  finishButton: FinishButtonStyle.done,
+                ),
+              );
+              if (generated != null && generated.isNotEmpty) {
+                await _fillCredentialsDirect('', generated);
+              }
+            },
+          ),
+        ),
+        Expanded(
+          child: FilledButton.icon(
+            style: FilledButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+            ),
+            icon: const Icon(KeyNestSymbols.add, size: 18),
+            label: const Text('New Login'),
+            onPressed: openedFiles.isEmpty ? null : _startNewLoginFlow,
+          ),
+        ),
+      ],
+    ),
+  );
+
   void _startNewLoginFlow() {
     final openedFiles = widget.kdbxBloc.autofillEnabledFilesKdbx;
     if (openedFiles.isEmpty) {
@@ -1559,7 +1226,6 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
           content: Text(
             'Please unlock your KeyNest vault first to create a new login.',
           ),
-          backgroundColor: KeyNestPalette.warning,
         ),
       );
       return;
@@ -1700,7 +1366,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
     return true;
   }
 
-  List<({KdbxGroup group, String displayName})> _getFolderOptions(
+  List<({KdbxGroup group, String name, int depth})> _getFolderOptions(
     KdbxFile? file,
   ) {
     if (file == null) {
@@ -1709,7 +1375,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
     if (_cachedFolderOptionsFile == file && _cachedFolderOptions != null) {
       return _cachedFolderOptions!;
     }
-    final results = <({KdbxGroup group, String displayName})>[];
+    final results = <({KdbxGroup group, String name, int depth})>[];
 
     void traverse(KdbxGroup group, int depth) {
       if (KeyNestItemTypeHelper.isTrashOrRecycleBin(group)) {
@@ -1721,8 +1387,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
           : (depth == 0
                 ? (file.body.meta.databaseName.get() ?? 'Root')
                 : 'Folder');
-      final prefix = depth == 0 ? '' : '${'   ' * depth}↳ ';
-      results.add((group: group, displayName: '$prefix$name'));
+      results.add((group: group, name: name, depth: depth));
 
       final sortedChildren = KeyNestItemTypeHelper.sortGroupsWithTrashLast(
         group.groups,
@@ -1739,123 +1404,93 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
   }
 
   Widget _buildModeSelector({
-    required bool isDark,
     required int suggestedCount,
     required int allCount,
+  }) => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+    child: KeyNestSegmentedControl<_AutofillViewMode>(
+      selected: _viewMode,
+      onChanged: (mode) => setState(() => _viewMode = mode),
+      options: [
+        (
+          value: _AutofillViewMode.suggested,
+          label: 'Suggested ($suggestedCount)',
+          icon: KeyNestSymbols.autoAwesome,
+        ),
+        (
+          value: _AutofillViewMode.allLogins,
+          label: 'All Credentials ($allCount)',
+          icon: KeyNestSymbols.listAlt,
+        ),
+      ],
+    ),
+  );
+
+  /// Opens a menu; tinted while its filter is on.
+  Widget _buildNavPill({
+    required IconData icon,
+    required String label,
+    required bool isOn,
   }) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      child: Container(
-        height: 38,
-        decoration: BoxDecoration(
-          color: isDark
-              ? KeyNestPalette.surfaceDark
-              : KeyNestPalette.surfaceLight,
-          borderRadius: BorderRadius.circular(KeyNestTokens.radiusPill),
-          border: Border.all(
-            color: isDark
-                ? KeyNestPalette.entryBorderDark
-                : KeyNestPalette.entryBorderLight,
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final color = isOn
+        ? KeyNestTokens.onSelection(isDark)
+        : KeyNestTokens.textSecondaryFor(isDark);
+    return Container(
+      constraints: const BoxConstraints(minHeight: 36),
+      padding: const EdgeInsets.fromLTRB(12, 6, 8, 6),
+      decoration: ShapeDecoration(
+        color: isOn
+            ? KeyNestTokens.selection(isDark)
+            : KeyNestTokens.segment(isDark),
+        shape: const StadiumBorder(),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 18, color: color),
+          const SizedBox(width: 8),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 120),
+            child: Text(
+              label,
+              style: theme.textTheme.labelMedium?.copyWith(color: color),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
-        ),
-        padding: const EdgeInsets.all(3),
-        child: Row(
-          children: [
-            Expanded(
-              child: _buildModeSegment(
-                label: 'Suggested ($suggestedCount)',
-                icon: KeyNestSymbols.autoAwesome,
-                isSelected: _viewMode == _AutofillViewMode.suggested,
-                isDark: isDark,
-                onTap: () =>
-                    setState(() => _viewMode = _AutofillViewMode.suggested),
-              ),
-            ),
-            const SizedBox(width: 4),
-            Expanded(
-              child: _buildModeSegment(
-                label: 'All Credentials ($allCount)',
-                icon: KeyNestSymbols.listAlt,
-                isSelected: _viewMode == _AutofillViewMode.allLogins,
-                isDark: isDark,
-                onTap: () =>
-                    setState(() => _viewMode = _AutofillViewMode.allLogins),
-              ),
-            ),
-          ],
-        ),
+          const SizedBox(width: 2),
+          Icon(KeyNestSymbols.arrowDropDown, size: 20, color: color),
+        ],
       ),
     );
   }
 
-  Widget _buildModeSegment({
-    required String label,
+  Widget _buildNavMenuRow({
     required IconData icon,
-    required bool isSelected,
-    required bool isDark,
-    required VoidCallback onTap,
+    required String label,
+    required bool isOn,
+    int depth = 0,
   }) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 150),
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: isSelected
-                ? (isDark
-                      ? KeyNestPalette.primaryDark.withValues(alpha: 0.22)
-                      : KeyNestPalette.primary.withValues(alpha: 0.12))
-                : Colors.transparent,
-            borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-            border: Border.all(
-              color: isSelected
-                  ? (isDark
-                        ? KeyNestPalette.primaryDark.withValues(alpha: 0.5)
-                        : KeyNestPalette.primary.withValues(alpha: 0.35))
-                  : Colors.transparent,
-            ),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                icon,
-                size: 15,
-                color: isSelected
-                    ? (isDark
-                          ? KeyNestPalette.primaryDark
-                          : KeyNestPalette.primary)
-                    : (isDark
-                          ? KeyNestPalette.textSecondaryDark
-                          : KeyNestPalette.textSecondaryLight),
-              ),
-              const SizedBox(width: 6),
-              Flexible(
-                child: Text(
-                  label,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                    color: isSelected
-                        ? (isDark
-                              ? KeyNestPalette.primaryDark
-                              : KeyNestPalette.primary)
-                        : (isDark
-                              ? KeyNestPalette.textSecondaryDark
-                              : KeyNestPalette.textSecondaryLight),
-                    decoration: TextDecoration.none,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            ],
+    final color = isOn ? Theme.of(context).colorScheme.primary : null;
+    return Row(
+      children: [
+        SizedBox(width: 16.0 * math.min(depth, 6)),
+        Icon(
+          icon,
+          size: 20,
+          color: color ?? Theme.of(context).colorScheme.onSurfaceVariant,
+        ),
+        const SizedBox(width: 12),
+        Flexible(
+          child: Text(
+            label,
+            style: TextStyle(color: color),
+            overflow: TextOverflow.ellipsis,
           ),
         ),
-      ),
+      ],
     );
   }
 
@@ -1880,7 +1515,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
     final folderOptions = _getFolderOptions(targetFileForFolders);
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 2, 16, 6),
+      padding: const EdgeInsets.fromLTRB(16, 0, 8, 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -1892,320 +1527,93 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                   scrollDirection: Axis.horizontal,
                   child: Row(
                     children: [
-              // Vault Selector Pill
-              KeyNestPopupMenuButton<KdbxFile?>(
-                tooltip: 'Select Vault',
-                color: isDark
-                    ? KeyNestPalette.cardDark
-                    : KeyNestPalette.cardLight,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                ),
-                onSelected: (file) {
-                  setState(() {
-                    _selectedNavVault = file;
-                    _selectedNavGroup = null;
-                  });
-                },
-                itemBuilder: (ctx) => [
-                  PopupMenuItem<KdbxFile?>(
-                    // Null also means that the menu was closed.
-                    onTap: () => setState(() {
-                      _selectedNavVault = null;
-                      _selectedNavGroup = null;
-                    }),
-                    child: Row(
-                      children: [
-                        Icon(
-                          KeyNestSymbols.allInbox,
-                          size: 16,
-                          color: _selectedNavVault == null
-                              ? (isDark
-                                    ? KeyNestPalette.primaryDark
-                                    : KeyNestPalette.primary)
-                              : (isDark
-                                    ? KeyNestPalette.textSecondaryDark
-                                    : KeyNestPalette.textSecondaryLight),
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          'All Vaults',
-                          style: TextStyle(
-                            fontWeight: _selectedNavVault == null
-                                ? FontWeight.bold
-                                : FontWeight.normal,
-                            color: _selectedNavVault == null
-                                ? (isDark
-                                      ? KeyNestPalette.primaryDark
-                                      : KeyNestPalette.primary)
-                                : null,
+                      KeyNestPopupMenuButton<KdbxFile?>(
+                        tooltip: 'Select Vault',
+                        position: PopupMenuPosition.under,
+                        onSelected: (file) {
+                          setState(() {
+                            _selectedNavVault = file;
+                            _selectedNavGroup = null;
+                          });
+                        },
+                        itemBuilder: (ctx) => [
+                          PopupMenuItem<KdbxFile?>(
+                            // Null also means that the menu was closed.
+                            onTap: () => setState(() {
+                              _selectedNavVault = null;
+                              _selectedNavGroup = null;
+                            }),
+                            child: _buildNavMenuRow(
+                              icon: KeyNestSymbols.allInbox,
+                              label: 'All Vaults',
+                              isOn: _selectedNavVault == null,
+                            ),
                           ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const PopupMenuDivider(),
-                  ...openedFiles.map((f) {
-                    final isSel = _selectedNavVault == f;
-                    final name = KeyNestVaultScope.cleanVaultName(
-                      widget.kdbxBloc,
-                      f,
-                    );
-                    return PopupMenuItem<KdbxFile?>(
-                      value: f,
-                      child: Row(
-                        children: [
-                          Icon(
-                            KeyNestSymbols.inventory2,
-                            size: 16,
-                            color: isSel
-                                ? (isDark
-                                      ? KeyNestPalette.primaryDark
-                                      : KeyNestPalette.primary)
-                                : null,
-                          ),
-                          const SizedBox(width: 8),
-                          Text(
-                            name,
-                            style: TextStyle(
-                              fontWeight: isSel
-                                  ? FontWeight.bold
-                                  : FontWeight.normal,
-                              color: isSel
-                                  ? (isDark
-                                        ? KeyNestPalette.primaryDark
-                                        : KeyNestPalette.primary)
-                                  : null,
+                          const PopupMenuDivider(),
+                          ...openedFiles.map(
+                            (f) => PopupMenuItem<KdbxFile?>(
+                              value: f,
+                              child: _buildNavMenuRow(
+                                icon: KeyNestSymbols.inventory2,
+                                label: KeyNestVaultScope.cleanVaultName(
+                                  widget.kdbxBloc,
+                                  f,
+                                ),
+                                isOn: _selectedNavVault == f,
+                              ),
                             ),
                           ),
                         ],
-                      ),
-                    );
-                  }),
-                ],
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 6,
-                  ),
-                  decoration: BoxDecoration(
-                    color: _selectedNavVault != null
-                        ? (isDark
-                                  ? KeyNestPalette.primaryDark
-                                  : KeyNestPalette.primary)
-                              .withValues(alpha: isDark ? 0.2 : 0.1)
-                        : (isDark
-                              ? KeyNestPalette.surfaceDark
-                              : KeyNestPalette.surfaceLight),
-                    borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                    border: Border.all(
-                      color: _selectedNavVault != null
-                          ? (isDark
-                                    ? KeyNestPalette.primaryDark
-                                    : KeyNestPalette.primary)
-                                .withValues(alpha: isDark ? 0.5 : 0.4)
-                          : (isDark
-                                ? KeyNestPalette.entryBorderDark
-                                : KeyNestPalette.entryBorderLight),
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        KeyNestSymbols.inventory2,
-                        size: 14,
-                        color: _selectedNavVault != null
-                            ? (isDark
-                                  ? KeyNestPalette.primaryDark
-                                  : KeyNestPalette.primary)
-                            : (isDark
-                                  ? KeyNestPalette.textSecondaryDark
-                                  : KeyNestPalette.textSecondaryLight),
-                      ),
-                      const SizedBox(width: 6),
-                      ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 120),
-                        child: Text(
-                          currentVaultName,
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: _selectedNavVault != null
-                                ? FontWeight.bold
-                                : FontWeight.w500,
-                            color: _selectedNavVault != null
-                                ? (isDark
-                                      ? KeyNestPalette.primaryDark
-                                      : KeyNestPalette.primary)
-                                : (isDark
-                                      ? KeyNestPalette.textSecondaryDark
-                                      : KeyNestPalette.textSecondaryLight),
-                          ),
-                          overflow: TextOverflow.ellipsis,
+                        child: _buildNavPill(
+                          icon: KeyNestSymbols.inventory2,
+                          label: currentVaultName,
+                          isOn: _selectedNavVault != null,
                         ),
                       ),
-                      const SizedBox(width: 2),
-                      Icon(
-                        KeyNestSymbols.arrowDropDown,
-                        size: 16,
-                        color: _selectedNavVault != null
-                            ? (isDark
-                                  ? KeyNestPalette.primaryDark
-                                  : KeyNestPalette.primary)
-                            : (isDark
-                                  ? KeyNestPalette.textSecondaryDark
-                                  : KeyNestPalette.textSecondaryLight),
+                      const SizedBox(width: 8),
+                      KeyNestPopupMenuButton<KdbxGroup?>(
+                        tooltip: 'Select Folder',
+                        position: PopupMenuPosition.under,
+                        onSelected: (group) {
+                          setState(() {
+                            _selectedNavGroup = group;
+                          });
+                        },
+                        itemBuilder: (ctx) => [
+                          PopupMenuItem<KdbxGroup?>(
+                            onTap: () =>
+                                setState(() => _selectedNavGroup = null),
+                            child: _buildNavMenuRow(
+                              icon: KeyNestSymbols.folderCopy,
+                              label: 'All Folders',
+                              isOn: _selectedNavGroup == null,
+                            ),
+                          ),
+                          const PopupMenuDivider(),
+                          ...folderOptions.map(
+                            (opt) => PopupMenuItem<KdbxGroup?>(
+                              value: opt.group,
+                              child: _buildNavMenuRow(
+                                icon: KeyNestSymbols.folder,
+                                label: opt.name,
+                                depth: opt.depth,
+                                isOn: _selectedNavGroup == opt.group,
+                              ),
+                            ),
+                          ),
+                        ],
+                        child: _buildNavPill(
+                          icon: KeyNestSymbols.folder,
+                          label: currentFolderName,
+                          isOn: _selectedNavGroup != null,
+                        ),
                       ),
                     ],
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
-
-              // Folder Selector Pill
-              KeyNestPopupMenuButton<KdbxGroup?>(
-                tooltip: 'Select Folder',
-                color: isDark
-                    ? KeyNestPalette.cardDark
-                    : KeyNestPalette.cardLight,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                ),
-                onSelected: (group) {
-                  setState(() {
-                    _selectedNavGroup = group;
-                  });
-                },
-                itemBuilder: (ctx) => [
-                  PopupMenuItem<KdbxGroup?>(
-                    onTap: () => setState(() => _selectedNavGroup = null),
-                    child: Row(
-                      children: [
-                        Icon(
-                          KeyNestSymbols.folderCopy,
-                          size: 16,
-                          color: _selectedNavGroup == null
-                              ? (isDark
-                                    ? KeyNestPalette.primaryDark
-                                    : KeyNestPalette.primary)
-                              : (isDark
-                                    ? KeyNestPalette.textSecondaryDark
-                                    : KeyNestPalette.textSecondaryLight),
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          'All Folders',
-                          style: TextStyle(
-                            fontWeight: _selectedNavGroup == null
-                                ? FontWeight.bold
-                                : FontWeight.normal,
-                            color: _selectedNavGroup == null
-                                ? (isDark
-                                      ? KeyNestPalette.primaryDark
-                                      : KeyNestPalette.primary)
-                                : null,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const PopupMenuDivider(),
-                  ...folderOptions.map((opt) {
-                    final isSel = _selectedNavGroup == opt.group;
-                    return PopupMenuItem<KdbxGroup?>(
-                      value: opt.group,
-                      child: Text(
-                        opt.displayName,
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: isSel
-                              ? FontWeight.bold
-                              : FontWeight.normal,
-                          color: isSel
-                              ? (isDark
-                                    ? KeyNestPalette.primaryDark
-                                    : KeyNestPalette.primary)
-                              : null,
-                        ),
-                      ),
-                    );
-                  }),
-                ],
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 6,
-                  ),
-                  decoration: BoxDecoration(
-                    color: _selectedNavGroup != null
-                        ? KeyNestPalette.accent.withValues(
-                            alpha: isDark ? 0.2 : 0.1,
-                          )
-                        : (isDark
-                              ? KeyNestPalette.surfaceDark
-                              : KeyNestPalette.surfaceLight),
-                    borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                    border: Border.all(
-                      color: _selectedNavGroup != null
-                          ? KeyNestPalette.accent.withValues(alpha: 0.4)
-                          : (isDark
-                                ? KeyNestPalette.entryBorderDark
-                                : KeyNestPalette.entryBorderLight),
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        KeyNestSymbols.folder,
-                        size: 14,
-                        color: _selectedNavGroup != null
-                            ? KeyNestPalette.accent
-                            : (isDark
-                                  ? KeyNestPalette.textSecondaryDark
-                                  : KeyNestPalette.textSecondaryLight),
-                      ),
-                      const SizedBox(width: 6),
-                      ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 130),
-                        child: Text(
-                          currentFolderName,
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: _selectedNavGroup != null
-                                ? FontWeight.bold
-                                : FontWeight.w500,
-                            color: _selectedNavGroup != null
-                                ? KeyNestPalette.accent
-                                : (isDark
-                                      ? KeyNestPalette.textSecondaryDark
-                                      : KeyNestPalette.textSecondaryLight),
-                          ),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      const SizedBox(width: 2),
-                      Icon(
-                        KeyNestSymbols.arrowDropDown,
-                        size: 16,
-                        color: _selectedNavGroup != null
-                            ? KeyNestPalette.accent
-                            : (isDark
-                                  ? KeyNestPalette.textSecondaryDark
-                                  : KeyNestPalette.textSecondaryLight),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-                    ],
-                  ),
-                ),
-              ),
-              // Quick Tree Browse Action
               IconButton(
-                visualDensity: VisualDensity.compact,
-                icon: const Icon(KeyNestSymbols.accountTree, size: 18),
+                icon: const Icon(KeyNestSymbols.accountTree, size: 20),
                 tooltip: 'Browse Folder Hierarchy',
                 onPressed: () async {
                   final initialF = _selectedNavVault ?? openedFiles.firstOrNull;
@@ -2224,18 +1632,9 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                   }
                 },
               ),
-
-              // Reset / Clear filter button
               if (isFiltered)
                 IconButton(
-                  visualDensity: VisualDensity.compact,
-                  icon: Icon(
-                    KeyNestSymbols.close,
-                    size: 18,
-                    color: isDark
-                        ? KeyNestPalette.primaryDark
-                        : KeyNestPalette.primary,
-                  ),
+                  icon: const Icon(KeyNestSymbols.close, size: 20),
                   tooltip: 'Reset to All Credentials',
                   onPressed: () {
                     setState(() {
@@ -2246,104 +1645,70 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                 ),
             ],
           ),
-          if (isFiltered) ...[
-            const SizedBox(height: 4),
-            Row(
-              children: [
-                Icon(
-                  KeyNestSymbols.filterList,
-                  size: 13,
-                  color:
-                      (isDark
-                              ? KeyNestPalette.primaryDark
-                              : KeyNestPalette.primary)
-                          .withValues(alpha: 0.8),
-                ),
-                const SizedBox(width: 4),
-                Expanded(
-                  child: Text(
-                    'Browsing: $currentVaultName • $currentFolderName',
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                      color: isDark
-                          ? KeyNestPalette.textSecondaryDark
-                          : KeyNestPalette.textSecondaryLight,
-                    ),
-                    overflow: TextOverflow.ellipsis,
+          if (isFiltered)
+            Padding(
+              padding: const EdgeInsets.only(left: 4),
+              child: Row(
+                children: [
+                  Icon(
+                    KeyNestSymbols.filterList,
+                    size: 18,
+                    color: theme.colorScheme.onSurfaceVariant,
                   ),
-                ),
-                InkWell(
-                  onTap: () {
-                    setState(() {
-                      _selectedNavVault = null;
-                      _selectedNavGroup = null;
-                    });
-                  },
-                  child: Text(
-                    'Show All',
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.bold,
-                      color: isDark
-                          ? KeyNestPalette.primaryDark
-                          : KeyNestPalette.primary,
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'Browsing: $currentVaultName • $currentFolderName',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                ),
-              ],
+                  TextButton(
+                    style: TextButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      textStyle: theme.textTheme.labelMedium,
+                    ),
+                    onPressed: () {
+                      setState(() {
+                        _selectedNavVault = null;
+                        _selectedNavGroup = null;
+                      });
+                    },
+                    child: const Text('Show All'),
+                  ),
+                ],
+              ),
             ),
-          ],
         ],
       ),
     );
   }
 
-  Widget _buildEntryLeadingIcon(KdbxEntry entry, bool isCarryover) {
+  Widget _buildEntryLeadingIcon(KdbxEntry entry) {
     final rawUrl = entry.getString(KdbxKeyCommon.URL)?.getText()?.trim();
     final cachedBytes =
         entry.customIcon?.data ??
         KeyNestDynamicIconService.instance.getCachedIconSync(rawUrl) ??
         KeyNestDynamicIconService.instance.getCachedIconSync(entry.label);
+    final monogram = KeyNestItemAvatar(monogram: entry.label);
 
     if (cachedBytes != null && cachedBytes.isNotEmpty) {
+      final size = KeyNestItemAvatar.defaultSize;
       return ClipRRect(
-        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
+        borderRadius: BorderRadius.circular(size * 0.32),
         child: Image.memory(
           cachedBytes,
-          width: 40,
-          height: 40,
+          width: size,
+          height: size,
           fit: BoxFit.contain,
-          errorBuilder: (_, _, _) => _buildLetterAvatar(entry, isCarryover),
+          errorBuilder: (_, _, _) => monogram,
         ),
       );
     }
-    return _buildLetterAvatar(entry, isCarryover);
-  }
-
-  Widget _buildLetterAvatar(KdbxEntry entry, bool isCarryover) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return CircleAvatar(
-      radius: 20,
-      backgroundColor: isDark
-          ? (isCarryover
-                    ? KeyNestPalette.primaryDark
-                    : KeyNestPalette.primaryDark)
-                .withValues(alpha: 0.20)
-          : (isCarryover
-                ? KeyNestTokens.lightPrimaryContainer
-                : KeyNestPalette.primaryContainerLight),
-      child: Text(
-        (entry.label?.isNotEmpty ?? false)
-            ? entry.label![0].toUpperCase()
-            : '?',
-        style: TextStyle(
-          color: isDark ? KeyNestPalette.primaryDark : KeyNestPalette.lightIcon,
-          fontWeight: FontWeight.bold,
-          fontSize: 16,
-        ),
-      ),
-    );
+    return monogram;
   }
 
   Widget _buildDestinationSection(
@@ -2365,260 +1730,179 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
         ? currentGroup
         : folderOptions.firstOrNull?.group;
 
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: isDark
-            ? KeyNestPalette.surfaceDark.withValues(alpha: 0.5)
-            : KeyNestPalette.surfaceLight.withValues(alpha: 0.7),
-        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-        border: Border.all(
-          color: isDark
-              ? KeyNestPalette.entryBorderDark
-              : KeyNestPalette.entryBorderLight,
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Icon(
-                KeyNestSymbols.folderShared,
-                size: 16,
-                color: isDark
-                    ? KeyNestPalette.textSecondaryDark
-                    : KeyNestPalette.textSecondaryLight,
-              ),
-              const SizedBox(width: 6),
-              Text(
-                'Save Destination',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  color: isDark
-                      ? KeyNestPalette.textSecondaryDark
-                      : KeyNestPalette.textSecondaryLight,
-                ),
-              ),
-              const Spacer(),
-              TextButton.icon(
-                style: TextButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 4,
-                  ),
-                  minimumSize: Size.zero,
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                ),
-                icon: const Icon(KeyNestSymbols.createNewFolder, size: 16),
-                label: const Text(
-                  'Browse / New',
-                  style: TextStyle(fontSize: 12),
-                ),
-                onPressed: () async {
-                  final dest = await KeyNestDestinationPickerSheet.show(
-                    context,
-                    initialFile: currentFile,
-                    initialGroup: currentGroup,
-                  );
-                  if (dest != null && mounted) {
-                    setState(() {
-                      _newSelectedFile = dest.file;
-                      _newSelectedGroup = dest.group;
-                    });
-                  }
-                },
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
+    Future<void> browse() async {
+      final dest = await KeyNestDestinationPickerSheet.show(
+        context,
+        initialFile: currentFile,
+        initialGroup: currentGroup,
+      );
+      if (dest != null && mounted) {
+        setState(() {
+          _newSelectedFile = dest.file;
+          _newSelectedGroup = dest.group;
+        });
+      }
+    }
 
-          // Prominent Vault and Folder Destination Pill
-          InkWell(
-            onTap: () async {
-              final dest = await KeyNestDestinationPickerSheet.show(
-                context,
-                initialFile: currentFile,
-                initialGroup: currentGroup,
-              );
-              if (dest != null && mounted) {
-                setState(() {
-                  _newSelectedFile = dest.file;
-                  _newSelectedGroup = dest.group;
-                });
-              }
-            },
-            borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-              decoration: BoxDecoration(
-                color: isDark ? KeyNestPalette.bgDark : KeyNestPalette.bgLight,
-                borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                border: Border.all(
-                  color:
-                      (isDark
-                              ? KeyNestPalette.primaryDark
-                              : KeyNestPalette.primary)
-                          .withValues(alpha: isDark ? 0.45 : 0.35),
-                ),
+    final secondary = theme.colorScheme.onSurfaceVariant;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                'Save Destination',
+                style: theme.textTheme.labelMedium?.copyWith(color: secondary),
               ),
+            ),
+            TextButton.icon(
+              style: TextButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                textStyle: theme.textTheme.labelMedium,
+              ),
+              icon: const Icon(KeyNestSymbols.createNewFolder, size: 18),
+              label: const Text('Browse / New'),
+              onPressed: browse,
+            ),
+          ],
+        ),
+        Material(
+          color: KeyNestTokens.segment(isDark),
+          borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: browse,
+            child: Container(
+              constraints: const BoxConstraints(
+                minHeight: KeyNestTokens.minTouchTarget,
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
               child: Row(
                 children: [
-                  Icon(
-                    KeyNestSymbols.inventory2,
-                    size: 15,
-                    color: isDark
-                        ? KeyNestPalette.primaryDark
-                        : KeyNestPalette.primary,
-                  ),
-                  const SizedBox(width: 6),
-                  Flexible(
-                    child: Text(
-                      currentVaultName,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 12,
-                      ),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 6),
-                    child: Text(
-                      '•',
-                      style: TextStyle(
-                        color: isDark
-                            ? KeyNestPalette.textSecondaryDark
-                            : KeyNestPalette.textSecondaryLight,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                  const Icon(
-                    KeyNestSymbols.folder,
-                    size: 15,
-                    color: KeyNestPalette.accent,
-                  ),
-                  const SizedBox(width: 6),
+                  Icon(KeyNestSymbols.inventory2, size: 20, color: secondary),
+                  const SizedBox(width: 10),
                   Expanded(
-                    child: Text(
-                      currentFolderName,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: KeyNestPalette.accent,
-                        fontWeight: FontWeight.w600,
-                      ),
-                      overflow: TextOverflow.ellipsis,
+                    child: Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            currentVaultName,
+                            style: theme.textTheme.titleSmall,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 6),
+                          child: Icon(
+                            KeyNestSymbols.chevronRight,
+                            size: 16,
+                            color: KeyNestTokens.textTertiaryFor(isDark),
+                          ),
+                        ),
+                        Flexible(
+                          child: Text(
+                            currentFolderName,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: secondary,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  Icon(
-                    KeyNestSymbols.touchApp,
-                    size: 15,
-                    color: isDark
-                        ? KeyNestPalette.primaryDark
-                        : KeyNestPalette.primary,
-                  ),
+                  const SizedBox(width: 10),
+                  Icon(KeyNestSymbols.edit, size: 18, color: secondary),
                 ],
               ),
             ),
           ),
-          const SizedBox(height: 10),
+        ),
+        const SizedBox(height: 16),
 
-          // Vault Selector (if multiple vaults available)
-          if (openedFiles.length > 1) ...[
-            Text(
-              'Vault',
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
-                color: isDark
-                    ? KeyNestPalette.textSecondaryDark
-                    : KeyNestPalette.textSecondaryLight,
-              ),
-            ),
-            const SizedBox(height: 4),
-            DropdownButtonFormField<KdbxFile>(
-              initialValue: currentFile,
-              decoration: InputDecoration(
-                prefixIcon: const Icon(KeyNestSymbols.inventory2, size: 18),
-                isDense: true,
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 10,
-                ),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                ),
-              ),
-              items: openedFiles.map((file) {
-                final name = KeyNestVaultScope.cleanVaultName(
-                  widget.kdbxBloc,
-                  file,
-                );
-                return DropdownMenuItem<KdbxFile>(
-                  value: file,
-                  child: Text(name, style: const TextStyle(fontSize: 13)),
-                );
-              }).toList(),
-              onChanged: (val) {
-                if (val != null) {
-                  setState(() {
-                    _newSelectedFile = val;
-                    _newSelectedGroup = val.body.rootGroup;
-                  });
-                }
-              },
-            ),
-            const SizedBox(height: 10),
-          ],
-
-          // Folder Selector
-          Text(
-            'Folder',
-            style: TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
-              color: isDark
-                  ? KeyNestPalette.textSecondaryDark
-                  : KeyNestPalette.textSecondaryLight,
-            ),
-          ),
-          const SizedBox(height: 4),
-          DropdownButtonFormField<KdbxGroup>(
-            initialValue: selectedGroupValue,
-            decoration: InputDecoration(
-              prefixIcon: const Icon(KeyNestSymbols.folder, size: 18),
-              isDense: true,
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 12,
-                vertical: 10,
-              ),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-              ),
-            ),
+        // Vault Selector (if multiple vaults available)
+        if (openedFiles.length > 1) ...[
+          DropdownButtonFormField<KdbxFile>(
+            initialValue: currentFile,
             isExpanded: true,
-            items: folderOptions.map((opt) {
-              return DropdownMenuItem<KdbxGroup>(
-                value: opt.group,
+            borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
+            icon: const Icon(KeyNestSymbols.expandMore, size: 20),
+            decoration: const InputDecoration(
+              labelText: 'Vault',
+              prefixIcon: Icon(KeyNestSymbols.inventory2, size: 20),
+            ),
+            items: openedFiles.map((file) {
+              final name = KeyNestVaultScope.cleanVaultName(
+                widget.kdbxBloc,
+                file,
+              );
+              return DropdownMenuItem<KdbxFile>(
+                value: file,
                 child: Text(
-                  opt.displayName,
-                  style: const TextStyle(fontSize: 13),
+                  name,
+                  style: theme.textTheme.bodyLarge,
                   overflow: TextOverflow.ellipsis,
                 ),
               );
             }).toList(),
-            onChanged: (group) {
-              if (group != null) {
+            onChanged: (val) {
+              if (val != null) {
                 setState(() {
-                  _newSelectedGroup = group;
+                  _newSelectedFile = val;
+                  _newSelectedGroup = val.body.rootGroup;
                 });
               }
             },
           ),
+          const SizedBox(height: 16),
         ],
-      ),
+
+        DropdownButtonFormField<KdbxGroup>(
+          initialValue: selectedGroupValue,
+          borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
+          icon: const Icon(KeyNestSymbols.expandMore, size: 20),
+          decoration: const InputDecoration(
+            labelText: 'Folder',
+            prefixIcon: Icon(KeyNestSymbols.folder, size: 20),
+          ),
+          isExpanded: true,
+          selectedItemBuilder: (context) => [
+            for (final opt in folderOptions)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(
+                  opt.name,
+                  style: theme.textTheme.bodyLarge,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+          ],
+          items: folderOptions.map((opt) {
+            return DropdownMenuItem<KdbxGroup>(
+              value: opt.group,
+              child: Padding(
+                padding: EdgeInsets.only(left: 16.0 * math.min(opt.depth, 6)),
+                child: Text(
+                  opt.name,
+                  style: theme.textTheme.bodyLarge,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            );
+          }).toList(),
+          onChanged: (group) {
+            if (group != null) {
+              setState(() {
+                _newSelectedGroup = group;
+              });
+            }
+          },
+        ),
+      ],
     );
   }
 
@@ -2740,17 +2024,20 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
       _newUsernameController.text,
     );
 
+    final secondary = theme.colorScheme.onSurfaceVariant;
+    const fieldGap = SizedBox(height: 16);
+    const scrollPadding = EdgeInsets.only(bottom: 72, top: 20);
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Header
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
+          padding: const EdgeInsets.fromLTRB(8, 14, 8, 12),
           child: Row(
             children: [
               IconButton(
-                icon: const Icon(KeyNestSymbols.arrowBack),
+                icon: const Icon(KeyNestSymbols.arrowBack, size: 22),
                 onPressed: () {
                   setState(() {
                     _isCreatingNewLogin = false;
@@ -2764,30 +2051,19 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      'New Login',
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 16,
-                        decoration: TextDecoration.none,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
+                    Text('New Login', style: theme.textTheme.titleLarge),
+                    const SizedBox(height: 1),
                     Text(
                       'Create and autofill into browser',
-                      style: TextStyle(
-                        fontSize: 12,
-                        decoration: TextDecoration.none,
-                        color: isDark
-                            ? KeyNestPalette.textSecondaryDark
-                            : KeyNestPalette.textSecondaryLight,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: secondary,
                       ),
                     ),
                   ],
                 ),
               ),
               IconButton(
-                icon: const Icon(KeyNestSymbols.close),
+                icon: const Icon(KeyNestSymbols.close, size: 22),
                 onPressed: () {
                   if (!_hasFilled) {
                     AutofillService().cancelAutofill();
@@ -2807,253 +2083,68 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
             child: SingleChildScrollView(
               controller: _newLoginScrollController,
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  if (_newLoginErrorMessage != null) ...[
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 10,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Theme.of(context).colorScheme.error.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                        border: Border.all(
-                          color: Theme.of(context).colorScheme.error.withValues(alpha: 0.3),
-                        ),
-                      ),
+                  if (_newLoginErrorMessage != null)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(4, 8, 4, 8),
                       child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Icon(
                             KeyNestSymbols.error,
-                            color: Theme.of(context).colorScheme.error,
-                            size: 18,
+                            color: theme.colorScheme.error,
+                            size: 20,
                           ),
-                          const SizedBox(width: 8),
+                          const SizedBox(width: 12),
                           Expanded(
                             child: Text(
                               _newLoginErrorMessage!,
-                              style: TextStyle(
-                                color: Theme.of(context).colorScheme.error,
-                                fontSize: 12,
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                color: theme.colorScheme.error,
                               ),
                             ),
                           ),
                         ],
                       ),
                     ),
-                    const SizedBox(height: 12),
-                  ],
 
-                  // Destination: Vault and Folder Selection Pill & Dropdowns
                   _buildDestinationSection(isDark, theme, openedFiles),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 28),
 
-                  // Website Field (Pre-filled from detected request)
-                  Text(
-                    'Website / Domain',
-                    style: TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w600,
-                      color: isDark
-                          ? KeyNestPalette.textSecondaryDark
-                          : KeyNestPalette.textSecondaryLight,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
+                  // Pre-filled from the detected request.
                   TextField(
                     controller: _newUrlController,
                     focusNode: _newUrlFocusNode,
-                    scrollPadding: const EdgeInsets.only(bottom: 72, top: 20),
-                    decoration: InputDecoration(
-                      filled: true,
-                      fillColor:
-                          (isDark
-                                  ? KeyNestTokens.darkSurfaceVariant
-                                  : const Color(0xFFF4F7FC))
-                              .withValues(alpha: 0.75),
+                    scrollPadding: scrollPadding,
+                    decoration: const InputDecoration(
+                      labelText: 'Website / Domain',
                       hintText: 'https://example.com',
-                      prefixIcon: Icon(
-                        KeyNestSymbols.language,
-                        size: 20,
-                        color: isDark
-                            ? KeyNestPalette.primaryDark
-                            : KeyNestPalette.primary,
-                      ),
-                      isDense: true,
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 12,
-                      ),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                        borderSide: BorderSide(
-                          color: isDark
-                              ? KeyNestTokens.darkOutlineVariant.withValues(
-                                  alpha: 0.7,
-                                )
-                              : Colors.black.withValues(alpha: 0.06),
-                        ),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                        borderSide: BorderSide(
-                          color: isDark
-                              ? KeyNestTokens.darkOutlineVariant.withValues(
-                                  alpha: 0.7,
-                                )
-                              : Colors.black.withValues(alpha: 0.06),
-                        ),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                        borderSide: BorderSide(
-                          color: isDark
-                              ? KeyNestPalette.primaryDark
-                              : KeyNestPalette.primary,
-                          width: 1.5,
-                        ),
-                      ),
+                      prefixIcon: Icon(KeyNestSymbols.language, size: 20),
                     ),
                   ),
-                  const SizedBox(height: 14),
-
-                  // Title Field
-                  Text(
-                    'Title / Service Name',
-                    style: TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w600,
-                      color: isDark
-                          ? KeyNestPalette.textSecondaryDark
-                          : KeyNestPalette.textSecondaryLight,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
+                  fieldGap,
                   TextField(
                     controller: _newTitleController,
                     focusNode: _newTitleFocusNode,
-                    scrollPadding: const EdgeInsets.only(bottom: 72, top: 20),
-                    decoration: InputDecoration(
-                      filled: true,
-                      fillColor:
-                          (isDark
-                                  ? KeyNestTokens.darkSurfaceVariant
-                                  : const Color(0xFFF4F7FC))
-                              .withValues(alpha: 0.75),
+                    scrollPadding: scrollPadding,
+                    decoration: const InputDecoration(
+                      labelText: 'Title / Service Name',
                       hintText: 'e.g. Google, GitHub, Proton',
-                      prefixIcon: Icon(
-                        KeyNestSymbols.badge,
-                        size: 20,
-                        color: isDark
-                            ? KeyNestPalette.primaryDark
-                            : KeyNestPalette.primary,
-                      ),
-                      isDense: true,
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 12,
-                      ),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                        borderSide: BorderSide(
-                          color: isDark
-                              ? KeyNestTokens.darkOutlineVariant.withValues(
-                                  alpha: 0.7,
-                                )
-                              : Colors.black.withValues(alpha: 0.06),
-                        ),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                        borderSide: BorderSide(
-                          color: isDark
-                              ? KeyNestTokens.darkOutlineVariant.withValues(
-                                  alpha: 0.7,
-                                )
-                              : Colors.black.withValues(alpha: 0.06),
-                        ),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                        borderSide: BorderSide(
-                          color: isDark
-                              ? KeyNestPalette.primaryDark
-                              : KeyNestPalette.primary,
-                          width: 1.5,
-                        ),
-                      ),
+                      prefixIcon: Icon(KeyNestSymbols.badge, size: 20),
                     ),
                   ),
-                  const SizedBox(height: 14),
-
-                  // Username / Email Field
-                  Text(
-                    'Username or Email',
-                    style: TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w600,
-                      color: isDark
-                          ? KeyNestPalette.textSecondaryDark
-                          : KeyNestPalette.textSecondaryLight,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
+                  fieldGap,
                   TextField(
                     controller: _newUsernameController,
                     focusNode: _newUsernameFocusNode,
-                    scrollPadding: const EdgeInsets.only(bottom: 72, top: 20),
-                    decoration: InputDecoration(
-                      filled: true,
-                      fillColor:
-                          (isDark
-                                  ? KeyNestTokens.darkSurfaceVariant
-                                  : const Color(0xFFF4F7FC))
-                              .withValues(alpha: 0.75),
+                    scrollPadding: scrollPadding,
+                    decoration: const InputDecoration(
+                      labelText: 'Username or Email',
                       hintText: 'name@example.com',
-                      prefixIcon: Icon(
-                        KeyNestSymbols.person,
-                        size: 20,
-                        color: isDark
-                            ? KeyNestPalette.primaryDark
-                            : KeyNestPalette.primary,
-                      ),
-                      isDense: true,
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 12,
-                      ),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                        borderSide: BorderSide(
-                          color: isDark
-                              ? KeyNestTokens.darkOutlineVariant.withValues(
-                                  alpha: 0.7,
-                                )
-                              : Colors.black.withValues(alpha: 0.06),
-                        ),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                        borderSide: BorderSide(
-                          color: isDark
-                              ? KeyNestTokens.darkOutlineVariant.withValues(
-                                  alpha: 0.7,
-                                )
-                              : Colors.black.withValues(alpha: 0.06),
-                        ),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                        borderSide: BorderSide(
-                          color: isDark
-                              ? KeyNestPalette.primaryDark
-                              : KeyNestPalette.primary,
-                          width: 1.5,
-                        ),
-                      ),
+                      prefixIcon: Icon(KeyNestSymbols.person, size: 20),
                     ),
                     onChanged: (_) {
                       setState(() {});
@@ -3062,42 +2153,22 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
 
                   // Username suggestions (dynamic fuzzy matching)
                   if (usernameSuggestions.isNotEmpty) ...[
-                    const SizedBox(height: 6),
+                    const SizedBox(height: 4),
                     Wrap(
-                      spacing: 6,
-                      runSpacing: 4,
+                      spacing: 8,
                       children: usernameSuggestions.map((suggestion) {
                         return ActionChip(
-                          visualDensity: VisualDensity.compact,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                          ),
-                          side: BorderSide(
-                            color: isDark
-                                ? Colors.white.withValues(alpha: 0.10)
-                                : Colors.black.withValues(alpha: 0.08),
-                          ),
-                          backgroundColor:
-                              (isDark
-                                      ? const Color(0xFF1F2738)
-                                      : const Color(0xFFEDF2FA))
-                                  .withValues(alpha: 0.8),
+                          shape: const StadiumBorder(),
+                          side: BorderSide.none,
+                          backgroundColor: KeyNestTokens.segment(isDark),
                           avatar: Icon(
                             KeyNestSymbols.alternateEmail,
-                            size: 14,
-                            color: isDark
-                                ? KeyNestPalette.primaryDark
-                                : KeyNestPalette.primary,
+                            size: 16,
+                            color: secondary,
                           ),
                           label: Text(
                             suggestion,
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: isDark
-                                  ? KeyNestPalette.primaryDark
-                                  : KeyNestPalette.primary,
-                              fontWeight: FontWeight.w500,
-                            ),
+                            style: theme.textTheme.labelMedium,
                           ),
                           onPressed: () {
                             setState(() {
@@ -3112,42 +2183,18 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                       }).toList(),
                     ),
                   ],
-                  const SizedBox(height: 14),
-
-                  // Password Field
-                  Text(
-                    'Password',
-                    style: TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w600,
-                      color: isDark
-                          ? KeyNestPalette.textSecondaryDark
-                          : KeyNestPalette.textSecondaryLight,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
+                  fieldGap,
                   TextField(
                     controller: _newPasswordController,
                     focusNode: _newPasswordFocusNode,
-                    scrollPadding: const EdgeInsets.only(bottom: 72, top: 20),
+                    scrollPadding: scrollPadding,
                     obscureText: _obscureNewPassword,
                     enableSuggestions: false,
                     autocorrect: false,
                     decoration: InputDecoration(
-                      filled: true,
-                      fillColor:
-                          (isDark
-                                  ? KeyNestTokens.darkSurfaceVariant
-                                  : const Color(0xFFF4F7FC))
-                              .withValues(alpha: 0.75),
+                      labelText: 'Password',
                       hintText: 'Enter or generate password',
-                      prefixIcon: Icon(
-                        KeyNestSymbols.lock,
-                        size: 20,
-                        color: isDark
-                            ? KeyNestPalette.primaryDark
-                            : KeyNestPalette.primary,
-                      ),
+                      prefixIcon: const Icon(KeyNestSymbols.lock, size: 20),
                       suffixIcon: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
@@ -3157,9 +2204,6 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                                   ? KeyNestSymbols.visibility
                                   : KeyNestSymbols.visibilityOff,
                               size: 20,
-                              color: isDark
-                                  ? KeyNestPalette.primaryDark
-                                  : KeyNestPalette.primary,
                             ),
                             onPressed: () {
                               setState(() {
@@ -3172,48 +2216,13 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                             icon: Icon(
                               KeyNestSymbols.autoAwesome,
                               size: 20,
-                              color: isDark
-                                  ? KeyNestPalette.primaryDark
-                                  : KeyNestPalette.primary,
+                              color: theme.colorScheme.primary,
                             ),
                             tooltip: 'Generate Strong Password',
                             onPressed: _generateNewPassword,
                           ),
+                          const SizedBox(width: 4),
                         ],
-                      ),
-                      isDense: true,
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 12,
-                      ),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                        borderSide: BorderSide(
-                          color: isDark
-                              ? KeyNestTokens.darkOutlineVariant.withValues(
-                                  alpha: 0.7,
-                                )
-                              : Colors.black.withValues(alpha: 0.06),
-                        ),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                        borderSide: BorderSide(
-                          color: isDark
-                              ? KeyNestTokens.darkOutlineVariant.withValues(
-                                  alpha: 0.7,
-                                )
-                              : Colors.black.withValues(alpha: 0.06),
-                        ),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                        borderSide: BorderSide(
-                          color: isDark
-                              ? KeyNestPalette.primaryDark
-                              : KeyNestPalette.primary,
-                          width: 1.5,
-                        ),
                       ),
                     ),
                   ),
@@ -3225,9 +2234,8 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
 
         const Divider(height: 1),
 
-        // Action Buttons
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
           child: Row(
             children: [
               TextButton(
@@ -3239,26 +2247,27 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                           _newLoginErrorMessage = null;
                         });
                       },
-                style: TextButton.styleFrom(
-                  foregroundColor: isDark
-                      ? KeyNestPalette.textSecondaryDark
-                      : KeyNestPalette.textSecondaryLight,
-                ),
                 child: const Text('Cancel'),
               ),
-              const Spacer(),
-              FilledButton.icon(
-                icon: _isSavingNewLogin
-                    ? SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: KeyNestLoader(),
-                      )
-                    : const Icon(KeyNestSymbols.check, size: 18),
-                label: Text(
-                  _isSavingNewLogin ? 'Saving...' : 'Save & Autofill',
+              const SizedBox(width: 12),
+              Expanded(
+                child: Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: FilledButton.icon(
+                    style: _isSavingNewLogin
+                        ? keyNestBusyButton(context)
+                        : null,
+                    icon: _isSavingNewLogin
+                        ? const KeyNestButtonLoader()
+                        : const Icon(KeyNestSymbols.check, size: 18),
+                    label: Text(
+                      _isSavingNewLogin ? 'Saving...' : 'Save & Autofill',
+                    ),
+                    onPressed: _isSavingNewLogin
+                        ? null
+                        : _saveAndAutofillNewLogin,
+                  ),
                 ),
-                onPressed: _isSavingNewLogin ? null : _saveAndAutofillNewLogin,
               ),
             ],
           ),
@@ -3267,121 +2276,85 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
     );
   }
 
-  Widget _buildLockedVaultsView(bool isDark, ThemeData theme) {
-    return Padding(
-      padding: const EdgeInsets.all(32),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: KeyNestPalette.warningColorFor(Theme.of(context).brightness == Brightness.dark).withValues(alpha: 0.15),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              KeyNestSymbols.lock,
-              color: KeyNestPalette.warningColorFor(Theme.of(context).brightness == Brightness.dark),
-              size: 36,
-            ),
+  /// Heading, explanation and one button, in the place of the list.
+  Widget _buildMessage(
+    ThemeData theme, {
+    required Widget shape,
+    required String title,
+    required String text,
+    Widget? action,
+  }) => SingleChildScrollView(
+    padding: const EdgeInsets.fromLTRB(32, 28, 32, 36),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        shape,
+        const SizedBox(height: 20),
+        Text(
+          title,
+          textAlign: TextAlign.center,
+          style: theme.textTheme.titleLarge,
+        ),
+        const SizedBox(height: 8),
+        Text(
+          text,
+          textAlign: TextAlign.center,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
           ),
-          const SizedBox(height: 16),
-          Text(
-            'Vault is Locked',
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'Unlock your KeyNest vault to access credentials for autofill.',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 13,
-              color: isDark
-                  ? KeyNestPalette.textSecondaryDark
-                  : KeyNestPalette.textSecondaryLight,
-            ),
-          ),
-          const SizedBox(height: 20),
-          ElevatedButton.icon(
-            icon: const Icon(KeyNestSymbols.lockOpen, size: 18),
-            label: const Text('Unlock KeyNest'),
-            onPressed: () {
-              // Fills the waiting form once unlocked.
-              Navigator.of(context).pushReplacement(
-                LockedScreen.route(isAutofill: true),
-              );
-            },
-          ),
-        ],
-      ),
-    );
-  }
+        ),
+        if (action != null) ...[const SizedBox(height: 24), action],
+      ],
+    ),
+  );
+
+  Widget _buildLockedVaultsView(bool isDark, ThemeData theme) => _buildMessage(
+    theme,
+    shape: const KeyNestShapeIcon(
+      icon: KeyNestSymbols.lock,
+      shape: KeyNestShape.cookie,
+    ),
+    title: 'Vault is Locked',
+    text: 'Unlock your KeyNest vault to access credentials for autofill.',
+    action: FilledButton.icon(
+      icon: const Icon(KeyNestSymbols.lockOpen, size: 18),
+      label: const Text('Unlock KeyNest'),
+      onPressed: () {
+        // Fills the waiting form once unlocked.
+        Navigator.of(context).pushReplacement(
+          LockedScreen.route(isAutofill: true),
+        );
+      },
+    ),
+  );
 
   Widget _buildNoMatchesView(bool isDark, ThemeData theme) {
-    final openedFiles = widget.kdbxBloc.autofillEnabledFilesKdbx;
     final targetTitle = _formatTargetTitle();
-
-    return Padding(
-      padding: const EdgeInsets.all(32),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color:
-                  (isDark ? KeyNestPalette.primaryDark : KeyNestPalette.primary)
-                      .withValues(alpha: isDark ? 0.16 : 0.08),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              KeyNestSymbols.searchOff,
-              color: isDark
-                  ? KeyNestPalette.primaryDark
-                  : KeyNestPalette.primary,
-              size: 36,
-            ),
-          ),
-          const SizedBox(height: 16),
-          Text(
-            _searchQuery.isEmpty
-                ? 'No credentials in vault'
-                : 'No results found',
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.bold,
-              decoration: TextDecoration.none,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            _searchQuery.isEmpty
-                ? 'Your unlocked vault has no credentials to display.'
-                : 'No logins found matching "$_searchQuery".',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 13,
-              decoration: TextDecoration.none,
-              color: isDark
-                  ? KeyNestPalette.textSecondaryDark
-                  : KeyNestPalette.textSecondaryLight,
-            ),
-          ),
-          if (openedFiles.isNotEmpty) ...[
-            const SizedBox(height: 20),
-            FilledButton.icon(
+    return _buildMessage(
+      theme,
+      shape: const KeyNestShapeIcon(
+        icon: KeyNestSymbols.searchOff,
+        hue: KeyNestHue.neutral,
+        shape: KeyNestShape.circle,
+      ),
+      title: _searchQuery.isEmpty
+          ? 'No credentials in vault'
+          : 'No results found',
+      text: _searchQuery.isEmpty
+          ? 'Your unlocked vault has no credentials to display.'
+          : 'No logins found matching "$_searchQuery".',
+      action: widget.kdbxBloc.autofillEnabledFilesKdbx.isEmpty
+          ? null
+          : OutlinedButton.icon(
               icon: const Icon(KeyNestSymbols.add, size: 18),
               label: Text(
                 targetTitle != 'KeyNest Autofill'
                     ? 'New Login for $targetTitle'
                     : 'New Login',
+                overflow: TextOverflow.ellipsis,
               ),
               onPressed: _startNewLoginFlow,
             ),
-          ],
-        ],
-      ),
     );
   }
 }

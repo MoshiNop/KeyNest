@@ -21,6 +21,9 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https: blob: data:; worker-src 'self' blob:; child-src 'self' blob:; object-src 'none'; frame-ancestors 'none'; base-uri 'self';">
   <meta name="description" content="KeyNest - Manage all your passwords across all your devices. Available on Mac, Windows, iPhone, iPad, Android, Chromebooks and the Web.">
 
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f4f8">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111114">
+
   <!-- iOS meta tags & icons -->
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -34,31 +37,54 @@
   <link rel="manifest" href="manifest.json">
 
   <style>
-    .loading {
-    width: 100%;
-      text-align: center;
-      font-family: sans-serif;
+    /* Same background as the app, so that starting it does not flash. */
+    :root { color-scheme: light dark; }
+    body {
       margin: 0;
+      background: #f4f4f8;
+      color: #18181d;
+    }
+    .loading {
+      box-sizing: border-box;
+      width: 100%;
+      padding: 0 24px;
+      text-align: center;
+      font-family: system-ui, sans-serif;
       position: absolute;
-      top: 40%;
-      -ms-transform: translateY(-50%);
+      top: 45%;
       transform: translateY(-50%);
     }
-    h1 {
-      color: #333;
-      margin-bottom: 0;
+    .loading img {
+      display: block;
+      margin: 0 auto 24px;
     }
-    h2 {
-      color: #999;
-      font-size: 12pt;
-      margin-top: 4px;
+    h1 {
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      margin: 0;
+    }
+    h2, p {
+      color: #5a5b67;
+      font-size: 15px;
+      font-weight: 400;
+      line-height: 1.45;
+      margin: 8px 0 0;
+    }
+    p { margin-top: 28px; }
+    @media (prefers-color-scheme: dark) {
+      body {
+        background: #111114;
+        color: #ececf1;
+      }
+      h2, p { color: #afb0bc; }
     }
   </style>
 
 </head>
 <body>
   <div class="loading">
-    <img src="icons/keynest-launcher-512.png" align="center" width="200" height="200" />
+    <img src="icons/keynest-launcher-512.png" alt="" width="112" height="112" />
     <h1>KeyNest</h1>
     <h2>Free Password Manager, cross platform available for all your devices.</h2>
     <p>Loading …</p>

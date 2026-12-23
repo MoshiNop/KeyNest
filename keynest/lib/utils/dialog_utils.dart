@@ -3,12 +3,15 @@ import 'dart:async';
 import 'package:file_picker_writable/file_picker_writable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:keynest/bloc/analytics.dart';
 import 'package:keynest/env/_base.dart';
 import 'package:keynest/l10n-generated/app_localizations.dart';
 import 'package:keynest/services/keynest_support_service.dart';
+import 'package:keynest/theme.dart';
+import 'package:keynest/ui/design_system/animations.dart';
+import 'package:keynest/ui/design_system/buttons.dart';
 import 'package:keynest/ui/design_system/design_tokens.dart';
+import 'package:keynest/ui/design_system/symbols.dart';
 import 'package:keynest/utils/constants.dart';
 import 'package:keynest/utils/extension_methods.dart';
 import 'package:keynest/utils/logging_utils.dart';
@@ -30,6 +33,10 @@ class KeyNestDialogDefaults {
     vertical: 24.0,
   );
   static const double maxDialogWidth = 520.0;
+  static const BoxConstraints constraints = BoxConstraints(
+    minWidth: 280.0,
+    maxWidth: 440.0,
+  );
 }
 
 /// A responsive dialog title layout that accommodates icons and long titles
@@ -56,11 +63,8 @@ class KeyNestDialogTitle extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
     final resolvedIconColor = iconColor ??
         (isDark ? KeyNestTokens.darkPrimary : KeyNestTokens.lightPrimary);
-    final defaultStyle = theme.textTheme.titleMedium?.copyWith(
-          fontWeight: FontWeight.w700,
-          letterSpacing: -0.2,
-        ) ??
-        const TextStyle(fontSize: 17, fontWeight: FontWeight.bold);
+    final defaultStyle =
+        theme.dialogTheme.titleTextStyle ?? theme.textTheme.titleLarge;
 
     if (icon == null) {
       return Text(
@@ -77,7 +81,7 @@ class KeyNestDialogTitle extends StatelessWidget {
           color: resolvedIconColor,
           size: iconSize,
         ),
-        const SizedBox(width: 10),
+        const SizedBox(width: 12),
         Expanded(
           child: Text(
             title,
@@ -125,21 +129,9 @@ Future<T?> showKeyNestDialog<T>({
       barrierLabel:
           barrierLabel ??
           MaterialLocalizations.of(context).modalBarrierDismissLabel,
-      transitionDuration: const Duration(milliseconds: 200),
-      transitionBuilder: (context, animation, secondaryAnimation, child) {
-        final curved = CurvedAnimation(
-          parent: animation,
-          curve: Curves.easeOutCubic,
-          reverseCurve: Curves.easeInCubic,
-        );
-        return FadeTransition(
-          opacity: curved,
-          child: ScaleTransition(
-            scale: Tween<double>(begin: 0.94, end: 1.0).animate(curved),
-            child: child,
-          ),
-        );
-      },
+      transitionDuration: const Duration(milliseconds: 280),
+      transitionBuilder: (context, animation, _, child) =>
+          keyNestPopIn(context, animation, child),
       settings: routeSettings,
       anchorPoint: anchorPoint,
       traversalEdgeBehavior: traversalEdgeBehavior,
@@ -165,10 +157,13 @@ class DialogUtils {
       builder: (context) {
         return AlertDialog(
           title: title == null ? null : Text(title),
+          insetPadding: KeyNestDialogDefaults.insetPadding,
+          constraints: KeyNestDialogDefaults.constraints,
+          scrollable: true,
           content: Text(content!),
           actions: <Widget>[
             ...?moreActions,
-            TextButton(
+            FilledButton(
               onPressed: () {
                 Navigator.of(context).pop();
               },
@@ -322,24 +317,29 @@ class LogViewerDialog extends StatelessWidget {
     final matLoc = MaterialLocalizations.of(context);
     return AlertDialog(
       title: title == null ? null : Text(title!),
-      insetPadding: const EdgeInsets.all(4),
-      contentPadding: const EdgeInsets.all(4),
+      insetPadding: const EdgeInsets.all(16),
+      contentPadding: const EdgeInsets.fromLTRB(24, 16, 12, 16),
       content: Scrollbar(
         child: SingleChildScrollView(
+          padding: const EdgeInsets.only(right: 12),
           child: AnimatedBuilder(
             animation: log!,
             builder: (context, snapshot) {
               return Text(
                 log.toString(),
-                textScaler: const TextScaler.linear(0.5),
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  fontFamily: KeyNestTheme.monoFontFamily,
+                  fontSize: 10,
+                  fontWeight: FontWeight.w400,
+                  height: 1.45,
+                ),
               );
             },
           ),
         ),
       ),
       actions: <Widget>[
-        // ...?moreActions,
-        TextButton(
+        FilledButton(
           onPressed: () {
             Navigator.of(context).pop();
           },
@@ -379,12 +379,16 @@ class ConfirmDialogParams {
     required this.content,
     this.positiveButtonText,
     this.negativeButtonText,
+    this.destructive = false,
   });
 
   final String? title;
   final String content;
   final String? positiveButtonText;
   final String? negativeButtonText;
+
+  /// Whether confirming deletes or discards something.
+  final bool destructive;
 }
 
 class ConfirmDialog extends StatelessWidget {
@@ -397,13 +401,17 @@ class ConfirmDialog extends StatelessWidget {
     return RepaintBoundary(
       child: AlertDialog(
         title: params.title?.let((it) => Text(it)),
+        insetPadding: KeyNestDialogDefaults.insetPadding,
+        constraints: KeyNestDialogDefaults.constraints,
+        scrollable: true,
         content: Text(params.content),
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
             child: Text(params.negativeButtonText ?? matLoc.cancelButtonLabel),
           ),
-          TextButton(
+          FilledButton(
+            style: params.destructive ? keyNestDangerButton : null,
             onPressed: () => Navigator.of(context).pop(true),
             child: Text(params.positiveButtonText ?? matLoc.okButtonLabel),
           ),
@@ -539,33 +547,38 @@ class _SimplePromptDialogState extends State<SimplePromptDialog> {
     final matLoc = MaterialLocalizations.of(context);
     return AlertDialog(
       title: widget.title == null ? null : Text(widget.title!),
-      content: Container(
-        constraints: const BoxConstraints(minWidth: 400.0),
-        child: Row(
-          children: <Widget>[
-            IconButton(
-              tooltip: loc.promptDialogPasteActionTooltip,
-              icon: const FaIcon(FontAwesomeIcons.paste),
-              onPressed: () async {
-                _controller.text =
-                    await getClipboardText() ?? CharConstants.empty;
-              },
-            ),
-            Expanded(
-              child: TextField(
-                controller: _controller,
-                decoration: InputDecoration(
-                  labelText: widget.labelText,
-                  helperText: widget.helperText ?? loc.promptDialogPasteHint,
-                  helperMaxLines: 2,
+      insetPadding: KeyNestDialogDefaults.insetPadding,
+      constraints: KeyNestDialogDefaults.constraints,
+      scrollable: true,
+      content: SizedBox(
+        width: KeyNestDialogDefaults.constraints.maxWidth,
+        // Room for the label, which floats above the edge of the field.
+        child: Padding(
+          padding: const EdgeInsets.only(top: 6),
+          child: TextField(
+            controller: _controller,
+            decoration: InputDecoration(
+              labelText: widget.labelText,
+              helperText: widget.helperText ?? loc.promptDialogPasteHint,
+              helperMaxLines: 3,
+              // On the left, where the hint says it is.
+              prefixIcon: Padding(
+                padding: const EdgeInsets.only(left: 4),
+                child: IconButton(
+                  tooltip: loc.promptDialogPasteActionTooltip,
+                  icon: const Icon(KeyNestSymbols.contentPaste, size: 20),
+                  onPressed: () async {
+                    _controller.text =
+                        await getClipboardText() ?? CharConstants.empty;
+                  },
                 ),
-                autofocus: true,
-                onEditingComplete: () {
-                  Navigator.of(context).pop(_controller.text);
-                },
               ),
             ),
-          ],
+            autofocus: true,
+            onEditingComplete: () {
+              Navigator.of(context).pop(_controller.text);
+            },
+          ),
         ),
       ),
       actions: <Widget>[
@@ -575,7 +588,7 @@ class _SimplePromptDialogState extends State<SimplePromptDialog> {
           },
           child: Text(matLoc.cancelButtonLabel),
         ),
-        TextButton(
+        FilledButton(
           onPressed: () {
             Navigator.of(context).pop(_controller.text);
           },

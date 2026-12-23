@@ -771,11 +771,11 @@ class KeyNestItemTypeHelper {
             onPressed: () => Navigator.of(ctx).pop(null),
             child: const Text('Cancel'),
           ),
-          OutlinedButton(
+          TextButton(
             onPressed: () => Navigator.of(ctx).pop('copy'),
             child: const Text('Copy Item'),
           ),
-          ElevatedButton(
+          FilledButton(
             onPressed: () => Navigator.of(ctx).pop('move'),
             child: const Text('Move Item'),
           ),

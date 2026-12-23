@@ -70,17 +70,12 @@ class KeyNestGlassButton extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    // Resolve glass colors matching design tokens
     Color containerColor;
     Color contentColor;
-    Color borderColor;
-
     switch (tone) {
       case KeyNestBottomActionTone.accent:
         containerColor = theme.colorScheme.primary;
         contentColor = theme.colorScheme.onPrimary;
-        borderColor = Colors.transparent;
-        break;
 
       case KeyNestBottomActionTone.highlight:
         containerColor = isDark
@@ -93,56 +88,36 @@ class KeyNestGlassButton extends StatelessWidget {
         contentColor = isDark
             ? KeyNestTokens.darkOnTertiaryContainer
             : KeyNestTokens.lightOnTertiaryContainer;
-        borderColor = Colors.transparent;
-        break;
 
       case KeyNestBottomActionTone.destructive:
-        containerColor = isDark
-            ? KeyNestTokens.darkErrorContainer.withValues(
-                alpha: selected ? 0.5 : 0.35,
-              )
-            : KeyNestTokens.lightErrorContainer.withValues(
-                alpha: selected ? 0.6 : 0.4,
-              );
-        contentColor = isDark
-            ? KeyNestTokens.darkError
-            : KeyNestTokens.lightError;
-        borderColor = Colors.transparent;
-        break;
+        contentColor = KeyNestTokens.errorColorFor(isDark);
+        containerColor = contentColor.withValues(
+          alpha: (isDark ? 0.14 : 0.08) + (selected ? 0.08 : 0),
+        );
 
       case KeyNestBottomActionTone.neutral:
         if (selected) {
-          containerColor = isDark
-              ? KeyNestTokens.darkPrimaryContainer.withValues(alpha: 0.55)
-              : KeyNestTokens.lightPrimaryContainer.withValues(alpha: 0.72);
-          contentColor = isDark
-              ? KeyNestTokens.darkOnPrimaryContainer
-              : KeyNestTokens.lightOnPrimaryContainer;
-          borderColor = Colors.transparent;
+          containerColor = KeyNestTokens.selection(isDark);
+          contentColor = KeyNestTokens.onSelection(isDark);
         } else {
           containerColor = isDark
-              ? KeyNestTokens.darkSecondaryContainer
-              : KeyNestTokens.lightSecondaryContainer;
-          contentColor = isDark
-              ? KeyNestTokens.darkOnSecondaryContainer
-              : KeyNestTokens.lightOnSecondaryContainer;
-          borderColor = Colors.transparent;
+              ? KeyNestTokens.darkSurfaceVariant
+              : KeyNestTokens.lightSurfaceVariant;
+          contentColor = KeyNestTokens.textPrimaryFor(isDark);
         }
-        break;
     }
 
-    if (!enabled) {
+    // A button that is busy keeps its colors, although it takes no taps.
+    if (!enabled && !showProgress) {
       containerColor = containerColor.withValues(alpha: containerColor.a * 0.5);
       contentColor = contentColor.withValues(alpha: contentColor.a * 0.5);
-      borderColor = borderColor.withValues(alpha: borderColor.a * 0.5);
     }
 
     Widget innerContent;
     if (showProgress) {
-      innerContent = SizedBox(
-        width: KeyNestTokens.iconSize,
-        height: KeyNestTokens.iconSize,
-        child: KeyNestLoader(color: contentColor),
+      innerContent = KeyNestLoader(
+        size: KeyNestTokens.iconSizeSmall,
+        color: contentColor,
       );
     } else {
       final children = <Widget>[];
@@ -151,7 +126,7 @@ class KeyNestGlassButton extends StatelessWidget {
           IconTheme(
             data: IconThemeData(
               color: contentColor,
-              size: KeyNestTokens.iconSize,
+              size: KeyNestTokens.iconSizeSmall,
             ),
             child: icon!,
           ),
@@ -168,7 +143,6 @@ class KeyNestGlassButton extends StatelessWidget {
               label,
               style: theme.textTheme.labelLarge?.copyWith(
                 color: contentColor,
-                fontWeight: FontWeight.w600,
               ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -188,14 +162,10 @@ class KeyNestGlassButton extends StatelessWidget {
     Widget button = Container(
       width: fullWidth ? double.infinity : null,
       height: height,
-      padding: const EdgeInsets.symmetric(horizontal: 12.0),
+      padding: const EdgeInsets.symmetric(horizontal: 16.0),
       decoration: BoxDecoration(
         color: containerColor,
         borderRadius: BorderRadius.circular(cornerRadius),
-        border: Border.all(
-          color: borderColor,
-          width: KeyNestTokens.borderWidth,
-        ),
       ),
       alignment: Alignment.center,
       child: innerContent,

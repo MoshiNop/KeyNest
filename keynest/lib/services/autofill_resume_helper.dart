@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:kdbx/kdbx.dart';
 import 'package:keynest/bloc/kdbx_bloc.dart';
 import 'package:keynest/services/keynest_pending_login_memory.dart';
-import 'package:keynest/ui/design_system/symbols.dart';
 import 'package:keynest/ui/screens/keynest_autofill_sheet.dart';
 import 'package:keynest/utils/entry_totp_helper.dart';
 import 'package:logging/logging.dart';
@@ -29,41 +28,8 @@ class AutofillResumeHelper {
     final result = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
-      builder: (ctx) => AlertDialog(
-        title: const Row(
-          children: [
-            Icon(KeyNestSymbols.warning, color: Colors.orange, size: 24),
-            SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                'Website Mismatch Warning',
-                overflow: TextOverflow.ellipsis,
-                maxLines: 2,
-              ),
-            ),
-          ],
-        ),
-        content: SingleChildScrollView(
-          child: Text(
-            'This login is saved for "$entryUrl", but you are currently filling into "$target".\n\n'
-            'Filling credentials into an unrelated website may expose your password to phishing or unintended recipients.\n\n'
-            'Are you sure you want to fill this credential into $target?',
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: Colors.orange,
-            ),
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Fill Anyway'),
-          ),
-        ],
-      ),
+      builder: (_) =>
+          AutofillOriginWarningDialog(entryUrl: entryUrl, target: target),
     );
     return result == true;
   }
