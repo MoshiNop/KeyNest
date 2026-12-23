@@ -218,6 +218,51 @@ Light and dark screens were reviewed as rendered images, because the Windows
 runner blocks screen capture of the real window. Not checked: a physical phone,
 macOS, Linux and screen readers.
 
+## Redesign (branch `redesign-expressive`)
+
+The whole app now follows one design language, based on Material 3 Expressive:
+
+- **Design system** (`lib/ui/design_system/`): colors by item type, tonal icon
+  tiles, grouped lists with rounded ends, pill buttons, cookie shapes, one
+  loader, one segmented control, spring motion that respects "reduce motion".
+  About 350 local button, radius, spinner and color styles were replaced.
+- **Font**: Google Sans Flex (OFL, bundled, with its licence on the licences
+  page); Inter stays as fallback.
+- **Logo and icons**: house, keyhole and nest redrawn as flat shapes for all
+  platforms by `tool/generate_brand_assets.py`, with a themed Android icon.
+- **Layout**: Trash is no longer at the top of Secrets. It is the last folder in
+  the desktop sidebar and the last row of the list on phones.
+
+Bugs found and fixed on the way, each with a regression test where one could be
+written: lost items and edits in the editors, backup restore and vault move
+errors, false sync success messages, lock-out risks when changing the master
+password, import mapping errors, wrong counts, tabs that rebuilt their page
+twice per switch, sheets that overflowed on small phones, and dark red or brown
+text on dark surfaces.
+
+Measured in a Windows profile build (165 Hz display, 6 ms per frame):
+
+| Action | Build p95 / max | Raster p95 / max |
+| --- | --- | --- |
+| Scroll the list | 2.3 / 16.3 ms | 2.4 / 2.9 ms |
+| Open items | 1.4 / 10.2 ms | 4.8 / 8.4 ms |
+| Switch tabs | 0.8 / 13.3 ms | 2.7 / 4.0 ms |
+| Resize the window | 7.4 / 25.7 ms | 12.3 / 162.9 ms |
+
+No frame took over 16 ms except while resizing (12 of 645) and one at start.
+On Android the app asks for the fastest display mode; that was not measured on
+a phone.
+
+Verification: `dart analyze` clean; 582 tests passed. Every page, sheet and
+dialog was rendered in light and dark, and laid out from 480 to 1900 px on the
+desktop and 320 to 600 px on phones, at 100, 130 and 160 % text size. One sheet
+(`KeyNestPrivacyScoreSheet`) still overflows, but nothing in the app opens it.
+The benchmark of the cached read now warms up before it measures; it timed the
+compiler and failed at random. Its limit is unchanged.
+
+Not checked: a physical phone, iOS, macOS, Linux, screen readers and live cloud
+accounts.
+
 The two sections below are the state after the first pass and are kept for
 reference; items listed there and fixed above are done.
 
@@ -269,4 +314,3 @@ reference; items listed there and fixed above are done.
   owner's confirmation.
 - Unaudited: `main.dart`, CSV import, `duplicate_detector.dart`, key file
   store and widgets. Text scaling at 1.3–2.0x was not checked.
-- No UI redesign was done.
