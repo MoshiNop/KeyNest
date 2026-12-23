@@ -530,9 +530,9 @@ class _MasterPasswordChangeScreenState
         await showDialog<void>(
           context: context,
           builder: (ctx) => AlertDialog(
-            title: const Row(
+            title: Row(
               children: [
-                Icon(Icons.error_outline_rounded, color: KeyNestPalette.error),
+                Icon(Icons.error_outline_rounded, color: Theme.of(context).colorScheme.error),
                 SizedBox(width: 10),
                 Text('Password Change Failed'),
               ],

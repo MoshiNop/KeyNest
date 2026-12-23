@@ -112,10 +112,10 @@ class KeyNestPrivacyScoreSheet extends StatelessWidget {
         isDark ? KeyNestPalette.successDark : KeyNestPalette.success;
     String scoreStatus = 'Excellent Health';
     if (score < 60) {
-      scoreColor = KeyNestPalette.error;
+      scoreColor = Theme.of(context).colorScheme.error;
       scoreStatus = 'Critical Attention Needed';
     } else if (score < 80) {
-      scoreColor = KeyNestPalette.warning;
+      scoreColor = KeyNestPalette.warningColorFor(Theme.of(context).brightness == Brightness.dark);
       scoreStatus = 'Moderate Health';
     }
 
@@ -240,9 +240,9 @@ class KeyNestPrivacyScoreSheet extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Icon(
+                                Icon(
                                   Icons.repeat_rounded,
-                                  color: KeyNestPalette.warning,
+                                  color: KeyNestPalette.warningColorFor(Theme.of(context).brightness == Brightness.dark),
                                   size: 22,
                                 ),
                                 const SizedBox(height: 8),
@@ -272,9 +272,9 @@ class KeyNestPrivacyScoreSheet extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Icon(
+                                Icon(
                                   Icons.error_outline_rounded,
-                                  color: KeyNestPalette.error,
+                                  color: Theme.of(context).colorScheme.error,
                                   size: 22,
                                 ),
                                 const SizedBox(height: 8),
@@ -391,11 +391,11 @@ class KeyNestPrivacyScoreSheet extends StatelessWidget {
                             '';
                         return ListTile(
                           contentPadding: EdgeInsets.zero,
-                          leading: const CircleAvatar(
+                          leading: CircleAvatar(
                             backgroundColor: Color(0x22F43F5E),
                             child: Icon(
                               Icons.lock_open_rounded,
-                              color: KeyNestPalette.error,
+                              color: Theme.of(context).colorScheme.error,
                               size: 18,
                             ),
                           ),
@@ -1140,7 +1140,7 @@ class _KeyNestRecentlyDeletedScreenState
                       TextButton(
                         onPressed: () => Navigator.pop(ctx, true),
                         style: TextButton.styleFrom(
-                          foregroundColor: KeyNestPalette.error,
+                          foregroundColor: Theme.of(context).colorScheme.error,
                         ),
                         child: const Text('Empty Trash'),
                       ),
@@ -1191,15 +1191,15 @@ class _KeyNestRecentlyDeletedScreenState
                   }
                 }
               },
-              icon: const Icon(
+              icon: Icon(
                 Icons.delete_sweep_rounded,
-                color: KeyNestPalette.error,
+                color: Theme.of(context).colorScheme.error,
                 size: 20,
               ),
-              label: const Text(
+              label: Text(
                 'Empty',
                 style: TextStyle(
-                  color: KeyNestPalette.error,
+                  color: Theme.of(context).colorScheme.error,
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -1281,9 +1281,9 @@ class _KeyNestRecentlyDeletedScreenState
                         // Delete Permanently
                         IconButton(
                           tooltip: 'Delete Permanently',
-                          icon: const Icon(
+                          icon: Icon(
                             Icons.delete_forever_rounded,
-                            color: KeyNestPalette.error,
+                            color: Theme.of(context).colorScheme.error,
                             size: 20,
                           ),
                           onPressed: () async {
@@ -1302,7 +1302,7 @@ class _KeyNestRecentlyDeletedScreenState
                                   TextButton(
                                     onPressed: () => Navigator.pop(ctx, true),
                                     style: TextButton.styleFrom(
-                                      foregroundColor: KeyNestPalette.error,
+                                      foregroundColor: Theme.of(context).colorScheme.error,
                                     ),
                                     child: const Text('Delete'),
                                   ),

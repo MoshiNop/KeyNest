@@ -499,11 +499,11 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
       context: context,
       barrierDismissible: false,
       builder: (ctx) => AlertDialog(
-        title: const Row(
+        title: Row(
           children: [
             Icon(
               Icons.warning_amber_rounded,
-              color: KeyNestPalette.warning,
+              color: KeyNestPalette.warningColorFor(Theme.of(context).brightness == Brightness.dark),
               size: 24,
             ),
             SizedBox(width: 8),
@@ -1046,20 +1046,20 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                                             vertical: 8,
                                           ),
                                           decoration: BoxDecoration(
-                                            color: KeyNestPalette.warning
+                                            color: KeyNestPalette.warningColorFor(Theme.of(context).brightness == Brightness.dark)
                                                 .withValues(alpha: 0.12),
                                             borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                                             border: Border.all(
-                                              color: KeyNestPalette.warning
+                                              color: KeyNestPalette.warningColorFor(Theme.of(context).brightness == Brightness.dark)
                                                   .withValues(alpha: 0.3),
                                             ),
                                           ),
-                                          child: const Row(
+                                          child: Row(
                                             children: [
                                               Icon(
                                                 Icons.warning_amber_rounded,
                                                 size: 18,
-                                                color: KeyNestPalette.warning,
+                                                color: KeyNestPalette.warningColorFor(Theme.of(context).brightness == Brightness.dark),
                                               ),
                                               SizedBox(width: 8),
                                               Expanded(
@@ -1068,7 +1068,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                                                   style: TextStyle(
                                                     fontSize: 11,
                                                     color:
-                                                        KeyNestPalette.warning,
+                                                        KeyNestPalette.warningColorFor(Theme.of(context).brightness == Brightness.dark),
                                                     decoration:
                                                         TextDecoration.none,
                                                   ),
@@ -1483,9 +1483,16 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                                           horizontal: 16,
                                           vertical: 12,
                                         ),
-                                        child: Row(
+                                        child: Wrap(
+                                          spacing: 8,
+                                          runSpacing: 4,
                                           children: [
                                             FilledButton.icon(
+                                              style: FilledButton.styleFrom(
+                                                padding: const EdgeInsets.symmetric(
+                                                  horizontal: 14,
+                                                ),
+                                              ),
                                               icon: const Icon(
                                                 Icons.add_rounded,
                                                 size: 16,
@@ -1495,8 +1502,12 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                                                   ? null
                                                   : _startNewLoginFlow,
                                             ),
-                                            const SizedBox(width: 8),
                                             OutlinedButton.icon(
+                                              style: OutlinedButton.styleFrom(
+                                                padding: const EdgeInsets.symmetric(
+                                                  horizontal: 14,
+                                                ),
+                                              ),
                                               icon: const Icon(
                                                 Icons.password_rounded,
                                                 size: 16,
@@ -1522,9 +1533,11 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                                                 }
                                               },
                                             ),
-                                            const Spacer(),
                                             TextButton(
                                               style: TextButton.styleFrom(
+                                                padding: const EdgeInsets.symmetric(
+                                                  horizontal: 14,
+                                                ),
                                                 foregroundColor: isDark
                                                     ? KeyNestPalette
                                                           .textSecondaryDark
@@ -2815,25 +2828,25 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                         vertical: 10,
                       ),
                       decoration: BoxDecoration(
-                        color: KeyNestPalette.error.withValues(alpha: 0.12),
+                        color: Theme.of(context).colorScheme.error.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                         border: Border.all(
-                          color: KeyNestPalette.error.withValues(alpha: 0.3),
+                          color: Theme.of(context).colorScheme.error.withValues(alpha: 0.3),
                         ),
                       ),
                       child: Row(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.error_outline_rounded,
-                            color: KeyNestPalette.error,
+                            color: Theme.of(context).colorScheme.error,
                             size: 18,
                           ),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
                               _newLoginErrorMessage!,
-                              style: const TextStyle(
-                                color: KeyNestPalette.error,
+                              style: TextStyle(
+                                color: Theme.of(context).colorScheme.error,
                                 fontSize: 12,
                               ),
                             ),
@@ -3273,12 +3286,12 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: KeyNestPalette.warning.withValues(alpha: 0.15),
+              color: KeyNestPalette.warningColorFor(Theme.of(context).brightness == Brightness.dark).withValues(alpha: 0.15),
               shape: BoxShape.circle,
             ),
-            child: const Icon(
+            child: Icon(
               Icons.lock_rounded,
-              color: KeyNestPalette.warning,
+              color: KeyNestPalette.warningColorFor(Theme.of(context).brightness == Brightness.dark),
               size: 36,
             ),
           ),

@@ -668,19 +668,19 @@ class _EntryDetailsScreenState extends State<EntryDetailsScreen>
                   ],
                 ),
               ),
-              const PopupMenuItem(
+              PopupMenuItem(
                 value: 'delete',
                 child: Row(
                   children: [
                     Icon(
                       Icons.delete_outline_rounded,
-                      color: KeyNestPalette.error,
+                      color: Theme.of(context).colorScheme.error,
                       size: 20,
                     ),
                     SizedBox(width: 10),
                     Text(
                       'Delete',
-                      style: TextStyle(color: KeyNestPalette.error),
+                      style: TextStyle(color: Theme.of(context).colorScheme.error),
                     ),
                   ],
                 ),
@@ -2320,10 +2320,10 @@ class _EntryFieldState extends State<EntryField>
         PopupMenuItem(
           value: EntryAction.delete,
           child: ListTile(
-            leading: const Icon(Icons.delete, color: KeyNestPalette.error),
+            leading: Icon(Icons.delete, color: Theme.of(context).colorScheme.error),
             title: Text(
               loc.deleteAction,
-              style: const TextStyle(color: KeyNestPalette.error),
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
             ),
           ),
         ),

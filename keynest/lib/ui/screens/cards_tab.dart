@@ -579,7 +579,8 @@ class _MiniCard extends StatelessWidget {
       padding: const EdgeInsets.all(6),
       decoration: BoxDecoration(
         color: color,
-        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
+        // The corners of a real card at this size.
+        borderRadius: BorderRadius.circular(6),
       ),
       child: Container(
         width: 11,

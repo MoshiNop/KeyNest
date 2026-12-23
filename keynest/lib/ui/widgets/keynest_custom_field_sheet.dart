@@ -776,7 +776,9 @@ class KeyNestCustomFieldSheet extends StatelessWidget {
               ),
       ),
       padding: EdgeInsets.symmetric(vertical: isDialog ? 12 : 20),
-      child: SafeArea(
+      child: Material(
+        type: MaterialType.transparency,
+        child: SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -874,6 +876,7 @@ class KeyNestCustomFieldSheet extends StatelessWidget {
             ),
           ],
         ),
+      ),
       ),
     );
   }

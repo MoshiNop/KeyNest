@@ -413,9 +413,9 @@ class _KeyNestDuplicatesScreenState extends State<KeyNestDuplicatesScreen> {
               },
             ),
             IconButton(
-              icon: const Icon(
+              icon: Icon(
                 Icons.delete_sweep_rounded,
-                color: KeyNestPalette.error,
+                color: Theme.of(context).colorScheme.error,
               ),
               tooltip: 'Delete All Duplicates',
               onPressed: () => _deleteDuplicatesBatch(
@@ -548,10 +548,10 @@ class _KeyNestDuplicatesScreenState extends State<KeyNestDuplicatesScreen> {
                       Container(
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
-                          color: KeyNestPalette.warning.withValues(alpha: 0.1),
+                          color: KeyNestPalette.warningColorFor(Theme.of(context).brightness == Brightness.dark).withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
                           border: Border.all(
-                            color: KeyNestPalette.warning.withValues(
+                            color: KeyNestPalette.warningColorFor(Theme.of(context).brightness == Brightness.dark).withValues(
                               alpha: 0.3,
                             ),
                           ),
@@ -561,9 +561,9 @@ class _KeyNestDuplicatesScreenState extends State<KeyNestDuplicatesScreen> {
                           children: [
                             Row(
                               children: [
-                                const Icon(
+                                Icon(
                                   Icons.copy_all_rounded,
-                                  color: KeyNestPalette.warning,
+                                  color: KeyNestPalette.warningColorFor(Theme.of(context).brightness == Brightness.dark),
                                   size: 28,
                                 ),
                                 const SizedBox(width: 14),
@@ -619,9 +619,9 @@ class _KeyNestDuplicatesScreenState extends State<KeyNestDuplicatesScreen> {
                                 if (selectedEntries.isNotEmpty)
                                   OutlinedButton.icon(
                                     style: OutlinedButton.styleFrom(
-                                      foregroundColor: KeyNestPalette.error,
-                                      side: const BorderSide(
-                                        color: KeyNestPalette.error,
+                                      foregroundColor: Theme.of(context).colorScheme.error,
+                                      side: BorderSide(
+                                        color: Theme.of(context).colorScheme.error,
                                       ),
                                       padding: const EdgeInsets.symmetric(
                                         horizontal: 14,
@@ -709,17 +709,17 @@ class _KeyNestDuplicatesScreenState extends State<KeyNestDuplicatesScreen> {
                           vertical: 4,
                         ),
                         decoration: BoxDecoration(
-                          color: KeyNestPalette.warning.withValues(alpha: 0.12),
+                          color: KeyNestPalette.warningColorFor(Theme.of(context).brightness == Brightness.dark).withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(KeyNestTokens.radiusPill),
                         ),
                         child: Text(
                           cluster.reason,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.bold,
-                            color: KeyNestPalette.warning,
+                            color: KeyNestPalette.warningColorFor(Theme.of(context).brightness == Brightness.dark),
                           ),
                         ),
                       ),
@@ -736,7 +736,7 @@ class _KeyNestDuplicatesScreenState extends State<KeyNestDuplicatesScreen> {
                           ),
                           TextButton.icon(
                             style: TextButton.styleFrom(
-                              foregroundColor: KeyNestPalette.error,
+                              foregroundColor: Theme.of(context).colorScheme.error,
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 8,
                                 vertical: 4,
@@ -773,17 +773,17 @@ class _KeyNestDuplicatesScreenState extends State<KeyNestDuplicatesScreen> {
                           vertical: 4,
                         ),
                         decoration: BoxDecoration(
-                          color: KeyNestPalette.warning.withValues(alpha: 0.12),
+                          color: KeyNestPalette.warningColorFor(Theme.of(context).brightness == Brightness.dark).withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(KeyNestTokens.radiusPill),
                         ),
                         child: Text(
                           cluster.reason,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.bold,
-                            color: KeyNestPalette.warning,
+                            color: KeyNestPalette.warningColorFor(Theme.of(context).brightness == Brightness.dark),
                           ),
                         ),
                       ),
@@ -796,7 +796,7 @@ class _KeyNestDuplicatesScreenState extends State<KeyNestDuplicatesScreen> {
                     const SizedBox(width: 8),
                     TextButton.icon(
                       style: TextButton.styleFrom(
-                        foregroundColor: KeyNestPalette.error,
+                        foregroundColor: Theme.of(context).colorScheme.error,
                         padding: const EdgeInsets.symmetric(
                           horizontal: 8,
                           vertical: 4,
@@ -1030,7 +1030,7 @@ class _KeyNestDuplicatesScreenState extends State<KeyNestDuplicatesScreen> {
                     ),
                     IconButton(
                       icon: const Icon(Icons.delete_outline_rounded, size: 18),
-                      color: KeyNestPalette.error,
+                      color: Theme.of(context).colorScheme.error,
                       tooltip: 'Delete Duplicate',
                       onPressed: () => _deleteDuplicate(dup, file),
                     ),

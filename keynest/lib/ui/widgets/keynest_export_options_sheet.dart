@@ -473,25 +473,25 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
                       Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: KeyNestPalette.error.withValues(alpha: 0.12),
+                          color: Theme.of(context).colorScheme.error.withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                           border: Border.all(
-                            color: KeyNestPalette.error.withValues(alpha: 0.3),
+                            color: Theme.of(context).colorScheme.error.withValues(alpha: 0.3),
                           ),
                         ),
                         child: Row(
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.error_outline_rounded,
-                              color: KeyNestPalette.error,
+                              color: Theme.of(context).colorScheme.error,
                               size: 20,
                             ),
                             const SizedBox(width: 10),
                             Expanded(
                               child: Text(
                                 _errorMessage!,
-                                style: const TextStyle(
-                                  color: KeyNestPalette.error,
+                                style: TextStyle(
+                                  color: Theme.of(context).colorScheme.error,
                                   fontSize: 13,
                                   fontWeight: FontWeight.w600,
                                 ),

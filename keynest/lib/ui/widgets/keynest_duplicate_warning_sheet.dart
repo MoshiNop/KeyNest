@@ -86,12 +86,12 @@ class KeyNestDuplicateWarningSheet extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: KeyNestPalette.warning.withValues(alpha: 0.12),
+                  color: KeyNestPalette.warningColorFor(Theme.of(context).brightness == Brightness.dark).withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.copy_all_rounded,
-                  color: KeyNestPalette.warning,
+                  color: KeyNestPalette.warningColorFor(Theme.of(context).brightness == Brightness.dark),
                   size: 24,
                 ),
               ),
@@ -177,15 +177,15 @@ class KeyNestDuplicateWarningSheet extends StatelessWidget {
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: KeyNestPalette.warning.withValues(alpha: 0.1),
+                    color: KeyNestPalette.warningColorFor(Theme.of(context).brightness == Brightness.dark).withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(KeyNestTokens.radiusPill),
                   ),
                   child: Text(
                     match.description,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w500,
-                      color: KeyNestPalette.warning,
+                      color: KeyNestPalette.warningColorFor(Theme.of(context).brightness == Brightness.dark),
                     ),
                   ),
                 ),

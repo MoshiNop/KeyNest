@@ -2244,7 +2244,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
                     ? (isDark
                           ? KeyNestPalette.successDark
                           : KeyNestPalette.success)
-                    : KeyNestPalette.warning,
+                    : KeyNestPalette.warningColorFor(Theme.of(context).brightness == Brightness.dark),
               ),
               _buildDiagRow(
                 'Default Provider',
@@ -2260,7 +2260,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
                     ? (isDark
                           ? KeyNestPalette.successDark
                           : KeyNestPalette.success)
-                    : KeyNestPalette.warning,
+                    : KeyNestPalette.warningColorFor(Theme.of(context).brightness == Brightness.dark),
               ),
               _buildDiagRow(
                 'Open Vaults',
@@ -2270,7 +2270,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
                     ? (isDark
                           ? KeyNestPalette.successDark
                           : KeyNestPalette.success)
-                    : KeyNestPalette.warning,
+                    : KeyNestPalette.warningColorFor(Theme.of(context).brightness == Brightness.dark),
               ),
               if (browsers.isNotEmpty) ...[
                 const SizedBox(height: 12),
@@ -2292,7 +2292,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
                         ? (isDark
                               ? KeyNestPalette.successDark
                               : KeyNestPalette.success)
-                        : KeyNestPalette.warning,
+                        : KeyNestPalette.warningColorFor(Theme.of(context).brightness == Brightness.dark),
                   ),
                 ),
               ],

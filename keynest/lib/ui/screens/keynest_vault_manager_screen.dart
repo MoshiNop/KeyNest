@@ -642,17 +642,17 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                         ),
                       ),
                       const PopupMenuDivider(),
-                      const PopupMenuItem(
+                      PopupMenuItem(
                         value: _FolderAction.deletePermanently,
                         child: ListTile(
                           dense: true,
                           leading: Icon(
                             Icons.delete_forever_rounded,
-                            color: KeyNestPalette.error,
+                            color: Theme.of(context).colorScheme.error,
                           ),
                           title: Text(
                             'Permanently Delete',
-                            style: TextStyle(color: KeyNestPalette.error),
+                            style: TextStyle(color: Theme.of(context).colorScheme.error),
                           ),
                         ),
                       ),
@@ -682,17 +682,17 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                         ),
                       ),
                       const PopupMenuDivider(),
-                      const PopupMenuItem(
+                      PopupMenuItem(
                         value: _FolderAction.delete,
                         child: ListTile(
                           dense: true,
                           leading: Icon(
                             Icons.delete_outline,
-                            color: KeyNestPalette.error,
+                            color: Theme.of(context).colorScheme.error,
                           ),
                           title: Text(
                             'Delete Folder',
-                            style: TextStyle(color: KeyNestPalette.error),
+                            style: TextStyle(color: Theme.of(context).colorScheme.error),
                           ),
                         ),
                       ),
@@ -700,17 +700,17 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                         (group.entries.isNotEmpty ||
                             group.groups.isNotEmpty)) ...[
                       const PopupMenuDivider(),
-                      const PopupMenuItem(
+                      PopupMenuItem(
                         value: _FolderAction.emptyTrash,
                         child: ListTile(
                           dense: true,
                           leading: Icon(
                             Icons.delete_sweep_rounded,
-                            color: KeyNestPalette.error,
+                            color: Theme.of(context).colorScheme.error,
                           ),
                           title: Text(
                             'Empty Trash',
-                            style: TextStyle(color: KeyNestPalette.error),
+                            style: TextStyle(color: Theme.of(context).colorScheme.error),
                           ),
                         ),
                       ),

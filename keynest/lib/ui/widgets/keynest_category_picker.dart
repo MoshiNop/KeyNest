@@ -505,7 +505,9 @@ class _CategoryBottomSheetState extends State<_CategoryBottomSheet> {
               ),
       ),
       padding: EdgeInsets.symmetric(vertical: widget.isDialog ? 12 : 20),
-      child: SafeArea(
+      child: Material(
+        type: MaterialType.transparency,
+        child: SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -635,6 +637,7 @@ class _CategoryBottomSheetState extends State<_CategoryBottomSheet> {
             ),
           ],
         ),
+      ),
       ),
     );
   }

@@ -621,10 +621,10 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                         Container(
                           padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
-                            color: KeyNestPalette.error.withValues(alpha: 0.12),
+                            color: Theme.of(context).colorScheme.error.withValues(alpha: 0.12),
                             borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                             border: Border.all(
-                              color: KeyNestPalette.error.withValues(
+                              color: Theme.of(context).colorScheme.error.withValues(
                                 alpha: 0.3,
                               ),
                             ),
@@ -632,17 +632,17 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                           child: Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Icon(
+                              Icon(
                                 Icons.error_outline_rounded,
-                                color: KeyNestPalette.error,
+                                color: Theme.of(context).colorScheme.error,
                                 size: 18,
                               ),
                               const SizedBox(width: 8),
                               Expanded(
                                 child: Text(
                                   _errorMessage!,
-                                  style: const TextStyle(
-                                    color: KeyNestPalette.error,
+                                  style: TextStyle(
+                                    color: Theme.of(context).colorScheme.error,
                                     fontSize: 12,
                                     fontWeight: FontWeight.w500,
                                   ),
@@ -823,86 +823,18 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                             ),
                           ),
                         ] else if (isDropbox) ...[
-                          // Mode selector - balanced equal-height tabs with clean typography
-                          Container(
-                            height: 40,
-                            padding: const EdgeInsets.all(3),
-                            decoration: BoxDecoration(
-                              color: isDark
-                                  ? KeyNestPalette.surfaceDark
-                                  : KeyNestPalette.surfaceLight,
-                              borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                            ),
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: InkWell(
-                                    borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                                    onTap: () =>
-                                        setState(() => _dropboxAuthMode = 0),
-                                    child: AnimatedContainer(
-                                      duration: const Duration(
-                                        milliseconds: 180,
-                                      ),
-                                      alignment: Alignment.center,
-                                      decoration: BoxDecoration(
-                                        color: _dropboxAuthMode == 0
-                                            ? KeyNestTokens.dropbox
-                                            : Colors.transparent,
-                                        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                                      ),
-                                      child: Text(
-                                        'OAuth 2.0 (Browser)',
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          fontWeight: _dropboxAuthMode == 0
-                                              ? FontWeight.bold
-                                              : FontWeight.w600,
-                                          color: _dropboxAuthMode == 0
-                                              ? Colors.white
-                                              : Theme.of(context).colorScheme.onSurfaceVariant,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                Expanded(
-                                  child: InkWell(
-                                    borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                                    onTap: () =>
-                                        setState(() => _dropboxAuthMode = 1),
-                                    child: AnimatedContainer(
-                                      duration: const Duration(
-                                        milliseconds: 180,
-                                      ),
-                                      alignment: Alignment.center,
-                                      decoration: BoxDecoration(
-                                        color: _dropboxAuthMode == 1
-                                            ? KeyNestTokens.dropbox
-                                            : Colors.transparent,
-                                        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                                      ),
-                                      child: Text(
-                                        'Access Token',
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          fontWeight: _dropboxAuthMode == 1
-                                              ? FontWeight.bold
-                                              : FontWeight.w600,
-                                          color: _dropboxAuthMode == 1
-                                              ? Colors.white
-                                              : Theme.of(context).colorScheme.onSurfaceVariant,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
+                          KeyNestSegmentedControl<int>(
+                            options: const [
+                              (
+                                value: 0,
+                                label: 'OAuth 2.0 (Browser)',
+                                icon: null,
+                              ),
+                              (value: 1, label: 'Access Token', icon: null),
+                            ],
+                            selected: _dropboxAuthMode,
+                            onChanged: (mode) =>
+                                setState(() => _dropboxAuthMode = mode),
                           ),
                           const SizedBox(height: 14),
 
@@ -1518,8 +1450,8 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                       style: TextStyle(fontSize: 11),
                     ),
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: KeyNestPalette.error,
-                      side: const BorderSide(color: KeyNestPalette.error),
+                      foregroundColor: Theme.of(context).colorScheme.error,
+                      side: BorderSide(color: Theme.of(context).colorScheme.error),
                       padding: const EdgeInsets.symmetric(
                         horizontal: 10,
                         vertical: 6,

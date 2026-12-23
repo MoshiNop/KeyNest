@@ -167,7 +167,7 @@ class KeyNestSettingsTile extends StatelessWidget {
                                 vertical: 2,
                               ),
                               decoration: BoxDecoration(
-                                color: KeyNestPalette.warning,
+                                color: KeyNestPalette.warningColorFor(Theme.of(context).brightness == Brightness.dark),
                                 borderRadius: BorderRadius.circular(KeyNestTokens.radiusPill),
                               ),
                               child: Row(

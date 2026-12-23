@@ -973,6 +973,8 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
           const SizedBox(height: 10),
           DropdownButtonFormField<KeyNestImportDuplicateStrategy>(
             value: _duplicateStrategy,
+            // The longest choice is wider than a small phone.
+            isExpanded: true,
             decoration: InputDecoration(
               isDense: true,
               contentPadding: const EdgeInsets.symmetric(
@@ -1171,7 +1173,7 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
                                 ? KeyNestPalette.successDark
                                 : KeyNestPalette.success)
                             .withValues(alpha: isDark ? 0.20 : 0.15)
-                      : KeyNestPalette.error.withValues(alpha: 0.15),
+                      : Theme.of(context).colorScheme.error.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
                 ),
                 child: Text(
@@ -1183,7 +1185,7 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
                         ? (isDark
                               ? KeyNestPalette.successDark
                               : KeyNestPalette.success)
-                        : KeyNestPalette.error,
+                        : Theme.of(context).colorScheme.error,
                   ),
                 ),
               ),
@@ -1262,10 +1264,10 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
       margin: const EdgeInsets.only(bottom: 14),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: KeyNestPalette.error.withValues(alpha: 0.12),
+        color: Theme.of(context).colorScheme.error.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
         border: Border.all(
-          color: KeyNestPalette.error.withValues(alpha: 0.3),
+          color: Theme.of(context).colorScheme.error.withValues(alpha: 0.3),
         ),
       ),
       child: Column(
@@ -1273,19 +1275,19 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
         children: [
           Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.warning_amber_rounded,
-                color: KeyNestPalette.error,
+                color: Theme.of(context).colorScheme.error,
                 size: 18,
               ),
               const SizedBox(width: 8),
-              const Expanded(
+              Expanded(
                 child: Text(
                   'Mapping Conflict / Incomplete Mapping',
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.bold,
-                    color: KeyNestPalette.error,
+                    color: Theme.of(context).colorScheme.error,
                   ),
                 ),
               ),

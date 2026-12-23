@@ -927,14 +927,14 @@ class _PasswordListContentState extends State<PasswordListContent>
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: KeyNestPalette.error.withValues(alpha: 0.12),
+                color: Theme.of(context).colorScheme.error.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
               ),
               child: Icon(
                 allInTrash
                     ? Icons.delete_forever_rounded
                     : Icons.delete_outline_rounded,
-                color: KeyNestPalette.error,
+                color: Theme.of(context).colorScheme.error,
                 size: 22,
               ),
             ),
@@ -1557,19 +1557,19 @@ class _PasswordListContentState extends State<PasswordListContent>
               );
               if (isTrash) {
                 return [
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: 'empty_trash',
                     child: Row(
                       children: [
                         Icon(
                           Icons.delete_forever_rounded,
                           size: 18,
-                          color: KeyNestPalette.error,
+                          color: Theme.of(context).colorScheme.error,
                         ),
                         SizedBox(width: 8),
                         Text(
                           'Empty Trash',
-                          style: TextStyle(color: KeyNestPalette.error),
+                          style: TextStyle(color: Theme.of(context).colorScheme.error),
                         ),
                       ],
                     ),
@@ -1598,19 +1598,19 @@ class _PasswordListContentState extends State<PasswordListContent>
                   ),
                 ),
                 const PopupMenuDivider(),
-                const PopupMenuItem(
+                PopupMenuItem(
                   value: 'delete',
                   child: Row(
                     children: [
                       Icon(
                         Icons.delete_outline_rounded,
                         size: 18,
-                        color: KeyNestPalette.error,
+                        color: Theme.of(context).colorScheme.error,
                       ),
                       SizedBox(width: 8),
                       Text(
                         'Delete Folder',
-                        style: TextStyle(color: KeyNestPalette.error),
+                        style: TextStyle(color: Theme.of(context).colorScheme.error),
                       ),
                     ],
                   ),
