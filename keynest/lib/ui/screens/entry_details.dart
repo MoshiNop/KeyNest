@@ -40,7 +40,6 @@ import 'package:keynest/ui/widgets/keynest_item_detail.dart';
 import 'package:keynest/ui/widgets/keynest_password_history_sheet.dart';
 import 'package:keynest/ui/widgets/keynest_popup_menu.dart';
 import 'package:keynest/ui/widgets/keynest_totp_tile.dart';
-import 'package:keynest/ui/widgets/primary_button.dart';
 import 'package:keynest/ui/widgets/shortcut/keynest_intents.dart';
 import 'package:keynest/ui/widgets/shortcut/shortcuts.dart';
 import 'package:keynest/utils/base32utils.dart';
@@ -1558,10 +1557,18 @@ class _EntryDetailsState extends State<EntryDetails>
                   // Desktop keeps Save in view in the toolbar.
                   if (!KeyNestPlatform.isDesktopOrWeb) ...[
                     const SizedBox(height: 16),
-                    PrimaryButton(
-                      icon: const Icon(KeyNestSymbols.check),
+                    FilledButton.tonalIcon(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: Theme.of(
+                          context,
+                        ).colorScheme.primaryContainer,
+                        foregroundColor: Theme.of(
+                          context,
+                        ).colorScheme.onPrimaryContainer,
+                      ),
+                      icon: const Icon(KeyNestSymbols.check, size: 20),
                       onPressed: widget.onSavedPressed,
-                      child: Text(loc.saveButtonLabel),
+                      label: Text(loc.saveButtonLabel),
                     ),
                   ],
                 ],

@@ -1081,22 +1081,27 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
                       KeyNestFieldRow(
                         label: 'Network',
                         icon: KeyNestSymbols.contactless,
-                        value: Wrap(
-                          spacing: 8,
-                          children: [
-                            for (final net in cardNetworks)
-                              KeyNestFilterChip(
-                                label: net,
-                                selected: _selectedNetwork == net,
-                                onClick: () =>
-                                    _change(() => _selectedNetwork = net),
-                              ),
-                          ],
+                        isTall: true,
+                        value: MediaQuery.withClampedTextScaling(
+                          maxScaleFactor: 1.6,
+                          child: Wrap(
+                            spacing: 8,
+                            children: [
+                              for (final net in cardNetworks)
+                                KeyNestFilterChip(
+                                  label: net,
+                                  selected: _selectedNetwork == net,
+                                  onClick: () =>
+                                      _change(() => _selectedNetwork = net),
+                                ),
+                            ],
+                          ),
                         ),
                       ),
                       KeyNestFieldRow(
                         label: 'Card type',
                         icon: KeyNestSymbols.creditCard,
+                        isTall: true,
                         value: Wrap(
                           spacing: 8,
                           children: [
@@ -1324,7 +1329,7 @@ class _OptionRow extends StatelessWidget {
         builder: (context, constraints) =>
             constraints.maxWidth < MediaQuery.textScalerOf(context).scale(500)
             ? Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [name, const SizedBox(height: 8), child],
               )
             : Row(
@@ -1346,18 +1351,22 @@ class _Swatches extends StatelessWidget {
   final ValueChanged<Color> onSelected;
 
   @override
-  Widget build(BuildContext context) => SingleChildScrollView(
-    scrollDirection: Axis.horizontal,
-    child: Row(
-      children: [
-        for (final color in _AddPaymentCardScreenState.colorPresets)
-          KeyNestSwatch(
-            color: color,
-            isSelected: selected.toARGB32() == color.toARGB32(),
-            onTap: () => onSelected(color),
-          ),
-      ],
-    ),
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      const colors = _AddPaymentCardScreenState.colorPresets;
+      return Wrap(
+        children: [
+          for (final color in colors)
+            KeyNestSwatch(
+              color: color,
+              // All in one row where that leaves room to tap them.
+              extent: (constraints.maxWidth / colors.length).clamp(40, 44),
+              isSelected: selected.toARGB32() == color.toARGB32(),
+              onTap: () => onSelected(color),
+            ),
+        ],
+      );
+    },
   );
 }
 
@@ -1447,13 +1456,15 @@ class _SegmentedPills<T> extends StatelessWidget {
   final ValueChanged<T> onSelected;
 
   @override
-  Widget build(BuildContext context) => SegmentedButton<T>(
-    showSelectedIcon: false,
-    segments: [
-      for (final value in values)
-        ButtonSegment(value: value, label: Text(labelBuilder(value))),
-    ],
-    selected: {selectedValue},
-    onSelectionChanged: (selection) => onSelected(selection.first),
+  Widget build(BuildContext context) => SizedBox(
+    width: 320,
+    child: KeyNestSegmentedControl<T>(
+      options: [
+        for (final value in values)
+          (value: value, label: labelBuilder(value), icon: null),
+      ],
+      selected: selectedValue,
+      onChanged: onSelected,
+    ),
   );
 }

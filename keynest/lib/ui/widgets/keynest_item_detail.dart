@@ -46,7 +46,12 @@ AppBar keyNestDetailAppBar({
               child: _LocationButton(entry: entry, onPressed: onMove),
             ),
     ),
-    actions: [...actions, const SizedBox(width: 8)],
+    actions: [
+      // Larger text would push the buttons out of a narrow toolbar.
+      for (final action in actions)
+        MediaQuery.withClampedTextScaling(maxScaleFactor: 1.6, child: action),
+      const SizedBox(width: 8),
+    ],
   );
 }
 
