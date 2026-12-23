@@ -904,11 +904,14 @@ class _PasswordListContentState extends State<PasswordListContent>
               ? 'Permanently Delete $count ${count == 1 ? 'Entry' : 'Entries'}?'
               : 'Delete $count ${count == 1 ? 'Entry' : 'Entries'}?',
         ),
-        content: Text(
-          allInTrash
-              ? 'Are you sure you want to permanently delete $count selected ${count == 1 ? 'item' : 'items'}? This action cannot be undone.'
-              : 'Are you sure you want to delete $count selected ${count == 1 ? 'item' : 'items'}? '
-                  'They will be moved to the Recycle Bin (or permanently deleted if recycle bin is disabled).',
+        content: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 400),
+          child: Text(
+            allInTrash
+                ? 'Are you sure you want to permanently delete $count selected ${count == 1 ? 'item' : 'items'}? This action cannot be undone.'
+                : 'Are you sure you want to delete $count selected ${count == 1 ? 'item' : 'items'}? '
+                    'They will be moved to the Recycle Bin (or permanently deleted if recycle bin is disabled).',
+          ),
         ),
         actions: [
           TextButton(
@@ -1529,11 +1532,14 @@ class _PasswordListContentState extends State<PasswordListContent>
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Empty Trash?'),
-        content: Text(
-          'Are you sure you want to permanently delete all items in the Trash '
-          '($entryCount ${entryCount == 1 ? 'entry' : 'entries'}, '
-          '$subfolderCount ${subfolderCount == 1 ? 'subfolder' : 'subfolders'})?\n\n'
-          'This action cannot be undone.',
+        content: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 400),
+          child: Text(
+            'Are you sure you want to permanently delete all items in the Trash '
+            '($entryCount ${entryCount == 1 ? 'entry' : 'entries'}, '
+            '$subfolderCount ${subfolderCount == 1 ? 'subfolder' : 'subfolders'})?\n\n'
+            'This action cannot be undone.',
+          ),
         ),
         actions: [
           TextButton(

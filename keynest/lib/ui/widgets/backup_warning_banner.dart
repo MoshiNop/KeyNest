@@ -27,7 +27,7 @@ class KeyNestListNotice extends StatelessWidget {
     final isDesktop = KeyNestPlatform.isDesktopOrWeb;
     final inset = isDesktop ? 12.0 : 16.0;
     return Container(
-      margin: EdgeInsets.fromLTRB(inset, 0, inset, isDesktop ? 12 : 8),
+      margin: EdgeInsets.fromLTRB(inset, 0, inset, 12),
       padding: EdgeInsets.fromLTRB(inset, 12, 8, 4),
       decoration: BoxDecoration(
         color: KeyNestTokens.segment(isDark),

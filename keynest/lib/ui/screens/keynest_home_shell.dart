@@ -655,10 +655,17 @@ class _KeyNestHomeShellState extends State<KeyNestHomeShell>
               ),
         bottomNavigationBar: widget.isDesktopMaster
             ? null
-            : KeyNestBottomNav(
-                currentIndex: _currentTabIndex,
-                counts: _tabCounts,
-                onTap: _switchToTab,
+            : ColoredBox(
+                // Shows at the rounded corners of the bar, which join the
+                // selection toolbar when that is open.
+                color: _currentTabIndex == 0 && _isSelectionMode
+                    ? KeyNestTokens.segment(isDark)
+                    : KeyNestTokens.listPane(isDark),
+                child: KeyNestBottomNav(
+                  currentIndex: _currentTabIndex,
+                  counts: _tabCounts,
+                  onTap: _switchToTab,
+                ),
               ),
       ),
     );
