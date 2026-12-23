@@ -204,12 +204,11 @@ class KeyNestPaymentCardView extends StatelessWidget {
         end: end,
         colors: [
           cardColor,
-          cardColor.withValues(alpha: 0.8),
-          Colors.white.withValues(alpha: 0.25),
+          Color.lerp(cardColor, Colors.white, 0.16)!,
           cardColor,
           secondaryColor,
         ],
-        stops: const [0.0, 0.35, 0.5, 0.65, 1.0],
+        stops: const [0.0, 0.32, 0.62, 1.0],
       );
     }
 
@@ -228,67 +227,91 @@ class KeyNestPaymentCardView extends StatelessWidget {
           'VISA',
           style: TextStyle(
             color: _foreground,
-            fontSize: 20,
-            fontWeight: FontWeight.w900,
+            fontSize: 25,
+            height: 1,
+            fontWeight: FontWeight.w700,
             fontStyle: FontStyle.italic,
-            letterSpacing: 1.5,
+            letterSpacing: -0.4,
           ),
         );
       case 'Mastercard':
-        return Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 18,
-              height: 18,
-              decoration: const BoxDecoration(
-                color: Color(0xFFEB001B),
-                shape: BoxShape.circle,
-              ),
-            ),
-            Transform.translate(
-              offset: const Offset(-6, 0),
-              child: Container(
-                width: 18,
-                height: 18,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF79E1B).withValues(alpha: 0.9),
-                  shape: BoxShape.circle,
-                ),
-              ),
-            ),
-          ],
+        return const CustomPaint(
+          size: Size(42, 26),
+          painter: _MastercardPainter(),
         );
       case 'American Express':
+      case 'Amex':
         return Container(
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
           decoration: BoxDecoration(
-            color: const Color(0xFF006FCF),
-            borderRadius: BorderRadius.circular(4),
+            border: Border.all(color: _foreground, width: 1.4),
+            borderRadius: BorderRadius.circular(5),
           ),
-          child: const Text(
+          child: Text(
             'AMEX',
             style: TextStyle(
-              color: Colors.white,
-              fontWeight: FontWeight.w900,
-              fontSize: 12,
+              color: _foreground,
+              fontWeight: FontWeight.w700,
+              fontSize: 13,
+              height: 1,
+              letterSpacing: 0.6,
             ),
           ),
         );
-      default:
+      case 'Card':
         return Icon(
           KeyNestSymbols.creditCard,
           color: _mutedForeground,
           size: 26,
         );
+      default:
+        return Text(
+          net,
+          style: TextStyle(
+            color: _foreground,
+            fontSize: 16,
+            height: 1.1,
+            fontWeight: FontWeight.w600,
+          ),
+        );
     }
   }
 
+  Widget _buildMaskButton() => Material(
+    type: MaterialType.transparency,
+    child: InkResponse(
+      radius: 20,
+      onTap: onToggleMask,
+      child: SizedBox.square(
+        dimension: 44,
+        child: Center(
+          child: Container(
+            width: 34,
+            height: 34,
+            decoration: BoxDecoration(
+              color: _foreground.withValues(alpha: 0.12),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              isMasked
+                  ? KeyNestSymbols.visibility
+                  : KeyNestSymbols.visibilityOff,
+              color: _foreground,
+              size: 19,
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
+    // Proportions of a real card, 85.6 by 54 mm.
     final isLandscape = orientation == CardOrientation.landscape;
-    final width = isLandscape ? 340.0 : 240.0;
-    final height = isLandscape ? 210.0 : 340.0;
+    final width = isLandscape ? 360.0 : 226.0;
+    final height = isLandscape ? 227.0 : 358.0;
+    final radius = BorderRadius.circular(16);
 
     final nameAlign = namePosition == NamePosition.left
         ? CrossAxisAlignment.start
@@ -302,216 +325,233 @@ class KeyNestPaymentCardView extends StatelessWidget {
         child: Container(
           width: width,
           height: height,
+          clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
-          gradient: _buildGradient(),
-          borderRadius: BorderRadius.circular(KeyNestTokens.radiusPane),
-          boxShadow: [
-            BoxShadow(
-              color: cardColor.withValues(alpha: 0.28),
-              blurRadius: 24,
-              offset: const Offset(0, 12),
-            ),
-          ],
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(KeyNestTokens.radiusPane),
-          child: Stack(
-            children: [
-              Positioned.fill(
-                child: CustomPaint(
-                  painter: _CardArtPainter(
-                    _foreground.withValues(
-                      alpha: finish == CardFinish.plastic ? 0.11 : 0.07,
-                    ),
-                  ),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.all(22),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    // Top Row: Chip + Contactless + optional visibility toggle button
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        // Chip
-                        CustomPaint(
-                          size: const Size(46, 34),
-                          painter: _ChipPainter(),
-                        ),
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            if (onToggleMask != null) ...[
-                              Material(
-                                color: Colors.transparent,
-                                child: InkWell(
-                                  borderRadius: BorderRadius.circular(16),
-                                  onTap: onToggleMask,
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 8,
-                                      vertical: 4,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: Colors.black.withValues(
-                                        alpha: 0.25,
-                                      ),
-                                      borderRadius: BorderRadius.circular(16),
-                                      border: Border.all(
-                                        color: Colors.white.withValues(
-                                          alpha: 0.2,
-                                        ),
-                                        width: 0.8,
-                                      ),
-                                    ),
-                                    child: Icon(
-                                      isMasked
-                                          ? KeyNestSymbols.visibilityOff
-                                          : KeyNestSymbols.visibility,
-                                      color: Colors.white,
-                                      size: 16,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                            ],
-                            Icon(
-                              KeyNestSymbols.contactless,
-                              color: _mutedForeground,
-                              size: 26,
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-
-                    // Middle: Card Number
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 8),
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerLeft,
-                        child: KeyNestSearchHighlight.text(
-                          text: _displayCardNumber,
-                          query: searchQuery,
-                          isDark: false,
-                          highlightColor: Colors.amberAccent,
-                          style: TextStyle(
-                            color: _foreground,
-                            fontSize: 18,
-                            letterSpacing: 1.8,
-                            fontWeight: FontWeight.w600,
-                            fontFamily: 'JetBrainsMono',
-                          ),
-                        ),
-                      ),
-                    ),
-
-                    // Bottom Row: Name, Expiry, Network Logo
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: nameAlign,
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              KeyNestSearchHighlight.text(
-                                text: cardholderName.isEmpty
-                                    ? 'CARDHOLDER NAME'
-                                    : cardholderName.toUpperCase(),
-                                query: searchQuery,
-                                isDark: false,
-                                highlightColor: Colors.amberAccent,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  color: nameColor,
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: 1.2,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                expiry.isEmpty ? 'MM/YY' : expiry,
-                                style: TextStyle(
-                                  color: _mutedForeground,
-                                  fontSize: 12,
-                                  letterSpacing: 1.0,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        _buildNetworkBadge(),
-                      ],
-                    ),
-                  ],
-                ),
+            gradient: _buildGradient(),
+            borderRadius: radius,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.16),
+                blurRadius: 20,
+                offset: const Offset(0, 8),
               ),
             ],
           ),
-        ),
+          child: CustomPaint(
+            painter: _CardArtPainter(_foreground, finish),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(22, 20, 22, 20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SizedBox(
+                    height: 34,
+                    child: Row(
+                      children: [
+                        const CustomPaint(
+                          size: Size(42, 32),
+                          painter: _ChipPainter(),
+                        ),
+                        const SizedBox(width: 10),
+                        CustomPaint(
+                          size: const Size(16, 20),
+                          painter: _ContactlessPainter(_mutedForeground),
+                        ),
+                        const Spacer(),
+                        if (onToggleMask != null)
+                          // The touch area reaches into the margin of the card.
+                          Transform.translate(
+                            offset: const Offset(5, 0),
+                            child: SizedBox(
+                              width: 44,
+                              child: OverflowBox(
+                                maxHeight: 44,
+                                child: _buildMaskButton(),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  const Spacer(),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: KeyNestSearchHighlight.text(
+                      text: _displayCardNumber,
+                      query: searchQuery,
+                      isDark: false,
+                      highlightColor: Colors.amberAccent,
+                      style: TextStyle(
+                        color: _foreground,
+                        fontSize: 21,
+                        height: 1.2,
+                        letterSpacing: 0.9,
+                        fontWeight: FontWeight.w400,
+                        fontFamily: 'JetBrainsMono',
+                      ),
+                    ),
+                  ),
+                  const Spacer(),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: nameAlign,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              expiry.isEmpty ? 'MM/YY' : expiry,
+                              style: TextStyle(
+                                color: _mutedForeground,
+                                fontSize: 12.5,
+                                height: 1.25,
+                                letterSpacing: 0.6,
+                                fontWeight: FontWeight.w500,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            KeyNestSearchHighlight.text(
+                              text: cardholderName.isEmpty
+                                  ? 'CARDHOLDER NAME'
+                                  : cardholderName.toUpperCase(),
+                              query: searchQuery,
+                              isDark: false,
+                              highlightColor: Colors.amberAccent,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: nameColor,
+                                fontSize: 13.5,
+                                height: 1.25,
+                                fontWeight: FontWeight.w500,
+                                letterSpacing: 0.8,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      _buildNetworkBadge(),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
         ),
       ),
     );
   }
 }
 
-/// Fine rings that run off the corner, like the engraving on a bank note.
+/// Surface of the card: two wide planes that overlap at the corner, and what
+/// the finish adds to them. A thin light edge closes the outline.
 class _CardArtPainter extends CustomPainter {
-  const _CardArtPainter(this.color);
+  const _CardArtPainter(this.color, this.finish);
 
   final Color color;
+  final CardFinish finish;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width * 1.02, -size.height * 0.08);
-    canvas.drawCircle(center, size.height * 0.62, Paint()..color = color);
+    final reach = size.longestSide;
+    final plane = Paint()..color = color.withValues(alpha: 0.035);
+    canvas
+      ..drawCircle(Offset(size.width * 0.98, -reach * 0.1), reach * 0.52, plane)
+      ..drawCircle(Offset(size.width * 1.1, size.height), reach * 0.6, plane);
+
     final line = Paint()
-      ..color = color
+      ..color = color.withValues(alpha: 0.045)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.2;
-    for (var i = 0; i < 7; i++) {
-      canvas.drawCircle(center, size.height * (0.74 + i * 0.12), line);
+      ..strokeWidth = 0.8;
+    switch (finish) {
+      case CardFinish.matte:
+        // Fine rings, like the engraving on a bank note.
+        for (var i = 0; i < 9; i++) {
+          canvas.drawCircle(
+            Offset(size.width * 1.1, size.height),
+            reach * (0.63 + i * 0.03),
+            line,
+          );
+        }
+      case CardFinish.metal:
+        // Brushed: hair-thin strokes in one direction.
+        for (var y = 1.5; y < size.height; y += 3) {
+          canvas.drawLine(Offset(0, y), Offset(size.width, y), line);
+        }
+      case CardFinish.plastic:
+        // Gloss: one clean reflection across the card.
+        canvas.drawPath(
+          Path()
+            ..moveTo(size.width * 0.38, 0)
+            ..lineTo(size.width * 0.78, 0)
+            ..lineTo(size.width * 0.4, size.height)
+            ..lineTo(0, size.height)
+            ..close(),
+          Paint()..color = Colors.white.withValues(alpha: 0.07),
+        );
     }
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        (Offset.zero & size).deflate(0.5),
+        const Radius.circular(15.5),
+      ),
+      Paint()
+        ..color = Colors.white.withValues(alpha: 0.14)
+        ..style = PaintingStyle.stroke,
+    );
   }
 
   @override
-  bool shouldRepaint(_CardArtPainter oldDelegate) => oldDelegate.color != color;
+  bool shouldRepaint(_CardArtPainter oldDelegate) =>
+      oldDelegate.color != color || oldDelegate.finish != finish;
 }
 
 class _ChipPainter extends CustomPainter {
+  const _ChipPainter();
+
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
     canvas.drawRRect(
-      RRect.fromRectAndRadius(rect, const Radius.circular(9)),
+      RRect.fromRectAndRadius(rect, const Radius.circular(7)),
       Paint()
         ..shader = const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFFF8E7B4), Color(0xFFCFA74E)],
+          colors: [Color(0xFFF0E3C0), Color(0xFFCBB078)],
         ).createShader(rect),
     );
     final line = Paint()
-      ..color = const Color(0xFF7A5510).withValues(alpha: 0.55)
-      ..strokeWidth = 1.2
+      ..color = const Color(0xFF6B5320).withValues(alpha: 0.5)
+      ..strokeWidth = 1
       ..style = PaintingStyle.stroke;
     final core = RRect.fromRectAndRadius(
-      Rect.fromCenter(center: rect.center, width: 15, height: 17),
-      const Radius.circular(5),
+      Rect.fromCenter(
+        center: rect.center,
+        width: size.width * 0.34,
+        height: size.height * 0.5,
+      ),
+      const Radius.circular(4),
     );
-    canvas.drawRRect(core, line);
-    for (final y in [size.height * 0.34, size.height * 0.66]) {
+    canvas
+      ..drawRRect(core, line)
+      ..drawLine(
+        Offset(size.width / 2, 0),
+        Offset(size.width / 2, core.top),
+        line,
+      )
+      ..drawLine(
+        Offset(size.width / 2, core.bottom),
+        Offset(size.width / 2, size.height),
+        line,
+      );
+    for (final y in [size.height * 0.36, size.height * 0.64]) {
       canvas
         ..drawLine(Offset(0, y), Offset(core.left, y), line)
         ..drawLine(Offset(core.right, y), Offset(size.width, y), line);
@@ -519,5 +559,60 @@ class _ChipPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(_ChipPainter oldDelegate) => false;
+}
+
+/// The four waves printed on cards that pay without contact.
+class _ContactlessPainter extends CustomPainter {
+  const _ContactlessPainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = 1.7;
+    final center = Offset(-size.width * 0.35, size.height / 2);
+    for (var i = 0; i < 4; i++) {
+      canvas.drawArc(
+        Rect.fromCircle(center: center, radius: size.width * (0.5 + i * 0.27)),
+        -0.62,
+        1.24,
+        false,
+        paint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_ContactlessPainter oldDelegate) =>
+      oldDelegate.color != color;
+}
+
+class _MastercardPainter extends CustomPainter {
+  const _MastercardPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final r = size.height / 2;
+    final left = Rect.fromCircle(center: Offset(r, r), radius: r);
+    final right = Rect.fromCircle(center: Offset(size.width - r, r), radius: r);
+    canvas
+      ..drawOval(left, Paint()..color = const Color(0xFFEB001B))
+      ..drawOval(right, Paint()..color = const Color(0xFFF79E1B))
+      ..drawPath(
+        Path.combine(
+          PathOperation.intersect,
+          Path()..addOval(left),
+          Path()..addOval(right),
+        ),
+        Paint()..color = const Color(0xFFFF5F00),
+      );
+  }
+
+  @override
+  bool shouldRepaint(_MastercardPainter oldDelegate) => false;
 }

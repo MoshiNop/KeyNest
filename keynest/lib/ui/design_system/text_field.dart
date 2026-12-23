@@ -123,10 +123,8 @@ class _KeyNestTextFieldState extends State<KeyNestTextField> {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    final textColor = isDark
-        ? KeyNestTokens.darkOnBackground
-        : KeyNestTokens.lightOnBackground;
-    final hintColor = textColor.withValues(alpha: 0.38);
+    final textColor = KeyNestTokens.textPrimaryFor(isDark);
+    final secondary = KeyNestTokens.textSecondaryFor(isDark);
     Widget? effectiveTrailing;
     final trailingActions = <Widget>[];
 
@@ -139,7 +137,7 @@ class _KeyNestTextFieldState extends State<KeyNestTextField> {
                 ? KeyNestSymbols.visibility
                 : KeyNestSymbols.visibilityOff,
             size: 20.0,
-            color: textColor.withValues(alpha: 0.6),
+            color: secondary,
           ),
           onPressed: () {
             setState(() {
@@ -157,7 +155,7 @@ class _KeyNestTextFieldState extends State<KeyNestTextField> {
           icon: Icon(
             KeyNestSymbols.close,
             size: 20.0,
-            color: textColor.withValues(alpha: 0.6),
+            color: secondary,
           ),
           onPressed: () {
             _controller.clear();
@@ -208,18 +206,17 @@ class _KeyNestTextFieldState extends State<KeyNestTextField> {
         hintText: widget.hintText,
         errorText: hasExplicitError ? widget.errorText : null,
         hintStyle: theme.textTheme.bodyMedium?.copyWith(
-          color: hintColor,
-          fontWeight: FontWeight.normal,
+          color: KeyNestTokens.textTertiaryFor(isDark),
         ),
         labelStyle: theme.textTheme.bodyMedium?.copyWith(
-          color: textColor.withValues(alpha: 0.65),
+          color: secondary,
         ),
         prefixIcon: widget.leadingIcon != null
             ? Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12.0),
                 child: IconTheme(
                   data: IconThemeData(
-                    color: textColor.withValues(alpha: 0.6),
+                    color: secondary,
                     size: 20.0,
                   ),
                   child: widget.leadingIcon!,

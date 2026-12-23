@@ -31,14 +31,16 @@ class OtpFieldEntryEditor extends StatelessWidget {
             children: [
               Text(
                 otpCode.isNotEmpty ? otpCode : '------',
+                maxLines: 1,
                 style: theme.textTheme.bodyLarge?.copyWith(
-                  fontWeight: FontWeight.w600,
                   fontFamily: KeyNestTheme.monoFontFamily,
-                  letterSpacing: 1.5,
+                  fontSize: 20,
+                  height: 1.25,
+                  letterSpacing: 1.6,
                   color: KeyNestTokens.textPrimaryFor(isDark),
                 ),
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: 2),
               Text(
                 loc.otpEntryLabel,
                 style: theme.textTheme.bodySmall?.copyWith(

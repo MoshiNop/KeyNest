@@ -80,6 +80,7 @@ class KeyNestCustomFieldsEditor extends StatelessWidget {
             : field.value,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
+        style: isSecret ? const TextStyle(letterSpacing: 2.5) : null,
       ),
       showCopyHint: false,
       onTap: () => _edit(context, field),
@@ -105,22 +106,11 @@ class KeyNestCustomFieldsEditor extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return KeyNestFieldGroup(
+      title: 'Custom fields',
       children: [
-        KeyNestFieldGroup(
-          title: 'Custom fields',
-          margin: const EdgeInsets.only(bottom: 4),
-          children: [for (final field in fields) _row(context, field)],
-        ),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: TextButton.icon(
-            onPressed: () => _add(context),
-            icon: const Icon(KeyNestSymbols.add, size: 17),
-            label: const Text('Add Field'),
-          ),
-        ),
+        for (final field in fields) _row(context, field),
+        KeyNestAddRow(label: 'Add Field', onPressed: () => _add(context)),
       ],
     );
   }

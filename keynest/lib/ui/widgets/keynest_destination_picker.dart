@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:kdbx/kdbx.dart';
 import 'package:keynest/bloc/kdbx_bloc.dart';
 import 'package:keynest/services/keynest_preferences_service.dart';
-import 'package:keynest/theme.dart';
 import 'package:keynest/ui/design_system/design_system.dart';
+import 'package:keynest/ui/widgets/keynest_sheet_frame.dart';
 import 'package:keynest/utils/dialog_utils.dart';
 import 'package:keynest/utils/item_type_helper.dart';
 import 'package:keynest/utils/platform.dart';
@@ -25,11 +25,13 @@ class KeyNestDestinationPickerSheet extends StatefulWidget {
     this.title = 'Select Save Destination',
     required this.initialFile,
     required this.initialGroup,
+    this.isDialog = false,
   });
 
   final KdbxFile initialFile;
   final KdbxGroup initialGroup;
   final String title;
+  final bool isDialog;
 
   static Future<KeyNestDestination?> show(
     BuildContext context, {
@@ -49,17 +51,18 @@ class KeyNestDestinationPickerSheet extends StatefulWidget {
       return showDialog<KeyNestDestination>(
         context: context,
         builder: (ctx) => Dialog(
-          backgroundColor: Colors.transparent,
-          insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+          clipBehavior: Clip.antiAlias,
+          insetPadding: const EdgeInsets.symmetric(
+            horizontal: 24,
+            vertical: 24,
+          ),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 480, maxHeight: 580),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
-              child: KeyNestDestinationPickerSheet(
-                initialFile: targetFile,
-                initialGroup: targetGroup,
-                title: title,
-              ),
+            child: KeyNestDestinationPickerSheet(
+              initialFile: targetFile,
+              initialGroup: targetGroup,
+              title: title,
+              isDialog: true,
             ),
           ),
         ),
@@ -142,329 +145,77 @@ class _KeyNestDestinationPickerSheetState
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
     final kdbxBloc = context.read<KdbxBloc>();
     final openedFiles = kdbxBloc.openedFilesKdbx;
-
     final folders = _flattenFolders(_selectedFile.body.rootGroup);
 
-    return Container(
-      constraints: BoxConstraints(
-        maxHeight: MediaQuery.of(context).size.height * 0.85,
-      ),
-      decoration: BoxDecoration(
-        color: isDark
-            ? KeyNestPalette.surfaceDark
-            : KeyNestPalette.surfaceLight,
-        borderRadius: const BorderRadius.vertical(
-          top: Radius.circular(KeyNestShapes.radiusSheet),
+    Widget glyph(IconData icon, bool isSelected) {
+      final isDark = Theme.of(context).brightness == Brightness.dark;
+      return Icon(
+        icon,
+        size: 21,
+        color: isSelected
+            ? KeyNestTokens.onSelection(isDark)
+            : KeyNestTokens.textSecondaryFor(isDark),
+      );
+    }
+
+    return KeyNestSheetFrame(
+      title: widget.title,
+      subtitle: 'Choose the destination vault and folder',
+      isDialog: widget.isDialog,
+      footer: FilledButton(
+        onPressed: () => Navigator.of(context).pop(
+          KeyNestDestination(file: _selectedFile, group: _selectedGroup),
         ),
+        child: const Text('Confirm Destination'),
       ),
-      child: SafeArea(
-        top: false,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Handle bar
-            Center(
-              child: Container(
-                margin: const EdgeInsets.only(top: 12, bottom: 8),
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.outlineVariant,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
+      children: [
+        if (openedFiles.isNotEmpty) ...[
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 8),
+            child: KeyNestSectionLabel('Vault'),
+          ),
+          for (final file in openedFiles)
+            KeyNestChoiceRow(
+              leading: glyph(KeyNestSymbols.shield, file == _selectedFile),
+              title: KeyNestVaultScope.cleanVaultName(kdbxBloc, file),
+              isSelected: file == _selectedFile,
+              onTap: () => _onVaultChanged(file),
             ),
-
-            // Header
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
-              child: Row(
-                children: [
-                  Container(
-                    width: 38,
-                    height: 38,
-                    decoration: BoxDecoration(
-                      color:
-                          (isDark
-                                  ? KeyNestPalette.primaryDark
-                                  : KeyNestPalette.primary)
-                              .withValues(alpha: isDark ? 0.20 : 0.12),
-                      borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                    ),
-                    alignment: Alignment.center,
-                    child: Icon(
-                      KeyNestSymbols.driveFileMove,
-                      color: isDark
-                          ? KeyNestPalette.primaryDark
-                          : KeyNestPalette.primary,
-                      size: 20,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          widget.title,
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        Text(
-                          'Choose the destination vault and folder',
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: isDark
-                                ? KeyNestPalette.textSecondaryDark
-                                : KeyNestPalette.textSecondaryLight,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
+          const SizedBox(height: 12),
+        ],
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          child: KeyNestSectionLabel(
+            'Folder',
+            trailing: TextButton.icon(
+              icon: const Icon(KeyNestSymbols.createNewFolder, size: 18),
+              label: const Text('New Folder'),
+              onPressed: () => _createNewFolder(context, _selectedGroup),
             ),
-            const Divider(height: 1),
-
-            Flexible(
-              child: ListView(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 12,
-                ),
-                shrinkWrap: true,
-                children: [
-                  // Vault Selector Section: Dynamically lists all available vaults without limit
-                  if (openedFiles.isNotEmpty) ...[
-                    Text(
-                      'Vault',
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: isDark
-                            ? KeyNestPalette.textSecondaryDark
-                            : KeyNestPalette.textSecondaryLight,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    ...openedFiles.map((f) {
-                      final isSelected = f == _selectedFile;
-                      final vaultName = KeyNestVaultScope.cleanVaultName(
-                        kdbxBloc,
-                        f,
-                      );
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: 6),
-                        child: Material(
-                          color: isSelected
-                              ? (isDark
-                                        ? KeyNestPalette.primaryDark
-                                        : KeyNestPalette.primary)
-                                    .withValues(alpha: isDark ? 0.20 : 0.12)
-                              : (isDark
-                                    ? KeyNestPalette.cardDark
-                                    : KeyNestPalette.surfaceContainerLight),
-                          borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                          child: InkWell(
-                            borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                            onTap: () => _onVaultChanged(f),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 14,
-                                vertical: 10,
-                              ),
-                              child: Row(
-                                children: [
-                                  Icon(
-                                    KeyNestSymbols.shield,
-                                    size: 18,
-                                    color: isSelected
-                                        ? (isDark
-                                              ? KeyNestPalette.primaryDark
-                                              : KeyNestPalette.primary)
-                                        : (Theme.of(context).colorScheme.outline),
-                                  ),
-                                  const SizedBox(width: 10),
-                                  Expanded(
-                                    child: Text(
-                                      vaultName,
-                                      style: TextStyle(
-                                        fontWeight: isSelected
-                                            ? FontWeight.bold
-                                            : FontWeight.w500,
-                                        color: isSelected
-                                            ? (isDark
-                                                  ? KeyNestPalette.primaryDark
-                                                  : KeyNestPalette.primary)
-                                            : null,
-                                      ),
-                                    ),
-                                  ),
-                                  if (isSelected)
-                                    Icon(
-                                      KeyNestSymbols.checkCircleFilled,
-                                      color: isDark
-                                          ? KeyNestPalette.primaryDark
-                                          : KeyNestPalette.primary,
-                                      size: 18,
-                                    ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                      );
-                    }),
-                    const SizedBox(height: 16),
-                  ],
-
-                  // Folder Hierarchy Section
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        'Folder',
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          color: isDark
-                              ? KeyNestPalette.textSecondaryDark
-                              : KeyNestPalette.textSecondaryLight,
-                        ),
-                      ),
-                      TextButton.icon(
-                        style: TextButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(horizontal: 8),
-                          minimumSize: Size.zero,
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        ),
-                        icon: const Icon(
-                          KeyNestSymbols.createNewFolder,
-                          size: 16,
-                        ),
-                        label: const Text(
-                          'New Folder',
-                          style: TextStyle(fontSize: 12),
-                        ),
-                        onPressed: () =>
-                            _createNewFolder(context, _selectedGroup),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-
-                  ...folders.map((item) {
-                    final isSelected = item.group == _selectedGroup;
-                    final isRoot = item.group.parent == null;
-                    final folderName = isRoot
-                        ? 'Root Folder'
-                        : (item.group.name.get() ?? 'Folder');
-
-                    return Padding(
-                      padding: EdgeInsets.only(
-                        left: (item.depth * 18.0).clamp(0.0, 72.0),
-                        bottom: 4,
-                      ),
-                      child: Material(
-                        color: isSelected
-                            ? (isDark
-                                      ? KeyNestPalette.primaryDark
-                                      : KeyNestPalette.primary)
-                                  .withValues(alpha: isDark ? 0.20 : 0.15)
-                            : Colors.transparent,
-                        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                          onTap: () {
-                            setState(() {
-                              _selectedGroup = item.group;
-                            });
-                          },
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 8,
-                            ),
-                            child: Row(
-                              children: [
-                                Icon(
-                                  isRoot
-                                      ? KeyNestSymbols.folderSpecial
-                                      : KeyNestSymbols.folder,
-                                  size: 18,
-                                  color: isSelected
-                                      ? (isDark
-                                            ? KeyNestPalette.primaryDark
-                                            : KeyNestPalette.primary)
-                                      : (isDark
-                                            ? KeyNestPalette.textSecondaryDark
-                                            : KeyNestPalette
-                                                  .textSecondaryLight),
-                                ),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: Text(
-                                    folderName,
-                                    style: TextStyle(
-                                      fontSize: 13,
-                                      fontWeight: isSelected
-                                          ? FontWeight.bold
-                                          : FontWeight.normal,
-                                      color: isSelected
-                                          ? (isDark
-                                                ? KeyNestPalette.primaryDark
-                                                : KeyNestPalette.primary)
-                                          : null,
-                                    ),
-                                  ),
-                                ),
-                                if (isSelected)
-                                  Icon(
-                                    KeyNestSymbols.check,
-                                    color: isDark
-                                        ? KeyNestPalette.primaryDark
-                                        : KeyNestPalette.primary,
-                                    size: 16,
-                                  ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                    );
-                  }),
-                ],
-              ),
-            ),
-
-            const Divider(height: 1),
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: ElevatedButton.icon(
-                icon: const Icon(KeyNestSymbols.check, size: 20),
-                label: const Text(
-                  'Confirm Destination',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
-                ),
-                onPressed: () {
-                  Navigator.of(context).pop(
-                    KeyNestDestination(
-                      file: _selectedFile,
-                      group: _selectedGroup,
-                    ),
-                  );
-                },
-              ),
-            ),
-          ],
+          ),
         ),
-      ),
+        for (final item in folders)
+          Padding(
+            padding: EdgeInsets.only(
+              left: (item.depth * 20.0).clamp(0.0, 80.0),
+            ),
+            child: KeyNestChoiceRow(
+              leading: glyph(
+                item.group.parent == null
+                    ? KeyNestSymbols.folderSpecial
+                    : KeyNestSymbols.folder,
+                item.group == _selectedGroup,
+              ),
+              title: item.group.parent == null
+                  ? 'Root Folder'
+                  : (item.group.name.get() ?? 'Folder'),
+              isSelected: item.group == _selectedGroup,
+              onTap: () => setState(() => _selectedGroup = item.group),
+            ),
+          ),
+      ],
     );
   }
 }
@@ -483,13 +234,17 @@ class KeyNestDestinationTile extends StatelessWidget {
     required this.file,
     required this.group,
     required this.onChangeDestination,
-    this.margin = const EdgeInsets.symmetric(vertical: 8),
+    this.margin = const EdgeInsets.only(bottom: 20),
+    this.isGrouped = false,
   });
 
   final KdbxFile file;
   final KdbxGroup? group;
   final VoidCallback onChangeDestination;
   final EdgeInsetsGeometry margin;
+
+  /// The tile is a row inside a [KeyNestFieldGroup] that draws the surface.
+  final bool isGrouped;
 
   @override
   Widget build(BuildContext context) {
@@ -500,26 +255,23 @@ class KeyNestDestinationTile extends StatelessWidget {
         ? 'Root Folder'
         : (group?.name.get() ?? 'Root Folder');
 
-    return KeyNestFieldGroup(
-      margin: margin,
-      children: [
-        KeyNestFieldRow(
-          label: 'Saved in',
-          value: Text(
-            '$vaultName / $folderName',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-          showCopyHint: false,
-          onTap: onChangeDestination,
-          actions: [
-            TextButton(
-              onPressed: onChangeDestination,
-              child: const Text('Change'),
-            ),
-          ],
+    final row = KeyNestFieldRow(
+      label: 'Saved in',
+      icon: KeyNestSymbols.folder,
+      value: Text(
+        '$vaultName / $folderName',
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
+      showCopyHint: false,
+      onTap: onChangeDestination,
+      actions: [
+        TextButton(
+          onPressed: onChangeDestination,
+          child: const Text('Change'),
         ),
       ],
     );
+    return isGrouped ? row : KeyNestFieldGroup(margin: margin, children: [row]);
   }
 }

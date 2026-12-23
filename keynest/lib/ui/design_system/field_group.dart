@@ -13,7 +13,7 @@ class KeyNestFieldGroup extends StatelessWidget {
     required this.children,
     this.title,
     this.trailing,
-    this.margin = const EdgeInsets.only(bottom: 16),
+    this.margin = const EdgeInsets.only(bottom: 20),
   });
 
   final List<Widget> children;
@@ -115,9 +115,10 @@ class _SegmentState extends State<_Segment> {
 
 /// Icon in front of a field.
 class KeyNestFieldGlyph extends StatelessWidget {
-  const KeyNestFieldGlyph(this.icon, {super.key});
+  const KeyNestFieldGlyph(this.icon, {super.key, this.color});
 
   final IconData icon;
+  final Color? color;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -125,9 +126,58 @@ class KeyNestFieldGlyph extends StatelessWidget {
     child: Icon(
       icon,
       size: 21,
-      color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.85),
+      color:
+          color ??
+          KeyNestTokens.textSecondaryFor(
+            Theme.of(context).brightness == Brightness.dark,
+          ),
     ),
   );
+}
+
+/// Last row of a group: adds one more row to it.
+class KeyNestAddRow extends StatelessWidget {
+  const KeyNestAddRow({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.icon = KeyNestSymbols.add,
+  });
+
+  final String label;
+  final IconData icon;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final color = theme.colorScheme.primary;
+    return Semantics(
+      button: true,
+      child: InkWell(
+        onTap: onPressed,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: KeyNestPlatform.isDesktopOrWeb ? 48 : 56,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: Row(
+              children: [
+                KeyNestFieldGlyph(icon, color: color),
+                Expanded(
+                  child: Text(
+                    label,
+                    style: theme.textTheme.labelLarge?.copyWith(color: color),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// Icon for a field, by its name.
@@ -201,6 +251,80 @@ InputDecoration keyNestInlineInput(String hint) => InputDecoration(
   contentPadding: EdgeInsets.zero,
 );
 
+/// A color to choose from: the chosen one has a ring around it.
+class KeyNestSwatch extends StatelessWidget {
+  const KeyNestSwatch({
+    super.key,
+    required this.color,
+    required this.isSelected,
+    required this.onTap,
+    this.extent = 44,
+  });
+
+  final Color color;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  /// Side of the touch area. The dot itself is smaller.
+  final double extent;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    selected: isSelected,
+    child: InkResponse(
+      onTap: onTap,
+      radius: extent / 2,
+      child: SizedBox.square(
+        dimension: extent,
+        child: Center(
+          child: AnimatedContainer(
+            duration: KeyNestMotion.duration(
+              context,
+              KeyNestMotion.spatialFast,
+            ),
+            curve: Curves.easeOutCubic,
+            width: isSelected ? 38 : 30,
+            height: isSelected ? 38 : 30,
+            padding: EdgeInsets.all(isSelected ? 4 : 0),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(
+                width: 2,
+                color: Theme.of(
+                  context,
+                ).colorScheme.primary.withValues(alpha: isSelected ? 1 : 0),
+              ),
+            ),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: color,
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: KeyNestTokens.hairline(
+                    Theme.of(context).brightness == Brightness.dark,
+                  ),
+                ),
+              ),
+              child: isSelected
+                  ? Icon(
+                      KeyNestSymbols.check,
+                      size: 16,
+                      color:
+                          ThemeData.estimateBrightnessForColor(color) ==
+                              Brightness.dark
+                          ? Colors.white
+                          : KeyNestTokens.lightOnSurface,
+                    )
+                  : null,
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
 class KeyNestSectionLabel extends StatelessWidget {
   const KeyNestSectionLabel(this.text, {super.key, this.trailing});
 
@@ -212,14 +336,14 @@ class KeyNestSectionLabel extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(6, 6, 2, 10),
+      padding: const EdgeInsets.fromLTRB(4, 4, 2, 8),
       child: Row(
         children: [
           Expanded(
             child: Text(
               text,
               style: theme.textTheme.titleSmall?.copyWith(
-                color: KeyNestTokens.primaryColorFor(isDark),
+                color: KeyNestTokens.textSecondaryFor(isDark),
               ),
             ),
           ),
@@ -241,6 +365,7 @@ class KeyNestFieldRow extends StatefulWidget {
     this.actions = const [],
     this.onTap,
     this.showCopyHint = true,
+    this.isTall = false,
   });
 
   /// Omitted when the group title already names the field.
@@ -252,6 +377,10 @@ class KeyNestFieldRow extends StatefulWidget {
   final List<Widget> actions;
   final VoidCallback? onTap;
   final bool showCopyHint;
+
+  /// For text of any length: keeps the icon and the actions beside the first
+  /// lines instead of halfway down.
+  final bool isTall;
 
   @override
   State<KeyNestFieldRow> createState() => _KeyNestFieldRowState();
@@ -273,10 +402,22 @@ class _KeyNestFieldRowState extends State<KeyNestFieldRow> {
       child: ConstrainedBox(
         constraints: BoxConstraints(minHeight: isDesktop ? 62 : 70),
         child: Padding(
-          padding: EdgeInsets.fromLTRB(18, isDesktop ? 10 : 12, 10, isDesktop ? 11 : 13),
+          padding: EdgeInsets.fromLTRB(
+            16,
+            isDesktop ? 10 : 12,
+            isDesktop ? 10 : 6,
+            isDesktop ? 11 : 13,
+          ),
           child: Row(
+            crossAxisAlignment: widget.isTall
+                ? CrossAxisAlignment.start
+                : CrossAxisAlignment.center,
             children: [
-              if (widget.icon != null) KeyNestFieldGlyph(widget.icon!),
+              if (widget.icon != null)
+                Padding(
+                  padding: EdgeInsets.only(top: widget.isTall ? 10 : 0),
+                  child: KeyNestFieldGlyph(widget.icon!),
+                ),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -318,6 +459,22 @@ class _KeyNestFieldRowState extends State<KeyNestFieldRow> {
   }
 }
 
+/// Dots in place of a secret.
+class KeyNestMask extends StatelessWidget {
+  const KeyNestMask({super.key, this.length = 12});
+
+  final int length;
+
+  @override
+  Widget build(BuildContext context) => Text(
+    '\u2022' * length,
+    maxLines: 1,
+    softWrap: false,
+    overflow: TextOverflow.clip,
+    style: const TextStyle(letterSpacing: 2.5),
+  );
+}
+
 /// Renders a revealed secret with digits and symbols in distinct colors, so
 /// that look-alikes such as O/0 and l/1 can be told apart.
 class KeyNestSecretText extends StatelessWidget {
@@ -331,8 +488,8 @@ class KeyNestSecretText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final digit = isDark ? const Color(0xFF95A6FF) : const Color(0xFF3A49E8);
-    final symbol = isDark ? const Color(0xFFFFB59B) : const Color(0xFFA73907);
+    final digit = KeyNestTokens.primaryColorFor(isDark);
+    final symbol = KeyNestHue.coral.content(isDark);
     final spans = <TextSpan>[];
     final buffer = StringBuffer();
     Color? current;

@@ -83,26 +83,26 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
       _internalMetadataKeys.contains(key);
 
   static const _internalMetadataKeys = {
-      'Title',
-      'Notes',
-      'UserName',
-      'Password',
-      'URL',
-      'RecordType',
-      'ItemCategory',
-      'KeyNest_Category',
-      'ItemType',
-      'KeyNest_ItemType',
-      'KeyNest.ItemType',
-      'IsDeleted',
-      'CardColorHex',
-      'CardFinish',
-      'CardNetwork',
-      'Cardholder',
-      'OTPAuth',
-      'is_favorite',
-      'IsFavorite',
-    };
+    'Title',
+    'Notes',
+    'UserName',
+    'Password',
+    'URL',
+    'RecordType',
+    'ItemCategory',
+    'KeyNest_Category',
+    'ItemType',
+    'KeyNest_ItemType',
+    'KeyNest.ItemType',
+    'IsDeleted',
+    'CardColorHex',
+    'CardFinish',
+    'CardNetwork',
+    'Cardholder',
+    'OTPAuth',
+    'is_favorite',
+    'IsFavorite',
+  };
 
   /// Attachments to remove when the note is saved. Discarding keeps them.
   final Set<KdbxKey> _removedAttachments = {};
@@ -268,7 +268,6 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
         ..showSnackBar(
           const SnackBar(
             content: Text('Note title is required.'),
-            backgroundColor: KeyNestPalette.error,
             duration: Duration(milliseconds: 2500),
           ),
         );
@@ -281,7 +280,6 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
         ..showSnackBar(
           const SnackBar(
             content: Text('Note content is required.'),
-            backgroundColor: KeyNestPalette.error,
             duration: Duration(milliseconds: 2500),
           ),
         );
@@ -412,7 +410,6 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
           ..showSnackBar(
             SnackBar(
               content: Text('Error saving note: $e'),
-              backgroundColor: KeyNestPalette.error,
             ),
           );
       }
@@ -713,7 +710,7 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
               child: Row(
                 children: [
                   Icon(KeyNestSymbols.driveFileMove, size: 20),
-                  SizedBox(width: 10),
+                  SizedBox(width: 12),
                   Text('Move to Folder'),
                 ],
               ),
@@ -723,7 +720,7 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
               child: Row(
                 children: [
                   Icon(KeyNestSymbols.contentCopy, size: 20),
-                  SizedBox(width: 10),
+                  SizedBox(width: 12),
                   Text('Duplicate'),
                 ],
               ),
@@ -737,10 +734,12 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
                     color: Theme.of(context).colorScheme.error,
                     size: 20,
                   ),
-                  SizedBox(width: 10),
+                  SizedBox(width: 12),
                   Text(
                     'Delete',
-                    style: TextStyle(color: Theme.of(context).colorScheme.error),
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
                   ),
                 ],
               ),
@@ -750,7 +749,7 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
               child: Row(
                 children: [
                   const Icon(KeyNestSymbols.history, size: 20),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: 12),
                   Text(
                     entry.history.isNotEmpty
                         ? 'History (${entry.history.length})'
@@ -809,16 +808,17 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
                     onPressed: () => setState(() => _showNotes = !_showNotes),
                   ),
               ],
+              isTall: true,
               value: Container(
                 constraints: const BoxConstraints(minHeight: 120),
-                padding: const EdgeInsets.symmetric(vertical: 8),
+                padding: const EdgeInsets.symmetric(vertical: 6),
                 child: SelectableText(
                   isNotesMasked
                       ? '•' * 24
                       : (body.isNotEmpty ? body : 'This note is empty.'),
                   style: theme.textTheme.bodyLarge?.copyWith(
                     height: 1.6,
-                    letterSpacing: isNotesMasked ? 2 : null,
+                    letterSpacing: isNotesMasked ? 2.5 : null,
                     color: body.isEmpty
                         ? KeyNestTokens.textSecondaryFor(isDark)
                         : null,
@@ -861,17 +861,13 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
                   }
                 },
               ),
+            KeyNestAddRow(
+              icon: KeyNestSymbols.attachFile,
+              label: 'Attach file',
+              onPressed: _attachFile,
+            ),
           ],
         ),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: TextButton.icon(
-            onPressed: _attachFile,
-            icon: const Icon(KeyNestSymbols.attachFile, size: 17),
-            label: const Text('Attach file'),
-          ),
-        ),
-        const SizedBox(height: 12),
         KeyNestDetailFooter(entry: entry),
       ],
     );
@@ -891,13 +887,45 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
 
     return Center(
       child: ConstrainedBox(
-        constraints: const BoxConstraints(
-          maxWidth: KeyNestTokens.contentMaxWidth,
+        constraints: BoxConstraints(
+          maxWidth:
+              KeyNestTokens.contentMaxWidth +
+              (KeyNestPlatform.isDesktopOrWeb ? 56 : 32),
         ),
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 40),
+          padding: EdgeInsets.fromLTRB(
+            KeyNestPlatform.isDesktopOrWeb ? 28 : 16,
+            16,
+            KeyNestPlatform.isDesktopOrWeb ? 28 : 16,
+            40,
+          ),
           children: [
-            // Vault & Group picker tile
+            KeyNestFieldGroup(
+              children: [
+                KeyNestFieldRow(
+                  label: 'Title',
+                  icon: KeyNestSymbols.title,
+                  value: TextFormField(
+                    controller: _titleController,
+                    style: theme.textTheme.bodyLarge,
+                    decoration: keyNestInlineInput('Recovery codes, door code'),
+                  ),
+                ),
+                KeyNestFieldRow(
+                  label: 'Note',
+                  icon: KeyNestSymbols.notes,
+                  isTall: true,
+                  value: TextFormField(
+                    controller: _bodyController,
+                    minLines: 10,
+                    maxLines: null,
+                    keyboardType: TextInputType.multiline,
+                    style: theme.textTheme.bodyLarge?.copyWith(height: 1.5),
+                    decoration: keyNestInlineInput('Write your note'),
+                  ),
+                ),
+              ],
+            ),
             if (_selectedFile != null)
               KeyNestDestinationTile(
                 file: _selectedFile!,
@@ -917,30 +945,6 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
                   }
                 },
               ),
-            const SizedBox(height: 8),
-            KeyNestFieldGroup(
-              children: [
-                KeyNestFieldRow(
-                  label: 'Title',
-                  value: TextFormField(
-                    controller: _titleController,
-                    style: theme.textTheme.bodyLarge,
-                    decoration: keyNestInlineInput('Recovery codes, door code'),
-                  ),
-                ),
-                KeyNestFieldRow(
-                  label: 'Note',
-                  value: TextFormField(
-                    controller: _bodyController,
-                    minLines: 10,
-                    maxLines: null,
-                    keyboardType: TextInputType.multiline,
-                    style: theme.textTheme.bodyLarge?.copyWith(height: 1.5),
-                    decoration: keyNestInlineInput('Write your note'),
-                  ),
-                ),
-              ],
-            ),
             KeyNestCustomFieldsEditor(
               fields: _customFields,
               reservedKeys: _internalMetadataKeys,
@@ -949,13 +953,12 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
                 _isDirty = true;
               }),
             ),
-            const SizedBox(height: 12),
             KeyNestFieldGroup(
               title: 'Attachments',
-              margin: const EdgeInsets.only(bottom: 4),
               children: [
                 for (final attachment in binaryEntries)
                   KeyNestFieldRow(
+                    icon: KeyNestSymbols.description,
                     value: Text(
                       attachment.key.key,
                       maxLines: 1,
@@ -992,24 +995,31 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
                       ),
                     ],
                   ),
+                if (entry != null)
+                  KeyNestAddRow(
+                    icon: KeyNestSymbols.attachFile,
+                    label: 'Add File',
+                    onPressed: _attachFile,
+                  )
+                else
+                  Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Row(
+                      children: [
+                        const KeyNestFieldGlyph(KeyNestSymbols.attachFile),
+                        Expanded(
+                          child: Text(
+                            'Save the note first to attach files.',
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: KeyNestTokens.textSecondaryFor(isDark),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
               ],
             ),
-            if (entry == null)
-              Text(
-                'Save the note first to attach files.',
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: KeyNestTokens.textSecondaryFor(isDark),
-                ),
-              )
-            else
-              Align(
-                alignment: Alignment.centerLeft,
-                child: TextButton.icon(
-                  onPressed: _attachFile,
-                  icon: const Icon(KeyNestSymbols.attachFile, size: 17),
-                  label: const Text('Add File'),
-                ),
-              ),
           ],
         ),
       ),

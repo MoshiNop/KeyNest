@@ -7,9 +7,8 @@ import 'package:kdbx/src/kdbx_entry.dart';
 import 'package:keynest/bloc/kdbx_bloc.dart';
 import 'package:keynest/services/keynest_preferences_service.dart';
 import 'package:keynest/services/security_service.dart';
-import 'package:keynest/theme.dart';
 import 'package:keynest/ui/design_system/design_system.dart';
-import 'package:keynest/ui/widgets/keynest_card.dart';
+import 'package:keynest/ui/widgets/keynest_sheet_frame.dart';
 import 'package:keynest/utils/item_type_helper.dart';
 import 'package:provider/provider.dart';
 
@@ -82,110 +81,42 @@ class _KeyNestPasswordHistorySheetState
       minChildSize: 0.4,
       maxChildSize: 0.9,
       builder: (context, scrollController) {
-        return Container(
-          decoration: BoxDecoration(
-            color: isDark ? KeyNestPalette.bgDark : KeyNestPalette.bgLight,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        return Material(
+          color: theme.scaffoldBackgroundColor,
+          borderRadius: const BorderRadius.vertical(
+            top: Radius.circular(KeyNestTokens.radiusSheet),
           ),
+          clipBehavior: Clip.antiAlias,
           child: Column(
             children: [
-              const SizedBox(height: 12),
-              Container(
-                width: 44,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: Theme.of(
-                    context,
-                  ).colorScheme.outline.withValues(alpha: 0.3),
-                  borderRadius: BorderRadius.circular(2),
-                ),
+              KeyNestSheetHeader(
+                title: '$_noun History',
+                onClose: () => Navigator.of(context).pop(),
               ),
-              const SizedBox(height: 16),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Expanded(
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 36,
-                            height: 36,
-                            decoration: BoxDecoration(
-                              color:
-                                  (isDark
-                                          ? KeyNestPalette.primaryDark
-                                          : KeyNestPalette.primary)
-                                      .withValues(alpha: isDark ? 0.20 : 0.15),
-                              borderRadius: BorderRadius.circular(
-                                KeyNestTokens.radiusCompact,
-                              ),
-                            ),
-                            child: Icon(
-                              KeyNestSymbols.history,
-                              color: isDark
-                                  ? KeyNestPalette.primaryDark
-                                  : KeyNestPalette.primary,
-                              size: 20,
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Text(
-                              '$_noun History',
-                              style: TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.bold,
-                                color: isDark
-                                    ? KeyNestPalette.textPrimaryDark
-                                    : KeyNestPalette.textPrimaryLight,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    IconButton(
-                      tooltip: 'Close',
-                      icon: const Icon(KeyNestSymbols.close),
-                      onPressed: () => Navigator.of(context).pop(),
-                    ),
-                  ],
-                ),
-              ),
-              const Divider(height: 20),
               Expanded(
                 child: historyList.isEmpty
                     ? Center(
-                        child: Padding(
+                        child: SingleChildScrollView(
                           padding: const EdgeInsets.all(32),
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(
-                                KeyNestSymbols.historyToggleOff,
-                                size: 56,
-                                color: Theme.of(
-                                  context,
-                                ).colorScheme.outline.withValues(alpha: 0.5),
+                              const KeyNestShapeIcon(
+                                icon: KeyNestSymbols.history,
+                                shape: KeyNestShape.circle,
                               ),
-                              const SizedBox(height: 16),
+                              const SizedBox(height: 20),
                               Text(
                                 'No Previous ${_noun}s',
-                                style: theme.textTheme.titleMedium?.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                ),
+                                textAlign: TextAlign.center,
+                                style: theme.textTheme.titleLarge,
                               ),
-                              const SizedBox(height: 8),
+                              const SizedBox(height: 6),
                               Text(
                                 'Previous versions are kept whenever this item is changed.',
                                 textAlign: TextAlign.center,
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  color: Theme.of(
-                                    context,
-                                  ).colorScheme.onSurfaceVariant,
-                                  height: 1.4,
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                  color: KeyNestTokens.textSecondaryFor(isDark),
                                 ),
                               ),
                             ],
@@ -194,192 +125,147 @@ class _KeyNestPasswordHistorySheetState
                       )
                     : ListView.builder(
                         controller: scrollController,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 20,
-                          vertical: 8,
+                        padding: EdgeInsets.fromLTRB(
+                          16,
+                          4,
+                          16,
+                          16 + MediaQuery.paddingOf(context).bottom,
                         ),
                         itemCount: historyList.length,
-                        itemBuilder: (context, index) {
-                          final hEntry = historyList[index];
-                          final pass =
-                              hEntry.getString(_field)?.getText() ?? '';
-                          final modTime = hEntry.times.lastModificationTime
-                              .get();
-                          final dateStr = modTime != null
-                              ? DateFormat(
-                                  'MMM d, yyyy • HH:mm',
-                                ).format(modTime.toLocal())
-                              : 'Unknown date';
-
-                          final isRevealed = _revealedIndices.contains(index);
-
-                          return Padding(
-                            padding: const EdgeInsets.only(bottom: 12),
-                            child: KeyNestCard(
-                              padding: const EdgeInsets.all(16),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Row(
-                                        children: [
-                                          Icon(
-                                            KeyNestSymbols.accessTime,
-                                            size: 14,
-                                            color: Theme.of(
-                                              context,
-                                            ).colorScheme.onSurfaceVariant,
-                                          ),
-                                          const SizedBox(width: 6),
-                                          Text(
-                                            dateStr,
-                                            style: TextStyle(
-                                              fontSize: 12,
-                                              color: Theme.of(
-                                                context,
-                                              ).colorScheme.onSurfaceVariant,
-                                              fontWeight: FontWeight.w500,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 8,
-                                          vertical: 2,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: isDark
-                                              ? Colors.white10
-                                              : Colors.black.withValues(
-                                                  alpha: 0.05,
-                                                ),
-                                          borderRadius: BorderRadius.circular(
-                                            KeyNestTokens.radiusCompact,
-                                          ),
-                                        ),
-                                        child: Text(
-                                          'v${historyList.length - index}',
-                                          style: const TextStyle(
-                                            fontSize: 11,
-                                            fontWeight: FontWeight.bold,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 10),
-                                  Row(
-                                    children: [
-                                      Expanded(
-                                        child: Text(
-                                          isRevealed
-                                              ? (pass.isEmpty
-                                                    ? '(empty)'
-                                                    : pass)
-                                              : '•' *
-                                                    (pass.isEmpty
-                                                        ? 6
-                                                        : pass.length.clamp(
-                                                            6,
-                                                            16,
-                                                          )),
-                                          style: TextStyle(
-                                            fontSize: 15,
-                                            letterSpacing: isRevealed ? 0 : 2,
-                                            fontFamily: isRevealed
-                                                ? 'monospace'
-                                                : null,
-                                            fontWeight: FontWeight.w600,
-                                          ),
-                                        ),
-                                      ),
-                                      IconButton(
-                                        icon: Icon(
-                                          isRevealed
-                                              ? KeyNestSymbols.visibilityOff
-                                              : KeyNestSymbols.visibility,
-                                          size: 18,
-                                        ),
-                                        tooltip: isRevealed ? 'Hide' : 'Reveal',
-                                        onPressed: () {
-                                          setState(() {
-                                            if (isRevealed) {
-                                              _revealedIndices.remove(index);
-                                            } else {
-                                              _revealedIndices.add(index);
-                                            }
-                                          });
-                                        },
-                                      ),
-                                      IconButton(
-                                        icon: const Icon(
-                                          KeyNestSymbols.contentCopy,
-                                          size: 18,
-                                        ),
-                                        tooltip: 'Copy',
-                                        onPressed: () {
-                                          HapticFeedback.lightImpact();
-                                          SecurityService.copySensitive(
-                                            context,
-                                            pass,
-                                            label: 'Historical $_noun',
-                                          );
-                                        },
-                                      ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 8),
-                                  Align(
-                                    alignment: Alignment.centerRight,
-                                    child: OutlinedButton.icon(
-                                      style: OutlinedButton.styleFrom(
-                                        foregroundColor: isDark
-                                            ? KeyNestPalette.primaryDark
-                                            : KeyNestPalette.primary,
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 14,
-                                          vertical: 6,
-                                        ),
-                                        minimumSize: Size.zero,
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(
-                                            KeyNestTokens.radiusCompact,
-                                          ),
-                                        ),
-                                      ),
-                                      icon: const Icon(
-                                        KeyNestSymbols.restore,
-                                        size: 16,
-                                      ),
-                                      label: Text(
-                                        'Restore This $_noun',
-                                        style: const TextStyle(
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                      ),
-                                      // Restoring nothing would only erase
-                                      // the current value.
-                                      onPressed: _isRestoring || pass.isEmpty
-                                          ? null
-                                          : () => _confirmRestore(pass),
-                                    ),
-                                  ),
-                                ],
-                              ),
+                        itemBuilder: (context, index) => Padding(
+                          padding: const EdgeInsets.only(
+                            bottom: KeyNestTokens.segmentGap,
+                          ),
+                          child: Material(
+                            color: KeyNestTokens.segment(isDark),
+                            borderRadius: KeyNestSegment.of(
+                              index,
+                              historyList.length,
+                            ).radius(),
+                            child: _revision(
+                              context,
+                              historyList[index],
+                              index,
+                              historyList.length - index,
                             ),
-                          );
-                        },
+                          ),
+                        ),
                       ),
               ),
             ],
           ),
         );
       },
+    );
+  }
+
+  Widget _revision(
+    BuildContext context,
+    KdbxEntry revision,
+    int index,
+    int number,
+  ) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final secondary = KeyNestTokens.textSecondaryFor(isDark);
+    final value = revision.getString(_field)?.getText() ?? '';
+    final changed = revision.times.lastModificationTime.get();
+    final isRevealed = _revealedIndices.contains(index);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 8, 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text.rich(
+                      TextSpan(
+                        text: changed != null
+                            ? DateFormat(
+                                'MMM d, yyyy • HH:mm',
+                              ).format(changed.toLocal())
+                            : 'Unknown date',
+                        children: [
+                          TextSpan(
+                            text: '   v$number',
+                            style: TextStyle(
+                              color: KeyNestTokens.textTertiaryFor(isDark),
+                            ),
+                          ),
+                        ],
+                      ),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: secondary,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    DefaultTextStyle.merge(
+                      style: theme.textTheme.bodyLarge,
+                      child: !isRevealed
+                          ? KeyNestMask(
+                              length: value.isEmpty
+                                  ? 6
+                                  : value.length.clamp(6, 16),
+                            )
+                          : value.isEmpty
+                          ? const Text('(empty)')
+                          : _type == KeyNestItemType.note
+                          ? Text(value)
+                          : KeyNestSecretText(value, maxLines: null),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              KeyNestRowAction(
+                icon: isRevealed
+                    ? KeyNestSymbols.visibilityOff
+                    : KeyNestSymbols.visibility,
+                tooltip: isRevealed ? 'Hide' : 'Reveal',
+                onPressed: () => setState(() {
+                  if (!_revealedIndices.remove(index)) {
+                    _revealedIndices.add(index);
+                  }
+                }),
+              ),
+              KeyNestRowAction(
+                icon: KeyNestSymbols.contentCopy,
+                tooltip: 'Copy',
+                onPressed: () {
+                  HapticFeedback.lightImpact();
+                  SecurityService.copySensitive(
+                    context,
+                    value,
+                    label: 'Historical $_noun',
+                  );
+                },
+              ),
+            ],
+          ),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Transform.translate(
+              // The label lines up with the text above, not the button.
+              offset: const Offset(-12, 0),
+              child: TextButton.icon(
+                style: TextButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                ),
+                icon: const Icon(KeyNestSymbols.restore, size: 18),
+                label: Text('Restore This $_noun'),
+                // Restoring nothing would only erase the current value.
+                onPressed: _isRestoring || value.isEmpty
+                    ? null
+                    : () => _confirmRestore(value),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -448,7 +334,6 @@ class _KeyNestPasswordHistorySheetState
             ..showSnackBar(
               SnackBar(
                 content: Text('$_noun restored successfully!'),
-                backgroundColor: KeyNestPalette.success,
               ),
             );
         }
@@ -473,7 +358,6 @@ class _KeyNestPasswordHistorySheetState
             ..showSnackBar(
               SnackBar(
                 content: Text('Failed to restore ${_noun.toLowerCase()}: $e'),
-                backgroundColor: Theme.of(context).colorScheme.error,
               ),
             );
         }

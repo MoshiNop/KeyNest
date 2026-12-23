@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:kdbx/kdbx.dart';
 import 'package:keynest/bloc/kdbx_bloc.dart';
 import 'package:keynest/services/keynest_preferences_service.dart';
-import 'package:keynest/theme.dart';
 import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/ui/screens/entry_details.dart';
 import 'package:keynest/ui/widgets/keynest_search_bar.dart';
@@ -387,7 +386,6 @@ class _AddRecordCatalogScreenState extends State<AddRecordCatalogScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
 
     final query = _searchQuery.trim().toLowerCase();
     final filtered = query.isEmpty
@@ -407,7 +405,6 @@ class _AddRecordCatalogScreenState extends State<AddRecordCatalogScreen> {
     }
 
     return Scaffold(
-      backgroundColor: isDark ? KeyNestPalette.bgDark : KeyNestPalette.bgLight,
       appBar: AppBar(
         title: const Text('Add Record'),
         leading: IconButton(
@@ -437,10 +434,28 @@ class _AddRecordCatalogScreenState extends State<AddRecordCatalogScreen> {
                 onClear: () => setState(() => _searchQuery = ''),
               ),
 
-              // Categories and cards
+              if (filtered.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 24,
+                    vertical: 48,
+                  ),
+                  child: Column(
+                    children: [
+                      const KeyNestShapeIcon(icon: KeyNestSymbols.search),
+                      const SizedBox(height: 16),
+                      Text(
+                        'No record types found',
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.titleLarge,
+                      ),
+                    ],
+                  ),
+                ),
               ...grouped.entries.map(
                 (entry) => KeyNestSettingsGroup(
                   header: entry.key,
+                  margin: const EdgeInsets.fromLTRB(16, 0, 16, 24),
                   children: entry.value.map((type) {
                     return KeyNestSettingsTile(
                       title: type.name,

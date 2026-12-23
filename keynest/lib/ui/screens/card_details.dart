@@ -248,8 +248,9 @@ class _CardDetailsScreenState extends State<CardDetailsScreen> {
                 final kdbxBloc = context.read<KdbxBloc>();
                 final navigator = Navigator.of(context);
                 final scaffoldMessenger = ScaffoldMessenger.of(context);
-                final isTrash =
-                    KeyNestItemTypeHelper.isEntryInTrash(widget.entry);
+                final isTrash = KeyNestItemTypeHelper.isEntryInTrash(
+                  widget.entry,
+                );
                 final confirm = await DialogUtils.showConfirmDialog(
                   context: context,
                   params: ConfirmDialogParams(
@@ -257,8 +258,9 @@ class _CardDetailsScreenState extends State<CardDetailsScreen> {
                     content: isTrash
                         ? 'Are you sure you want to permanently delete this card? This action cannot be undone.'
                         : 'Are you sure you want to delete this payment card?',
-                    positiveButtonText:
-                        isTrash ? 'Delete Permanently' : 'Delete',
+                    positiveButtonText: isTrash
+                        ? 'Delete Permanently'
+                        : 'Delete',
                   ),
                 );
                 if (confirm == true && mounted) {
@@ -298,7 +300,7 @@ class _CardDetailsScreenState extends State<CardDetailsScreen> {
                 child: Row(
                   children: [
                     Icon(KeyNestSymbols.driveFileMove, size: 20),
-                    SizedBox(width: 10),
+                    SizedBox(width: 12),
                     Text('Move to Folder'),
                   ],
                 ),
@@ -308,7 +310,7 @@ class _CardDetailsScreenState extends State<CardDetailsScreen> {
                 child: Row(
                   children: [
                     Icon(KeyNestSymbols.contentCopy, size: 20),
-                    SizedBox(width: 10),
+                    SizedBox(width: 12),
                     Text('Duplicate'),
                   ],
                 ),
@@ -322,10 +324,12 @@ class _CardDetailsScreenState extends State<CardDetailsScreen> {
                       color: Theme.of(context).colorScheme.error,
                       size: 20,
                     ),
-                    SizedBox(width: 10),
+                    SizedBox(width: 12),
                     Text(
                       'Delete',
-                      style: TextStyle(color: Theme.of(context).colorScheme.error),
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
                     ),
                   ],
                 ),
@@ -335,7 +339,7 @@ class _CardDetailsScreenState extends State<CardDetailsScreen> {
                 child: Row(
                   children: [
                     const Icon(KeyNestSymbols.history, size: 20),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: 12),
                     Text(
                       widget.entry.history.isNotEmpty
                           ? 'History (${widget.entry.history.length})'
@@ -351,33 +355,29 @@ class _CardDetailsScreenState extends State<CardDetailsScreen> {
       body: KeyNestDetailBody(
         children: [
           KeyNestDetailHeader(entry: entry, title: title, kind: 'Payment card'),
-              // Interactive Card Visual Preview
-              Center(
-                child: KeyNestPaymentCardView(
-                  cardholderName: holder.isNotEmpty
-                      ? holder
-                      : 'CARDHOLDER NAME',
-                  cardNumber: _showNumber
-                      ? (formattedNumber.isNotEmpty
-                            ? formattedNumber
-                            : '•••• •••• •••• ••••')
-                      : (cleanNumber.length >= 4
-                            ? '•••• •••• •••• ${cleanNumber.substring(cleanNumber.length - 4)}'
-                            : '•••• •••• •••• ••••'),
-                  expiry: expiry.isNotEmpty ? expiry : 'MM/YY',
-                  cardNetwork: network,
-                  cardColor: cardColor,
-                  secondaryColor: secondaryColor,
-                  finish: finish,
-                  gradientDirection: gradientDirection,
-                  orientation: orientation,
-                  namePosition: namePosition,
-                  isMasked: !_showNumber,
-                  onToggleMask: () =>
-                      setState(() => _showNumber = !_showNumber),
-                ),
-              ),
-          const SizedBox(height: 22),
+          Center(
+            child: KeyNestPaymentCardView(
+              cardholderName: holder.isNotEmpty ? holder : 'CARDHOLDER NAME',
+              cardNumber: _showNumber
+                  ? (formattedNumber.isNotEmpty
+                        ? formattedNumber
+                        : '•••• •••• •••• ••••')
+                  : (cleanNumber.length >= 4
+                        ? '•••• •••• •••• ${cleanNumber.substring(cleanNumber.length - 4)}'
+                        : '•••• •••• •••• ••••'),
+              expiry: expiry.isNotEmpty ? expiry : 'MM/YY',
+              cardNetwork: network,
+              cardColor: cardColor,
+              secondaryColor: secondaryColor,
+              finish: finish,
+              gradientDirection: gradientDirection,
+              orientation: orientation,
+              namePosition: namePosition,
+              isMasked: !_showNumber,
+              onToggleMask: () => setState(() => _showNumber = !_showNumber),
+            ),
+          ),
+          const SizedBox(height: 24),
           KeyNestFieldGroup(
             children: [
               KeyNestDetailField(
@@ -453,7 +453,11 @@ class _CardDetailsScreenState extends State<CardDetailsScreen> {
           if (notes.isNotEmpty)
             KeyNestFieldGroup(
               children: [
-                KeyNestDetailField(label: 'Notes', value: notes, maxLines: null),
+                KeyNestDetailField(
+                  label: 'Notes',
+                  value: notes,
+                  maxLines: null,
+                ),
               ],
             ),
           if (tags.isNotEmpty)

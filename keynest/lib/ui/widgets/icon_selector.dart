@@ -55,6 +55,7 @@ class _IconSelectorDialogState extends State<IconSelectorDialog> {
     final loc = AppLocalizations.of(context);
     final matLoc = MaterialLocalizations.of(context);
     return AlertDialog(
+      insetPadding: KeyNestDialogDefaults.insetPadding,
       content: IconSelector(
         key: _selectorKey,
         initialSelection: widget.initialSelection,
@@ -67,7 +68,7 @@ class _IconSelectorDialogState extends State<IconSelectorDialog> {
           },
           child: Text(matLoc.cancelButtonLabel),
         ),
-        TextButton(
+        FilledButton(
           onPressed: () {
             Navigator.of(context).pop(_selectorKey.currentState!._selection);
           },
@@ -117,7 +118,7 @@ class _IconSelectorState extends State<IconSelector> {
             isSelected: false,
             onTap: _readFile,
             builder: (color) =>
-                FaIcon(FontAwesomeIcons.plus, size: 20, color: color),
+                Icon(KeyNestSymbols.add, size: 24, color: color),
           ),
           ..._kdbxFile!.body.meta.customIcons.values.map(
             (value) => IconSelectorCustomIcon(
@@ -324,8 +325,16 @@ class IconSelectorFormField extends StatelessWidget {
     required this.onSaved,
     required this.kdbxFile,
     this.onChanged,
+    this.size = 52,
+    this.hue,
+    this.unchanged,
   });
   final SelectedIcon initialValue;
+  final double size;
+  final KeyNestHue? hue;
+
+  /// Shown until another icon is chosen.
+  final Widget? unchanged;
   final KdbxFile? kdbxFile;
   final void Function(SelectedIcon? icon) onSaved;
   final void Function(SelectedIcon icon)? onChanged;
@@ -334,14 +343,40 @@ class IconSelectorFormField extends StatelessWidget {
   Widget build(BuildContext context) {
     return FormField<SelectedIcon>(
       builder: (formFieldState) {
-        final theme = Theme.of(context);
+        final isDark = Theme.of(context).brightness == Brightness.dark;
         final value = formFieldState.value!;
-
-        const iconSize = 26.0;
+        final colors = hue ?? KeyNestHue.neutral;
+        final imageSize = size * 0.66;
+        final avatar = unchanged != null && value == initialValue
+            ? unchanged!
+            : value.map(
+                predefined: (predefined) => KeyNestItemAvatar(
+                  size: size,
+                  hue: colors,
+                  child: CenteredIcon(
+                    icon: PredefinedIcons.iconFor(predefined.icon).data,
+                    size: size * 0.42,
+                    color: colors.content(isDark),
+                  ),
+                ),
+                custom: (custom) => KeyNestItemAvatar(
+                  size: size,
+                  isImage: true,
+                  child: Image.memory(
+                    custom.custom.data,
+                    width: imageSize,
+                    height: imageSize,
+                    cacheWidth:
+                        (imageSize * MediaQuery.devicePixelRatioOf(context))
+                            .round(),
+                    fit: BoxFit.contain,
+                  ),
+                ),
+              );
         return Tooltip(
           message: 'Change icon',
           child: InkWell(
-            borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
+            borderRadius: BorderRadius.circular(size * 0.32),
             onTap: () async {
               final newIcon = await IconSelectorDialog.show(
                 context,
@@ -354,26 +389,29 @@ class IconSelectorFormField extends StatelessWidget {
                 onChanged?.call(change);
               }
             },
-            child: KeyNestItemAvatar(
-              size: 52,
-              child: value.map(
-                predefined: (predefined) => CenteredIcon(
-                  icon: PredefinedIcons.iconFor(predefined.icon).data,
-                  size: iconSize,
-                  color: KeyNestTokens.textSecondaryFor(
-                    theme.brightness == Brightness.dark,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                avatar,
+                Positioned(
+                  right: -4,
+                  bottom: -4,
+                  child: Container(
+                    width: 24,
+                    height: 24,
+                    decoration: BoxDecoration(
+                      color: KeyNestTokens.segment(isDark),
+                      shape: BoxShape.circle,
+                      border: Border.all(color: KeyNestTokens.hairline(isDark)),
+                    ),
+                    child: Icon(
+                      KeyNestSymbols.edit,
+                      size: 14,
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
                   ),
                 ),
-                custom: (custom) => Image.memory(
-                  custom.custom.data,
-                  width: iconSize,
-                  height: iconSize,
-                  cacheWidth:
-                      (iconSize * MediaQuery.devicePixelRatioOf(context))
-                          .round(),
-                  fit: BoxFit.contain,
-                ),
-              ),
+              ],
             ),
           ),
         );

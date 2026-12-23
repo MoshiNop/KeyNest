@@ -74,15 +74,15 @@ class _LocationButton extends StatelessWidget {
     return Tooltip(
       message: 'Move to another folder',
       child: InkWell(
-        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
+        borderRadius: BorderRadius.circular(KeyNestTokens.radiusPill),
         onTap: onPressed,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(KeyNestSymbols.folder, size: 18, color: color),
-              const SizedBox(width: 7),
+              const SizedBox(width: 8),
               Flexible(
                 child: Text(
                   [vault, ...folders].join(' / '),
@@ -146,34 +146,35 @@ class KeyNestDetailHeader extends StatelessWidget {
   /// The things most often done with the item, within reach at the top.
   final List<KeyNestQuickAction> actions;
 
+  static const double avatarSize = 64;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final isDesktop = KeyNestPlatform.isDesktopOrWeb;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(4, 8, 4, 24),
+      padding: const EdgeInsets.fromLTRB(0, 8, 0, 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              EntryAvatar(entry: entry, size: isDesktop ? 68 : 72),
-              const SizedBox(width: 18),
+              EntryAvatar(entry: entry, size: avatarSize),
+              const SizedBox(width: 16),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       title,
-                      style: theme.textTheme.headlineLarge,
+                      style: theme.textTheme.headlineMedium,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    const SizedBox(height: 3),
+                    const SizedBox(height: 2),
                     Text(
                       kind,
-                      style: theme.textTheme.bodyLarge?.copyWith(
+                      style: theme.textTheme.bodyMedium?.copyWith(
                         color: KeyNestTokens.textSecondaryFor(isDark),
                       ),
                     ),
@@ -192,17 +193,21 @@ class KeyNestDetailHeader extends StatelessWidget {
                     constraints.maxWidth <
                     MediaQuery.textScalerOf(context).scale(178) *
                         actions.length;
-                return Row(
+                final row = Row(
+                  crossAxisAlignment: isNarrow
+                      ? CrossAxisAlignment.stretch
+                      : CrossAxisAlignment.center,
                   children: [
                     for (final (i, action) in actions.indexed) ...[
                       if (i > 0) const SizedBox(width: 8),
                       if (isNarrow)
-                        Expanded(child: _button(context, action, true))
+                        Expanded(child: _tile(context, action))
                       else
-                        _button(context, action, false),
+                        _button(action),
                     ],
                   ],
                 );
+                return isNarrow ? IntrinsicHeight(child: row) : row;
               },
             ),
           ],
@@ -211,51 +216,66 @@ class KeyNestDetailHeader extends StatelessWidget {
     );
   }
 
-  Widget _button(
-    BuildContext context,
-    KeyNestQuickAction action,
-    bool isStacked,
-  ) {
+  Widget _button(KeyNestQuickAction action) {
+    final icon = Icon(action.icon, size: 18);
+    final label = Text(action.label);
+    const padding = EdgeInsets.fromLTRB(16, 0, 20, 0);
+    return action.isPrimary
+        ? FilledButton.icon(
+            onPressed: action.onPressed,
+            icon: icon,
+            label: label,
+            style: FilledButton.styleFrom(padding: padding),
+          )
+        : OutlinedButton.icon(
+            onPressed: action.onPressed,
+            icon: icon,
+            label: label,
+            style: OutlinedButton.styleFrom(padding: padding),
+          );
+  }
+
+  Widget _tile(BuildContext context, KeyNestQuickAction action) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final style = FilledButton.styleFrom(
-      backgroundColor: action.isPrimary
-          ? KeyNestTokens.primaryColorFor(isDark)
-          : KeyNestTokens.selection(isDark),
-      foregroundColor: action.isPrimary
-          ? theme.colorScheme.onPrimary
-          : KeyNestTokens.onSelection(isDark),
-      padding: isStacked
-          ? const EdgeInsets.symmetric(horizontal: 6, vertical: 12)
-          : const EdgeInsets.fromLTRB(16, 0, 20, 0),
-    );
-    if (!isStacked) {
-      return FilledButton.tonalIcon(
-        onPressed: action.onPressed,
-        icon: Icon(action.icon, size: 18),
-        label: Text(action.label),
-        style: style,
-      );
-    }
-    return FilledButton.tonal(
-      onPressed: action.onPressed,
-      style: style.copyWith(
-        shape: WidgetStatePropertyAll(
-          RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
+    return Semantics(
+      button: true,
+      child: Material(
+        color: action.isPrimary
+            ? KeyNestTokens.selection(isDark)
+            : KeyNestTokens.segment(isDark),
+        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: action.onPressed,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 12),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  action.icon,
+                  size: 22,
+                  color: action.isPrimary
+                      ? KeyNestTokens.onSelection(isDark)
+                      : theme.colorScheme.primary,
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  action.label,
+                  maxLines: 2,
+                  textAlign: TextAlign.center,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: action.isPrimary
+                        ? KeyNestTokens.onSelection(isDark)
+                        : KeyNestTokens.textPrimaryFor(isDark),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(action.icon, size: 22),
-          const SizedBox(height: 6),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(action.label, maxLines: 1),
-          ),
-        ],
       ),
     );
   }
@@ -362,14 +382,16 @@ class KeyNestDetailField extends StatelessWidget {
     final shown = displayValue ?? value;
     final Widget content;
     if (isMasked) {
-      content = Text(
-        displayValue ?? '\u2022' * maskLength,
-        maxLines: 1,
-        style: TextStyle(
-          fontFamily: displayValue == null ? null : KeyNestTheme.monoFontFamily,
-          letterSpacing: displayValue == null ? 2 : 0.5,
-        ),
-      );
+      content = displayValue == null
+          ? KeyNestMask(length: maskLength)
+          : Text(
+              displayValue!,
+              maxLines: 1,
+              style: const TextStyle(
+                fontFamily: KeyNestTheme.monoFontFamily,
+                letterSpacing: 0.4,
+              ),
+            );
     } else if (isSecret) {
       content = KeyNestSecretText(shown, maxLines: maxLines);
     } else {
@@ -380,7 +402,7 @@ class KeyNestDetailField extends StatelessWidget {
         style: isMonospace
             ? const TextStyle(
                 fontFamily: KeyNestTheme.monoFontFamily,
-                letterSpacing: 0.5,
+                letterSpacing: 0.4,
               )
             : null,
       );
@@ -389,6 +411,7 @@ class KeyNestDetailField extends StatelessWidget {
       label: label,
       icon: icon ?? keyNestFieldIcon(label),
       value: content,
+      isTall: maxLines == null,
       onTap: !canCopy || value.isEmpty
           ? null
           : (onCopy ?? () => _copy(context)),
@@ -518,12 +541,17 @@ class KeyNestTagsRow extends StatelessWidget {
           children: [
             for (final tag in tags)
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 5,
+                ),
                 decoration: BoxDecoration(
                   color: isDark
                       ? KeyNestTokens.darkSurfaceVariant
                       : KeyNestTokens.lightSurfaceVariant,
-                  borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
+                  borderRadius: BorderRadius.circular(
+                    KeyNestTokens.radiusCompact,
+                  ),
                 ),
                 child: Text(tag, style: theme.textTheme.labelMedium),
               ),
@@ -553,15 +581,10 @@ class KeyNestAttachmentRow extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         child: Row(
           children: [
-            Icon(
-              KeyNestSymbols.attachFile,
-              size: 17,
-              color: KeyNestTokens.textSecondaryFor(isDark),
-            ),
-            const SizedBox(width: 10),
+            const KeyNestFieldGlyph(KeyNestSymbols.description),
             Expanded(
               child: Text(
                 name,
@@ -570,13 +593,15 @@ class KeyNestAttachmentRow extends StatelessWidget {
                 style: theme.textTheme.bodyLarge,
               ),
             ),
-            if (size != null)
+            if (size != null) ...[
+              const SizedBox(width: 12),
               Text(
                 size!,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: KeyNestTokens.textSecondaryFor(isDark),
                 ),
               ),
+            ],
           ],
         ),
       ),
@@ -602,7 +627,7 @@ class KeyNestDetailFooter extends StatelessWidget {
       height: 1.6,
     );
     return Padding(
-      padding: const EdgeInsets.fromLTRB(2, 4, 0, 0),
+      padding: const EdgeInsets.fromLTRB(4, 0, 0, 0),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -611,7 +636,10 @@ class KeyNestDetailFooter extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 if (modified != null)
-                  Text('Last modified ${format.format(modified)}', style: style),
+                  Text(
+                    'Last modified ${format.format(modified)}',
+                    style: style,
+                  ),
                 if (created != null)
                   Text('Created ${format.format(created)}', style: style),
               ],

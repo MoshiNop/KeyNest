@@ -153,36 +153,42 @@ class _KeyNestTotpTileState extends State<KeyNestTotpTile>
         : null;
 
     final code = _totpCode;
-    final text = widget.isMasked ? '••••••' : (code ?? '------');
+    final text = code ?? '------';
     // Groups the digits with a gap that is not part of the text, so that
     // selecting or reading the code yields the digits alone.
-    final split = !widget.isMasked && text.length == 6 ? 3 : 0;
+    final split = switch (text.length) {
+      6 => 3,
+      8 => 4,
+      _ => 0,
+    };
 
     final row = KeyNestFieldRow(
       label: displayLabel,
       icon: KeyNestSymbols.timer,
       onTap: copyCallback,
-      value: Text.rich(
-        TextSpan(
-          children: [
-            if (split > 0) ...[
-              TextSpan(text: text.substring(0, split - 1)),
+      value: widget.isMasked
+          ? const KeyNestMask(length: 6)
+          : Text.rich(
               TextSpan(
-                text: text[split - 1],
-                style: const TextStyle(letterSpacing: 7),
+                children: [
+                  if (split > 0) ...[
+                    TextSpan(text: text.substring(0, split - 1)),
+                    TextSpan(
+                      text: text[split - 1],
+                      style: const TextStyle(letterSpacing: 9),
+                    ),
+                  ],
+                  TextSpan(text: text.substring(split)),
+                ],
               ),
-            ],
-            TextSpan(text: text.substring(split)),
-          ],
-        ),
-        style: TextStyle(
-          fontFamily: widget.isMasked ? null : KeyNestTheme.monoFontFamily,
-          fontWeight: widget.isMasked ? null : FontWeight.w600,
-          fontSize: widget.isMasked ? null : (widget.compact ? 15 : 17),
-          letterSpacing: widget.isMasked ? 2 : 0.5,
-          height: 1.3,
-        ),
-      ),
+              maxLines: 1,
+              style: TextStyle(
+                fontFamily: KeyNestTheme.monoFontFamily,
+                fontSize: widget.compact ? 17 : 20,
+                letterSpacing: 0.8,
+                height: 1.25,
+              ),
+            ),
       actions: [
         if (code != null)
           Padding(
