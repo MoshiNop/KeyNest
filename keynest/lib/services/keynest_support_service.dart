@@ -9,6 +9,7 @@ import 'package:keynest/env/_base.dart';
 import 'package:keynest/theme.dart';
 import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/ui/screens/about.dart';
+import 'package:keynest/utils/dialog_utils.dart';
 import 'package:keynest/utils/logging_utils.dart';
 import 'package:keynest/utils/path_utils.dart';
 import 'package:keynest/utils/platform.dart';
@@ -129,16 +130,12 @@ class KeyNestSupportService {
     await showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard)),
-        title: Row(
-          children: [
-            Icon(
-              KeyNestSymbols.mail,
-              color: isDark ? KeyNestPalette.primaryDark : KeyNestPalette.primary,
-            ),
-            const SizedBox(width: 10),
-            const Text('Contact Support'),
-          ],
+        insetPadding: KeyNestDialogDefaults.insetPadding,
+        constraints: KeyNestDialogDefaults.constraints,
+        scrollable: true,
+        title: const KeyNestDialogTitle(
+          title: 'Contact Support',
+          icon: KeyNestSymbols.mail,
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -146,32 +143,21 @@ class KeyNestSupportService {
           children: [
             const Text(
               'No default email application was detected. You can reach out directly at:',
-              style: TextStyle(fontSize: 14),
             ),
             const SizedBox(height: 16),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              padding: const EdgeInsets.fromLTRB(16, 4, 4, 4),
               decoration: BoxDecoration(
-                color: (isDark ? KeyNestPalette.cardDark : KeyNestPalette.cardLight)
-                    .withValues(alpha: 0.9),
+                color: KeyNestTokens.segment(isDark),
                 borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                border: Border.all(
-                  color: isDark
-                      ? Colors.white.withValues(alpha: 0.1)
-                      : Colors.black.withValues(alpha: 0.08),
-                ),
               ),
               child: Row(
                 children: [
                   Expanded(
                     child: SelectableText(
                       supportEmail,
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 15,
-                        color: isDark
-                            ? KeyNestPalette.primaryDark
-                            : KeyNestPalette.primary,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        color: theme.colorScheme.primary,
                       ),
                     ),
                   ),
@@ -199,7 +185,7 @@ class KeyNestSupportService {
             onPressed: () => Navigator.of(ctx).pop(),
             child: const Text('Close'),
           ),
-          ElevatedButton.icon(
+          FilledButton.icon(
             icon: const Icon(KeyNestSymbols.contentCopy, size: 18),
             label: const Text('Copy Address'),
             onPressed: () {
@@ -429,16 +415,11 @@ class KeyNestSupportService {
     await showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard)),
-        title: Row(
-          children: [
-            Icon(
-              KeyNestSymbols.article,
-              color: isDark ? KeyNestPalette.primaryDark : KeyNestPalette.primary,
-            ),
-            const SizedBox(width: 10),
-            const Text('Diagnostic Logs Prepared'),
-          ],
+        insetPadding: KeyNestDialogDefaults.insetPadding,
+        scrollable: true,
+        title: const KeyNestDialogTitle(
+          title: 'Diagnostic Logs Prepared',
+          icon: KeyNestSymbols.article,
         ),
         content: SizedBox(
           width: 500,
@@ -448,39 +429,37 @@ class KeyNestSupportService {
             children: [
               const Text(
                 'Diagnostic logs have been sanitized (all secrets and passwords redacted). You can copy the logs or email them to support:',
-                style: TextStyle(fontSize: 13.5),
               ),
               if (filePath != null) ...[
                 const SizedBox(height: 12),
                 Text(
                   'Saved file: ${p.basename(filePath)}',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: isDark
-                        ? KeyNestPalette.textSecondaryDark
-                        : KeyNestPalette.textSecondaryLight,
-                    fontFamily: 'monospace',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                    fontFamily: KeyNestTheme.monoFontFamily,
                   ),
                 ),
               ],
               const SizedBox(height: 16),
               Container(
-                height: 120,
-                padding: const EdgeInsets.all(10),
+                height: 160,
+                width: double.infinity,
                 decoration: BoxDecoration(
-                  color: (isDark ? Colors.black26 : Colors.grey.shade100),
+                  color: KeyNestTokens.segment(isDark),
                   borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                  border: Border.all(
-                    color: isDark ? Colors.white12 : Colors.black12,
-                  ),
                 ),
                 child: Scrollbar(
                   child: SingleChildScrollView(
+                    padding: const EdgeInsets.all(12),
                     child: Text(
                       sanitizedContent.length > 2500
                           ? '${sanitizedContent.substring(0, 2500)}\n\n[...truncated in preview...]'
                           : sanitizedContent,
-                      style: const TextStyle(fontSize: 11, fontFamily: 'monospace'),
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        fontFamily: KeyNestTheme.monoFontFamily,
+                        fontWeight: FontWeight.w400,
+                        height: 1.5,
+                      ),
                     ),
                   ),
                 ),
@@ -494,7 +473,7 @@ class KeyNestSupportService {
             child: const Text('Close'),
           ),
           OutlinedButton.icon(
-            icon: const Icon(KeyNestSymbols.contentCopy, size: 16),
+            icon: const Icon(KeyNestSymbols.contentCopy, size: 18),
             label: const Text('Copy Logs'),
             onPressed: () {
               Clipboard.setData(ClipboardData(text: sanitizedContent));
@@ -507,8 +486,8 @@ class KeyNestSupportService {
               );
             },
           ),
-          ElevatedButton.icon(
-            icon: const Icon(KeyNestSymbols.mail, size: 16),
+          FilledButton.icon(
+            icon: const Icon(KeyNestSymbols.mail, size: 18),
             label: const Text('Send via Email'),
             onPressed: () async {
               Navigator.of(ctx).pop();

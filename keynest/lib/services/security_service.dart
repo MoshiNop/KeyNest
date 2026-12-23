@@ -135,12 +135,11 @@ class KeyNestClipboard {
             children: [
               Icon(
                 KeyNestSymbols.checkCircleFilled,
-                color: Theme.of(context).brightness == Brightness.dark
-                    ? KeyNestTokens.primaryAccent
-                    : KeyNestTokens.lightPrimary,
-                size: 18,
+                // Snack bars are dark in both themes.
+                color: KeyNestTokens.primaryAccent,
+                size: 20,
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 12),
               Expanded(
                 child: Text(
                   clearSec > 0
@@ -221,12 +220,11 @@ class KeyNestClipboard {
             children: [
               Icon(
                 KeyNestSymbols.checkCircleFilled,
-                color: Theme.of(context).brightness == Brightness.dark
-                    ? KeyNestTokens.primaryAccent
-                    : KeyNestTokens.lightPrimary,
-                size: 18,
+                // Snack bars are dark in both themes.
+                color: KeyNestTokens.primaryAccent,
+                size: 20,
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 12),
               Expanded(
                 child: Text(
                   '$label copied to clipboard.',

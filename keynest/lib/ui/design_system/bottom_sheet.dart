@@ -4,7 +4,7 @@ import 'package:keynest/ui/design_system/design_tokens.dart';
 import 'package:keynest/ui/design_system/motion.dart';
 import 'package:keynest/utils/platform.dart';
 
-/// Modal bottom sheet with status bar padding, side insets, and subtle borders.
+/// Sheet from the bottom on phones, dialog on desktop, on the same surface.
 class KeyNestBottomSheet extends StatelessWidget {
   const KeyNestBottomSheet({
     super.key,
@@ -23,7 +23,7 @@ class KeyNestBottomSheet extends StatelessWidget {
   final Color? accentColor;
   final EdgeInsetsGeometry? padding;
 
-  /// Shows the modal bottom sheet with status bar padding and side insets.
+  /// Shows a sheet that stays below the status bar and above the keyboard.
   static Future<T?> show<T>({
     required BuildContext context,
     WidgetBuilder? builder,
@@ -38,25 +38,16 @@ class KeyNestBottomSheet extends StatelessWidget {
         (BuildContext ctx) {
           if (child != null) {
             if (title != null) {
-              final isDark = Theme.of(ctx).brightness == Brightness.dark;
               return KeyNestBottomSheet(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 20,
-                        vertical: 12,
-                      ),
+                      padding: const EdgeInsets.only(bottom: 12),
                       child: Text(
                         title,
-                        style: Theme.of(ctx).textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: isDark
-                              ? KeyNestTokens.textPrimaryDark
-                              : KeyNestTokens.textPrimaryLight,
-                        ),
+                        style: Theme.of(ctx).textTheme.titleLarge,
                       ),
                     ),
                     Flexible(child: child),
@@ -69,8 +60,6 @@ class KeyNestBottomSheet extends StatelessWidget {
           return const SizedBox.shrink();
         };
 
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
     if (KeyNestPlatform.isDesktopOrWeb) {
       final themes = InheritedTheme.capture(
         from: context,
@@ -82,7 +71,7 @@ class KeyNestBottomSheet extends StatelessWidget {
         barrierLabel: MaterialLocalizations.of(
           context,
         ).modalBarrierDismissLabel,
-        barrierColor: const Color(0x73101018),
+        barrierColor: Colors.black54,
         transitionDuration: const Duration(milliseconds: 280),
         transitionBuilder: (context, animation, _, child) =>
             keyNestPopIn(context, animation, child),
@@ -111,7 +100,7 @@ class KeyNestBottomSheet extends StatelessWidget {
       isScrollControlled: isScrollControlled,
       isDismissible: isDismissible,
       enableDrag: enableDrag,
-      barrierColor: Colors.black.withValues(alpha: isDark ? 0.60 : 0.40),
+      barrierColor: Colors.black54,
       backgroundColor: Colors.transparent,
       elevation: 0,
       sheetAnimationStyle: AnimationStyle(
@@ -124,8 +113,6 @@ class KeyNestBottomSheet extends StatelessWidget {
         return Padding(
           padding: EdgeInsets.only(
             bottom: mediaQuery.viewInsets.bottom,
-            left: KeyNestTokens.sheetSideInset,
-            right: KeyNestTokens.sheetSideInset,
             top: mediaQuery.padding.top + 8.0,
           ),
           child: effectiveBuilder(context),
@@ -139,91 +126,61 @@ class KeyNestBottomSheet extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    final bg =
-        backgroundColor ??
-        (isDark ? const Color(0xFF1C1C24) : const Color(0xFFF8F6FE));
-    final effectiveBorderColor =
-        borderColor ??
-        (accentColor != null
-            ? accentColor!.withValues(alpha: KeyNestTokens.tintedBorderAlpha)
-            : (isDark
-                  ? Colors.white.withValues(alpha: 0.06)
-                  : Colors.transparent));
-
     final isDesktop = KeyNestPlatform.isDesktopOrWeb;
-    final borderRadius = isDesktop
-        ? BorderRadius.circular(KeyNestTokens.radiusDialog)
-        : const BorderRadius.vertical(
-            top: Radius.circular(KeyNestTokens.radiusSheet),
-          );
+    final edge =
+        borderColor ??
+        accentColor?.withValues(alpha: KeyNestTokens.tintedBorderAlpha) ??
+        (isDark ? KeyNestTokens.hairline(isDark) : Colors.transparent);
 
-    return ClipRRect(
-      borderRadius: borderRadius,
-      child: Container(
-        decoration: BoxDecoration(
-          color: bg,
-          borderRadius: borderRadius,
-          border: isDesktop
-              ? Border.all(
-                  color: effectiveBorderColor,
-                  width: KeyNestTokens.borderWidth,
-                )
-              : Border(
-                  top: BorderSide(
-                    color: effectiveBorderColor,
-                    width: KeyNestTokens.borderWidth,
-                  ),
-                  left: BorderSide(
-                    color: effectiveBorderColor,
-                    width: KeyNestTokens.borderWidth,
-                  ),
-                  right: BorderSide(
-                    color: effectiveBorderColor,
-                    width: KeyNestTokens.borderWidth,
-                  ),
-                ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: isDark ? 0.45 : 0.12),
-              blurRadius: 24.0,
-              offset: const Offset(0, -4),
-            ),
-          ],
-        ),
-        child: SafeArea(
-          top: false,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (showDragHandle && !isDesktop)
-                Center(
-                  child: Padding(
-                    padding: const EdgeInsets.only(top: 12.0, bottom: 8.0),
-                    child: Container(
-                      width: 32.0,
-                      height: 4.0,
-                      decoration: BoxDecoration(
-                        color:
-                            (isDark
-                                    ? KeyNestTokens.darkOnSurface
-                                    : KeyNestTokens.lightOnSurface)
-                                .withValues(alpha: 0.35),
-                        borderRadius: BorderRadius.circular(999.0),
-                      ),
+    return Material(
+      color: backgroundColor ?? theme.bottomSheetTheme.backgroundColor,
+      surfaceTintColor: Colors.transparent,
+      elevation: isDesktop ? 16 : 0,
+      shadowColor: theme.dialogTheme.shadowColor,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: isDesktop
+            ? BorderRadius.circular(KeyNestTokens.radiusDialog)
+            : const BorderRadius.vertical(
+                top: Radius.circular(KeyNestTokens.radiusSheet),
+              ),
+        side: isDesktop ? BorderSide(color: edge) : BorderSide.none,
+      ),
+      child: SafeArea(
+        top: false,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (showDragHandle && !isDesktop)
+              Center(
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 12.0, bottom: 8.0),
+                  child: Container(
+                    width: 32.0,
+                    height: 4.0,
+                    decoration: BoxDecoration(
+                      color: KeyNestTokens.textTertiaryFor(
+                        isDark,
+                      ).withValues(alpha: 0.5),
+                      borderRadius: BorderRadius.circular(999.0),
                     ),
                   ),
                 ),
-              Flexible(
-                child: SingleChildScrollView(
-                  padding:
-                      padding ??
-                      const EdgeInsets.all(KeyNestTokens.contentPadding),
-                  child: child,
-                ),
               ),
-            ],
-          ),
+            Flexible(
+              child: SingleChildScrollView(
+                padding:
+                    padding ??
+                    EdgeInsets.all(
+                      isDesktop
+                          ? KeyNestTokens.contentPaddingMedium
+                          : KeyNestTokens.contentPadding,
+                    ),
+                child: child,
+              ),
+            ),
+          ],
         ),
       ),
     );

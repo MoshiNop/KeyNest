@@ -3,6 +3,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:keynest/cloud_storage/cloud_storage_provider.dart';
 import 'package:keynest/cloud_storage/cloud_storage_ui_adapt.dart';
 import 'package:keynest/l10n-generated/app_localizations.dart';
+import 'package:keynest/ui/design_system/symbols.dart';
 import 'package:keynest/ui/widgets/link_button.dart';
 import 'package:keynest/ui/widgets/primary_button.dart';
 import 'package:keynest/utils/dialog_utils.dart';
@@ -161,11 +162,14 @@ class _UrlUsernamePasswordDialogState extends State<UrlUsernamePasswordDialog> {
     return AlertDialog(
       title: Text(loc.webDavSettings),
       scrollable: true,
+      insetPadding: KeyNestDialogDefaults.insetPadding,
+      constraints: KeyNestDialogDefaults.constraints,
       content: Form(
         key: _formKey,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
+            const SizedBox(height: 6),
             TextFormField(
               controller: _url,
               keyboardType: TextInputType.url,
@@ -173,6 +177,7 @@ class _UrlUsernamePasswordDialogState extends State<UrlUsernamePasswordDialog> {
                 labelText: loc.webDavUrlLabel,
                 helperText: loc.webDavUrlHelperText,
                 hintText: nonNls('https://my.nextcloud.com/webdav'),
+                prefixIcon: const Icon(KeyNestSymbols.link, size: 20),
               ),
               autocorrect: false,
               validator:
@@ -183,18 +188,22 @@ class _UrlUsernamePasswordDialogState extends State<UrlUsernamePasswordDialog> {
                           ))
                       .call,
             ),
+            const SizedBox(height: 16),
             TextFormField(
               controller: _username,
               keyboardType: TextInputType.emailAddress,
               decoration: InputDecoration(
                 labelText: loc.webDavAuthUser,
+                prefixIcon: const Icon(KeyNestSymbols.person, size: 20),
               ),
             ),
+            const SizedBox(height: 16),
             TextFormField(
               controller: _password,
               obscureText: true,
               decoration: InputDecoration(
                 labelText: loc.webDavPassword,
+                prefixIcon: const Icon(KeyNestSymbols.lock, size: 20),
               ),
             ),
           ],
@@ -207,7 +216,7 @@ class _UrlUsernamePasswordDialogState extends State<UrlUsernamePasswordDialog> {
           },
           child: Text(matLoc.cancelButtonLabel),
         ),
-        TextButton(
+        FilledButton(
           onPressed: () {
             if (_formKey.currentState!.validate()) {
               Navigator.of(context).pop(
