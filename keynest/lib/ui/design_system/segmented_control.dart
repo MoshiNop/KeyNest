@@ -22,7 +22,6 @@ class KeyNestSegmentedControl<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final colors = theme.colorScheme;
     final index = options.indexWhere((o) => o.value == selected);
     final last = options.length - 1;
     return Container(
@@ -47,7 +46,10 @@ class KeyNestSegmentedControl<T> extends StatelessWidget {
                 heightFactor: 1,
                 child: DecoratedBox(
                   decoration: ShapeDecoration(
-                    color: colors.primary,
+                    // The lighter of the two planes stands out from the track.
+                    color: isDark
+                        ? KeyNestTokens.selection(isDark)
+                        : KeyNestTokens.segment(isDark),
                     shape: const StadiumBorder(),
                   ),
                 ),
@@ -71,7 +73,7 @@ class KeyNestSegmentedControl<T> extends StatelessWidget {
                           label: option.label,
                           icon: option.icon,
                           color: option.value == selected
-                              ? colors.onPrimary
+                              ? KeyNestTokens.onSelection(isDark)
                               : KeyNestTokens.textSecondaryFor(isDark),
                         ),
                       ),
@@ -106,7 +108,7 @@ class _Label extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (icon != null) ...[
-                Icon(icon, size: 18, color: shown),
+                Icon(icon, size: 20, color: shown),
                 const SizedBox(width: 8),
               ],
               Text(

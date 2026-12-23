@@ -32,6 +32,13 @@ class KeyNestBottomNav extends StatelessWidget {
     _NavItemData(KeyNestSymbols.shield, KeyNestSymbols.shieldFilled, '2FA'),
   ];
 
+  /// Fill behind the selected tab, softened towards the [surface] it lies on.
+  static Color blockColor(int index, bool isDark, Color surface) => Color.lerp(
+    surface,
+    KeyNestHue.forTab(index).container(isDark),
+    isDark ? 0.72 : 0.7,
+  )!;
+
   static const _blockSize = Size(66, 54);
   static const _blockRadius = BorderRadius.all(Radius.circular(18));
 
@@ -39,11 +46,6 @@ class KeyNestBottomNav extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final surface = KeyNestTokens.segment(isDark);
-    final block = Color.lerp(
-      surface,
-      KeyNestHue.forTab(currentIndex).container(isDark),
-      isDark ? 0.72 : 0.7,
-    );
     const top = BorderRadius.vertical(
       top: Radius.circular(KeyNestTokens.radiusPane),
     );
@@ -95,7 +97,11 @@ class KeyNestBottomNav extends StatelessWidget {
                           width: _blockSize.width,
                           height: _blockSize.height,
                           decoration: BoxDecoration(
-                            color: block,
+                            color: blockColor(
+                              currentIndex,
+                              isDark,
+                              surface,
+                            ),
                             borderRadius: _blockRadius,
                           ),
                         ),

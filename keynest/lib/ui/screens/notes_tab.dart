@@ -278,7 +278,6 @@ class _NotesTabState extends State<NotesTab> with WidgetsBindingObserver {
                               count: displayedNoteEntries.length,
                               singularLabel: 'note',
                               pluralLabel: 'notes',
-                              padding: const EdgeInsets.fromLTRB(20, 4, 20, 6),
                             );
                           }
                           final entry = displayedNoteEntries[index - 1];

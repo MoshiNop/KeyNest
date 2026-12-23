@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:kdbx/kdbx.dart';
 import 'package:keynest/bloc/kdbx_bloc.dart';
 import 'package:keynest/services/keynest_preferences_service.dart';
-import 'package:keynest/theme.dart';
 import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/ui/screens/password_list.dart' show VaultSortMode;
 import 'package:keynest/ui/widgets/keynest_category_picker.dart';
 import 'package:keynest/ui/widgets/keynest_chips.dart';
 import 'package:keynest/ui/widgets/keynest_search_bar.dart';
+import 'package:keynest/utils/item_type_helper.dart';
 import 'package:keynest/utils/platform.dart';
 import 'package:provider/provider.dart';
 
@@ -100,274 +100,171 @@ class KeyNestTopChipsBar extends StatelessWidget {
     KeyNestTab tab = KeyNestTab.secrets,
   }) {
     final openedFiles = kdbxBloc.openedFilesKdbx;
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
     final selectedVault = KeyNestVaultScope.instance.getSelectedVault(
       kdbxBloc,
       tab,
     );
 
-    Widget buildContent(BuildContext ctx) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 16),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 24,
-                vertical: 8,
-              ),
-              child: Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color:
-                          (isDark
-                                  ? KeyNestPalette.primaryDark
-                                  : KeyNestPalette.primary)
-                              .withValues(alpha: isDark ? 0.20 : 0.12),
-                      borderRadius: BorderRadius.circular(KeyNestTokens.radiusCompact),
-                    ),
-                    child: Icon(
-                      KeyNestSymbols.inventory2,
-                      color: isDark
-                          ? KeyNestPalette.primaryDark
-                          : KeyNestPalette.primary,
-                      size: 20,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Select Vault',
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        Text(
-                          'Switch active database or view all',
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: isDark
-                                ? KeyNestPalette.textSecondaryDark
-                                : KeyNestPalette.textSecondaryLight,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  if (KeyNestPlatform.isDesktopOrWeb)
-                    IconButton(
-                      tooltip: 'Close',
-                      icon: const Icon(KeyNestSymbols.close, size: 20),
-                      onPressed: () => Navigator.pop(ctx),
-                    ),
-                ],
-              ),
-            ),
-            const Divider(),
-            ListTile(
-              leading: Icon(
-                KeyNestSymbols.allInclusive,
-                color: isDark
-                    ? KeyNestPalette.primaryDark
-                    : KeyNestPalette.primary,
-              ),
-              title: const Text(
-                'All Vault Items',
-                style: TextStyle(fontWeight: FontWeight.bold),
-              ),
-              subtitle: Text(
-                'Displays items from all opened vaults (${openedFiles.length})',
-              ),
-              trailing: selectedVault == null
-                  ? Icon(
-                      KeyNestSymbols.checkCircleFilled,
-                      color: isDark
-                          ? KeyNestPalette.primaryDark
-                          : KeyNestPalette.primary,
-                    )
-                  : null,
-              onTap: () {
-                KeyNestVaultScope.instance.setSelectedVault(
-                  kdbxBloc,
-                  null,
-                  tab,
-                );
-                Navigator.pop(ctx);
-              },
-            ),
-            if (openedFiles.isNotEmpty)
-              const Divider(indent: 16, endIndent: 16),
-            ...openedFiles.map((file) {
-              final isSelected = file == selectedVault;
-              final vaultName = KeyNestVaultScope.cleanVaultName(
-                kdbxBloc,
-                file,
-              );
-              final count = file.body.rootGroup
-                  .getAllEntries()
-                  .where((e) => !e.isInRecycleBin())
-                  .length;
-              return ListTile(
-                leading: Icon(
-                  KeyNestSymbols.shield,
-                  color: isSelected
-                      ? (isDark
-                            ? KeyNestPalette.primaryDark
-                            : KeyNestPalette.primary)
-                      : Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
-                title: Text(
-                  vaultName,
-                  style: TextStyle(
-                    fontWeight: isSelected
-                        ? FontWeight.bold
-                        : FontWeight.w500,
-                    color: isSelected
-                        ? (isDark
-                              ? KeyNestPalette.primaryDark
-                              : KeyNestPalette.primary)
-                        : null,
-                  ),
-                ),
-                subtitle: Text('$count items'),
-                trailing: isSelected
-                    ? Icon(
-                        KeyNestSymbols.checkCircleFilled,
-                        color: isDark
-                            ? KeyNestPalette.primaryDark
-                            : KeyNestPalette.primary,
-                      )
-                    : null,
-                onTap: () {
-                  KeyNestVaultScope.instance.setSelectedVault(
-                    kdbxBloc,
-                    file,
-                    tab,
-                  );
-                  Navigator.pop(ctx);
-                },
-              );
-            }),
-          ],
-        ),
-      );
-    }
+    _showMenu(
+      context,
+      width: 320,
+      title: 'Select Vault',
+      subtitle: 'Switch active database or view all',
+      builder: (ctx) {
+        void select(KdbxFile? file) {
+          KeyNestVaultScope.instance.setSelectedVault(kdbxBloc, file, tab);
+          Navigator.pop(ctx);
+        }
 
-    if (KeyNestPlatform.isDesktopOrWeb) {
-      showAnchoredPopover<void>(
-        anchorContext: context,
-        width: 320,
-        maxHeight: 460,
-        builder: (ctx) => SingleChildScrollView(child: buildContent(ctx)),
-      );
-    } else {
-      showModalBottomSheet<void>(
-        context: context,
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-        ),
-        builder: (ctx) => SafeArea(child: buildContent(ctx)),
-      );
-    }
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _VaultTile(
+              icon: KeyNestSymbols.allInclusive,
+              title: 'All Vault Items',
+              subtitle:
+                  'Displays items from all opened vaults (${openedFiles.length})',
+              isSelected: selectedVault == null,
+              onTap: () => select(null),
+            ),
+            for (final file in openedFiles)
+              _VaultTile(
+                icon: KeyNestSymbols.inventory2,
+                title: KeyNestVaultScope.cleanVaultName(kdbxBloc, file),
+                subtitle:
+                    '${file.body.rootGroup.getAllEntries().where((e) => !KeyNestItemTypeHelper.isEntryInTrash(e)).length} items',
+                isSelected: file == selectedVault,
+                onTap: () => select(file),
+              ),
+          ],
+        );
+      },
+    );
   }
 
   static void showSortModal(
     BuildContext context, {
     KeyNestTab tab = KeyNestTab.secrets,
   }) {
-    final theme = Theme.of(context);
-
-    Widget buildSortContent(BuildContext ctx) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 16),
+    _showMenu(
+      context,
+      width: 290,
+      title: 'Sort Vault Items',
+      builder: (ctx) => RadioGroup<VaultSortMode>(
+        groupValue: KeyNestVaultScope.instance.getSortMode(tab),
+        onChanged: (val) {
+          if (val != null) {
+            KeyNestVaultScope.instance.setSortMode(val, tab);
+            Navigator.pop(ctx);
+          }
+        },
         child: Column(
           mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 24,
-                vertical: 8,
+            for (final (mode, title, subtitle) in const [
+              (
+                VaultSortMode.alphabeticalAsc,
+                'Title (A → Z)',
+                'Alphabetical order',
               ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      'Sort Vault Items',
-                      style: theme.textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.bold,
+              (
+                VaultSortMode.alphabeticalDesc,
+                'Title (Z → A)',
+                'Reverse alphabetical order',
+              ),
+              (
+                VaultSortMode.lastModified,
+                'Date Modified',
+                'Recently updated items first',
+              ),
+              (VaultSortMode.dateCreated, 'Date Created', 'Newest items first'),
+            ])
+              RadioListTile<VaultSortMode>(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+                title: Text(title),
+                subtitle: Text(subtitle),
+                value: mode,
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// A titled list of choices: a popover on the desktop, else a bottom sheet.
+  static void _showMenu(
+    BuildContext context, {
+    required double width,
+    required String title,
+    String? subtitle,
+    required WidgetBuilder builder,
+  }) {
+    final isDesktop = KeyNestPlatform.isDesktopOrWeb;
+    Widget content(BuildContext ctx) {
+      final theme = Theme.of(ctx);
+      final isDark = theme.brightness == Brightness.dark;
+      return Material(
+        type: MaterialType.transparency,
+        child: SingleChildScrollView(
+          padding: EdgeInsets.only(top: isDesktop ? 12 : 0, bottom: 8),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: EdgeInsets.fromLTRB(
+                  isDesktop ? 16 : 24,
+                  0,
+                  isDesktop ? 8 : 24,
+                  8,
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(title, style: theme.textTheme.titleLarge),
+                          if (subtitle != null)
+                            Text(
+                              subtitle,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: KeyNestTokens.textSecondaryFor(isDark),
+                              ),
+                            ),
+                        ],
                       ),
                     ),
-                  ),
-                  if (KeyNestPlatform.isDesktopOrWeb)
-                    IconButton(
-                      tooltip: 'Close',
-                      icon: const Icon(KeyNestSymbols.close, size: 20),
-                      onPressed: () => Navigator.pop(ctx),
-                    ),
-                ],
+                    if (isDesktop)
+                      KeyNestRowAction(
+                        icon: KeyNestSymbols.close,
+                        tooltip: 'Close',
+                        onPressed: () => Navigator.pop(ctx),
+                      ),
+                  ],
+                ),
               ),
-            ),
-            const Divider(),
-            RadioGroup<VaultSortMode>(
-              groupValue: KeyNestVaultScope.instance.getSortMode(tab),
-              onChanged: (val) {
-                if (val != null) {
-                  KeyNestVaultScope.instance.setSortMode(val, tab);
-                  Navigator.pop(ctx);
-                }
-              },
-              child: const Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  RadioListTile<VaultSortMode>(
-                    title: Text('Title (A → Z)'),
-                    subtitle: Text('Alphabetical order'),
-                    value: VaultSortMode.alphabeticalAsc,
-                  ),
-                  RadioListTile<VaultSortMode>(
-                    title: Text('Title (Z → A)'),
-                    subtitle: Text('Reverse alphabetical order'),
-                    value: VaultSortMode.alphabeticalDesc,
-                  ),
-                  RadioListTile<VaultSortMode>(
-                    title: Text('Date Modified'),
-                    subtitle: Text('Recently updated items first'),
-                    value: VaultSortMode.lastModified,
-                  ),
-                  RadioListTile<VaultSortMode>(
-                    title: Text('Date Created'),
-                    subtitle: Text('Newest items first'),
-                    value: VaultSortMode.dateCreated,
-                  ),
-                ],
-              ),
-            ),
-          ],
+              builder(ctx),
+            ],
+          ),
         ),
       );
     }
 
-    if (KeyNestPlatform.isDesktopOrWeb) {
+    if (isDesktop) {
       showAnchoredPopover<void>(
         anchorContext: context,
-        width: 290,
-        builder: (ctx) => SingleChildScrollView(child: buildSortContent(ctx)),
+        width: width,
+        maxHeight: 460,
+        builder: content,
       );
     } else {
       showModalBottomSheet<void>(
         context: context,
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-        ),
-        builder: (ctx) => SafeArea(child: buildSortContent(ctx)),
+        showDragHandle: true,
+        isScrollControlled: true,
+        useSafeArea: true,
+        builder: (ctx) => SafeArea(child: content(ctx)),
       );
     }
   }
@@ -382,7 +279,7 @@ class KeyNestTopChipsBar extends StatelessWidget {
         isSearchExpanded || searchController.text.trim().isNotEmpty;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
+      padding: const EdgeInsets.only(bottom: 8),
       child: SingleChildScrollView(
         controller: scrollController,
         scrollDirection: Axis.horizontal,
@@ -425,8 +322,9 @@ class KeyNestTopChipsBar extends StatelessWidget {
                 label: selectedVault == null
                     ? 'All Vault Items'
                     : KeyNestVaultScope.cleanVaultName(kdbxBloc, selectedVault),
-                icon: KeyNestSymbols.keyboardArrowDown,
+                trailingIcon: KeyNestSymbols.keyboardArrowDown,
                 isSelected: selectedVault != null,
+                showCheckmark: false,
                 onTap: () => showVaultSelectionSheet(chipCtx, kdbxBloc, tab: tab),
               ),
             ),
@@ -435,6 +333,7 @@ class KeyNestTopChipsBar extends StatelessWidget {
               builder: (chipCtx) => KeyNestChip(
                 label: sortLabel(sortMode),
                 icon: KeyNestSymbols.sort,
+                showCheckmark: false,
                 isSelected: sortMode != VaultSortMode.alphabeticalAsc,
                 onTap: () => showSortModal(chipCtx, tab: tab),
               ),
@@ -444,8 +343,9 @@ class KeyNestTopChipsBar extends StatelessWidget {
               Builder(
                 builder: (chipCtx) => KeyNestChip(
                   label: scope.selectedCategory ?? 'Category',
-                  icon: KeyNestSymbols.keyboardArrowDown,
+                  trailingIcon: KeyNestSymbols.keyboardArrowDown,
                   isSelected: scope.selectedCategory != null,
+                  showCheckmark: false,
                   onTap: () async {
                     final cat = await KeyNestCategoryPicker.show(
                       chipCtx,
@@ -461,8 +361,11 @@ class KeyNestTopChipsBar extends StatelessWidget {
             const SizedBox(width: 8),
             KeyNestChip(
               label: 'Favorites',
-              icon: KeyNestSymbols.starFilled,
+              icon: scope.favoritesOnly
+                  ? KeyNestSymbols.starFilled
+                  : KeyNestSymbols.star,
               isSelected: scope.favoritesOnly,
+              showCheckmark: false,
               onTap: () {
                 scope.setFavoritesOnly(!scope.favoritesOnly);
               },
@@ -483,4 +386,42 @@ class KeyNestTopChipsBar extends StatelessWidget {
       ),
     );
   }
+}
+
+class _VaultTile extends StatelessWidget {
+  const _VaultTile({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => ListTile(
+    contentPadding: EdgeInsets.symmetric(
+      horizontal: KeyNestPlatform.isDesktopOrWeb ? 16 : 24,
+    ),
+    horizontalTitleGap: 12,
+    leading: KeyNestItemAvatar(
+      icon: icon,
+      hue: isSelected ? KeyNestHue.secrets : KeyNestHue.neutral,
+    ),
+    title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
+    subtitle: Text(subtitle),
+    trailing: isSelected
+        ? Icon(
+            KeyNestSymbols.check,
+            size: 20,
+            color: Theme.of(context).colorScheme.primary,
+          )
+        : null,
+    onTap: onTap,
+  );
 }

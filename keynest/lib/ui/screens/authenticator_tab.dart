@@ -56,117 +56,50 @@ class AuthenticatorTab extends StatefulWidget {
       builder: (ctx) {
         final theme = Theme.of(ctx);
         final isDark = theme.brightness == Brightness.dark;
+        final chevron = Icon(
+          KeyNestSymbols.chevronRight,
+          size: 20,
+          color: KeyNestTokens.textTertiaryFor(isDark),
+        );
         return KeyNestBottomSheet(
+          // The rows bring their own side inset.
+          padding: EdgeInsets.only(
+            top: KeyNestPlatform.isDesktopOrWeb ? 20 : 8,
+            bottom: 16,
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Padding(
-                padding: const EdgeInsets.only(left: 4, bottom: 14),
+                padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
                 child: Text(
                   'Add Two-Factor Account',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: isDark
-                        ? KeyNestPalette.textPrimaryDark
-                        : KeyNestPalette.textPrimaryLight,
-                  ),
+                  style: theme.textTheme.titleLarge,
                 ),
               ),
-              KeyNestCompactCard(
-                onClick: () => Navigator.pop(ctx, 'scan'),
-                child: Row(
-                  children: [
-                    KeyNestCompactIconTile(
-                      child: Icon(
-                        KeyNestSymbols.qrCodeScanner,
-                        color: isDark
-                            ? KeyNestPalette.primaryDark
-                            : KeyNestPalette.primary,
-                        size: 22,
-                      ),
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Scan QR Code',
-                            style: theme.textTheme.titleSmall?.copyWith(
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            'Scan standard TOTP QR code',
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: isDark
-                                  ? KeyNestPalette.textSecondaryDark
-                                  : KeyNestPalette.textSecondaryLight,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Icon(
-                      KeyNestSymbols.chevronRight,
-                      size: 20,
-                      color: isDark
-                          ? KeyNestPalette.textTertiaryDark
-                          : KeyNestPalette.textTertiaryLight,
-                    ),
-                  ],
+              KeyNestListRow(
+                segment: KeyNestSegment.of(0, 2),
+                leading: const KeyNestItemAvatar(
+                  icon: KeyNestSymbols.qrCodeScanner,
+                  hue: KeyNestHue.twoFactor,
                 ),
+                title: const Text('Scan QR Code'),
+                subtitle: const Text('Scan standard TOTP QR code'),
+                trailing: chevron,
+                onTap: () => Navigator.pop(ctx, 'scan'),
               ),
-              const SizedBox(height: 8),
-              KeyNestCompactCard(
-                onClick: () => Navigator.pop(ctx, 'manual'),
-                child: Row(
-                  children: [
-                    KeyNestCompactIconTile(
-                      child: Icon(
-                        KeyNestSymbols.keyboard,
-                        color: isDark
-                            ? KeyNestPalette.primaryDark
-                            : KeyNestPalette.primary,
-                        size: 22,
-                      ),
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Enter Key Manually',
-                            style: theme.textTheme.titleSmall?.copyWith(
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            'Input secret key and account details',
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: isDark
-                                  ? KeyNestPalette.textSecondaryDark
-                                  : KeyNestPalette.textSecondaryLight,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Icon(
-                      KeyNestSymbols.chevronRight,
-                      size: 20,
-                      color: isDark
-                          ? KeyNestPalette.textTertiaryDark
-                          : KeyNestPalette.textTertiaryLight,
-                    ),
-                  ],
+              KeyNestListRow(
+                segment: KeyNestSegment.of(1, 2),
+                leading: const KeyNestItemAvatar(
+                  icon: KeyNestSymbols.keyboard,
+                  hue: KeyNestHue.twoFactor,
                 ),
+                title: const Text('Enter Key Manually'),
+                subtitle: const Text('Input secret key and account details'),
+                trailing: chevron,
+                onTap: () => Navigator.pop(ctx, 'manual'),
               ),
-              const SizedBox(height: 12),
             ],
           ),
         );
@@ -541,7 +474,6 @@ class _AuthenticatorTabState extends State<AuthenticatorTab>
                               count: displayedEntries.length,
                               singularLabel: 'account',
                               pluralLabel: 'accounts',
-                              padding: const EdgeInsets.fromLTRB(20, 4, 20, 6),
                             );
                           }
                           final entry = displayedEntries[index - 1];
@@ -736,9 +668,9 @@ class _KeyNestTotpCardItemState extends State<KeyNestTotpCardItem> {
           _cachedCode,
           style: TextStyle(
             fontFamily: KeyNestTheme.monoFontFamily,
-            fontSize: isDesktop ? 20 : 26,
-            fontWeight: FontWeight.w700,
-            letterSpacing: isDesktop ? 0.5 : 1,
+            fontSize: isDesktop ? 20 : 24,
+            fontWeight: FontWeight.w500,
+            letterSpacing: 0.5,
             height: 1.2,
             color: isEnding
                 ? accent
@@ -749,7 +681,7 @@ class _KeyNestTotpCardItemState extends State<KeyNestTotpCardItem> {
         return KeyNestListRow(
           segment: widget.segment,
           isSelected: widget.isSelected,
-          minHeight: isDesktop ? 84 : 96,
+          trailingIsAction: true,
           onTap: () {
             if (isDesktop && widget.onSelect != null) {
               widget.onSelect!();
@@ -799,6 +731,7 @@ class _KeyNestTotpCardItemState extends State<KeyNestTotpCardItem> {
                 KeyNestRowAction(
                   icon: KeyNestSymbols.edit,
                   tooltip: 'Edit entry',
+                  size: KeyNestTokens.minTouchTarget,
                   onPressed: () => _openEntryEditor(context),
                 ),
             ],

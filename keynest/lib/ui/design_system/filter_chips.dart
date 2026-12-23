@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:keynest/ui/design_system/animations.dart';
 import 'package:keynest/ui/design_system/design_tokens.dart';
+import 'package:keynest/ui/design_system/motion.dart';
 import 'package:keynest/ui/design_system/symbols.dart';
+import 'package:keynest/utils/platform.dart';
 
 /// Filter chip for selection and filtering sheets.
 class KeyNestFilterChip extends StatelessWidget {
@@ -37,28 +39,34 @@ class KeyNestFilterChip extends StatelessWidget {
     return KeyNestPressScale(
       onTap: onClick,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 44.0),
+        constraints: BoxConstraints(
+          minHeight: KeyNestPlatform.isDesktopOrWeb
+              ? 40
+              : KeyNestTokens.minTouchTarget,
+        ),
         child: Center(
           widthFactor: 1.0,
           child: AnimatedContainer(
-            duration: KeyNestTokens.durationShort,
-            padding: const EdgeInsets.symmetric(
-              horizontal: 12.0,
-              vertical: 7.0,
+            duration: KeyNestMotion.duration(
+              context,
+              KeyNestMotion.spatialFast,
             ),
+            curve: Curves.easeOutCubic,
+            constraints: const BoxConstraints(minHeight: 32),
+            padding: const EdgeInsets.symmetric(horizontal: 12.0),
             decoration: BoxDecoration(
               color: containerColor,
-              borderRadius: BorderRadius.circular(selected ? 18 : 10),
+              borderRadius: BorderRadius.circular(selected ? 20 : 12),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (selected) ...[
-                  Icon(selectedIcon, size: 16.0, color: contentColor),
+                  Icon(selectedIcon, size: 18.0, color: contentColor),
                   const SizedBox(width: 6.0),
                 ] else if (leadingIcon != null) ...[
                   IconTheme(
-                    data: IconThemeData(size: 16.0, color: contentColor),
+                    data: IconThemeData(size: 18.0, color: contentColor),
                     child: leadingIcon!,
                   ),
                   const SizedBox(width: 6.0),
@@ -67,7 +75,6 @@ class KeyNestFilterChip extends StatelessWidget {
                   label,
                   style: theme.textTheme.labelMedium?.copyWith(
                     color: contentColor,
-                    fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
                   ),
                 ),
               ],
@@ -104,11 +111,7 @@ class KeyNestStatusBadge extends StatelessWidget {
     this.containerColor,
     this.contentColor,
     this.padding = const EdgeInsets.symmetric(horizontal: 6.0, vertical: 2.0),
-    this.textStyle = const TextStyle(
-      fontSize: 9.5,
-      fontWeight: FontWeight.w700,
-      letterSpacing: 0.3,
-    ),
+    this.textStyle = const TextStyle(fontSize: 11, height: 1.3),
   }) : text = text ?? label;
 
   final String? text;
@@ -129,9 +132,12 @@ class KeyNestStatusBadge extends StatelessWidget {
     final resolvedPadding =
         padding ?? const EdgeInsets.symmetric(horizontal: 10.0, vertical: 4.0);
     final resolvedTextStyle =
-        (textStyle ?? theme.textTheme.labelMedium)?.copyWith(
+        (textStyle == null
+                ? theme.textTheme.labelMedium
+                : theme.textTheme.labelSmall?.merge(textStyle))
+            ?.copyWith(
           color: fg,
-          fontWeight: textStyle?.fontWeight ?? FontWeight.w600,
+          fontWeight: textStyle?.fontWeight ?? FontWeight.w500,
         );
 
     Widget badge = AnimatedContainer(

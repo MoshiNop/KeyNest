@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:keynest/ui/design_system/design_tokens.dart';
+import 'package:keynest/ui/design_system/placeholder.dart';
 import 'package:keynest/ui/design_system/shapes.dart';
 import 'package:keynest/ui/design_system/symbols.dart';
 import 'package:keynest/utils/platform.dart';
@@ -60,9 +60,6 @@ class KeyNestEmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-
     final isDesktop = KeyNestPlatform.isDesktopOrWeb;
     final icon = switch (type) {
       EmptyStateType.secrets => KeyNestSymbols.lock,
@@ -72,52 +69,25 @@ class KeyNestEmptyState extends StatelessWidget {
       EmptyStateType.twoFactor => KeyNestSymbols.shield,
     };
 
-    return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 320),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              KeyNestShapeIcon(
-                icon: icon,
-                hue: KeyNestHue.forTab(type.index),
-                shape: KeyNestShape.forTab(type.index),
-                size: isDesktop ? 84 : 112,
-              ),
-              SizedBox(height: isDesktop ? 18 : 24),
-              Text(
-                title ?? (isDesktop ? _desktopTitle : _getDefaultTitle()),
-                style: isDesktop
-                    ? theme.textTheme.titleLarge
-                    : theme.textTheme.headlineSmall,
-                textAlign: TextAlign.center,
-              ),
-              SizedBox(height: isDesktop ? 4 : 8),
-              Text(
-                subtitle ??
-                    (isDesktop
-                        ? 'Items will appear here once added'
-                        : _getDefaultSubtitle()),
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: KeyNestTokens.textSecondaryFor(isDark),
-                ),
-                textAlign: TextAlign.center,
-              ),
-              // Desktop has "New item" in the toolbar right above.
-              if (!isDesktop && actionLabel != null && onAction != null) ...[
-                const SizedBox(height: 24),
-                ElevatedButton.icon(
-                  onPressed: onAction,
-                  icon: const Icon(KeyNestSymbols.add, size: 20),
-                  label: Text(actionLabel!),
-                ),
-              ],
-            ],
-          ),
-        ),
-      ),
+    return KeyNestPlaceholder(
+      icon: icon,
+      hue: KeyNestHue.forTab(type.index),
+      shape: KeyNestShape.forTab(type.index),
+      title: title ?? (isDesktop ? _desktopTitle : _getDefaultTitle()),
+      message:
+          subtitle ??
+          (isDesktop
+              ? 'Items will appear here once added'
+              : _getDefaultSubtitle()),
+      // Desktop has "New item" in the toolbar right above.
+      action: !isDesktop && actionLabel != null && onAction != null
+          ? FilledButton.tonalIcon(
+              style: KeyNestPlaceholder.actionStyle(context),
+              onPressed: onAction,
+              icon: const Icon(KeyNestSymbols.add, size: 20),
+              label: Text(actionLabel!),
+            )
+          : null,
     );
   }
 

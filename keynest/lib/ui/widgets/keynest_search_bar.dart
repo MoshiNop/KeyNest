@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:keynest/theme.dart';
 import 'package:keynest/ui/design_system/design_system.dart';
+import 'package:keynest/ui/widgets/keynest_chips.dart';
 
 class KeyNestSearchBar extends StatelessWidget {
   const KeyNestSearchBar({
@@ -33,12 +33,11 @@ class KeyNestSearchBar extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    final bg = isDark
-        ? KeyNestPalette.surfaceContainerDark
-        : KeyNestPalette.surfaceLight;
-    final borderColor = isDark
-        ? KeyNestPalette.cardBorderDark
-        : KeyNestPalette.cardBorderLight;
+    OutlineInputBorder border(Color color) => OutlineInputBorder(
+      borderRadius: BorderRadius.circular(KeyNestTokens.radiusPill),
+      borderSide: BorderSide(color: color, width: 2),
+    );
+    final primary = theme.colorScheme.primary;
 
     return Padding(
       padding: padding,
@@ -52,38 +51,25 @@ class KeyNestSearchBar extends StatelessWidget {
                 focusNode: focusNode,
                 onChanged: onChanged,
                 textAlignVertical: TextAlignVertical.center,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: isDark
-                      ? KeyNestPalette.textPrimaryDark
-                      : KeyNestPalette.textPrimaryLight,
-                  fontSize: 14.5,
-                ),
+                style: theme.textTheme.bodyMedium,
                 decoration: InputDecoration(
                   isDense: true,
                   filled: true,
-                  fillColor: bg,
+                  fillColor: KeyNestTokens.segment(isDark),
                   hintText: hintText,
-                  hintStyle: TextStyle(
-                    color:
-                        (isDark
-                                ? KeyNestTokens.darkOnSurface
-                                : KeyNestTokens.lightOnSurface)
-                            .withValues(alpha: 0.38),
-                    fontSize: 14,
-                    fontWeight: FontWeight.normal,
+                  hintMaxLines: 1,
+                  hintStyle: theme.textTheme.bodyMedium?.copyWith(
+                    color: KeyNestTokens.textTertiaryFor(isDark),
                   ),
-                  prefixIcon: Icon(
-                    KeyNestSymbols.search,
-                    color: isDark
-                        ? KeyNestPalette.textTertiaryDark
-                        : KeyNestPalette.textSecondaryLight,
-                    size: 20,
+                  prefixIcon: const Padding(
+                    padding: EdgeInsets.only(left: 16, right: 12),
+                    child: Icon(KeyNestSymbols.search, size: 20),
                   ),
+                  prefixIconConstraints: const BoxConstraints(minWidth: 48),
                   suffixIcon: controller.text.isNotEmpty
                       ? IconButton(
                           tooltip: 'Clear',
-                          icon: const Icon(KeyNestSymbols.close, size: 18),
-                          splashRadius: 18,
+                          icon: const Icon(KeyNestSymbols.close, size: 20),
                           onPressed: () {
                             controller.clear();
                             onClear?.call();
@@ -92,32 +78,12 @@ class KeyNestSearchBar extends StatelessWidget {
                         )
                       : null,
                   contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 14,
+                    horizontal: 16,
                     vertical: 12,
                   ),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(
-                      KeyNestShapes.radiusCard,
-                    ),
-                    borderSide: BorderSide(color: borderColor, width: 1.0),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(
-                      KeyNestShapes.radiusCard,
-                    ),
-                    borderSide: BorderSide(color: borderColor, width: 1.0),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(
-                      KeyNestShapes.radiusCard,
-                    ),
-                    borderSide: BorderSide(
-                      color: isDark
-                          ? KeyNestPalette.primaryDark
-                          : KeyNestPalette.primary,
-                      width: 1.5,
-                    ),
-                  ),
+                  border: border(Colors.transparent),
+                  enabledBorder: border(Colors.transparent),
+                  focusedBorder: border(primary),
                 ),
               ),
             ),
@@ -166,34 +132,13 @@ class _ActionSquareButton extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    final bg = isDark
-        ? KeyNestPalette.surfaceContainerDark
-        : KeyNestPalette.surfaceLight;
-
-    return Tooltip(
-      message: tooltip,
-      child: Material(
-        color: bg,
-        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
-          onTap: onPressed,
-          child: Container(
-            width: 52,
-            height: 52,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
-            ),
-            alignment: Alignment.center,
-            child: Icon(
-              icon,
-              size: 20,
-              color: isDark
-                  ? KeyNestPalette.textSecondaryDark
-                  : KeyNestPalette.lightIcon,
-            ),
-          ),
-        ),
+    return IconButton(
+      tooltip: tooltip,
+      onPressed: onPressed,
+      icon: Icon(icon, size: 20),
+      style: IconButton.styleFrom(
+        backgroundColor: KeyNestTokens.segment(isDark),
+        fixedSize: const Size.square(48),
       ),
     );
   }
@@ -211,9 +156,6 @@ class KeyNestExpandableSearchChip extends StatelessWidget {
     this.onChanged,
     this.onExpand,
     this.onCollapse,
-    this.expandedWidth = 220.0,
-    this.collapsedWidth = 38.0,
-    this.height = 36.0,
   });
 
   final TextEditingController controller;
@@ -223,82 +165,58 @@ class KeyNestExpandableSearchChip extends StatelessWidget {
   final ValueChanged<String>? onChanged;
   final VoidCallback? onExpand;
   final VoidCallback? onCollapse;
-  final double expandedWidth;
-  final double collapsedWidth;
-  final double height;
+
+  static const _expandedWidth = 248.0;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-
-    final bg = isExpanded
-        ? (isDark
-              ? KeyNestPalette.surfaceContainerDark
-              : KeyNestPalette.surfaceLight)
-        : (isDark ? const Color(0xFF222938) : const Color(0xFFEDEBF2));
-
-    final borderColor = isExpanded
-        ? (isDark ? KeyNestPalette.primaryDark : KeyNestPalette.primary)
-        : (isDark
-              ? KeyNestPalette.cardBorderDark
-              : KeyNestPalette.cardBorderLight);
-
-    final iconColor = isExpanded
-        ? (isDark ? KeyNestPalette.primaryDark : KeyNestPalette.primary)
-        : (isDark
-              ? KeyNestPalette.textSecondaryDark
-              : KeyNestPalette.lightIcon);
-
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 280),
-      curve: Curves.fastOutSlowIn,
-      width: isExpanded ? expandedWidth : collapsedWidth,
-      height: height,
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(KeyNestShapes.radiusChip),
-        border: isExpanded
-            ? Border.all(
-                color: borderColor,
-                width: 1.4,
-              )
-            : null,
+    final secondary = KeyNestTokens.textSecondaryFor(isDark);
+    final textStyle = theme.textTheme.bodyMedium?.copyWith(height: 1.2);
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(
+        KeyNestChip.radius(isSelected: isExpanded),
       ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(KeyNestShapes.radiusChip),
-        child: Material(
-          color: Colors.transparent,
-          child: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 200),
-            switchInCurve: Curves.easeIn,
-            switchOutCurve: Curves.easeOut,
+      side: isExpanded
+          ? BorderSide(color: theme.colorScheme.primary, width: 1.5)
+          : BorderSide.none,
+    );
+
+    return SizedBox(
+      height: KeyNestTokens.minTouchTarget,
+      child: Center(
+        child: AnimatedContainer(
+          duration: KeyNestMotion.duration(context, KeyNestMotion.spatial),
+          curve: Curves.easeOutCubic,
+          width: isExpanded ? _expandedWidth : 44,
+          height: KeyNestChip.height,
+          child: Material(
+            color: KeyNestTokens.segment(isDark),
+            shape: shape,
+            clipBehavior: Clip.antiAlias,
             child: isExpanded
-                ? SizedBox(
-                    key: const ValueKey('search_expanded'),
-                    width: expandedWidth,
-                    height: height,
+                // Laid out at its final width while the field still grows.
+                ? OverflowBox(
+                    alignment: Alignment.centerLeft,
+                    minWidth: _expandedWidth,
+                    maxWidth: _expandedWidth,
                     child: Row(
                       children: [
-                        const SizedBox(width: 10),
+                        const SizedBox(width: 12),
                         Icon(
                           KeyNestSymbols.search,
-                          size: 18,
-                          color: iconColor,
+                          size: 20,
+                          color: secondary,
                         ),
-                        const SizedBox(width: 6),
+                        const SizedBox(width: 8),
                         Expanded(
                           child: TextField(
                             controller: controller,
                             focusNode: focusNode,
                             onChanged: onChanged,
                             textAlignVertical: TextAlignVertical.center,
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              color: isDark
-                                  ? KeyNestPalette.textPrimaryDark
-                                  : KeyNestPalette.textPrimaryLight,
-                              fontSize: 13.5,
-                            ),
+                            style: textStyle,
                             decoration: InputDecoration(
                               isDense: true,
                               filled: false,
@@ -307,22 +225,15 @@ class KeyNestExpandableSearchChip extends StatelessWidget {
                               focusedBorder: InputBorder.none,
                               contentPadding: EdgeInsets.zero,
                               hintText: hintText,
-                              hintStyle: TextStyle(
-                                color:
-                                    (isDark
-                                            ? KeyNestTokens.darkOnSurface
-                                            : KeyNestTokens.lightOnSurface)
-                                        .withValues(alpha: 0.38),
-                                fontSize: 13.5,
-                                fontWeight: FontWeight.normal,
+                              hintMaxLines: 1,
+                              hintStyle: textStyle?.copyWith(
+                                color: KeyNestTokens.textTertiaryFor(isDark),
                               ),
                             ),
                           ),
                         ),
                         InkWell(
-                          borderRadius: BorderRadius.circular(
-                            KeyNestShapes.radiusChip,
-                          ),
+                          customBorder: const CircleBorder(),
                           onTap: () {
                             if (controller.text.isNotEmpty) {
                               controller.clear();
@@ -330,17 +241,13 @@ class KeyNestExpandableSearchChip extends StatelessWidget {
                             }
                             onCollapse?.call();
                           },
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 6,
-                            ),
+                          child: SizedBox(
+                            width: 40,
+                            height: double.infinity,
                             child: Icon(
                               KeyNestSymbols.close,
-                              size: 16,
-                              color: isDark
-                                  ? KeyNestPalette.textSecondaryDark
-                                  : KeyNestPalette.textSecondaryLight,
+                              size: 18,
+                              color: secondary,
                             ),
                           ),
                         ),
@@ -348,18 +255,14 @@ class KeyNestExpandableSearchChip extends StatelessWidget {
                     ),
                   )
                 : Tooltip(
-                    key: const ValueKey('search_collapsed'),
                     message: 'Search',
                     child: InkWell(
-                      borderRadius: BorderRadius.circular(
-                        KeyNestShapes.radiusChip,
-                      ),
                       onTap: onExpand,
                       child: Center(
                         child: Icon(
                           KeyNestSymbols.search,
-                          size: 18,
-                          color: iconColor,
+                          size: 20,
+                          color: secondary,
                         ),
                       ),
                     ),

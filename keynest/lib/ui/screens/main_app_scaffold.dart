@@ -733,7 +733,7 @@ class _MainAppTabletScaffoldState extends State<MainAppTabletScaffold> {
             const SizedBox(width: 4),
             if (isVeryNarrow)
               PopupMenuButton<VoidCallback>(
-                icon: const Icon(KeyNestSymbols.moreVert, size: 19),
+                icon: const Icon(KeyNestSymbols.moreVert, size: 20),
                 tooltip: 'More actions',
                 padding: EdgeInsets.zero,
                 onSelected: (action) => action(),
@@ -793,7 +793,7 @@ class _MainAppTabletScaffoldState extends State<MainAppTabletScaffold> {
     height: 40,
     child: Row(
       children: [
-        Icon(icon, size: 18),
+        Icon(icon, size: 20),
         const SizedBox(width: 12),
         Text(label),
       ],
@@ -816,7 +816,8 @@ class _MainAppTabletScaffoldState extends State<MainAppTabletScaffold> {
     final hasFilter = category != null || scope.favoritesOnly;
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 14, 12, 10),
+      // Title and glyphs stand on the same lines as those of the rows below.
+      padding: EdgeInsets.fromLTRB(showVaultPicker ? 12 : 24, 16, 18, 12),
       child: SizedBox(
         height: 36,
         child: Row(
@@ -937,10 +938,7 @@ class _MainAppTabletScaffoldState extends State<MainAppTabletScaffold> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 6,
-                ),
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
                 child: Text(
                   'Sort entries by',
                   style: theme.textTheme.labelMedium?.copyWith(
@@ -957,35 +955,23 @@ class _MainAppTabletScaffoldState extends State<MainAppTabletScaffold> {
                   },
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 8,
+                      horizontal: 16,
+                      vertical: 10,
                     ),
                     child: Row(
                       children: [
-                        Icon(
-                          isSelected ? KeyNestSymbols.check : null,
-                          size: 16,
-                          color: isDark
-                              ? KeyNestPalette.primaryDark
-                              : KeyNestPalette.primary,
-                        ),
-                        const SizedBox(width: 10),
                         Expanded(
                           child: Text(
                             KeyNestTopChipsBar.sortLabel(mode),
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: isSelected
-                                  ? FontWeight.w600
-                                  : FontWeight.normal,
-                              color: isSelected
-                                  ? (isDark
-                                        ? KeyNestPalette.primaryDark
-                                        : KeyNestPalette.primary)
-                                  : (isDark ? Colors.white : Colors.black87),
-                            ),
+                            style: theme.textTheme.titleSmall,
                           ),
                         ),
+                        if (isSelected)
+                          Icon(
+                            KeyNestSymbols.check,
+                            size: 20,
+                            color: theme.colorScheme.primary,
+                          ),
                       ],
                     ),
                   ),
@@ -1321,27 +1307,31 @@ class EmptyStateInitialRoute extends StatelessWidget {
 
         return Scaffold(
           body: Center(
-            child: Padding(
+            child: SingleChildScrollView(
               padding: const EdgeInsets.all(24),
               child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   KeyNestShapeIcon(
                     icon: _emptyIcon(activeTab),
                     hue: KeyNestHue.forTab(activeTab),
                     shape: KeyNestShape.forTab(activeTab),
-                    size: 112,
-                  ),
-                  const SizedBox(height: 22),
-                  Text(
-                    typeDescription,
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.bodyLarge?.copyWith(
-                      color: KeyNestTokens.textSecondaryFor(isDark),
-                    ),
+                    size: 88,
                   ),
                   const SizedBox(height: 20),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 280),
+                    child: Text(
+                      typeDescription,
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: KeyNestTokens.textSecondaryFor(isDark),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 24),
                   FilledButton.tonalIcon(
+                    style: KeyNestPlaceholder.actionStyle(context),
                     onPressed: onAddNewItem,
                     icon: const Icon(KeyNestSymbols.add, size: 20),
                     label: Text(buttonLabel),
@@ -1407,7 +1397,7 @@ class _SplitterHandleState extends State<_SplitterHandle> {
                     ? KeyNestTokens.primaryColorFor(widget.isDark)
                     : KeyNestTokens.textTertiaryFor(
                         widget.isDark,
-                      ).withValues(alpha: 0.35),
+                      ).withValues(alpha: 0.25),
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -1513,12 +1503,12 @@ class _ToolbarTextButton extends StatelessWidget {
       message: tooltip,
       child: Material(
         color: isActive ? KeyNestTokens.selection(isDark) : Colors.transparent,
-        borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
+        borderRadius: BorderRadius.circular(KeyNestTokens.radiusPill),
         child: InkWell(
-          borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
+          borderRadius: BorderRadius.circular(KeyNestTokens.radiusPill),
           onTap: onTap,
           child: Container(
-            height: 34,
+            height: 32,
             constraints: const BoxConstraints(maxWidth: 170),
             padding: const EdgeInsets.fromLTRB(12, 0, 8, 0),
             child: Row(
@@ -1529,12 +1519,10 @@ class _ToolbarTextButton extends StatelessWidget {
                     label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      color: color,
-                      fontWeight: FontWeight.w500,
-                    ),
+                    style: theme.textTheme.titleSmall?.copyWith(color: color),
                   ),
                 ),
+                const SizedBox(width: 2),
                 Icon(KeyNestSymbols.expandMore, size: 18, color: color),
               ],
             ),

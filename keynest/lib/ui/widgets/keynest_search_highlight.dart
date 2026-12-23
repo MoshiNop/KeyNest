@@ -55,7 +55,7 @@ class KeyNestSearchHighlight {
         TextSpan(
           text: text.substring(match.start, match.end),
           style: (defaultStyle ?? const TextStyle()).copyWith(
-            fontWeight: FontWeight.bold,
+            fontWeight: FontWeight.w600,
             color: color,
           ),
         ),

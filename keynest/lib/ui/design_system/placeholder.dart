@@ -22,6 +22,16 @@ class KeyNestPlaceholder extends StatelessWidget {
   final KeyNestHue hue;
   final KeyNestShape shape;
 
+  /// Tonal look for the button of an empty view, which leaves the filled one to
+  /// the main action of the screen.
+  static ButtonStyle actionStyle(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return FilledButton.styleFrom(
+      backgroundColor: colors.primaryContainer,
+      foregroundColor: colors.onPrimaryContainer,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -30,7 +40,7 @@ class KeyNestPlaceholder extends StatelessWidget {
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 340),
+          constraints: const BoxConstraints(maxWidth: 320),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -48,7 +58,7 @@ class KeyNestPlaceholder extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: theme.textTheme.titleLarge,
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 4),
               Text(
                 message,
                 textAlign: TextAlign.center,
@@ -56,7 +66,7 @@ class KeyNestPlaceholder extends StatelessWidget {
                   color: KeyNestTokens.textSecondaryFor(isDark),
                 ),
               ),
-              if (action != null) ...[const SizedBox(height: 22), action!],
+              if (action != null) ...[const SizedBox(height: 24), action!],
             ],
           ),
         ),

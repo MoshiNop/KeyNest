@@ -16,6 +16,7 @@ class KeyNestListRow extends StatefulWidget {
     this.subtitle,
     this.trailing,
     this.hoverTrailing,
+    this.trailingIsAction = false,
     this.isSelected = false,
     this.onTap,
     this.onLongPress,
@@ -34,6 +35,10 @@ class KeyNestListRow extends StatefulWidget {
 
   /// Replaces [trailing] while the pointer is over the row.
   final Widget? hoverTrailing;
+
+  /// [trailing] ends in an icon button. Its padding then counts as part of the
+  /// inset, so that all trailing glyphs of a list end on one line.
+  final bool trailingIsAction;
   final bool isSelected;
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
@@ -46,6 +51,17 @@ class KeyNestListRow extends StatefulWidget {
 
 class _KeyNestListRowState extends State<KeyNestListRow> {
   bool _hovered = false;
+  bool _focused = false;
+
+  void _onFocusChange(bool value) {
+    // Only for the keyboard: a click must not leave a ring behind.
+    final focused =
+        value &&
+        FocusManager.instance.highlightMode == FocusHighlightMode.traditional;
+    if (focused != _focused) {
+      setState(() => _focused = focused);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -58,15 +74,18 @@ class _KeyNestListRowState extends State<KeyNestListRow> {
     final textColor = widget.isSelected
         ? KeyNestTokens.onSelection(isDark)
         : KeyNestTokens.textPrimaryFor(isDark);
-    final trailing = _hovered && widget.hoverTrailing != null
-        ? widget.hoverTrailing
-        : widget.trailing;
+    final showsHover = _hovered && widget.hoverTrailing != null;
+    final trailing = showsHover ? widget.hoverTrailing : widget.trailing;
+    final inset = isDesktop ? 12.0 : 16.0;
+    final endInset = showsHover || (trailing != null && widget.trailingIsAction)
+        ? (isDesktop ? 6.0 : 3.0)
+        : inset;
 
     return Padding(
       padding: EdgeInsets.fromLTRB(
-        isDesktop ? 10 : 14,
+        isDesktop ? 12 : 16,
         0,
-        isDesktop ? 10 : 14,
+        isDesktop ? 12 : 16,
         KeyNestTokens.segmentGap,
       ),
       child: Material(
@@ -79,9 +98,19 @@ class _KeyNestListRowState extends State<KeyNestListRow> {
           context,
           KeyNestMotion.spatialFast,
         ),
-        shape: RoundedRectangleBorder(borderRadius: radius),
+        shape: RoundedRectangleBorder(
+          borderRadius: radius,
+          side: _focused
+              ? BorderSide(
+                  color: KeyNestTokens.primaryColorFor(isDark),
+                  width: 2,
+                )
+              : BorderSide.none,
+        ),
         child: InkWell(
           borderRadius: radius,
+          focusColor: Colors.transparent,
+          onFocusChange: _onFocusChange,
           onTap: widget.onTap,
           onLongPress: widget.onLongPress,
           onSecondaryTapUp: widget.onSecondaryTapUp,
@@ -90,18 +119,20 @@ class _KeyNestListRowState extends State<KeyNestListRow> {
               : (value) => setState(() => _hovered = value),
           child: ConstrainedBox(
             constraints: BoxConstraints(
-              minHeight: widget.minHeight ?? (isDesktop ? 58 : 70),
+              minHeight: widget.minHeight ?? (isDesktop ? 56 : 72),
             ),
             child: Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: isDesktop ? 12 : 14,
-                vertical: isDesktop ? 8 : 11,
+              padding: EdgeInsets.fromLTRB(
+                inset,
+                isDesktop ? 8 : 12,
+                endInset,
+                isDesktop ? 8 : 12,
               ),
               child: Row(
                 children: [
                   if (widget.leading != null) ...[
                     widget.leading!,
-                    SizedBox(width: isDesktop ? 12 : 14),
+                    SizedBox(width: isDesktop ? 12 : 16),
                   ],
                   Expanded(
                     child: Column(
@@ -110,8 +141,6 @@ class _KeyNestListRowState extends State<KeyNestListRow> {
                       children: [
                         DefaultTextStyle.merge(
                           style: theme.textTheme.titleMedium!.copyWith(
-                            fontSize: isDesktop ? 14 : 16,
-                            fontWeight: FontWeight.w600,
                             height: 1.3,
                             color: textColor,
                           ),
@@ -123,7 +152,6 @@ class _KeyNestListRowState extends State<KeyNestListRow> {
                           SizedBox(height: isDesktop ? 1 : 2),
                           DefaultTextStyle.merge(
                             style: theme.textTheme.bodySmall!.copyWith(
-                              fontSize: isDesktop ? 12.5 : 13.5,
                               height: 1.3,
                               color: widget.isSelected
                                   ? textColor.withValues(alpha: 0.8)
@@ -183,7 +211,7 @@ class KeyNestRowAction extends StatelessWidget {
     return IconButton(
       tooltip: tooltip,
       onPressed: onPressed,
-      icon: Icon(icon, size: isDesktop ? 18 : 22),
+      icon: Icon(icon, size: isDesktop ? 20 : 22),
       style: IconButton.styleFrom(
         foregroundColor: foreground,
         disabledForegroundColor: foreground.withValues(alpha: 0.35),
@@ -225,7 +253,7 @@ class KeyNestItemAvatar extends StatelessWidget {
   /// Rounded square if not set.
   final KeyNestShape? shape;
 
-  static double get defaultSize => KeyNestPlatform.isDesktopOrWeb ? 38 : 46;
+  static double get defaultSize => KeyNestPlatform.isDesktopOrWeb ? 36 : 44;
 
   @override
   Widget build(BuildContext context) {
@@ -262,8 +290,8 @@ class KeyNestItemAvatar extends StatelessWidget {
                       : letter.characters.first.toUpperCase(),
                   textScaler: TextScaler.noScaling,
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontSize: extent * 0.46,
-                    fontWeight: FontWeight.w700,
+                    fontSize: extent * 0.44,
+                    fontWeight: FontWeight.w600,
                     height: 1,
                     letterSpacing: 0,
                     color: foreground,
@@ -297,7 +325,7 @@ class KeyNestListMessage extends StatelessWidget {
                 color: KeyNestTokens.textSecondaryFor(isDark),
               ),
             ),
-            if (action != null) ...[const SizedBox(height: 14), action!],
+            if (action != null) ...[const SizedBox(height: 16), action!],
           ],
         ),
       ),
