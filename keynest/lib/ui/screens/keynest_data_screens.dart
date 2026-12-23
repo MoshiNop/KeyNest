@@ -174,24 +174,27 @@ class KeyNestPrivacyScoreSheet extends StatelessWidget {
                                 size: 84,
                                 strokeWidth: 7,
                                 waves: 12,
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text(
-                                      '$score',
-                                      style: theme.textTheme.titleLarge,
-                                    ),
-                                    Text(
-                                      '/ 100',
-                                      style: theme.textTheme.labelSmall
-                                          ?.copyWith(
-                                            color:
-                                                KeyNestTokens.textSecondaryFor(
-                                                  isDark,
-                                                ),
-                                          ),
-                                    ),
-                                  ],
+                                child: MediaQuery.withClampedTextScaling(
+                                  maxScaleFactor: 1.2,
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(
+                                        '$score',
+                                        style: theme.textTheme.titleLarge,
+                                      ),
+                                      Text(
+                                        '/ 100',
+                                        style: theme.textTheme.labelSmall
+                                            ?.copyWith(
+                                              color:
+                                                  KeyNestTokens.textSecondaryFor(
+                                                    isDark,
+                                                  ),
+                                            ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ),
                               const SizedBox(width: 20),

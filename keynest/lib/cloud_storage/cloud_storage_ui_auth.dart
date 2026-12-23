@@ -32,7 +32,9 @@ class CloudStorageAuthentication extends StatelessWidget {
       onPressed: () async {
         await _startLoginFlow(context);
       },
-      child: Text(loc.cloudStorageLogInActionLabel(provider.displayName)),
+      child: Flexible(
+        child: Text(loc.cloudStorageLogInActionLabel(provider.displayName)),
+      ),
     );
     final loginWidget = provider is CloudStorageCustomLoginButtonAdapter
         ? provider.getCustomLoginWidget(

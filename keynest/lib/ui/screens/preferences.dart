@@ -1726,14 +1726,18 @@ class ValueSelectorTile extends StatelessWidget {
             ),
             onPressed: () => _updateValue(-1),
           ),
-          ConstrainedBox(
-            constraints: BoxConstraints(
-              minWidth: MediaQuery.textScalerOf(context).scale(48),
-            ),
-            child: Text(
-              value == null ? loc.preferenceDefault : value!.toStringAsFixed(2),
-              textAlign: TextAlign.center,
-              style: theme.textTheme.labelMedium,
+          Flexible(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minWidth: 48),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  value == null
+                      ? loc.preferenceDefault
+                      : value!.toStringAsFixed(2),
+                  style: theme.textTheme.labelMedium,
+                ),
+              ),
             ),
           ),
           IconButton(
