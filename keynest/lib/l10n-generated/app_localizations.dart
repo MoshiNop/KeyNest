@@ -1980,7 +1980,7 @@ abstract class AppLocalizations {
   ///
   ///
   /// In en, this message translates to:
-  /// **'SELECT ICON'**
+  /// **'Select icon'**
   String get selectIconDialogAction;
 
   ///
