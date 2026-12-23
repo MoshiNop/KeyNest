@@ -2551,6 +2551,71 @@ class KdbxBloc {
     }
   }
 
+  /// Brings an open vault and its storage together: writes unsaved changes,
+  /// reads what is stored and merges it. Returns whether the storage had
+  /// anything new. Throws when it cannot be reached.
+  Future<bool> syncWithStorage(KdbxOpenedFile file) async {
+    var opened = fileForKdbxFile(file.kdbxFile);
+    if (opened.kdbxFile.isDirty) {
+      await saveFile(opened.kdbxFile);
+      opened = fileForKdbxFile(opened.kdbxFile);
+    }
+    final status = await reload(opened).last;
+    if (status == ReloadStatus.merged) {
+      await saveFile(opened.kdbxFile);
+      return true;
+    }
+    return false;
+  }
+
+  /// Replaces the contents of an open vault with [backup].
+  ///
+  /// Reading the backup as a regular update would merge it into the newer
+  /// contents and change next to nothing. Entries and groups obtained before
+  /// belong to the replaced contents: close everything showing them.
+  Future<void> restoreBackup(KdbxOpenedFile file, Uint8List backup) async {
+    await waitForPendingSaves();
+    final opened = fileForKdbxFile(
+      file.kdbxFile,
+      allowSingleFileFallback: false,
+    );
+    final read = await compute(
+      KdbxBloc.staticReadKdbxFile,
+      KdbxReadArgs(backup, opened.kdbxFile.credentials),
+    );
+    final restored = read.file;
+    if (restored == null) {
+      throw StateError(
+        'The backup could not be opened with the current master password.',
+      );
+    }
+    if (restored.body.rootGroup.uuid != opened.kdbxFile.body.rootGroup.uuid) {
+      throw StateError('The backup belongs to a different vault.');
+    }
+    final content = await opened.fileSource.contentWrite(
+      backup,
+      metadata: null,
+    );
+    final updated = KdbxOpenedFile(
+      fileSource: opened.fileSource,
+      openedFile: opened.openedFile,
+      kdbxFile: restored,
+      kdbxFileContent: content,
+    );
+    _lastSavedBytes[restored] = content.content;
+    _entryUuidLookup = null;
+    _openedFiles.add(
+      OpenedKdbxFiles({
+        ..._openedFiles.value._files,
+        opened.fileSource: updated,
+      }),
+    );
+    unawaited(_syncAutofillMirror(updated, backup));
+    try {
+      KeyNestVaultScope.instance.notifyScopeChanged();
+    } catch (_) {}
+  }
+
   Future<AttachmentProvider> attachmentProviderForFileSource(
     KdbxFile file,
   ) async {

@@ -59,7 +59,7 @@ class KeyNestBottomSheet extends StatelessWidget {
                         ),
                       ),
                     ),
-                    child,
+                    Flexible(child: child),
                   ],
                 ),
               );

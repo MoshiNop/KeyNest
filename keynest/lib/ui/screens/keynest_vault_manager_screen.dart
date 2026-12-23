@@ -27,6 +27,7 @@ import 'package:keynest/ui/screens/select_file_screen.dart';
 import 'package:keynest/ui/widgets/keynest_dispose_scope.dart';
 import 'package:keynest/ui/widgets/keynest_key_file_creation_section.dart';
 import 'package:keynest/ui/widgets/keynest_popup_menu.dart';
+import 'package:keynest/ui/widgets/keynest_vault_sync.dart';
 import 'package:keynest/ui/widgets/password_input_field.dart';
 import 'package:keynest/utils/constants.dart';
 import 'package:keynest/utils/dialog_utils.dart';
@@ -791,6 +792,133 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
     }
   }
 
+  /// The vault as it is stored right now.
+  Future<Uint8List> _storedBytes(
+    FileSourceLocal fileSource,
+    KdbxFile kdbxFile,
+  ) async {
+    final last = fileSource.lastContent?.content;
+    if (last != null && last.isNotEmpty) {
+      return last;
+    }
+    final stored = (await fileSource.content().last).content;
+    return stored.isNotEmpty ? stored : await kdbxFile.save();
+  }
+
+  Future<bool> _confirmMove(
+    BuildContext context, {
+    required String vaultName,
+    required String from,
+    String? to,
+  }) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Move Vault'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              to != null
+                  ? 'Are you sure you want to move this vault? The vault file will be relocated to the selected destination.'
+                  : 'Next, choose where the vault should be stored. KeyNest uses the new file from then on.',
+              style: const TextStyle(fontSize: 13),
+            ),
+            const SizedBox(height: 16),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: Theme.of(ctx).brightness == Brightness.dark
+                    ? KeyNestTokens.surfaceContainerDark
+                    : KeyNestTokens.surfaceLight,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(
+                  color: Theme.of(ctx).brightness == Brightness.dark
+                      ? KeyNestTokens.borderDark
+                      : KeyNestTokens.borderLight,
+                ),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.security_rounded,
+                        size: 16,
+                        color: KeyNestTokens.primaryColor(ctx),
+                      ),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          vaultName,
+                          style: const TextStyle(fontWeight: FontWeight.bold),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const Divider(height: 16),
+                  Text(
+                    'Current Location:',
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: Theme.of(ctx).brightness == Brightness.dark
+                          ? KeyNestTokens.textSecondaryDark
+                          : KeyNestTokens.textSecondaryLight,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    from,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  if (to != null) ...[
+                  const SizedBox(height: 10),
+                  Text(
+                    'New Destination:',
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: Theme.of(ctx).brightness == Brightness.dark
+                          ? KeyNestTokens.textSecondaryDark
+                          : KeyNestTokens.textSecondaryLight,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    to,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                      color: KeyNestTokens.primary,
+                    ),
+                  ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: Text(to != null ? 'Move Vault' : 'Choose Location'),
+          ),
+        ],
+      ),
+    );
+
+    return confirmed ?? false;
+  }
+
   Future<void> _handleMoveVault(
     BuildContext context,
     MapEntry<FileSource, KdbxOpenedFile> fileEntry,
@@ -847,12 +975,21 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
 
     try {
       if (KeyNestPlatform.isAndroid || KeyNestPlatform.isIOS) {
+        // Ask before the system dialog: that one creates the file at once, and
+        // cancelling afterwards would leave it behind.
+        if (!await _confirmMove(
+          context,
+          vaultName: vaultName,
+          from: currentFriendly,
+        )) {
+          return;
+        }
+        final bytes = await _storedBytes(fileSource, kdbxFile);
         final info = await FilePickerWritable().openFileForCreate(
           fileName: defaultFileName,
-          writer: (file) async {
-            // Write a dummy byte to establish the document in the user's chosen folder
-            await file.writeAsBytes(const [0], flush: true);
-          },
+          // The real contents right away: the user may pick the file the vault
+          // is in already.
+          writer: (file) => file.writeAsBytes(bytes, flush: true),
         );
         if (info == null) {
           return;
@@ -962,109 +1099,13 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
       return;
     }
 
-    // Step 2: Show confirmation dialog with vault name and chosen destination
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Move Vault'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Are you sure you want to move this vault? The vault file will be relocated to the selected destination.',
-              style: TextStyle(fontSize: 13),
-            ),
-            const SizedBox(height: 16),
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: Theme.of(ctx).brightness == Brightness.dark
-                    ? KeyNestTokens.surfaceContainerDark
-                    : KeyNestTokens.surfaceLight,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(
-                  color: Theme.of(ctx).brightness == Brightness.dark
-                      ? KeyNestTokens.borderDark
-                      : KeyNestTokens.borderLight,
-                ),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Icon(
-                        Icons.security_rounded,
-                        size: 16,
-                        color: KeyNestTokens.primaryColor(ctx),
-                      ),
-                      const SizedBox(width: 6),
-                      Expanded(
-                        child: Text(
-                          vaultName,
-                          style: const TextStyle(fontWeight: FontWeight.bold),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const Divider(height: 16),
-                  Text(
-                    'Current Location:',
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: Theme.of(ctx).brightness == Brightness.dark
-                          ? KeyNestTokens.textSecondaryDark
-                          : KeyNestTokens.textSecondaryLight,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    currentFriendly,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  Text(
-                    'New Destination:',
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: Theme.of(ctx).brightness == Brightness.dark
-                          ? KeyNestTokens.textSecondaryDark
-                          : KeyNestTokens.textSecondaryLight,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    chosenFriendlyLocation,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
-                      color: KeyNestTokens.primary,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancel'),
-          ),
-          ElevatedButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Move Vault'),
-          ),
-        ],
-      ),
-    );
-
-    if (confirmed != true) {
+    if (chosenAndroidFileInfo == null &&
+        !await _confirmMove(
+          context,
+          vaultName: vaultName,
+          from: currentFriendly,
+          to: chosenFriendlyLocation,
+        )) {
       return;
     }
 
@@ -1073,16 +1114,7 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
     try {
       await kdbxBloc.waitForPendingSaves();
 
-      Uint8List bytesToMove;
-      if (fileSource.lastContent?.content != null &&
-          fileSource.lastContent!.content.isNotEmpty) {
-        bytesToMove = fileSource.lastContent!.content;
-      } else {
-        final content = await fileSource.content().last;
-        bytesToMove = content.content.isNotEmpty
-            ? content.content
-            : await kdbxFile.save();
-      }
+      final bytesToMove = await _storedBytes(fileSource, kdbxFile);
 
       FileSourceLocal newSource;
       if (chosenAndroidFileInfo != null) {
@@ -1154,17 +1186,26 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
       await kdbxBloc.replaceFileSource(fileSource, newSource);
 
       // Delete old source file ONLY after destination verification has succeeded
+      // Documents opened through the system picker cannot be deleted by an
+      // app: what lies at the path is only our copy of them.
+      var isOriginalKept = fileSource.filePickerIdentifier != null;
       try {
         if (fileSource.file.existsSync()) {
           await fileSource.file.delete();
         }
       } catch (e) {
+        isOriginalKept = true;
         _logger.warning('Could not delete old source file after move: $e');
       }
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Vault moved successfully to $chosenFriendlyLocation'),
+          content: Text(
+            isOriginalKept
+                ? 'Vault moved to $chosenFriendlyLocation. The old file in $currentFriendly is still there and no longer used: delete it when you do not need it.'
+                : 'Vault moved successfully to $chosenFriendlyLocation',
+          ),
+          duration: Duration(seconds: isOriginalKept ? 10 : 4),
         ),
       );
     } catch (e, stack) {
@@ -1186,61 +1227,23 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
     BuildContext context,
     MapEntry<FileSource, KdbxOpenedFile> fileEntry,
     KdbxBloc kdbxBloc,
-  ) async {
-    setState(() => _isProcessing = true);
-    try {
-      await kdbxBloc.saveFile(fileEntry.value.kdbxFile);
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              '${fileEntry.key.displayName} synchronized successfully.',
-            ),
-            duration: const Duration(milliseconds: 2000),
-          ),
-        );
-      }
-    } catch (e) {
-      if (mounted) {
-        DialogUtils.showErrorDialog(
-          context,
-          'Sync Failed',
-          'Failed to synchronize vault: $e',
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _isProcessing = false);
-    }
-  }
+  ) => _sync(context, kdbxBloc, [fileEntry.value]);
 
-  Future<void> _syncAllVaults(BuildContext context, KdbxBloc kdbxBloc) async {
+  Future<void> _syncAllVaults(BuildContext context, KdbxBloc kdbxBloc) =>
+      _sync(context, kdbxBloc);
+
+  Future<void> _sync(
+    BuildContext context,
+    KdbxBloc kdbxBloc, [
+    List<KdbxOpenedFile>? files,
+  ]) async {
     setState(() => _isProcessing = true);
     try {
-      final syncedNames = <String>[];
-      for (final entry in kdbxBloc.openedFiles.entries) {
-        await kdbxBloc.saveFile(entry.value.kdbxFile);
-        syncedNames.add(entry.key.displayName);
-      }
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              'Synchronized ${syncedNames.length} vaults: ${syncedNames.join(', ')}',
-            ),
-            duration: const Duration(milliseconds: 2500),
-          ),
-        );
-      }
-    } catch (e) {
-      if (mounted) {
-        DialogUtils.showErrorDialog(
-          context,
-          'Sync Failed',
-          'An error occurred while synchronizing vaults: $e',
-        );
-      }
+      await keyNestSyncOpenVaults(context, kdbxBloc, files: files);
     } finally {
-      if (mounted) setState(() => _isProcessing = false);
+      if (mounted) {
+        setState(() => _isProcessing = false);
+      }
     }
   }
 

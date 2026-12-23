@@ -1971,7 +1971,11 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                 },
                 itemBuilder: (ctx) => [
                   PopupMenuItem<KdbxFile?>(
-                    value: null,
+                    // Null also means that the menu was closed.
+                    onTap: () => setState(() {
+                      _selectedNavVault = null;
+                      _selectedNavGroup = null;
+                    }),
                     child: Row(
                       children: [
                         Icon(
@@ -2136,7 +2140,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                 },
                 itemBuilder: (ctx) => [
                   PopupMenuItem<KdbxGroup?>(
-                    value: null,
+                    onTap: () => setState(() => _selectedNavGroup = null),
                     child: Row(
                       children: [
                         Icon(
@@ -2714,6 +2718,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
     });
 
     KdbxEntry? newEntry;
+    var isStored = false;
     try {
       newEntry = widget.kdbxBloc.createEntry(
         file: targetFile,
@@ -2746,6 +2751,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
 
       // 1. Persist to KDBX
       await widget.kdbxBloc.saveFile(targetFile);
+      isStored = true;
 
       // Pre-cache website icon for autofill suggestion (only if website icon fetching is enabled)
       if (url.isNotEmpty &&
@@ -2763,7 +2769,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
     } catch (e, stack) {
       _logger.warning('Failed to save and autofill new login', e, stack);
       // Clean up in-memory entry if saving to disk failed to prevent phantom entries
-      if (newEntry != null) {
+      if (newEntry != null && !isStored) {
         try {
           targetFile.deleteEntry(newEntry);
         } catch (_) {}
@@ -2771,7 +2777,19 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
       if (mounted) {
         setState(() {
           _isSavingNewLogin = false;
-          _newLoginErrorMessage = 'Error saving credential: $e';
+          _newLoginErrorMessage = isStored
+              ? 'The login was saved, but could not be filled in: $e'
+              : 'Error saving credential: $e';
+        });
+      }
+    } finally {
+      // Also when filling was declined, which is not an error.
+      if (mounted && _isSavingNewLogin) {
+        setState(() {
+          _isSavingNewLogin = false;
+          if (isStored) {
+            _isCreatingNewLogin = false;
+          }
         });
       }
     }
@@ -3387,7 +3405,10 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
             ),
             onPressed: () {
-              widget.onClose?.call();
+              // Fills the waiting form once unlocked.
+              Navigator.of(context).pushReplacement(
+                LockedScreen.route(isAutofill: true),
+              );
             },
           ),
         ],

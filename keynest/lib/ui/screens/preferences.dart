@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'package:autofill_service/autofill_service.dart';
 import 'package:collection/collection.dart';
@@ -35,6 +36,7 @@ import 'package:keynest/ui/screens/keynest_merge_vaults_screen.dart';
 import 'package:keynest/ui/screens/keynest_vault_health_screen.dart';
 import 'package:keynest/ui/screens/keynest_vault_manager_screen.dart';
 import 'package:keynest/ui/screens/locked_screen.dart';
+import 'package:keynest/ui/screens/main_app_scaffold.dart';
 import 'package:keynest/ui/screens/master_password_change.dart';
 import 'package:keynest/ui/screens/password_generator.dart';
 import 'package:keynest/ui/screens/select_file_screen.dart';
@@ -313,6 +315,19 @@ class _PreferencesBodyState extends State<PreferencesBody>
                             ),
                           ),
                           onPressed: () async {
+                            final confirmed =
+                                await DialogUtils.showConfirmDialog(
+                                  context: context,
+                                  params: ConfirmDialogParams(
+                                    title: 'Turn Off Autofill?',
+                                    content:
+                                        'KeyNest will no longer fill in passwords in other apps and websites.',
+                                    positiveButtonText: 'Turn Off',
+                                  ),
+                                );
+                            if (!confirmed) {
+                              return;
+                            }
                             await AutofillService().disableAutofillServices();
                             await AutofillService().clearAllCredentials();
                             await _doInit();
@@ -1742,7 +1757,11 @@ class _PreferencesBodyState extends State<PreferencesBody>
             ..clearSnackBars()
             ..showSnackBar(
               SnackBar(
-                content: Text(result.message ?? 'Sync completed.'),
+                content: Text(
+                  result.message ??
+                      (result.isSuccess ? 'Sync completed.' : 'Sync failed.'),
+                ),
+                backgroundColor: result.isSuccess ? null : KeyNestPalette.error,
                 duration: const Duration(seconds: 3),
               ),
             );
@@ -1770,6 +1789,120 @@ class _PreferencesBodyState extends State<PreferencesBody>
           _isSyncingGoogleDrive = false;
         });
       }
+    }
+  }
+
+  Future<void> _showBackupsSheet(
+    BuildContext context, {
+    required String title,
+    required List<_VaultBackup> backups,
+    required Future<Object?> Function(String vaultId, Uint8List bytes)
+    createSnapshot,
+  }) async {
+    final kdbxBloc = _kdbxBloc ?? context.read<KdbxBloc>();
+    final openedList = kdbxBloc.openedFiles.values.toList();
+    KdbxOpenedFile? vaultOf(_VaultBackup backup) =>
+        openedList.firstWhereOrNull(
+          (of) => of.fileSource.uuid == backup.vaultId,
+        ) ??
+        (openedList.length == 1 ? openedList.single : null);
+
+    final backup = await KeyNestBottomSheet.show<_VaultBackup>(
+      context: context,
+      title: title,
+      child: Builder(
+        builder: (sheetContext) => ListView(
+        shrinkWrap: true,
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(bottom: 16),
+            child: Text(
+              'A snapshot is saved automatically before each sync.',
+              style: Theme.of(sheetContext).textTheme.bodyMedium,
+            ),
+          ),
+          KeyNestFieldGroup(
+            margin: EdgeInsets.zero,
+            children: [
+              for (final b in backups)
+                KeyNestSettingsTile(
+                  icon: Icons.settings_backup_restore_rounded,
+                  title: b.name,
+                  subtitle: switch (vaultOf(b)) {
+                    final vault? => KeyNestVaultScope.cleanVaultName(
+                      kdbxBloc,
+                      vault.kdbxFile,
+                    ),
+                    null => 'Open its vault to restore it',
+                  },
+                  trailing: vaultOf(b) == null
+                      ? null
+                      : FilledButton.tonal(
+                          onPressed: () => Navigator.of(sheetContext).pop(b),
+                          child: const Text('Restore'),
+                        ),
+                ),
+            ],
+          ),
+        ],
+      ),
+      ),
+    );
+    if (backup == null || !context.mounted) {
+      return;
+    }
+    final target = vaultOf(backup)!;
+    final name = KeyNestVaultScope.cleanVaultName(kdbxBloc, target.kdbxFile);
+    final confirmed = await DialogUtils.showConfirmDialog(
+      context: context,
+      params: ConfirmDialogParams(
+        title: 'Restore Backup',
+        content:
+            'Everything in "$name" will be replaced with the contents of '
+            '${backup.name}. The current state is kept as a new backup.',
+        positiveButtonText: 'Restore',
+      ),
+    );
+    if (!confirmed || !context.mounted) {
+      return;
+    }
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context, rootNavigator: true);
+    try {
+      final bytes = await File(backup.path).readAsBytes();
+      if (target.kdbxFile.isDirty) {
+        await kdbxBloc.saveFile(target.kdbxFile);
+      }
+      await kdbxBloc.waitForPendingSaves();
+      final current = kdbxBloc.fileForKdbxFile(target.kdbxFile);
+      await createSnapshot(
+        current.fileSource.uuid,
+        current.kdbxFileContent.content,
+      );
+      await kdbxBloc.restoreBackup(current, bytes);
+      // Open pages still show entries of the replaced contents.
+      unawaited(
+        navigator.pushAndRemoveUntil(MainAppScaffold.route(), (_) => false),
+      );
+      messenger
+        ..clearSnackBars()
+        ..showSnackBar(
+          SnackBar(content: Text('"$name" was restored from the backup')),
+        );
+    } catch (e, stackTrace) {
+      _logger.warning('Restoring a backup failed', e, stackTrace);
+      messenger
+        ..clearSnackBars()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              'Nothing was changed. '
+              '${e is StateError ? e.message : 'The backup could not be restored: $e'}',
+            ),
+            backgroundColor: KeyNestPalette.error,
+          ),
+        );
     }
   }
 
@@ -1802,139 +1935,17 @@ class _PreferencesBodyState extends State<PreferencesBody>
       return;
     }
 
-    await showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+    await _showBackupsSheet(
+      context,
+      title: 'Google Drive Backups (Last 5)',
+      backups: [
+        for (final b in backups)
+          (vaultId: b.vaultId, name: b.displayName, path: b.filePath),
+      ],
+      createSnapshot: (vaultId, bytes) => google.stateStore.createBackup(
+        vaultId: vaultId,
+        currentVaultBytes: bytes,
       ),
-      builder: (modalCtx) {
-        final isDark = Theme.of(modalCtx).brightness == Brightness.dark;
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    const Icon(Icons.history_rounded, color: Color(0xFF1EA362)),
-                    const SizedBox(width: 8),
-                    const Text(
-                      'Google Drive Backups (Last 5)',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const Spacer(),
-                    IconButton(
-                      tooltip: 'Close',
-                      icon: const Icon(Icons.close_rounded),
-                      onPressed: () => Navigator.of(modalCtx).pop(),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 4),
-                const Text(
-                  'These snapshots are saved automatically before each sync operation.',
-                  style: TextStyle(fontSize: 12, color: Colors.grey),
-                ),
-                const SizedBox(height: 12),
-                Flexible(
-                  child: ListView.separated(
-                    shrinkWrap: true,
-                    itemCount: backups.length,
-                    separatorBuilder: (_, _) => const Divider(height: 1),
-                    itemBuilder: (_, index) {
-                      final b = backups[index];
-                      return ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        leading: const CircleAvatar(
-                          backgroundColor: Color(0x1A1EA362),
-                          child: Icon(
-                            Icons.restore_page_rounded,
-                            color: Color(0xFF1EA362),
-                            size: 20,
-                          ),
-                        ),
-                        title: Text(
-                          b.displayName,
-                          style: const TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        subtitle: Text(
-                          b.filePath,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 11),
-                        ),
-                        trailing: ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: isDark
-                                ? KeyNestPalette.primaryDark
-                                : KeyNestPalette.primary,
-                            foregroundColor: isDark
-                                ? KeyNestPalette.onPrimaryDark
-                                : Colors.white,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 4,
-                            ),
-                            minimumSize: Size.zero,
-                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                          ),
-                          onPressed: () async {
-                            Navigator.of(modalCtx).pop();
-                            final confirm = await DialogUtils.showConfirmDialog(
-                              context: context,
-                              params: ConfirmDialogParams(
-                                title: 'Restore Backup',
-                                content:
-                                    'Are you sure you want to restore this backup? A snapshot of the current state will be taken first.',
-                                positiveButtonText: 'Restore',
-                              ),
-                            );
-                            if (confirm == true && openedList.isNotEmpty) {
-                              final backupFile = File(b.filePath);
-                              final bytes = await backupFile.readAsBytes();
-                              final target = openedList.firstWhereOrNull(
-                                    (of) => of.fileSource.uuid == b.vaultId,
-                                  ) ??
-                                  openedList.first;
-                              await target.fileSource.contentWrite(
-                                bytes,
-                                metadata: null,
-                              );
-                              await for (final _ in kdbxBloc.reload(target)) {}
-                              if (context.mounted) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text(
-                                      'Vault restored from backup successfully!',
-                                    ),
-                                  ),
-                                );
-                              }
-                            }
-                          },
-                          child: const Text(
-                            'Restore',
-                            style: TextStyle(fontSize: 11),
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
     );
   }
 
@@ -2039,7 +2050,11 @@ class _PreferencesBodyState extends State<PreferencesBody>
             ..clearSnackBars()
             ..showSnackBar(
               SnackBar(
-                content: Text(result.message ?? 'Sync completed.'),
+                content: Text(
+                  result.message ??
+                      (result.isSuccess ? 'Sync completed.' : 'Sync failed.'),
+                ),
+                backgroundColor: result.isSuccess ? null : KeyNestPalette.error,
                 duration: const Duration(seconds: 3),
               ),
             );
@@ -2099,139 +2114,17 @@ class _PreferencesBodyState extends State<PreferencesBody>
       return;
     }
 
-    await showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+    await _showBackupsSheet(
+      context,
+      title: 'Dropbox Backups (Last 5)',
+      backups: [
+        for (final b in backups)
+          (vaultId: b.vaultId, name: b.displayName, path: b.filePath),
+      ],
+      createSnapshot: (vaultId, bytes) => dropbox.stateStore.createBackup(
+        vaultId: vaultId,
+        currentVaultBytes: bytes,
       ),
-      builder: (modalCtx) {
-        final isDark = Theme.of(modalCtx).brightness == Brightness.dark;
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    const Icon(Icons.history_rounded, color: Color(0xFF0061FF)),
-                    const SizedBox(width: 8),
-                    const Text(
-                      'Local Backups (Last 5)',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const Spacer(),
-                    IconButton(
-                      tooltip: 'Close',
-                      icon: const Icon(Icons.close_rounded),
-                      onPressed: () => Navigator.of(modalCtx).pop(),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 4),
-                const Text(
-                  'These snapshots are saved automatically before each sync operation.',
-                  style: TextStyle(fontSize: 12, color: Colors.grey),
-                ),
-                const SizedBox(height: 12),
-                Flexible(
-                  child: ListView.separated(
-                    shrinkWrap: true,
-                    itemCount: backups.length,
-                    separatorBuilder: (_, _) => const Divider(height: 1),
-                    itemBuilder: (_, index) {
-                      final b = backups[index];
-                      return ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        leading: const CircleAvatar(
-                          backgroundColor: Color(0x1A0061FF),
-                          child: Icon(
-                            Icons.restore_page_rounded,
-                            color: Color(0xFF0061FF),
-                            size: 20,
-                          ),
-                        ),
-                        title: Text(
-                          b.displayName,
-                          style: const TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        subtitle: Text(
-                          b.filePath,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 11),
-                        ),
-                        trailing: ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: isDark
-                                ? KeyNestPalette.primaryDark
-                                : KeyNestPalette.primary,
-                            foregroundColor: isDark
-                                ? KeyNestPalette.onPrimaryDark
-                                : Colors.white,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 4,
-                            ),
-                            minimumSize: Size.zero,
-                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                          ),
-                          onPressed: () async {
-                            Navigator.of(modalCtx).pop();
-                            final confirm = await DialogUtils.showConfirmDialog(
-                              context: context,
-                              params: ConfirmDialogParams(
-                                title: 'Restore Backup',
-                                content:
-                                    'Are you sure you want to restore this backup? A snapshot of the current state will be taken first.',
-                                positiveButtonText: 'Restore',
-                              ),
-                            );
-                            if (confirm == true && openedList.isNotEmpty) {
-                              final backupFile = File(b.filePath);
-                              final bytes = await backupFile.readAsBytes();
-                              final target = openedList.firstWhereOrNull(
-                                    (of) => of.fileSource.uuid == b.vaultId,
-                                  ) ??
-                                  openedList.first;
-                              await target.fileSource.contentWrite(
-                                bytes,
-                                metadata: null,
-                              );
-                              await for (final _ in kdbxBloc.reload(target)) {}
-                              if (context.mounted) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text(
-                                      'Vault restored from backup successfully!',
-                                    ),
-                                  ),
-                                );
-                              }
-                            }
-                          },
-                          child: const Text(
-                            'Restore',
-                            style: TextStyle(fontSize: 11),
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
     );
   }
 
@@ -2264,31 +2157,18 @@ class _PreferencesBodyState extends State<PreferencesBody>
 
     try {
       for (final initialFile in openedList) {
-        var openedFile = kdbxBloc.fileForKdbxFile(initialFile.kdbxFile);
+        final openedFile = kdbxBloc.fileForKdbxFile(initialFile.kdbxFile);
         final vaultName = KeyNestVaultScope.cleanVaultName(
           kdbxBloc,
           openedFile.kdbxFile,
         );
         try {
-          // 1. If file has uncommitted local modifications, commit them.
-          if (openedFile.kdbxFile.isDirty) {
-            await kdbxBloc.saveFile(openedFile.kdbxFile);
-            openedFile = kdbxBloc.fileForKdbxFile(openedFile.kdbxFile);
-          }
-
-          // 2. Perform reload/pull from remote storage.
-          var reloadStatus = ReloadStatus.didNotChange;
-          await for (final status in kdbxBloc.reload(openedFile)) {
-            reloadStatus = status;
-          }
-
-          // 3. If remote had changes that were merged, commit merged state.
-          if (reloadStatus == ReloadStatus.merged) {
-            await kdbxBloc.saveFile(openedFile.kdbxFile);
-            results.add('$vaultName: Merged updates from storage');
-          } else {
-            results.add('$vaultName: Up to date');
-          }
+          final hasMerged = await kdbxBloc.syncWithStorage(openedFile);
+          results.add(
+            hasMerged
+                ? '$vaultName: Merged updates from storage'
+                : '$vaultName: Up to date',
+          );
           successCount++;
         } catch (e, stackTrace) {
           _logger.warning('Error syncing vault $vaultName', e, stackTrace);
@@ -2712,6 +2592,18 @@ class PreferencesOverflowMenuAction extends HookWidget {
           if (supportsBiometricKeystore.data == true) ...[
             PopupMenuItem(
               value: () async {
+                final confirmed = await DialogUtils.showConfirmDialog(
+                  context: context,
+                  params: ConfirmDialogParams(
+                    title: '${loc.clearQuickUnlock}?',
+                    content:
+                        'All vaults are locked, and you will need the master password to open them again.',
+                    positiveButtonText: 'Clear',
+                  ),
+                );
+                if (!confirmed) {
+                  return;
+                }
                 await kdbxBloc.closeAllFiles(clearQuickUnlock: true);
                 if (!context.mounted) {
                   return;
@@ -2752,3 +2644,5 @@ class PreferencesOverflowMenuAction extends HookWidget {
     );
   }
 }
+
+typedef _VaultBackup = ({String vaultId, String name, String path});

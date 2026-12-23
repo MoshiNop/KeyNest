@@ -16,6 +16,7 @@ import 'package:keynest/ui/screens/password_generator.dart';
 import 'package:keynest/ui/screens/preferences.dart';
 import 'package:keynest/ui/screens/select_file_screen.dart';
 import 'package:keynest/ui/widgets/keynest_popup_menu.dart';
+import 'package:keynest/ui/widgets/keynest_vault_sync.dart';
 import 'package:keynest/utils/dialog_utils.dart';
 import 'package:keynest/utils/logging_utils.dart';
 import 'package:keynest/utils/platform.dart';
@@ -215,25 +216,7 @@ class AppBarMenu {
         PopupMenuItem(
           value: () async {
             final kdbxBloc = context.read<KdbxBloc>();
-            final syncedNames = <String>[];
-            for (final entry in kdbxBloc.openedFiles.entries) {
-              await kdbxBloc.saveFile(entry.value.kdbxFile);
-              syncedNames.add(entry.key.displayName);
-            }
-            if (context.mounted) {
-              ScaffoldMessenger.of(context)
-                ..clearSnackBars()
-                ..showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      syncedNames.isEmpty
-                          ? 'All open vaults synchronized'
-                          : 'Synchronized: ${syncedNames.join(', ')}',
-                    ),
-                    duration: const Duration(milliseconds: 2500),
-                  ),
-                );
-            }
+            await keyNestSyncOpenVaults(context, kdbxBloc);
           },
           child: const ListTile(
             leading: Icon(Icons.sync_rounded),

@@ -996,7 +996,6 @@ class KeyNestKeyFileCreationSection extends StatelessWidget {
               onPressed: () => controller.generateAndSaveKeyFile(
                 context: context,
                 defaultBaseName: getVaultName(),
-                forceRegenerate: true,
               ),
               style: TextButton.styleFrom(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),

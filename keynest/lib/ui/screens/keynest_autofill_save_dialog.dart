@@ -308,7 +308,10 @@ class _KeyNestAutofillSaveDialogState extends State<KeyNestAutofillSaveDialog> {
           KdbxKeyCommon.PASSWORD,
           ProtectedValue.fromString(_passwordController.text),
         );
-        if (_usernameController.text.trim().isNotEmpty) {
+        // The form shows the username of the entry and does not let the user
+        // change it, so only fill it in where there is none.
+        if (_selectedCandidate!.username.trim().isEmpty &&
+            _usernameController.text.trim().isNotEmpty) {
           entry.setString(
             KdbxKeyCommon.USER_NAME,
             PlainValue(_usernameController.text.trim()),
@@ -576,9 +579,6 @@ class _KeyNestAutofillSaveDialogState extends State<KeyNestAutofillSaveDialog> {
                           HapticFeedback.selectionClick();
                           setState(() {
                             _selectedCandidate = candidate;
-                            if (candidate.username.isNotEmpty) {
-                              _usernameController.text = candidate.username;
-                            }
                           });
                         },
                         borderRadius: BorderRadius.circular(12),

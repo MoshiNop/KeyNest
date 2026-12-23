@@ -40,6 +40,9 @@ class _LockedScreenState extends State<LockedScreen> {
   String? _errorMessage;
   bool _supportsBiometrics = false;
 
+  /// Whether any vault can be opened with biometrics at all.
+  bool _isEnrolled = false;
+
   @override
   void initState() {
     super.initState();
@@ -68,6 +71,7 @@ class _LockedScreenState extends State<LockedScreen> {
     final hasBiometricsEnrolled = KdbxBloc.hasVaultWithBiometricsEnrolled(
       appData,
     );
+    _isEnrolled = hasBiometricsEnrolled;
 
     if (hasBiometricsEnrolled) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -151,6 +155,12 @@ class _LockedScreenState extends State<LockedScreen> {
         }
         return;
       }
+      if (mounted) {
+        setState(
+          () => _errorMessage =
+              'That did not unlock KeyNest. Try again, or enter your master password.',
+        );
+      }
     } catch (e) {
       _logger.warning('Quick unlock failed: $e');
       if (mounted) {
@@ -173,7 +183,7 @@ class _LockedScreenState extends State<LockedScreen> {
     final hasQuickUnlock = context.select<KdbxBloc, bool>(
       (bloc) => bloc.hasQuickUnlockOpen(),
     );
-    final hasQuick = hasQuickUnlock || _supportsBiometrics;
+    final hasQuick = hasQuickUnlock || (_supportsBiometrics && _isEnrolled);
 
     return PopScope(
       canPop: true,
@@ -337,9 +347,13 @@ class _LockedScreenState extends State<LockedScreen> {
                       child: TextButton(
                         onPressed: () async {
                           final bloc = context.read<KdbxBloc>();
-                          await bloc.closeAllFiles(clearQuickUnlock: true);
+                          // Biometric unlock of the other vaults stays set up.
+                          await bloc.closeAllFiles(clearQuickUnlock: false);
                           if (context.mounted) {
-                            await SelectFileScreen.navigate(context);
+                            await SelectFileScreen.navigate(
+                              context,
+                              skipQuickUnlock: true,
+                            );
                           }
                         },
                         child: const Text('Open a different vault'),

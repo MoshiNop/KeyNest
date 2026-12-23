@@ -389,7 +389,14 @@ class _MasterPasswordChangeScreenState
 
     var hasValidationErrors = false;
 
-    if (currentPassword.isEmpty) {
+    final credentials = selectedFile.credentials;
+    final hasKeyFileOnly =
+        credentials is KeyFileComposite &&
+        credentials.keyFile != null &&
+        credentials.password == null;
+    final changesKeyFile = _removeKeyFile || _newKeyFileBytes != null;
+
+    if (currentPassword.isEmpty && !hasKeyFileOnly) {
       _currentPasswordError = 'Please enter your current master password';
       hasValidationErrors = true;
     }
@@ -410,7 +417,9 @@ class _MasterPasswordChangeScreenState
       hasValidationErrors = true;
     }
 
-    if (!hasValidationErrors && currentPassword == newPassword) {
+    if (!hasValidationErrors &&
+        !changesKeyFile &&
+        currentPassword == newPassword) {
       _newPasswordError =
           'New password must be different from current password';
       hasValidationErrors = true;
@@ -454,19 +463,27 @@ class _MasterPasswordChangeScreenState
         removeKeyFile: _removeKeyFile,
       );
 
-      final opened = kdbxBloc.fileForKdbxFile(selectedFile);
-      final uuid = opened.fileSource.uuid;
-      if (_removeKeyFile) {
-        await KeyNestKeyFileStore.instance.removeReference(uuid);
-      } else if (_newKeyFileBytes != null && _newKeyFileName != null) {
-        await KeyNestKeyFileStore.instance.saveReference(
-          vaultUuid: uuid,
-          displayName: _newKeyFileName!,
-          filePath: _newKeyFilePath,
-          filePickerIdentifier: _newKeyFilePickerIdentifier,
-          macOsBookmark: _newKeyFileMacOsBookmark,
-          formatName: _newKeyFileResult?.displayName,
-        );
+      // The vault has its new credentials from here on. Not remembering where
+      // the key file is must not be reported as a failed change.
+      var isKeyFileRemembered = true;
+      try {
+        final opened = kdbxBloc.fileForKdbxFile(selectedFile);
+        final uuid = opened.fileSource.uuid;
+        if (_removeKeyFile) {
+          await KeyNestKeyFileStore.instance.removeReference(uuid);
+        } else if (_newKeyFileBytes != null && _newKeyFileName != null) {
+          await KeyNestKeyFileStore.instance.saveReference(
+            vaultUuid: uuid,
+            displayName: _newKeyFileName!,
+            filePath: _newKeyFilePath,
+            filePickerIdentifier: _newKeyFilePickerIdentifier,
+            macOsBookmark: _newKeyFileMacOsBookmark,
+            formatName: _newKeyFileResult?.displayName,
+          );
+        }
+      } catch (e, stackTrace) {
+        isKeyFileRemembered = false;
+        _logger.warning('Could not remember the key file', e, stackTrace);
       }
 
       if (!mounted) {
@@ -480,16 +497,26 @@ class _MasterPasswordChangeScreenState
       ScaffoldMessenger.of(context)
         ..clearSnackBars()
         ..showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Row(
               children: [
-                Icon(Icons.check_circle_rounded, color: Colors.white, size: 20),
-                SizedBox(width: 10),
-                Text('Master password changed successfully'),
+                const Icon(
+                  Icons.check_circle_rounded,
+                  color: Colors.white,
+                  size: 20,
+                ),
+                const SizedBox(width: 10),
+                Flexible(
+                  child: Text(
+                    isKeyFileRemembered
+                        ? 'Master password changed successfully'
+                        : 'Master password changed. Select the key file again the next time you unlock.',
+                  ),
+                ),
               ],
             ),
             backgroundColor: KeyNestPalette.success,
-            duration: Duration(seconds: 2),
+            duration: Duration(seconds: isKeyFileRemembered ? 2 : 6),
           ),
         );
 

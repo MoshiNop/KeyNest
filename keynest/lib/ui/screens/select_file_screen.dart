@@ -667,7 +667,8 @@ class _SelectFileWidgetState extends State<SelectFileWidget>
       await showModalBottomSheet<void>(
         context: context,
         routeSettings: const RouteSettings(name: '/openfileLocal/chooser'),
-        builder: (context) => OpenFileBottomSheet(
+        // Not the context of the sheet, which is closed by then.
+        builder: (_) => OpenFileBottomSheet(
           openFilePickerWritable: () => _openLocalFile(context),
         ),
       );

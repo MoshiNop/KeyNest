@@ -693,13 +693,25 @@ class _CreateFileState extends State<CreateFile> with FutureTaskStateMixin {
   );
 }
 
+  Future<void> _showFileExists(String path) async {
+    final loc = AppLocalizations.of(context);
+    await DialogUtils.showSimpleAlertDialog(
+      context,
+      loc.databaseExistsError,
+      loc.databaseExistsErrorDescription(path),
+      routeAppend: 'createFileExists',
+    );
+  }
+
   VoidCallback? _submitCallback() => asyncTaskCallback((progress) async {
     if (_formKey.currentState!.validate()) {
       FileSource? customSource;
       CloudStorageSaveTarget? target;
 
       if (_storageType == _StorageLocationType.customPath) {
-        if (_customFileSource != null) {
+        // A path typed after browsing replaces the browsed location.
+        if (_customFileSource != null &&
+            _customPathController.text == _customPathLabel) {
           customSource = _customFileSource;
         } else if (_customPathController.text.trim().isNotEmpty) {
           var pathStr = _customPathController.text.trim();
@@ -711,7 +723,8 @@ class _CreateFileState extends State<CreateFile> with FutureTaskStateMixin {
           }
           final targetFile = io.File(pathStr);
           if (targetFile.existsSync()) {
-            throw FileExistsException(path: targetFile.path);
+            await _showFileExists(targetFile.path);
+            return;
           }
           if (!targetFile.parent.existsSync()) {
             await targetFile.parent.create(recursive: true);
@@ -795,13 +808,7 @@ class _CreateFileState extends State<CreateFile> with FutureTaskStateMixin {
           _logger.severe('context no longer mounted. not showing dialog.');
           return;
         }
-        final loc = AppLocalizations.of(context);
-        await DialogUtils.showSimpleAlertDialog(
-          context,
-          loc.databaseExistsError,
-          loc.databaseExistsErrorDescription(e.path),
-          routeAppend: 'createFileExists',
-        );
+        await _showFileExists(e.path);
       } catch (e, stackTrace) {
         _logger.severe('Error while creating file.', e, stackTrace);
         rethrow;
