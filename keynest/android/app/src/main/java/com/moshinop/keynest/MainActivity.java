@@ -15,6 +15,7 @@ import android.os.Bundle;
 import android.os.PersistableBundle;
 import android.provider.DocumentsContract;
 import android.provider.Settings;
+import android.view.Display;
 import android.view.WindowManager;
 
 import androidx.documentfile.provider.DocumentFile;
@@ -67,8 +68,39 @@ public class MainActivity extends FlutterFragmentActivity {
             }
         }
         super.onCreate(savedInstanceState);
+        requestHighestRefreshRate();
         Intent intent = getIntent();
         logger.debug("onCreate action=" + (intent != null ? intent.getAction() : "null"));
+    }
+
+    /**
+     * Many phones run apps at 60 Hz unless they ask for more. Asks for the
+     * fastest mode at the current resolution. The system still slows down, for
+     * example to save battery.
+     */
+    private void requestHighestRefreshRate() {
+        try {
+            Display display = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+                ? getDisplay()
+                : getWindowManager().getDefaultDisplay();
+            if (display == null) {
+                return;
+            }
+            Display.Mode current = display.getMode();
+            Display.Mode best = current;
+            for (Display.Mode mode : display.getSupportedModes()) {
+                if (mode.getPhysicalWidth() == current.getPhysicalWidth()
+                    && mode.getPhysicalHeight() == current.getPhysicalHeight()
+                    && mode.getRefreshRate() > best.getRefreshRate()) {
+                    best = mode;
+                }
+            }
+            WindowManager.LayoutParams params = getWindow().getAttributes();
+            params.preferredDisplayModeId = best.getModeId();
+            getWindow().setAttributes(params);
+        } catch (RuntimeException e) {
+            logger.warn("Unable to request the highest refresh rate: " + e);
+        }
     }
 
     private boolean isSecureWindowEnabled() {

@@ -190,7 +190,7 @@ class KeyNestDetailHeader extends StatelessWidget {
                 // would not fit on one line.
                 final isNarrow =
                     constraints.maxWidth <
-                    MediaQuery.textScalerOf(context).scale(148) *
+                    MediaQuery.textScalerOf(context).scale(178) *
                         actions.length;
                 return Row(
                   children: [

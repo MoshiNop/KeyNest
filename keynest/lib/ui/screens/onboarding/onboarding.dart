@@ -113,8 +113,8 @@ class _Intro extends StatelessWidget {
       children: [
         Image.asset(
           'assets/images/logo_icon.png',
-          width: 56,
-          height: 56,
+          width: 88,
+          height: 88,
           filterQuality: FilterQuality.medium,
         ),
         const SizedBox(height: 20),

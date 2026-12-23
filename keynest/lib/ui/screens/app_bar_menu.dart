@@ -153,7 +153,7 @@ class AppBarMenu {
             KeyNestSupportService.openAbout(context);
           },
           child: const ListTile(
-            leading: ImageIcon(AssetImage('assets/images/logo_icon.png')),
+            leading: ImageIcon(AssetImage('assets/images/logo_mark.png')),
             title: Text('About'),
           ),
         ),
@@ -318,7 +318,7 @@ class AppBarMenu {
           KeyNestSupportService.openAbout(context);
         },
         child: ListTile(
-          leading: const ImageIcon(AssetImage('assets/images/logo_icon.png')),
+          leading: const ImageIcon(AssetImage('assets/images/logo_mark.png')),
           title: Text(loc.menuItemAbout),
         ),
       ),

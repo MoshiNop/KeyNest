@@ -397,8 +397,8 @@ class _SelectFileWidgetState extends State<SelectFileWidget>
                       Center(
                         child: Image.asset(
                           'assets/images/logo_icon.png',
-                          width: 52,
-                          height: 52,
+                          width: 88,
+                          height: 88,
                           filterQuality: FilterQuality.medium,
                         ),
                       ),
@@ -868,7 +868,7 @@ class OpenFileBottomSheet extends StatelessWidget {
           ),
           ListTile(
             leading: const ImageIcon(
-              AssetImage('assets/images/logo_icon.png'),
+              AssetImage('assets/images/logo_mark.png'),
               size: 24,
             ),
             title: Text(
@@ -1348,8 +1348,8 @@ class _CredentialsScreenState extends State<CredentialsScreen> {
                   Center(
                     child: Image.asset(
                       'assets/images/logo_icon.png',
-                      width: 44,
-                      height: 44,
+                      width: 72,
+                      height: 72,
                       filterQuality: FilterQuality.medium,
                     ),
                   ),
