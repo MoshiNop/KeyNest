@@ -39,6 +39,7 @@ import 'package:keynest/ui/widgets/keynest_card.dart';
 import 'package:keynest/ui/widgets/keynest_category_picker.dart';
 import 'package:keynest/ui/widgets/keynest_chips.dart';
 import 'package:keynest/ui/widgets/keynest_destination_picker.dart';
+import 'package:keynest/ui/widgets/keynest_dispose_scope.dart';
 import 'package:keynest/ui/widgets/keynest_empty_state.dart';
 import 'package:keynest/ui/widgets/keynest_entry_count_header.dart';
 import 'package:keynest/ui/widgets/keynest_popup_menu.dart';
@@ -306,6 +307,50 @@ class PasswordListContent extends StatefulWidget {
   final ValueChanged<bool>? onSelectionModeChanged;
   final ValueChanged<KeyNestTabNavigationHandler>? onRegisterNavigationHandler;
 
+  /// The entries the list shows, in the order it shows them: the search
+  /// result ([filteredEntries], falling back to [allEntries]) narrowed by the
+  /// favourites and category chips and ordered by [sortMode].
+  ///
+  /// [allEntries] is expected to be sorted by [sortMode] already and is
+  /// returned as is when nothing narrows it.
+  @visibleForTesting
+  static List<EntryViewModel>? displayEntriesFor({
+    required List<EntryViewModel>? allEntries,
+    required List<EntryViewModel>? filteredEntries,
+    required bool favoritesOnly,
+    required String? selectedCategory,
+    required VaultSortMode sortMode,
+  }) {
+    var entries = filteredEntries ?? allEntries;
+    if (entries == null) {
+      return null;
+    }
+    if (favoritesOnly) {
+      entries = entries
+          .where(
+            (e) =>
+                e.entry.getString(KdbxKey('is_favorite'))?.getText() == 'true',
+          )
+          .toList();
+    }
+    final category = selectedCategory?.toLowerCase();
+    if (category != null) {
+      entries = entries
+          .where(
+            (e) =>
+                KeyNestItemTypeHelper.getCategory(e.entry).toLowerCase() ==
+                category,
+          )
+          .toList();
+    }
+    if (!identical(entries, allEntries)) {
+      final sortedList = List<EntryViewModel>.from(entries);
+      _PasswordListContentState._sortEntries(sortedList, sortMode);
+      entries = sortedList;
+    }
+    return entries;
+  }
+
   final AppData appData;
   final KdbxBloc kdbxBloc;
   final List<KdbxFile> openedKdbxFiles;
@@ -359,7 +404,9 @@ class PasswordListFilterIsolateRunner {
     String query, {
     int maxResults = 100,
   }) {
-    _logger.info('We have to filter for $query');
+    // Never log the query itself: search terms would end up in the
+    // persistent log file (and in logs shared with support).
+    _logger.finer('Filtering entries (query length ${query.length}).');
     final cleanQuery = query.trim().toLowerCase();
     if (cleanQuery.isEmpty) {
       return allEntries;
@@ -1455,7 +1502,8 @@ class _PasswordListContentState extends State<PasswordListContent>
 
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 2, 16, 4),
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      // no vertical padding: the 40dp menu button below sets the height.
+      padding: const EdgeInsets.symmetric(horizontal: 8),
       decoration: BoxDecoration(
         color:
             (isDark
@@ -1605,7 +1653,8 @@ class _PasswordListContentState extends State<PasswordListContent>
             padding: EdgeInsets.zero,
             iconSize: 18,
             splashRadius: 16,
-            constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+            // 16dp glyph, 40dp hit area.
+            constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
             icon: Icon(
               Icons.more_vert_rounded,
               size: 16,
@@ -1727,28 +1776,31 @@ class _PasswordListContentState extends State<PasswordListContent>
     );
     final newName = await showDialog<String>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Rename Folder'),
-        content: TextField(
-          controller: textController,
-          autofocus: true,
-          decoration: const InputDecoration(labelText: 'Folder Name'),
+      builder: (ctx) => KeyNestDisposeScope(
+        disposables: [textController],
+        child: AlertDialog(
+          title: const Text('Rename Folder'),
+          content: TextField(
+            controller: textController,
+            autofocus: true,
+            decoration: const InputDecoration(labelText: 'Folder Name'),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(null),
+              child: const Text('Cancel'),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                final val = textController.text.trim();
+                if (val.isNotEmpty) {
+                  Navigator.of(ctx).pop(val);
+                }
+              },
+              child: const Text('Rename'),
+            ),
+          ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(null),
-            child: const Text('Cancel'),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              final val = textController.text.trim();
-              if (val.isNotEmpty) {
-                Navigator.of(ctx).pop(val);
-              }
-            },
-            child: const Text('Rename'),
-          ),
-        ],
       ),
     );
 
@@ -1786,31 +1838,34 @@ class _PasswordListContentState extends State<PasswordListContent>
     final textController = TextEditingController();
     final name = await showDialog<String>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('New Subfolder'),
-        content: TextField(
-          controller: textController,
-          autofocus: true,
-          decoration: const InputDecoration(
-            labelText: 'Folder Name',
-            hintText: 'e.g. Work, Banking, Social',
+      builder: (ctx) => KeyNestDisposeScope(
+        disposables: [textController],
+        child: AlertDialog(
+          title: const Text('New Subfolder'),
+          content: TextField(
+            controller: textController,
+            autofocus: true,
+            decoration: const InputDecoration(
+              labelText: 'Folder Name',
+              hintText: 'e.g. Work, Banking, Social',
+            ),
           ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(null),
+              child: const Text('Cancel'),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                final val = textController.text.trim();
+                if (val.isNotEmpty) {
+                  Navigator.of(ctx).pop(val);
+                }
+              },
+              child: const Text('Create'),
+            ),
+          ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(null),
-            child: const Text('Cancel'),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              final val = textController.text.trim();
-              if (val.isNotEmpty) {
-                Navigator.of(ctx).pop(val);
-              }
-            },
-            child: const Text('Create'),
-          ),
-        ],
       ),
     );
 
@@ -2146,7 +2201,16 @@ class _PasswordListContentState extends State<PasswordListContent>
   GroupFilter get _groupFilter => _groupFilterNotifier.value;
 
   List<EntryViewModel>? _allEntries;
+
+  /// What the list actually shows: [_filteredEntries] (or [_allEntries])
+  /// narrowed by the favourites/category chips and ordered by the sort mode.
+  /// Maintained by [_recomputeDisplayEntries] so that `build`, keyboard
+  /// navigation and auto-highlight all agree on the same list and order.
+  List<EntryViewModel>? _displayEntries;
   int? _lastReportedCount;
+
+  /// Refreshes the list when an entry changes inside an already opened file.
+  StreamSubscription<void>? _dirtyObjectsSubscription;
 
   /// on android while requesting autofill.
   AutofillMetadata? _autofillMetadata;
@@ -2172,6 +2236,7 @@ class _PasswordListContentState extends State<PasswordListContent>
       });
     }
     _updateAllEntries();
+    _subscribeToDirtyObjects();
     _groupFilterNotifier.addListener(_updateAllEntries);
     _updateAutofillPrefs();
     _updateAutofillMetadata();
@@ -2420,12 +2485,46 @@ class _PasswordListContentState extends State<PasswordListContent>
     } else {
       _filteredEntries = null;
     }
+    _recomputeDisplayEntries();
     watch.stop();
     _logger.finer(
       'Rebuilding PasswordList. (${_allEntries!.length} entries)'
       ' ${watch.elapsedMilliseconds}ms',
     );
     setState(() {});
+  }
+
+  /// Derives [_displayEntries] from the current search result, the
+  /// favourites/category chips and the sort mode. Has to be called whenever
+  /// [_allEntries] or [_filteredEntries] is reassigned; scope changes and
+  /// vault edits already end up in [_updateAllEntries].
+  void _recomputeDisplayEntries() {
+    final scope = KeyNestVaultScope.instance;
+    _displayEntries = PasswordListContent.displayEntriesFor(
+      allEntries: _allEntries,
+      filteredEntries: _filteredEntries,
+      favoritesOnly: scope.favoritesOnly,
+      selectedCategory: scope.selectedCategory,
+      sortMode: scope.sortMode,
+    );
+  }
+
+  /// Entries can change inside the very same [KdbxFile] instance, which no
+  /// widget property reflects, so listen for it directly.
+  void _subscribeToDirtyObjects() {
+    _dirtyObjectsSubscription?.cancel();
+    _dirtyObjectsSubscription =
+        Rx.merge(
+              widget.openedKdbxFiles.map((file) => file.dirtyObjectsChanged),
+            )
+            .debounceTime(const Duration(milliseconds: 300))
+            .listen((_) {
+              if (!mounted) {
+                return;
+              }
+              _entryViewModelCache.clear();
+              _updateAllEntries();
+            });
   }
 
   static void _sortEntries(List<EntryViewModel> list, VaultSortMode sortMode) {
@@ -2464,11 +2563,28 @@ class _PasswordListContentState extends State<PasswordListContent>
   @override
   void didUpdateWidget(PasswordListContent oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.appData != widget.appData) {
+    final appDataChanged = oldWidget.appData != widget.appData;
+    if (appDataChanged) {
       _updateDismissedBanners(widget.appData);
     }
-    _entryViewModelCache.clear();
-    _updateAllEntries();
+    // Compared by identity: a reloaded vault is a new [KdbxFile] instance.
+    final filesChanged = !listEquals(
+      oldWidget.openedKdbxFiles,
+      widget.openedKdbxFiles,
+    );
+    if (filesChanged) {
+      _subscribeToDirtyObjects();
+    }
+    // Rebuilding every view model, sorting and re-running the search is only
+    // needed when what feeds the list changed, not on every parent rebuild
+    // (e.g. each selection change). Edits inside an opened file arrive through
+    // [_subscribeToDirtyObjects], scope changes through [_onVaultScopeChanged].
+    if (filesChanged ||
+        appDataChanged ||
+        oldWidget.kdbxBloc != widget.kdbxBloc) {
+      _entryViewModelCache.clear();
+      _updateAllEntries();
+    }
   }
 
   void _selectAllFilter() =>
@@ -2505,6 +2621,7 @@ class _PasswordListContentState extends State<PasswordListContent>
           if (_filterQuery == null || _filteredEntries == null) {
             _filterQuery ??= CharConstants.empty;
             _filteredEntries = _allEntries;
+            _recomputeDisplayEntries();
           }
           _selectAllFilter();
           WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -2518,25 +2635,9 @@ class _PasswordListContentState extends State<PasswordListContent>
     });
   }
 
-  @Deprecated('was only a workaround needed for manual shortcut handling')
-  // ignore: unused_element
-  bool _isFocusInForeignTextField() {
-    final widget =
-        WidgetsBinding.instance.focusManager.primaryFocus?.context?.widget;
-    if (widget == null) {
-      return false;
-    }
-    if (widget is EditableText) {
-      if (widget.controller == _filterTextEditingController) {
-        return false;
-      }
-      return true;
-    }
-    return false;
-  }
-
   void _selectNextEntry(int next) {
-    final entries = _filteredEntries ?? _allEntries!;
+    // navigate what is on screen, in the order it is shown.
+    final entries = _displayEntries ?? const <EntryViewModel>[];
     if (entries.isEmpty) {
       return;
     }
@@ -2570,6 +2671,7 @@ class _PasswordListContentState extends State<PasswordListContent>
     _chipsScrollController.dispose();
     WidgetsBinding.instance.removeObserver(this);
     KeyNestVaultScope.instance.removeListener(_onVaultScopeChanged);
+    _dirtyObjectsSubscription?.cancel();
     _groupFilterNotifier.removeListener(_updateAllEntries);
     _groupFilterNotifier.dispose();
     _actionsRegistration?.dispose();
@@ -2580,6 +2682,7 @@ class _PasswordListContentState extends State<PasswordListContent>
     setState(() {
       _filterQuery = null;
       _filteredEntries = null;
+      _recomputeDisplayEntries();
       _isSearchExpanded = false;
       _filterTextEditingController.clear();
     });
@@ -2608,15 +2711,16 @@ class _PasswordListContentState extends State<PasswordListContent>
     setState(() {
       _filterQuery = query;
       _filteredEntries = entries;
+      _recomputeDisplayEntries();
+      // highlight the first entry which is actually shown.
+      final displayed = _displayEntries ?? const <EntryViewModel>[];
       if (!widget.embedded &&
-          _filteredEntries!.isNotEmpty &&
+          displayed.isNotEmpty &&
           (widget.selectedEntry == null ||
-              !_filteredEntries!
-                  .map((e) => e.entry)
-                  .contains(widget.selectedEntry))) {
+              !displayed.any((e) => e.entry == widget.selectedEntry))) {
         widget.onEntrySelected(
           context,
-          _filteredEntries!.first.entry,
+          displayed.first.entry,
           EntrySelectionType.passiveHighlight,
         );
       }
@@ -3005,25 +3109,7 @@ class _PasswordListContentState extends State<PasswordListContent>
           )
         : <KdbxGroup>[];
 
-    final rawEntries = _filteredEntries ?? _allEntries;
-    var entries = rawEntries;
-    if (scope.favoritesOnly && entries != null) {
-      entries = entries
-          .where(
-            (e) =>
-                e.entry.getString(KdbxKey('is_favorite'))?.getText() == 'true',
-          )
-          .toList();
-    }
-    if (scope.selectedCategory != null && entries != null) {
-      entries = entries
-          .where(
-            (e) =>
-                KeyNestItemTypeHelper.getCategory(e.entry).toLowerCase() ==
-                scope.selectedCategory!.toLowerCase(),
-          )
-          .toList();
-    }
+    final entries = _displayEntries;
 
     final currentDisplayCount = entries?.length ?? 0;
     if (widget.onCountChanged != null &&
@@ -3034,16 +3120,6 @@ class _PasswordListContentState extends State<PasswordListContent>
           widget.onCountChanged!(currentDisplayCount);
         }
       });
-    }
-
-    if (entries != null) {
-      if (identical(entries, _allEntries)) {
-        // _allEntries is already pre-sorted by _updateAllEntries according to scope.sortMode.
-      } else {
-        final sortedList = List<EntryViewModel>.from(entries);
-        _sortEntries(sortedList, scope.sortMode);
-        entries = sortedList;
-      }
     }
 
     final listPrefix = [
@@ -3356,7 +3432,7 @@ class _PasswordListContentState extends State<PasswordListContent>
 
                             if (hasEntriesHeader) {
                               if (index == 0) {
-                                final count = entries!.length;
+                                final count = entries.length;
                                 return KeyNestEntryCountHeader(
                                   count: count,
                                   singularLabel: 'entry',
@@ -3666,56 +3742,6 @@ class PasswordEntryListTileWrapper extends StatelessWidget {
       label: commonFields.password.displayName,
     );
     context.read<Analytics>().events.trackCopyPassword(action: analyticsAction);
-  }
-}
-
-class NoPasswordsEmptyView extends StatelessWidget {
-  const NoPasswordsEmptyView({
-    super.key,
-    this.onPrimaryButtonPressed,
-    this.listPrefix,
-  });
-
-  final List<Widget>? listPrefix;
-  final VoidCallback? onPrimaryButtonPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final loc = AppLocalizations.of(context);
-    return Column(
-      mainAxisSize: MainAxisSize.max,
-      children: <Widget>[
-        ...?listPrefix,
-        Expanded(
-          child: Padding(
-            padding: const EdgeInsets.all(32.0),
-            child: Align(
-              alignment: const Alignment(0, -0.7),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  const Text(
-                    '🤗️', // NON-NLS
-                    style: TextStyle(fontSize: 64),
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    loc.emptyPasswordVaultPlaceholder,
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 16),
-                  PrimaryButton(
-                    onPressed: onPrimaryButtonPressed,
-                    child: Text(loc.emptyPasswordVaultButtonLabel),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
   }
 }
 
@@ -4234,10 +4260,13 @@ class EntryIcon extends StatelessWidget {
       }
     }
 
-    // 1. Instant in-memory cache check (available even when offline or disabled)
-    final cachedBytes = KeyNestDynamicIconService.instance.getCachedIconSync(
+    // 1. Instant in-memory cache check (available even when offline or disabled).
+    // Memory only: the disk cache is read asynchronously by the builders below,
+    // never synchronously while the list scrolls.
+    final cachedBytes = KeyNestDynamicIconService.instance.getMemoryCachedIcon(
       url,
     );
+    final cacheWidth = (size * MediaQuery.devicePixelRatioOf(context)).round();
     if (cachedBytes != null && cachedBytes.isNotEmpty) {
       return ClipRRect(
         borderRadius: BorderRadius.circular(size * 0.22),
@@ -4245,6 +4274,7 @@ class EntryIcon extends StatelessWidget {
           cachedBytes,
           width: size,
           height: size,
+          cacheWidth: cacheWidth,
           fit: BoxFit.contain,
           errorBuilder: (ctx, err, stack) => fallback(context),
         ),
@@ -4266,6 +4296,7 @@ class EntryIcon extends StatelessWidget {
                 snapshot.data!,
                 width: size,
                 height: size,
+                cacheWidth: cacheWidth,
                 fit: BoxFit.contain,
                 errorBuilder: (ctx, err, stack) => fallback(context),
               ),
@@ -4290,6 +4321,7 @@ class EntryIcon extends StatelessWidget {
               snapshot.data!,
               width: size,
               height: size,
+              cacheWidth: cacheWidth,
               fit: BoxFit.contain,
               errorBuilder: (ctx, err, stack) => fallback(context),
             ),
@@ -4321,11 +4353,16 @@ class EntryIcon extends StatelessWidget {
     Color? fileColor,
   }) {
     if (entry.customIcon != null) {
-      return Image.memory(
-        entry.customIcon!.data,
-        width: size,
-        height: size,
-        fit: BoxFit.contain,
+      final iconData = entry.customIcon!.data;
+      // decode at the displayed size rather than the icon's full resolution.
+      return Builder(
+        builder: (context) => Image.memory(
+          iconData,
+          width: size,
+          height: size,
+          cacheWidth: (size * MediaQuery.devicePixelRatioOf(context)).round(),
+          fit: BoxFit.contain,
+        ),
       );
     }
 

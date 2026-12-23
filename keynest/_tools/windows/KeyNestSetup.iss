@@ -3,7 +3,7 @@
 
 #define MyAppName "KeyNest"
 #ifndef MyAppVersion
-  #define MyAppVersion "1.5"
+  #define MyAppVersion "1.0.1"
 #endif
 #define MyAppPublisher "KeyNest"
 #define MyAppExeName "keynest.exe"

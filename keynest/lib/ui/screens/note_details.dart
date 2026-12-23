@@ -1030,7 +1030,11 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
                                         : KeyNestPalette.textSecondaryLight,
                                   ),
                                   padding: EdgeInsets.zero,
-                                  constraints: const BoxConstraints(),
+                                  // 18dp glyph, 40dp hit area.
+                                  constraints: const BoxConstraints(
+                                    minWidth: 40,
+                                    minHeight: 40,
+                                  ),
                                   tooltip: isNotesMasked
                                       ? 'Reveal note'
                                       : 'Hide note',
@@ -1399,7 +1403,11 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 6,
                                 ),
-                                constraints: const BoxConstraints(),
+                                // 18dp glyph, 40dp hit area.
+                                constraints: const BoxConstraints(
+                                  minWidth: 40,
+                                  minHeight: 40,
+                                ),
                                 tooltip: isMasked
                                     ? 'Reveal field'
                                     : 'Hide field',

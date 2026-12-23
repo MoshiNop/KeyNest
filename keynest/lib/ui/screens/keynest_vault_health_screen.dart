@@ -83,6 +83,12 @@ class KeyNestVaultHealthScanner {
 
   static final _zxcvbn = Zxcvbn();
 
+  /// Longest password prefix handed to zxcvbn.
+  static const _maxStrengthInputLength = 100;
+
+  /// Work done between two yields to the event loop, about half a frame.
+  static const _yieldBudgetMs = 8;
+
   static Future<VaultHealthReport> scanVaultAsync(
     KdbxFile file, {
     void Function(double progress)? onProgress,
@@ -114,6 +120,9 @@ class KeyNestVaultHealthScanner {
     final now = currentTime ?? DateTime.now();
     var loginsCount = 0;
     var cardsCount = 0;
+    // zxcvbn runs on the UI isolate: hand the event loop back whenever a
+    // frame's worth of work has been done, however few entries that took.
+    final sinceLastYield = Stopwatch()..start();
 
     for (int i = 0; i < allEntries.length; i++) {
       final entry = allEntries[i];
@@ -132,7 +141,13 @@ class KeyNestVaultHealthScanner {
             ),
           );
         } else {
-          final res = _zxcvbn.evaluate(pass);
+          // zxcvbn's cost grows steeply with length and the score of a
+          // long password is settled well within its first characters.
+          final res = _zxcvbn.evaluate(
+            pass.length > _maxStrengthInputLength
+                ? pass.substring(0, _maxStrengthInputLength)
+                : pass,
+          );
           final score = res.score?.toInt() ?? 0;
           if (score <= 2) {
             final label = score == 0
@@ -168,10 +183,11 @@ class KeyNestVaultHealthScanner {
         }
       }
 
-      // Yield UI event loop periodically to prevent frame drops on large vaults
-      if (i > 0 && i % 100 == 0) {
+      // Yield UI event loop on a time budget to prevent frame drops on large vaults
+      if (sinceLastYield.elapsedMilliseconds >= _yieldBudgetMs) {
         onProgress?.call((i / allEntries.length) * 0.9);
         await Future<void>.delayed(Duration.zero);
+        sinceLastYield.reset();
       }
     }
 
@@ -870,6 +886,7 @@ class _KeyNestVaultHealthScreenState extends State<KeyNestVaultHealthScreen> {
                   ),
                   if (count > 0)
                     IconButton(
+                      tooltip: isExpanded ? 'Collapse' : 'Expand',
                       icon: Icon(
                         isExpanded
                             ? Icons.keyboard_arrow_up_rounded

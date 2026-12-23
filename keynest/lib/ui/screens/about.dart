@@ -573,6 +573,15 @@ class _AboutScreenState extends State<AboutScreen> {
         ),
         _buildDivider(isDark),
         _buildListRow(
+          icon: Icons.privacy_tip_outlined,
+          title: 'Privacy Policy',
+          subtitle: 'What KeyNest stores and what leaves your device',
+          onTap: () => _safeLaunchUrl(
+            'https://github.com/MoshiNop/keynest/blob/main/PRIVACY.md',
+          ),
+        ),
+        _buildDivider(isDark),
+        _buildListRow(
           icon: Icons.source_outlined,
           title: 'Third-Party Dependency Licenses',
           subtitle: 'View bundled open-source package licenses',

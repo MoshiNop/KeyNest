@@ -161,7 +161,9 @@ class _DesktopKeyFileSelectionContentState
       );
       final file = await openFile(acceptedTypeGroups: [typeGroup]);
       if (file == null) {
-        setState(() => _isLoading = false);
+        if (mounted) {
+          setState(() => _isLoading = false);
+        }
         return;
       }
 
@@ -287,6 +289,7 @@ class _DesktopKeyFileSelectionContentState
                 ),
               ),
               IconButton(
+                tooltip: 'Close',
                 icon: const Icon(Icons.close_rounded, size: 18),
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints(),
@@ -555,6 +558,7 @@ class _DesktopKeyFileCreationContent extends StatelessWidget {
                     ),
                   ),
                   IconButton(
+                    tooltip: 'Close',
                     icon: const Icon(Icons.close_rounded, size: 18),
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints(),

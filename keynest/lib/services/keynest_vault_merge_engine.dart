@@ -793,7 +793,6 @@ class KeyNestVaultMergeEngine {
 
     // Copy binaries / attachments
     for (final bin in sourceEntry.binaryEntries) {
-      targetFile.ctx.addBinary(bin.value);
       newEntry.createBinary(
         isProtected: bin.value.isProtected,
         name: bin.key.key,
@@ -806,10 +805,19 @@ class KeyNestVaultMergeEngine {
       newEntry.customData[cd.key] = cd.value;
     }
 
+    // Copy history so previous passwords are not lost by the merge.
+    for (final h in sourceEntry.history) {
+      newEntry.history.add(h.cloneInto(targetGroup, toHistoryEntry: true));
+    }
+
     // Copy timestamps
     final modTime = sourceEntry.times.lastModificationTime.get();
     if (modTime != null) {
       newEntry.times.lastModificationTime.set(modTime);
+    }
+    final createTime = sourceEntry.times.creationTime.get();
+    if (createTime != null) {
+      newEntry.times.creationTime.set(createTime);
     }
     final expTime = sourceEntry.times.expiryTime.get();
     if (expTime != null) {
@@ -863,7 +871,16 @@ class KeyNestVaultMergeEngine {
     }
 
     for (final bin in source.binaryEntries) {
-      destination.file.ctx.addBinary(bin.value);
+      // Skip attachments the destination already holds, otherwise every
+      // repeated merge adds another renamed copy.
+      final alreadyPresent = destination.binaryEntries.any(
+        (existing) =>
+            existing.key.key == bin.key.key &&
+            ByteUtils.eq(existing.value.value, bin.value.value),
+      );
+      if (alreadyPresent) {
+        continue;
+      }
       destination.createBinary(
         isProtected: bin.value.isProtected,
         name: bin.key.key,

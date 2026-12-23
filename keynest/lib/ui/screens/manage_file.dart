@@ -165,6 +165,9 @@ class _ManageFileState extends State<ManageFile> with FutureTaskStateMixin {
                       _logger.fine('changing database name was canceled.');
                       return;
                     }
+                    if (!mounted) {
+                      return;
+                    }
                     setState(() {
                       _file!.kdbxFile.body.meta.databaseName.set(newName);
                     });
@@ -209,6 +212,9 @@ class _ManageFileState extends State<ManageFile> with FutureTaskStateMixin {
                       _file!,
                       (b) => b.colorCode = newColor?.toARGB32(),
                     );
+                    if (!mounted) {
+                      return;
+                    }
                     setState(() {});
                   },
                 ),

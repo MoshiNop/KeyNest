@@ -217,6 +217,43 @@ class _SelectFileWidgetState extends State<SelectFileWidget>
       'snap connect keynest:password-manager-service';
   int counter = 0;
 
+  /// The recent-files list [_missingRecentFilePaths] was computed for.
+  Object? _recentFilesChecked;
+
+  /// Paths of recent local vaults which no longer exist on disk. Empty until
+  /// the asynchronous check is done, so a vault counts as present until
+  /// proven otherwise and nothing flashes as "missing".
+  Set<String> _missingRecentFilePaths = const <String>{};
+
+  /// Looks for the recent local vaults on disk off the build path; `build`
+  /// used to hit the file system synchronously for each of them.
+  Future<void> _refreshMissingRecentFiles(Iterable<OpenedFile> files) async {
+    final missing = <String>{};
+    for (final f in files) {
+      if (f.sourceType != OpenedFilesSourceType.Local ||
+          f.filePickerIdentifier != null) {
+        continue;
+      }
+      try {
+        // the synchronous variant would block the UI isolate.
+        // ignore: avoid_slow_async_io
+        if (!await FileSourceLocal.localFile(f.sourcePath).exists()) {
+          missing.add(f.sourcePath);
+        }
+      } catch (_) {
+        missing.add(f.sourcePath);
+      }
+    }
+    if (!mounted ||
+        (missing.length == _missingRecentFilePaths.length &&
+            missing.containsAll(_missingRecentFilePaths))) {
+      return;
+    }
+    setState(() {
+      _missingRecentFilePaths = missing;
+    });
+  }
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -234,7 +271,7 @@ class _SelectFileWidgetState extends State<SelectFileWidget>
       return true;
     }
     final isError = await BiometricStorage().linuxCheckAppArmorError();
-    if (isError != _showLinuxAppArmorMessage) {
+    if (mounted && isError != _showLinuxAppArmorMessage) {
       setState(() {
         _showLinuxAppArmorMessage = isError;
       });
@@ -295,6 +332,10 @@ class _SelectFileWidgetState extends State<SelectFileWidget>
   @override
   Widget build(BuildContext context) {
     final appData = Provider.of<AppData>(context);
+    if (!identical(appData.previousFiles, _recentFilesChecked)) {
+      _recentFilesChecked = appData.previousFiles;
+      unawaited(_refreshMissingRecentFiles(appData.previousFiles));
+    }
     final appDataBloc = Provider.of<AppDataBloc>(context);
     final cloudStorageBloc = Provider.of<CloudStorageBloc>(context);
     final loc = AppLocalizations.of(context);
@@ -582,13 +623,9 @@ class _SelectFileWidgetState extends State<SelectFileWidget>
                                     if (f.filePickerIdentifier != null) {
                                       return true;
                                     }
-                                    try {
-                                      return FileSourceLocal.localFile(
-                                        f.sourcePath,
-                                      ).existsSync();
-                                    } catch (_) {
-                                      return false;
-                                    }
+                                    return !_missingRecentFilePaths.contains(
+                                      f.sourcePath,
+                                    );
                                   }
                                   return true;
                                 })
@@ -1141,32 +1178,6 @@ class SelectFileActionChrome extends StatelessWidget {
   }
 }
 
-class SelectFileAction extends StatelessWidget {
-  const SelectFileAction({
-    super.key,
-    required this.icon,
-    required this.label,
-    required this.onPressed,
-    this.backgroundColor,
-  });
-
-  final IconDataWrapperBase icon;
-  final String label;
-  final Color? backgroundColor;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return SelectFileActionChrome(
-      backgroundColor: backgroundColor,
-      child: InkWell(
-        onTap: onPressed,
-        child: SelectFileActionContent(icon: icon, label: label),
-      ),
-    );
-  }
-}
-
 class SelectFileActionContent extends StatelessWidget {
   const SelectFileActionContent({
     super.key,
@@ -1636,6 +1647,9 @@ class _CredentialsScreenState extends State<CredentialsScreen> {
                             file,
                           ) async {
                             final bytes = await file.readAsBytes();
+                            if (!mounted) {
+                              return null;
+                            }
                             try {
                               final parsed = KeyNestKeyFile.parse(
                                 bytes,
@@ -1663,7 +1677,7 @@ class _CredentialsScreenState extends State<CredentialsScreen> {
                             }
                             return fileInfo;
                           });
-                          if (fileInfo == null && _keyFile == null) {
+                          if (mounted && fileInfo == null && _keyFile == null) {
                             setState(() => _keyFile = null);
                           }
                         }
@@ -1822,6 +1836,9 @@ class _CredentialsScreenState extends State<CredentialsScreen> {
         widget.kdbxFilePath.uuid,
       );
       if (savedRef != null && _keyFile == null) {
+        if (!mounted) {
+          return;
+        }
         setState(() {
           _credentialErrorMessage =
               'This vault is protected with key file "${savedRef.displayName}". Please locate and select the key file to unlock.';

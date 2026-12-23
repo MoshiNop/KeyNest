@@ -718,6 +718,7 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           IconButton(
+                            tooltip: 'Previous year',
                             icon: const Icon(Icons.chevron_left_rounded),
                             iconSize: 22,
                             onPressed: tempYear > currentYear - 5
@@ -737,6 +738,7 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
                             ),
                           ),
                           IconButton(
+                            tooltip: 'Next year',
                             icon: const Icon(Icons.chevron_right_rounded),
                             iconSize: 22,
                             onPressed: tempYear < currentYear + 30
@@ -950,6 +952,7 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
             style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
           ),
           leading: IconButton(
+            tooltip: KeyNestPlatform.isDesktopOrWeb ? 'Close' : 'Back',
             icon: Icon(
               KeyNestPlatform.isDesktopOrWeb
                   ? Icons.close_rounded
@@ -1253,10 +1256,12 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
               label: 'Card Number',
               icon: Icons.credit_card_rounded,
               trailing: IconButton(
+                tooltip: _isNumberMasked ? 'Show value' : 'Hide value',
                 padding: EdgeInsets.zero,
+                // 18dp glyph, 40dp hit area.
                 constraints: const BoxConstraints(
-                  minWidth: 26,
-                  minHeight: 26,
+                  minWidth: 40,
+                  minHeight: 40,
                 ),
                 iconSize: 18,
                 icon: Icon(
@@ -1274,6 +1279,8 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
               child: TextField(
                 controller: _numberController,
                 obscureText: _isNumberMasked,
+                enableSuggestions: false,
+                autocorrect: false,
                 keyboardType: TextInputType.number,
                 maxLines: 1,
                 inputFormatters: [
@@ -1360,9 +1367,10 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
                     compact: true,
                     trailing: IconButton(
                       padding: EdgeInsets.zero,
+                      // 18dp glyph, 40dp hit area.
                       constraints: const BoxConstraints(
-                        minWidth: 26,
-                        minHeight: 26,
+                        minWidth: 40,
+                        minHeight: 40,
                       ),
                       iconSize: 18,
                       tooltip: 'Select Expiry Date',
@@ -1420,10 +1428,12 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
                     icon: Icons.security_rounded,
                     compact: true,
                     trailing: IconButton(
+                      tooltip: _isCvvMasked ? 'Show value' : 'Hide value',
                       padding: EdgeInsets.zero,
+                      // 18dp glyph, 40dp hit area.
                       constraints: const BoxConstraints(
-                        minWidth: 26,
-                        minHeight: 26,
+                        minWidth: 40,
+                        minHeight: 40,
                       ),
                       iconSize: 18,
                       icon: Icon(
@@ -1441,6 +1451,8 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
                     child: TextField(
                       controller: _cvvController,
                       obscureText: _isCvvMasked,
+                      enableSuggestions: false,
+                      autocorrect: false,
                       keyboardType: TextInputType.number,
                       maxLines: 1,
                       inputFormatters: [
@@ -1511,6 +1523,7 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
                   ),
                   const SizedBox(width: 4),
                   IconButton(
+                    tooltip: _isPinMasked ? 'Show value' : 'Hide value',
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints(
                       minWidth: 28,
@@ -1534,6 +1547,8 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
               child: TextField(
                 controller: _pinController,
                 obscureText: _isPinMasked,
+                enableSuggestions: false,
+                autocorrect: false,
                 keyboardType: TextInputType.number,
                 maxLines: 1,
                 inputFormatters: [
@@ -1697,6 +1712,7 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
                               },
                             ),
                             IconButton(
+                              tooltip: 'Remove field',
                               icon: const Icon(
                                 Icons.remove_circle_outline_rounded,
                                 color: Colors.redAccent,
@@ -1758,6 +1774,7 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
                           fallback: typeItem.icon,
                         ),
                         trailing: IconButton(
+                          tooltip: 'Remove field',
                           icon: const Icon(
                             Icons.remove_circle_outline_rounded,
                             color: Colors.redAccent,

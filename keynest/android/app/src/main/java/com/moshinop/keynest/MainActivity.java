@@ -31,7 +31,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -83,7 +82,7 @@ public class MainActivity extends FlutterFragmentActivity {
                 if (dir != null && dir.exists()) {
                     File appDataFile = new File(dir, "AppData.json");
                     if (appDataFile.exists() && appDataFile.canRead()) {
-                        String content = new String(Files.readAllBytes(appDataFile.toPath()), StandardCharsets.UTF_8);
+                        String content = new String(readFileBytes(appDataFile), StandardCharsets.UTF_8);
                         JSONObject json = new JSONObject(content);
                         if (json.has("secureWindow")) {
                             return json.optBoolean("secureWindow", true);
@@ -95,6 +94,22 @@ public class MainActivity extends FlutterFragmentActivity {
             logger.warn("Failed to check secureWindow preference, defaulting to secure: " + t);
         }
         return true; // Default is secure
+    }
+
+    /**
+     * Reads a whole file. {@code java.nio.file.Files} is only available from
+     * API 26, while minSdk is 24.
+     */
+    private static byte[] readFileBytes(File file) throws IOException {
+        try (FileInputStream in = new FileInputStream(file);
+             java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream()) {
+            byte[] buffer = new byte[8192];
+            int read;
+            while ((read = in.read(buffer)) != -1) {
+                out.write(buffer, 0, read);
+            }
+            return out.toByteArray();
+        }
     }
 
     @Override

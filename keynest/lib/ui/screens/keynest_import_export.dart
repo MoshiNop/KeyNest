@@ -234,14 +234,14 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
           const XTypeGroup(label: 'KeePass Database', extensions: ['kdbx']),
         ],
       );
-      if (xFile == null) {
+      if (xFile == null || !mounted) {
         return;
       }
 
       final creds = await _promptImportCredentialsDialog(
         title: 'Enter Credentials for ${xFile.name}',
       );
-      if (creds == null) {
+      if (creds == null || !mounted) {
         return;
       }
 
@@ -301,7 +301,7 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
           ),
         ],
       );
-      if (xFile == null) {
+      if (xFile == null || !mounted) {
         return;
       }
 
@@ -310,7 +310,9 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
         _statusMessage = 'Reading CSV file...';
       });
 
-      final csvText = await xFile.readAsString();
+      final csvText = KeyNestImportExportService.decodeImportText(
+        await xFile.readAsBytes(),
+      );
       final rows = await KeyNestImportExportService.parseCsvAsync(csvText);
       if (rows.length < 2) {
         _showSnack(
@@ -381,7 +383,7 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
           const XTypeGroup(label: 'JSON Document', extensions: ['json']),
         ],
       );
-      if (xFile == null) {
+      if (xFile == null || !mounted) {
         return;
       }
 
@@ -390,7 +392,9 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
         _statusMessage = 'Importing credentials from JSON...';
       });
 
-      final jsonText = await xFile.readAsString();
+      final jsonText = KeyNestImportExportService.decodeImportText(
+        await xFile.readAsBytes(),
+      );
       final result = await KeyNestImportExportService.importJsonText(
         kdbxBloc: kdbxBloc,
         targetFile: destination.file,
@@ -505,6 +509,7 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
                             ),
                             if (selectedKeyBytes != null)
                               IconButton(
+                                tooltip: 'Remove key file',
                                 icon: const Icon(Icons.close, size: 16),
                                 onPressed: () => setDialogState(() {
                                   selectedKeyBytes = null;

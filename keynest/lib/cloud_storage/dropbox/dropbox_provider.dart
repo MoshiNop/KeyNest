@@ -260,7 +260,7 @@ class DropboxProvider extends CloudStorageProvider {
     DATA extends UserAuthenticationPromptData<RESULT>
   >(PromptUserForCode<RESULT, DATA> prompt) async {
     final session = createPkceSession();
-    _logger.info('Launching PKCE authorization URL: ${session.authorizeUrl}');
+    _logger.info('Launching Dropbox PKCE authorization.');
 
     final completer = Completer<OAuthTokenResult?>();
     final typedPrompt =

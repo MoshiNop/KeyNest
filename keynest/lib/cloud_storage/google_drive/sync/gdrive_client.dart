@@ -6,6 +6,7 @@ import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
 import 'package:http/http.dart' as http;
+import 'package:keynest/cloud_storage/cloud_http_timeouts.dart';
 import 'package:keynest/cloud_storage/google_drive/sync/gdrive_auth.dart';
 import 'package:keynest/cloud_storage/google_drive/sync/gdrive_sync_state.dart';
 import 'package:logging/logging.dart';
@@ -143,6 +144,12 @@ class GoogleDriveFileNotFoundException extends GoogleDriveClientException {
 }
 
 /// Thrown when Drive quota is exceeded.
+/// Downloaded bytes do not match the size/MD5 Drive reported for the file
+/// (truncated transfer, or the file changed between metadata and download).
+class GoogleDriveIntegrityException extends GoogleDriveClientException {
+  GoogleDriveIntegrityException(super.message);
+}
+
 class GoogleDriveQuotaExceededException extends GoogleDriveClientException {
   GoogleDriveQuotaExceededException(super.message, {super.statusCode = 403});
 }
@@ -167,6 +174,7 @@ class GoogleDriveClient {
   Future<http.Response> _sendWithRetry(
     Future<http.Response> Function(String token) sendFn, {
     int maxRetries = 3,
+    Duration timeout = cloudMetadataTimeout,
   }) async {
     int attempt = 0;
     while (true) {
@@ -178,9 +186,17 @@ class GoogleDriveClient {
 
       http.Response response;
       try {
-        response = await sendFn(token);
+        response = await sendFn(token).timeout(timeout);
       } on SocketException {
         rethrow;
+      } on TimeoutException {
+        // A stalled socket must not be retried while the per-vault sync lock
+        // is held; surface it like a lost connection.
+        _logger.warning('Timeout during Google Drive call.');
+        throw TimeoutException(
+          'Connection to Google Drive timed out.',
+          timeout,
+        );
       } on http.ClientException {
         rethrow;
       } catch (e) {
@@ -205,7 +221,7 @@ class GoogleDriveClient {
             'Failed to refresh Google Drive token.',
           );
         }
-        return await sendFn(refreshedToken);
+        return await sendFn(refreshedToken).timeout(timeout);
       }
 
       // 403 Quota or Rate Limit
@@ -267,10 +283,15 @@ class GoogleDriveClient {
   int? _parseRetryAfter(http.Response response) {
     final header = response.headers['retry-after'];
     if (header != null) {
-      return int.tryParse(header);
+      final seconds = int.tryParse(header);
+      // Clamp: the caller sleeps while holding the per-vault sync lock.
+      return seconds?.clamp(0, maxRetryAfterSeconds);
     }
     return null;
   }
+
+  /// Upper bound honoured for a server supplied `Retry-After`.
+  static const int maxRetryAfterSeconds = 30;
 
   static String escapeDriveQueryLiteral(String raw) =>
       raw.replaceAll(r'\', r'\\').replaceAll("'", r"\'");
@@ -646,21 +667,32 @@ class GoogleDriveClient {
   }
 
   /// Downloads raw bytes of file [fileId].
-  Future<Uint8List> downloadFile(String fileId) async {
+  ///
+  /// When the caller already holds the file's metadata it can pass
+  /// [expectedMd5] and/or [expectedSizeBytes]; the downloaded bytes are then
+  /// verified and a [GoogleDriveIntegrityException] is thrown on mismatch.
+  Future<Uint8List> downloadFile(
+    String fileId, {
+    String? expectedMd5,
+    int? expectedSizeBytes,
+  }) async {
     final url = Uri.parse('$_apiBase/files/$fileId').replace(
       queryParameters: {
         'alt': 'media',
       },
     );
 
-    final response = await _sendWithRetry((token) {
-      return _httpClient.get(
-        url,
-        headers: {
-          'Authorization': 'Bearer $token',
-        },
-      );
-    });
+    final response = await _sendWithRetry(
+      (token) {
+        return _httpClient.get(
+          url,
+          headers: {
+            'Authorization': 'Bearer $token',
+          },
+        );
+      },
+      timeout: cloudTransferTimeout(expectedSizeBytes),
+    );
 
     if (response.statusCode == 404) {
       throw GoogleDriveFileNotFoundException('Remote file not found ($fileId)');
@@ -673,7 +705,23 @@ class GoogleDriveClient {
       );
     }
 
-    return response.bodyBytes;
+    final bytes = response.bodyBytes;
+    if (expectedSizeBytes != null && bytes.lengthInBytes != expectedSizeBytes) {
+      throw GoogleDriveIntegrityException(
+        'Downloaded ${bytes.lengthInBytes} bytes from Google Drive but '
+        'expected $expectedSizeBytes. The file changed during download or '
+        'the transfer was incomplete.',
+      );
+    }
+    if (expectedMd5 != null &&
+        expectedMd5.isNotEmpty &&
+        computeMd5(bytes) != expectedMd5.toLowerCase()) {
+      throw GoogleDriveIntegrityException(
+        'Downloaded Google Drive file does not match its reported checksum. '
+        'The file changed during download or the transfer was corrupted.',
+      );
+    }
+    return bytes;
   }
 
   /// First upload: creates file in [folderId] (defaults to appDataFolder if null) using multipart upload.
@@ -719,17 +767,20 @@ class GoogleDriveClient {
       },
     );
 
-    final response = await _sendWithRetry((token) {
-      return _httpClient.post(
-        url,
-        headers: {
-          'Authorization': 'Bearer $token',
-          'Content-Type': 'multipart/related; boundary=$boundary',
-          'Content-Length': fullPayload.length.toString(),
-        },
-        body: fullPayload,
-      );
-    });
+    final response = await _sendWithRetry(
+      (token) {
+        return _httpClient.post(
+          url,
+          headers: {
+            'Authorization': 'Bearer $token',
+            'Content-Type': 'multipart/related; boundary=$boundary',
+            'Content-Length': fullPayload.length.toString(),
+          },
+          body: fullPayload,
+        );
+      },
+      timeout: cloudTransferTimeout(fullPayload.length),
+    );
 
     if (response.statusCode != 200 && response.statusCode != 201) {
       throw GoogleDriveClientException(
@@ -759,17 +810,20 @@ class GoogleDriveClient {
       },
     );
 
-    final response = await _sendWithRetry((token) {
-      return _httpClient.patch(
-        url,
-        headers: {
-          'Authorization': 'Bearer $token',
-          'Content-Type': 'application/octet-stream',
-          'Content-Length': bytes.length.toString(),
-        },
-        body: bytes,
-      );
-    });
+    final response = await _sendWithRetry(
+      (token) {
+        return _httpClient.patch(
+          url,
+          headers: {
+            'Authorization': 'Bearer $token',
+            'Content-Type': 'application/octet-stream',
+            'Content-Length': bytes.length.toString(),
+          },
+          body: bytes,
+        );
+      },
+      timeout: cloudTransferTimeout(bytes.length),
+    );
 
     if (response.statusCode == 404) {
       throw GoogleDriveFileNotFoundException(
@@ -826,16 +880,19 @@ class GoogleDriveClient {
       );
     }
 
-    final uploadResponse = await _sendWithRetry((token) {
-      return _httpClient.put(
-        Uri.parse(uploadLocation),
-        headers: {
-          'Content-Type': 'application/octet-stream',
-          'Content-Length': bytes.length.toString(),
-        },
-        body: bytes,
-      );
-    });
+    final uploadResponse = await _sendWithRetry(
+      (token) {
+        return _httpClient.put(
+          Uri.parse(uploadLocation),
+          headers: {
+            'Content-Type': 'application/octet-stream',
+            'Content-Length': bytes.length.toString(),
+          },
+          body: bytes,
+        );
+      },
+      timeout: cloudTransferTimeout(bytes.length),
+    );
 
     if (uploadResponse.statusCode != 200 && uploadResponse.statusCode != 201) {
       throw GoogleDriveClientException(
@@ -886,14 +943,17 @@ class GoogleDriveClient {
           },
         );
 
-    final response = await _sendWithRetry((token) {
-      return _httpClient.get(
-        url,
-        headers: {
-          'Authorization': 'Bearer $token',
-        },
-      );
-    });
+    final response = await _sendWithRetry(
+      (token) {
+        return _httpClient.get(
+          url,
+          headers: {
+            'Authorization': 'Bearer $token',
+          },
+        );
+      },
+      timeout: cloudTransferTimeout(),
+    );
 
     if (response.statusCode != 200) {
       _logger.warning(

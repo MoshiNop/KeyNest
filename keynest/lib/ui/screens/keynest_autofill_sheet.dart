@@ -1101,6 +1101,7 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                                             ),
                                             suffixIcon: _searchQuery.isNotEmpty
                                                 ? IconButton(
+                                                    tooltip: 'Clear',
                                                     icon: const Icon(
                                                       Icons.clear_rounded,
                                                       size: 18,
@@ -3171,6 +3172,8 @@ class _KeyNestAutofillSheetState extends State<KeyNestAutofillSheet> {
                     focusNode: _newPasswordFocusNode,
                     scrollPadding: const EdgeInsets.only(bottom: 72, top: 20),
                     obscureText: _obscureNewPassword,
+                    enableSuggestions: false,
+                    autocorrect: false,
                     decoration: InputDecoration(
                       filled: true,
                       fillColor:

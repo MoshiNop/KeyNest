@@ -4,9 +4,9 @@ import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:collection/collection.dart';
-import 'package:flutter/foundation.dart';
 import 'package:kdbx/kdbx.dart';
 import 'package:kdbx/src/kdbx_entry.dart';
+import 'package:kdbx/src/kdbx_object.dart';
 import 'package:keynest/bloc/kdbx/file_source.dart';
 import 'package:keynest/bloc/kdbx_bloc.dart';
 import 'package:keynest/cloud_storage/dropbox/dropbox_merge_engine.dart';
@@ -144,6 +144,34 @@ class KeyNestImportExportService {
     return current;
   }
 
+  /// Clones [source] (same UUID, all fields, attachments, custom data and
+  /// history) into [targetGroup], which may belong to another file.
+  ///
+  /// `KdbxEntry.cloneInto` must not be used directly for a live entry that
+  /// has history: it also registers every history revision as a regular entry
+  /// of [targetGroup] (an assertion failure in debug builds, and in release
+  /// builds one extra visible entry per revision, all sharing one UUID). The
+  /// history is therefore detached for the duration of the clone and copied
+  /// as proper history entries afterwards. Nothing is awaited in between, so
+  /// [source] is never observable without its history.
+  static KdbxEntry _cloneEntryWithHistory(
+    KdbxEntry source,
+    KdbxGroup targetGroup,
+  ) {
+    final history = List<KdbxEntry>.of(source.history);
+    source.history.clear();
+    final KdbxEntry cloned;
+    try {
+      cloned = source.cloneInto(targetGroup);
+    } finally {
+      source.history.addAll(history);
+    }
+    for (final revision in history) {
+      cloned.history.add(revision.cloneInto(targetGroup, toHistoryEntry: true));
+    }
+    return cloned;
+  }
+
   static void _replicateHierarchy({
     required KdbxGroup sourceGroup,
     required KdbxGroup targetGroup,
@@ -153,17 +181,9 @@ class KeyNestImportExportService {
     for (final entry in sourceGroup.entries) {
       if (allowedEntryUuids.contains(entry.uuid) &&
           !KeyNestItemTypeHelper.isEntryInTrash(entry)) {
-        final cloned = entry.cloneInto(targetGroup);
-        for (final binEntry in entry.binaryEntries) {
-          if (cloned.getBinary(binEntry.key) == null) {
-            targetFile.ctx.addBinary(binEntry.value);
-            cloned.createBinary(
-              isProtected: binEntry.value.isProtected,
-              name: binEntry.key.key,
-              bytes: binEntry.value.value,
-            );
-          }
-        }
+        // Attachments are carried over (and registered with the target
+        // file) by the clone itself.
+        _cloneEntryWithHistory(entry, targetGroup);
       }
     }
 
@@ -307,17 +327,7 @@ class KeyNestImportExportService {
               baseGroup,
               segments,
             );
-            final cloned = entry.cloneInto(targetGroup);
-            for (final binEntry in entry.binaryEntries) {
-              if (cloned.getBinary(binEntry.key) == null) {
-                exportFile.ctx.addBinary(binEntry.value);
-                cloned.createBinary(
-                  isProtected: binEntry.value.isProtected,
-                  name: binEntry.key.key,
-                  bytes: binEntry.value.value,
-                );
-              }
-            }
+            _cloneEntryWithHistory(entry, targetGroup);
           }
           break;
       }
@@ -480,17 +490,17 @@ class KeyNestImportExportService {
             _escapeCsv(title),
             _escapeCsv(type),
             _escapeCsv(username),
-            _escapeCsv(password),
+            _escapeCsv(password, guardFormulas: false),
             _escapeCsv(url),
             _escapeCsv(notes),
             _escapeCsv(category),
             _escapeCsv(folderPath),
-            _escapeCsv(totp),
+            _escapeCsv(totp, guardFormulas: false),
             _escapeCsv(cardholder),
-            _escapeCsv(cardNumber),
+            _escapeCsv(cardNumber, guardFormulas: false),
             _escapeCsv(expiry),
-            _escapeCsv(cvv),
-            _escapeCsv(pin),
+            _escapeCsv(cvv, guardFormulas: false),
+            _escapeCsv(pin, guardFormulas: false),
             _escapeCsv(network),
             _escapeCsv(recordType),
             _escapeCsv(extraFields.isNotEmpty ? jsonEncode(extraFields) : ''),
@@ -663,6 +673,7 @@ class KeyNestImportExportService {
     required String password,
     Uint8List? keyFileBytes,
   }) async {
+    final KdbxFile sourceFile;
     try {
       final Credentials credentials;
       if (keyFileBytes != null && keyFileBytes.isNotEmpty) {
@@ -673,8 +684,16 @@ class KeyNestImportExportService {
       } else {
         credentials = Credentials(ProtectedValue.fromString(password));
       }
-      final sourceFile = await kdbxBloc.kdbxFormat.read(bytes, credentials);
+      sourceFile = await kdbxBloc.kdbxFormat.read(bytes, credentials);
+    } catch (e, st) {
+      _logger.severe('Failed to open KDBX file for import', e, st);
+      return KeyNestImportExportResult(
+        success: false,
+        message: 'Import failed: Incorrect password or invalid KDBX file ($e)',
+      );
+    }
 
+    try {
       // Case 1: Same vault database (replica / sync / backup restore)
       if (sourceFile.body.rootGroup.uuid == targetFile.body.rootGroup.uuid) {
         final mergeResult = DropboxVaultMergeEngine.merge(
@@ -691,21 +710,28 @@ class KeyNestImportExportService {
       }
 
       // Case 2: External KDBX database import (e.g. from KeePassDX, KeePassXC)
-      // 1. Copy all binary attachments from source into target context
-      for (final remoteBinary in sourceFile.ctx.binariesIterable) {
-        if (targetFile.ctx.findBinaryByValue(remoteBinary) == null) {
-          targetFile.ctx.addBinary(remoteBinary);
-        }
-      }
+      //
+      // Attachments are NOT bulk-copied up front: cloning an entry registers
+      // exactly the binaries it references with the target file. Copying the
+      // whole source pool also dragged in attachments of trashed / skipped
+      // entries as unreferenced (but still persisted) blobs.
 
-      // 2. Index active (non-Recycle-Bin / non-trashed) target entries for UUID matching and duplicate reconciliation
+      // 1. Index active (non-Recycle-Bin / non-trashed) target entries for UUID
+      // matching and duplicate reconciliation, and remember every UUID that is
+      // already taken in the target without being an active entry: entries
+      // sitting in the Recycle Bin and deletion tombstones.
       final targetRecycleBin = targetFile.recycleBin;
       final targetEntriesByUuid = <KdbxUuid, KdbxEntry>{};
       final targetEntriesByFingerprint = <String, KdbxEntry>{};
+      final unavailableUuids = <KdbxUuid>{
+        // ignore: invalid_use_of_visible_for_testing_member
+        for (final deleted in targetFile.body.deletedObjects) deleted.uuid,
+      };
       for (final entry in targetFile.body.rootGroup.getAllEntries()) {
         if ((targetRecycleBin != null &&
                 _isDescendantOf(entry, targetRecycleBin)) ||
             KeyNestItemTypeHelper.isEntryInTrash(entry)) {
+          unavailableUuids.add(entry.uuid);
           continue;
         }
         targetEntriesByUuid[entry.uuid] = entry;
@@ -731,16 +757,17 @@ class KeyNestImportExportService {
         }
 
         // Check if an entry with this UUID already exists in target
-        KdbxEntry? existing = targetEntriesByUuid[src.uuid];
+        KdbxEntry? match = targetEntriesByUuid[src.uuid];
 
         // If not found by UUID, check by fingerprint (Title + Username + URL)
-        if (existing == null) {
+        if (match == null) {
           final fp = _entryFingerprint(src);
           if (fp.isNotEmpty) {
-            existing = targetEntriesByFingerprint[fp];
+            match = targetEntriesByFingerprint[fp];
           }
         }
 
+        final existing = match;
         if (existing != null) {
           // Reconcile and merge into existing entry
           if (_areEntriesIdentical(existing, src)) {
@@ -753,6 +780,21 @@ class KeyNestImportExportService {
           final existingModTime =
               existing.times.lastModificationTime.get() ??
               DateTime.fromMillisecondsSinceEpoch(0);
+
+          // Attachments the existing entry does not have yet.
+          // `createBinary` registers the new binary with the file itself; an
+          // additional `ctx.addBinary` stored every attachment twice.
+          void attachMissingBinaries() {
+            for (final binEntry in src.binaryEntries.toList()) {
+              if (existing.getBinary(binEntry.key) == null) {
+                existing.createBinary(
+                  isProtected: binEntry.value.isProtected,
+                  name: binEntry.key.key,
+                  bytes: binEntry.value.value,
+                );
+              }
+            }
+          }
 
           if (srcModTime.isAfter(existingModTime)) {
             // Source is newer: archive existing into history, then update
@@ -779,26 +821,18 @@ class KeyNestImportExportService {
               existing.customIcon = null;
             }
             existing.times.lastModificationTime.set(srcModTime);
+            attachMissingBinaries();
           } else {
-            // Existing is newer: push source to history so data is preserved
+            // Existing is newer: push source to history so data is preserved.
+            // Attach first, so the history revision reuses the same stored
+            // binary instead of registering a second copy.
+            attachMissingBinaries();
             existing.history.add(
               src.cloneInto(
                 existing.parent ?? targetFile.body.rootGroup,
                 toHistoryEntry: true,
               ),
             );
-          }
-
-          // Sync binary attachments
-          for (final binEntry in src.binaryEntries) {
-            if (existing.getBinary(binEntry.key) == null) {
-              existing.file.ctx.addBinary(binEntry.value);
-              existing.createBinary(
-                isProtected: binEntry.value.isProtected,
-                name: binEntry.key.key,
-                bytes: binEntry.value.value,
-              );
-            }
           }
 
           // Merge custom data
@@ -839,7 +873,20 @@ class KeyNestImportExportService {
             baseGroup: resolvedBaseGroup,
           );
 
-          final cloned = src.cloneInto(targetFolder);
+          final cloned = _cloneEntryWithHistory(src, targetFolder);
+          if (unavailableUuids.contains(src.uuid)) {
+            // The source UUID already belongs to an entry in the target's
+            // Recycle Bin or to a deletion tombstone. Keeping it would either
+            // create two entries with one UUID, or let the next sync merge
+            // apply the old tombstone and delete the freshly imported entry
+            // again. The import is a deliberate "add", so give it a new
+            // identity instead.
+            final freshUuid = KdbxUuid.random();
+            cloned.forceSetUuid(freshUuid);
+            for (final revision in cloned.history) {
+              revision.forceSetUuid(freshUuid);
+            }
+          }
           if (src.customIcon != null) {
             final custom = src.customIcon!;
             if (!targetFile.body.meta.customIcons.containsKey(custom.uuid)) {
@@ -854,18 +901,6 @@ class KeyNestImportExportService {
           final fp = _entryFingerprint(cloned);
           if (fp.isNotEmpty) {
             targetEntriesByFingerprint[fp] = cloned;
-          }
-
-          // Ensure binaries are linked
-          for (final binEntry in src.binaryEntries) {
-            if (cloned.getBinary(binEntry.key) == null) {
-              cloned.file.ctx.addBinary(binEntry.value);
-              cloned.createBinary(
-                isProtected: binEntry.value.isProtected,
-                name: binEntry.key.key,
-                bytes: binEntry.value.value,
-              );
-            }
           }
 
           addedCount++;
@@ -884,7 +919,7 @@ class KeyNestImportExportService {
       _logger.severe('Failed to import KDBX bytes', e, st);
       return KeyNestImportExportResult(
         success: false,
-        message: 'Import failed: Incorrect password or invalid KDBX file ($e)',
+        message: 'Import failed while merging the KDBX file: $e',
       );
     }
   }
@@ -1003,8 +1038,55 @@ class KeyNestImportExportService {
     return current;
   }
 
-  /// Parses CSV text and returns raw row data with properly parsed quotes, commas, and newlines.
-  static List<List<String>> parseCsv(String text) => _parseCsv(text);
+  /// Parses CSV text and returns raw row data with properly parsed quotes,
+  /// delimiters, and newlines. The delimiter (comma, semicolon, tab or pipe)
+  /// is detected from the header row unless [delimiter] is given.
+  ///
+  /// Throws a [FormatException] if a quoted field is never closed, instead of
+  /// silently folding the remainder of the file into a single value.
+  static List<List<String>> parseCsv(String text, {String? delimiter}) =>
+      _parseCsv(text, delimiter: delimiter);
+
+  /// Decodes the bytes of a text file selected for import.
+  ///
+  /// Handles UTF-8 (with or without BOM) and UTF-16 with BOM (Excel's
+  /// "Unicode text"), and falls back to Windows-1252 for legacy exports that
+  /// are not valid UTF-8, rather than failing the whole import.
+  static String decodeImportText(Uint8List bytes) {
+    if (bytes.length >= 2) {
+      final littleEndian = bytes[0] == 0xFF && bytes[1] == 0xFE;
+      final bigEndian = bytes[0] == 0xFE && bytes[1] == 0xFF;
+      if (littleEndian || bigEndian) {
+        final units = Uint16List((bytes.length - 2) ~/ 2);
+        for (int i = 0; i < units.length; i++) {
+          final a = bytes[2 + i * 2];
+          final b = bytes[3 + i * 2];
+          units[i] = littleEndian ? (a | (b << 8)) : ((a << 8) | b);
+        }
+        return String.fromCharCodes(units);
+      }
+    }
+    try {
+      final text = utf8.decode(bytes);
+      return text.startsWith('\uFEFF') ? text.substring(1) : text;
+    } on FormatException {
+      final units = Uint16List(bytes.length);
+      for (int i = 0; i < bytes.length; i++) {
+        final b = bytes[i];
+        units[i] = (b >= 0x80 && b <= 0x9F) ? _windows1252High[b - 0x80] : b;
+      }
+      return String.fromCharCodes(units);
+    }
+  }
+
+  /// Windows-1252 code points for bytes 0x80-0x9F (undefined bytes map to
+  /// the corresponding C1 control, as browsers do).
+  static const List<int> _windows1252High = [
+    0x20AC, 0x0081, 0x201A, 0x0192, 0x201E, 0x2026, 0x2020, 0x2021, //
+    0x02C6, 0x2030, 0x0160, 0x2039, 0x0152, 0x008D, 0x017D, 0x008F, //
+    0x0090, 0x2018, 0x2019, 0x201C, 0x201D, 0x2022, 0x2013, 0x2014, //
+    0x02DC, 0x2122, 0x0161, 0x203A, 0x0153, 0x009D, 0x017E, 0x0178, //
+  ];
 
   /// Parses CSV text asynchronously in a background isolate for larger files (>= 8192 chars)
   /// to ensure the main UI isolate does not drop frames.
@@ -1027,6 +1109,7 @@ class KeyNestImportExportService {
         KeyNestImportDuplicateStrategy.skip,
   }) async {
     final newlyCreatedEntries = <KdbxEntry>[];
+    final updatedSnapshots = <_EntrySnapshot>[];
     try {
       if (rows.length < 2) {
         return const KeyNestImportExportResult(
@@ -1036,6 +1119,15 @@ class KeyNestImportExportService {
       }
 
       final dataRows = rows.sublist(1);
+
+      // KeyNest's own CSV export prefixes spreadsheet-formula-looking values
+      // of non-secret columns with an apostrophe (see [_escapeCsv]); undo
+      // that here so an export -> import round trip is lossless.
+      final headerNames = rows.first.map((h) => h.trim()).toSet();
+      final isKeyNestExport =
+          headerNames.contains('RecordType') &&
+          headerNames.contains('CustomFields') &&
+          headerNames.contains('CardNumber');
 
       // Pre-resolve column indices for mapped standard fields
       final colTitle = mappings
@@ -1070,7 +1162,9 @@ class KeyNestImportExportService {
               .replaceAll(RegExp(r'[\s_\-]+'), '') ??
           '';
       final isCategoryActuallyFolder =
-          categorySourceLower == 'folder' || categorySourceLower == 'grouping';
+          categorySourceLower == 'folder' ||
+          categorySourceLower == 'group' ||
+          categorySourceLower == 'grouping';
       final colCardholder = mappings
           .firstWhereOrNull(
             (m) => m.isStandard(KeyNestStandardField.cardholder),
@@ -1138,11 +1232,16 @@ class KeyNestImportExportService {
           .toList();
 
       // Pre-index existing entries for fast O(1) duplicate checks
+      // (Trashed entries are excluded: matching one would skip the import of
+      // a live item, or "update" an entry the user cannot see.)
       final existingEntries = targetFile.body.rootGroup
           .getAllEntries()
-          .where((e) => !e.isInRecycleBin())
+          .where((e) => !KeyNestItemTypeHelper.isEntryInTrash(e))
           .toList();
-      final titleUserIndex = <String, KdbxEntry>{};
+      final titleUserIndex = <String, List<KdbxEntry>>{};
+      // Entries created or updated by this import run. A later row must never
+      // overwrite one of them: two rows of one file are two items.
+      final touchedEntries = Set<KdbxEntry>.identity();
       final urlIndex = <String, List<KdbxEntry>>{};
 
       for (final existing in existingEntries) {
@@ -1157,7 +1256,7 @@ class KeyNestImportExportService {
         );
         final chosenUser = u.isNotEmpty ? u : em;
         if (t.isNotEmpty) {
-          titleUserIndex['$t|$chosenUser'] = existing;
+          (titleUserIndex['$t|$chosenUser'] ??= []).add(existing);
         }
         final urlStr = KeyNestDuplicateDetector.normalizeUrl(
           existing.getString(KdbxKeyCommon.URL)?.getText(),
@@ -1179,24 +1278,34 @@ class KeyNestImportExportService {
           await Future<void>.delayed(Duration.zero);
         }
 
-        String getField(int? idx) =>
-            (idx != null && idx >= 0 && idx < row.length)
-            ? row[idx].trim()
-            : '';
+        String getRawField(int? idx) =>
+            (idx != null && idx >= 0 && idx < row.length) ? row[idx] : '';
+
+        // Secret columns are exported verbatim, so they are never unguarded.
+        String getField(int? idx, {bool secret = false}) {
+          final value = getRawField(idx).trim();
+          return (isKeyNestExport && !secret)
+              ? _stripFormulaGuard(value)
+              : value;
+        }
+
+        // The password is taken verbatim: trimming it silently changed
+        // passwords that legitimately start or end with whitespace.
+        final rawPass = getRawField(colPass);
+        final pass = rawPass.trim().isEmpty ? '' : rawPass;
 
         final title = getField(colTitle);
         final user = getField(colUser);
         final email = getField(colEmail);
-        final pass = getField(colPass);
         final url = getField(colUrl);
         final notes = getField(colNotes);
-        final totp = getField(colTotp);
+        final totp = getField(colTotp, secret: true);
         final category = getField(colCategory);
         final cardholder = getField(colCardholder);
-        final cardNumber = getField(colCardNumber);
+        final cardNumber = getField(colCardNumber, secret: true);
         final expiry = getField(colExpiry);
-        final cvv = getField(colCvv);
-        final pin = getField(colPin);
+        final cvv = getField(colCvv, secret: true);
+        final pin = getField(colPin, secret: true);
         final tags = getField(colTags);
 
         final folderPathRaw = folderCustomMapping != null
@@ -1348,48 +1457,80 @@ class KeyNestImportExportService {
         }
 
         // Check for duplicates
+        final normT = KeyNestDuplicateDetector.normalize(itemTitle);
+        final normU = KeyNestDuplicateDetector.normalize(
+          user.isNotEmpty ? user : email,
+        );
+        final indexKey = '$normT|$normU';
+
         if (duplicateStrategy != KeyNestImportDuplicateStrategy.keepBoth) {
-          final normT = KeyNestDuplicateDetector.normalize(itemTitle);
-          final normU = KeyNestDuplicateDetector.normalize(
-            user.isNotEmpty ? user : email,
-          );
           final normUrl = KeyNestDuplicateDetector.normalizeUrl(url);
 
-          KdbxEntry? existing = titleUserIndex['$normT|$normU'];
-          if (existing == null &&
+          var candidates = titleUserIndex[indexKey] ?? const <KdbxEntry>[];
+          if (candidates.isEmpty &&
               normUrl.isNotEmpty &&
               urlIndex.containsKey(normUrl)) {
-            for (final cand in urlIndex[normUrl]!) {
-              final candT = KeyNestDuplicateDetector.normalize(
-                cand.getString(KdbxKeyCommon.TITLE)?.getText(),
-              );
-              if (candT == normT) {
-                existing = cand;
-                break;
-              }
-            }
+            candidates = [
+              for (final cand in urlIndex[normUrl]!)
+                if (KeyNestDuplicateDetector.normalize(
+                      cand.getString(KdbxKeyCommon.TITLE)?.getText(),
+                    ) ==
+                    normT)
+                  cand,
+            ];
           }
 
-          if (existing != null) {
+          if (candidates.isNotEmpty) {
+            // Same title + username only identifies *which* entry a row
+            // refers to. The row is a true duplicate (safe to drop) only if
+            // its secret and other identifying data match as well; otherwise
+            // dropping it would silently lose a changed password or a second
+            // account.
+            final exact = candidates.firstWhereOrNull(
+              (cand) => _csvRowMatchesEntry(
+                cand,
+                secret: pass.isNotEmpty ? pass : cardNumber,
+                normalizedUrl: normUrl,
+                notes: notes,
+                totp: totp,
+              ),
+            );
+            // A row without title and URL only carries the generic fallback
+            // title, which is no identity to update another entry by.
+            final hasOwnIdentity = title.isNotEmpty || url.isNotEmpty;
+
             if (duplicateStrategy == KeyNestImportDuplicateStrategy.skip) {
-              skippedCount++;
-              continue;
+              if (exact != null) {
+                skippedCount++;
+                continue;
+              }
             } else if (duplicateStrategy ==
                 KeyNestImportDuplicateStrategy.update) {
-              existing.history.add(
-                existing.cloneInto(
-                  existing.parent ?? targetFile.body.rootGroup,
-                  toHistoryEntry: true,
-                ),
-              );
-              if (folderPathRaw.isNotEmpty &&
-                  existing.parent != resolvedFolder) {
-                targetFile.move(existing, resolvedFolder);
+              final existing = exact ?? candidates.first;
+              if (!hasOwnIdentity || touchedEntries.contains(existing)) {
+                if (exact != null) {
+                  skippedCount++;
+                  continue;
+                }
+                // Distinct item: fall through and add it as a new entry.
+              } else {
+                updatedSnapshots.add(_EntrySnapshot(existing));
+                touchedEntries.add(existing);
+                existing.history.add(
+                  existing.cloneInto(
+                    existing.parent ?? targetFile.body.rootGroup,
+                    toHistoryEntry: true,
+                  ),
+                );
+                if (folderPathRaw.isNotEmpty &&
+                    existing.parent != resolvedFolder) {
+                  targetFile.move(existing, resolvedFolder);
+                }
+                applyCsvFieldsToEntry(existing);
+                existing.times.lastModificationTime.set(DateTime.now().toUtc());
+                updatedCount++;
+                continue;
               }
-              applyCsvFieldsToEntry(existing);
-              existing.times.lastModificationTime.set(DateTime.now().toUtc());
-              updatedCount++;
-              continue;
             }
           }
         }
@@ -1399,14 +1540,11 @@ class KeyNestImportExportService {
           group: resolvedFolder,
         );
         newlyCreatedEntries.add(newEntry);
+        touchedEntries.add(newEntry);
         applyCsvFieldsToEntry(newEntry);
 
-        final normT = KeyNestDuplicateDetector.normalize(itemTitle);
-        final normU = KeyNestDuplicateDetector.normalize(
-          user.isNotEmpty ? user : email,
-        );
         if (normT.isNotEmpty) {
-          titleUserIndex['$normT|$normU'] = newEntry;
+          (titleUserIndex[indexKey] ??= []).add(newEntry);
         }
 
         addedCount++;
@@ -1430,11 +1568,7 @@ class KeyNestImportExportService {
       );
     } catch (e, st) {
       _logger.severe('Failed to parse or save CSV', e, st);
-      for (final created in newlyCreatedEntries) {
-        try {
-          targetFile.deletePermanently(created);
-        } catch (_) {}
-      }
+      _rollbackImport(targetFile, newlyCreatedEntries, updatedSnapshots);
       return KeyNestImportExportResult(
         success: false,
         message: 'Failed to import CSV: $e',
@@ -1452,7 +1586,15 @@ class KeyNestImportExportService {
     KeyNestImportDuplicateStrategy duplicateStrategy =
         KeyNestImportDuplicateStrategy.skip,
   }) async {
-    final rows = _parseCsv(csvText);
+    final List<List<String>> rows;
+    try {
+      rows = _parseCsv(csvText);
+    } on FormatException catch (e) {
+      return KeyNestImportExportResult(
+        success: false,
+        message: 'Failed to import CSV: ${e.message}',
+      );
+    }
     if (rows.length < 2) {
       return const KeyNestImportExportResult(
         success: false,
@@ -1480,6 +1622,7 @@ class KeyNestImportExportService {
         KeyNestImportDuplicateStrategy.skip,
   }) async {
     final newlyCreatedEntries = <KdbxEntry>[];
+    final updatedSnapshots = <_EntrySnapshot>[];
     try {
       final decoded = json.decode(jsonText);
       List<dynamic> itemsList = [];
@@ -1508,8 +1651,17 @@ class KeyNestImportExportService {
       int updatedCount = 0;
       int skippedCount = 0;
 
-      for (final raw in itemsList) {
+      // Built once: looking every item up with a full vault walk made large
+      // imports quadratic and blocked the UI isolate.
+      final credentialIndex = KeyNestCredentialIndex.fromFile(targetFile);
+
+      for (int itemIndex = 0; itemIndex < itemsList.length; itemIndex++) {
+        final raw = itemsList[itemIndex];
         if (raw is! Map<String, dynamic>) continue;
+
+        if (itemIndex > 0 && itemIndex % 100 == 0) {
+          await Future<void>.delayed(Duration.zero);
+        }
 
         String title = '';
         String user = '';
@@ -1538,7 +1690,7 @@ class KeyNestImportExportService {
             raw.containsKey('recordType')) {
           title = raw['title']?.toString().trim() ?? '';
           user = raw['username']?.toString().trim() ?? '';
-          pass = raw['password']?.toString().trim() ?? '';
+          pass = raw['password']?.toString() ?? '';
           url = raw['url']?.toString().trim() ?? '';
           notes = raw['notes']?.toString().trim() ?? '';
           category = raw['category']?.toString().trim() ?? '';
@@ -1564,7 +1716,7 @@ class KeyNestImportExportService {
           if (raw['login'] is Map) {
             final login = raw['login'] as Map;
             user = login['username']?.toString().trim() ?? '';
-            pass = login['password']?.toString().trim() ?? '';
+            pass = login['password']?.toString() ?? '';
             totp = login['totp']?.toString().trim() ?? '';
             if (login['uris'] is List && (login['uris'] as List).isNotEmpty) {
               final firstUri = (login['uris'] as List).first;
@@ -1740,8 +1892,7 @@ class KeyNestImportExportService {
         }
 
         if (duplicateStrategy != KeyNestImportDuplicateStrategy.keepBoth) {
-          final matches = KeyNestDuplicateDetector.findMatchesForCredential(
-            file: targetFile,
+          final matches = credentialIndex.findMatches(
             title: itemTitle,
             username: user,
             url: url,
@@ -1755,6 +1906,7 @@ class KeyNestImportExportService {
             } else if (duplicateStrategy ==
                 KeyNestImportDuplicateStrategy.update) {
               final existing = matches.first.existingEntry;
+              updatedSnapshots.add(_EntrySnapshot(existing));
               existing.history.add(
                 existing.cloneInto(
                   existing.parent ?? targetFile.body.rootGroup,
@@ -1763,6 +1915,7 @@ class KeyNestImportExportService {
               );
               applyJsonFieldsToEntry(existing);
               existing.times.lastModificationTime.set(DateTime.now().toUtc());
+              credentialIndex.add(existing);
               updatedCount++;
               continue;
             }
@@ -1779,6 +1932,7 @@ class KeyNestImportExportService {
         );
         newlyCreatedEntries.add(newEntry);
         applyJsonFieldsToEntry(newEntry);
+        credentialIndex.add(newEntry);
 
         addedCount++;
       }
@@ -1801,11 +1955,7 @@ class KeyNestImportExportService {
       );
     } catch (e, st) {
       _logger.severe('Failed to parse or save JSON', e, st);
-      for (final created in newlyCreatedEntries) {
-        try {
-          targetFile.deletePermanently(created);
-        } catch (_) {}
-      }
+      _rollbackImport(targetFile, newlyCreatedEntries, updatedSnapshots);
       return KeyNestImportExportResult(
         success: false,
         message: 'Failed to import JSON: $e',
@@ -1854,69 +2004,278 @@ class KeyNestImportExportService {
     return current;
   }
 
-  static String _escapeCsv(String val) {
+  /// Undoes a failed CSV / JSON import in memory, so that a later save does
+  /// not persist a half-applied import: entries created by the run are
+  /// removed again and entries it updated get their previous state back.
+  static void _rollbackImport(
+    KdbxFile targetFile,
+    List<KdbxEntry> created,
+    List<_EntrySnapshot> updated,
+  ) {
+    for (final entry in created) {
+      try {
+        targetFile.deletePermanently(entry);
+      } catch (e) {
+        _logger.warning('Unable to roll back imported entry', e);
+      }
+    }
+    for (final snapshot in updated.reversed) {
+      try {
+        snapshot.restore(targetFile);
+      } catch (e) {
+        _logger.warning('Unable to roll back updated entry', e);
+      }
+    }
+  }
+
+  /// Whether a CSV row that maps to [entry] by title / username carries the
+  /// same data, i.e. importing it would add nothing.
+  static bool _csvRowMatchesEntry(
+    KdbxEntry entry, {
+    required String secret,
+    required String normalizedUrl,
+    required String notes,
+    required String totp,
+  }) {
+    if ((entry.getString(KdbxKeyCommon.PASSWORD)?.getText() ?? '') != secret) {
+      return false;
+    }
+    final entryUrl = KeyNestDuplicateDetector.normalizeUrl(
+      entry.getString(KdbxKeyCommon.URL)?.getText(),
+    );
+    if (normalizedUrl.isNotEmpty &&
+        entryUrl.isNotEmpty &&
+        entryUrl != normalizedUrl) {
+      return false;
+    }
+    if (notes.isNotEmpty &&
+        KeyNestDuplicateDetector.normalizeNotes(
+              entry.getString(KdbxKey('Notes'))?.getText(),
+            ) !=
+            KeyNestDuplicateDetector.normalizeNotes(notes)) {
+      return false;
+    }
+    if (totp.isNotEmpty &&
+        (entry.getString(KdbxKey('OTPAuth'))?.getText() ?? '').trim() != totp) {
+      return false;
+    }
+    return true;
+  }
+
+  /// Whether a spreadsheet application would interpret [val] as a formula
+  /// (CSV injection), or [val] already looks like a guarded value. The latter
+  /// keeps guarding reversible: see [_stripFormulaGuard].
+  static bool _needsFormulaGuard(String val) {
+    if (val.isEmpty) {
+      return false;
+    }
+    if (val.startsWith('\t') || val.startsWith('\r')) {
+      return true;
+    }
+    final trimmedLeft = val.trimLeft();
+    if (trimmedLeft.startsWith('=') ||
+        trimmedLeft.startsWith('+') ||
+        trimmedLeft.startsWith('-') ||
+        trimmedLeft.startsWith('@')) {
+      return true;
+    }
+    return val.startsWith("'") && _needsFormulaGuard(val.substring(1));
+  }
+
+  /// Exact inverse of the apostrophe guard applied by [_escapeCsv].
+  static String _stripFormulaGuard(String val) {
+    if (val.length > 1 &&
+        val.startsWith("'") &&
+        _needsFormulaGuard(val.substring(1))) {
+      return val.substring(1);
+    }
+    return val;
+  }
+
+  /// Quotes [val] for CSV output.
+  ///
+  /// With [guardFormulas], values a spreadsheet would evaluate as a formula
+  /// are prefixed with an apostrophe. Secrets (passwords, TOTP seeds, card
+  /// numbers, CVV, PIN) must be written with `guardFormulas: false`: an
+  /// export exists to move credentials elsewhere, and a password that comes
+  /// out as `'-abc` instead of `-abc` is a corrupted password.
+  static String _escapeCsv(String val, {bool guardFormulas = true}) {
     if (val.isEmpty) {
       return val;
     }
-    var safeVal = val;
-    final trimmedLeft = safeVal.trimLeft();
-    if (safeVal.startsWith('\t') ||
-        safeVal.startsWith('\r') ||
-        (trimmedLeft.isNotEmpty &&
-            (trimmedLeft.startsWith('=') ||
-                trimmedLeft.startsWith('+') ||
-                trimmedLeft.startsWith('-') ||
-                trimmedLeft.startsWith('@')))) {
-      safeVal = "'$safeVal";
-    }
+    final safeVal = (guardFormulas && _needsFormulaGuard(val)) ? "'$val" : val;
     if (safeVal.contains(',') ||
         safeVal.contains('"') ||
         safeVal.contains('\n') ||
         safeVal.contains('\r') ||
-        safeVal.startsWith("'")) {
+        safeVal.startsWith("'") ||
+        safeVal != safeVal.trim()) {
       return '"${safeVal.replaceAll('"', '""')}"';
     }
     return safeVal;
   }
 
-  static List<List<String>> _parseCsv(String text) {
+  static const List<String> _csvDelimiterCandidates = [',', ';', '\t', '|'];
+
+  /// Picks the delimiter that occurs most often outside quotes in the first
+  /// non-empty record (the header row). Defaults to a comma.
+  static String _detectCsvDelimiter(String text, int start) {
+    final counts = <String, int>{
+      for (final candidate in _csvDelimiterCandidates) candidate: 0,
+    };
+    bool inQuotes = false;
+    bool sawContent = false;
+    for (int i = start; i < text.length; i++) {
+      final c = text[i];
+      if (c == '"') {
+        inQuotes = !inQuotes;
+        sawContent = true;
+      } else if (!inQuotes && (c == '\n' || c == '\r')) {
+        if (sawContent) {
+          break;
+        }
+      } else {
+        if (!inQuotes && counts.containsKey(c)) {
+          counts[c] = counts[c]! + 1;
+        }
+        if (c != ' ') {
+          sawContent = true;
+        }
+      }
+    }
+    var best = ',';
+    var bestCount = counts[best]!;
+    for (final candidate in _csvDelimiterCandidates) {
+      if (counts[candidate]! > bestCount) {
+        best = candidate;
+        bestCount = counts[candidate]!;
+      }
+    }
+    return best;
+  }
+
+  static final RegExp _csvSeparatorHint = RegExp(
+    r'sep=(.)\r?\n',
+    caseSensitive: false,
+  );
+
+  static List<List<String>> _parseCsv(String text, {String? delimiter}) {
     final rows = <List<String>>[];
     final currentRow = <String>[];
     final currentField = StringBuffer();
     bool inQuotes = false;
+    // A quote only opens a quoted section at the start of a field. A stray
+    // quote in the middle of an unquoted value is data; treating it as an
+    // opening quote swallowed the following delimiters and line breaks.
+    bool fieldStarted = false;
+    int line = 1;
+    int quoteOpenedOnLine = 1;
 
-    for (int i = 0; i < text.length; i++) {
+    var start = text.startsWith('\uFEFF') ? 1 : 0;
+    var delim = delimiter;
+    // Excel's explicit separator hint line.
+    final hint = _csvSeparatorHint.matchAsPrefix(text, start);
+    if (hint != null) {
+      delim ??= hint.group(1);
+      start = hint.end;
+      line++;
+    }
+    delim ??= _detectCsvDelimiter(text, start);
+
+    void endRow() {
+      currentRow.add(currentField.toString());
+      currentField.clear();
+      fieldStarted = false;
+      if (currentRow.any((s) => s.trim().isNotEmpty)) {
+        rows.add(List.of(currentRow));
+      }
+      currentRow.clear();
+    }
+
+    for (int i = start; i < text.length; i++) {
       final c = text[i];
-      if (c == '"') {
-        if (inQuotes && i + 1 < text.length && text[i + 1] == '"') {
-          currentField.write('"');
-          i++;
+      if (inQuotes) {
+        if (c == '"') {
+          if (i + 1 < text.length && text[i + 1] == '"') {
+            currentField.write('"');
+            i++;
+          } else {
+            inQuotes = false;
+          }
         } else {
-          inQuotes = !inQuotes;
+          if (c == '\n') {
+            line++;
+          }
+          currentField.write(c);
         }
-      } else if (c == ',' && !inQuotes) {
+      } else if (c == '"' && !fieldStarted) {
+        inQuotes = true;
+        fieldStarted = true;
+        quoteOpenedOnLine = line;
+      } else if (c == delim) {
         currentRow.add(currentField.toString());
         currentField.clear();
-      } else if ((c == '\n' || c == '\r') && !inQuotes) {
+        fieldStarted = false;
+      } else if (c == '\n' || c == '\r') {
         if (c == '\r' && i + 1 < text.length && text[i + 1] == '\n') {
           i++;
         }
-        currentRow.add(currentField.toString());
-        currentField.clear();
-        if (currentRow.any((s) => s.trim().isNotEmpty)) {
-          rows.add(List.from(currentRow));
-        }
-        currentRow.clear();
+        line++;
+        endRow();
       } else {
+        if (c != ' ' && c != '\t') {
+          fieldStarted = true;
+        }
         currentField.write(c);
       }
     }
+    if (inQuotes) {
+      throw FormatException(
+        'The CSV file is malformed: the quoted value starting on line '
+        '$quoteOpenedOnLine is never closed.',
+      );
+    }
     if (currentField.isNotEmpty || currentRow.isNotEmpty) {
-      currentRow.add(currentField.toString());
-      if (currentRow.any((s) => s.trim().isNotEmpty)) {
-        rows.add(currentRow);
-      }
+      endRow();
     }
     return rows;
+  }
+}
+
+/// State of an existing entry captured before an import updates it, so the
+/// update can be undone if the import fails part-way.
+class _EntrySnapshot {
+  _EntrySnapshot(this.entry)
+    : _strings = {for (final s in entry.stringEntries) s.key: s.value},
+      _parent = entry.parent,
+      _historyLength = entry.history.length,
+      _lastModified = entry.times.lastModificationTime.get();
+
+  final KdbxEntry entry;
+  final Map<KdbxKey, StringValue?> _strings;
+  final KdbxGroup? _parent;
+  final int _historyLength;
+  final DateTime? _lastModified;
+
+  void restore(KdbxFile file) {
+    final currentKeys = entry.stringEntries.map((s) => s.key).toList();
+    for (final key in currentKeys) {
+      if (!_strings.containsKey(key)) {
+        entry.removeString(key);
+      }
+    }
+    _strings.forEach(entry.setString);
+    if (entry.history.length > _historyLength) {
+      entry.history.removeRange(_historyLength, entry.history.length);
+    }
+    final parent = _parent;
+    if (parent != null && entry.parent != parent) {
+      file.move(entry, parent);
+    }
+    final lastModified = _lastModified;
+    if (lastModified != null) {
+      entry.times.lastModificationTime.set(lastModified);
+    }
+    KeyNestItemTypeHelper.invalidateCache(entry);
   }
 }

@@ -3,6 +3,7 @@ import 'package:kdbx/kdbx.dart';
 import 'package:keynest/theme.dart';
 import 'package:keynest/ui/design_system/design_tokens.dart';
 import 'package:keynest/ui/widgets/keynest_custom_field_sheet.dart';
+import 'package:keynest/ui/widgets/keynest_dispose_scope.dart';
 import 'package:keynest/utils/dialog_utils.dart';
 import 'package:keynest/utils/platform.dart';
 
@@ -329,6 +330,7 @@ class KeyNestAddFieldSheet extends StatelessWidget {
                   ),
                   if (isDialog)
                     IconButton(
+                      tooltip: 'Close',
                       icon: const Icon(Icons.close_rounded, size: 20),
                       splashRadius: 18,
                       onPressed: () => Navigator.of(context).pop(),
@@ -463,76 +465,79 @@ class KeyNestAddFieldSheet extends StatelessWidget {
     return showDialog<String>(
       context: context,
       builder: (dialogCtx) {
-        return StatefulBuilder(
-          builder: (context, setDialogState) {
-            final isValid = controller.text.trim().isNotEmpty;
-            return AlertDialog(
-              clipBehavior: Clip.antiAlias,
-              backgroundColor: isDark
-                  ? KeyNestPalette.cardDark
-                  : KeyNestPalette.cardLight,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(KeyNestShapes.radiusCard),
-              ),
-              insetPadding: KeyNestDialogDefaults.insetPadding,
-              actionsOverflowDirection: VerticalDirection.down,
-              title: KeyNestDialogTitle(
-                title: label,
-              ),
-              content: SingleChildScrollView(
-                child: TextField(
-                controller: controller,
-                autofocus: true,
-                textCapitalization: TextCapitalization.words,
-                decoration: InputDecoration(
-                  hintText: 'Enter name',
-                  filled: true,
-                  fillColor: isDark
-                      ? KeyNestPalette.surfaceDark
-                      : KeyNestPalette.surfaceLight,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    borderSide: BorderSide.none,
-                  ),
+        return KeyNestDisposeScope(
+          disposables: [controller],
+          child: StatefulBuilder(
+            builder: (context, setDialogState) {
+              final isValid = controller.text.trim().isNotEmpty;
+              return AlertDialog(
+                clipBehavior: Clip.antiAlias,
+                backgroundColor: isDark
+                    ? KeyNestPalette.cardDark
+                    : KeyNestPalette.cardLight,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(KeyNestShapes.radiusCard),
                 ),
-                onChanged: (_) => setDialogState(() {}),
-                onSubmitted: (val) {
-                  final trimmed = val.trim();
-                  if (trimmed.isNotEmpty) {
-                    Navigator.of(dialogCtx).pop(trimmed);
-                  }
-                },
-              ),
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.of(dialogCtx).pop(null),
-                  child: const Text('Cancel'),
+                insetPadding: KeyNestDialogDefaults.insetPadding,
+                actionsOverflowDirection: VerticalDirection.down,
+                title: KeyNestDialogTitle(
+                  title: label,
                 ),
-                ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: isDark
-                        ? KeyNestPalette.primaryDark
-                        : KeyNestPalette.primary,
-                    foregroundColor: isDark
-                        ? const Color(0xFF00315D)
-                        : Colors.white,
-                    disabledBackgroundColor: isDark
-                        ? Colors.white12
-                        : Colors.black12,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
+                content: SingleChildScrollView(
+                  child: TextField(
+                  controller: controller,
+                  autofocus: true,
+                  textCapitalization: TextCapitalization.words,
+                  decoration: InputDecoration(
+                    hintText: 'Enter name',
+                    filled: true,
+                    fillColor: isDark
+                        ? KeyNestPalette.surfaceDark
+                        : KeyNestPalette.surfaceLight,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10),
+                      borderSide: BorderSide.none,
                     ),
                   ),
-                  onPressed: isValid
-                      ? () =>
-                            Navigator.of(dialogCtx).pop(controller.text.trim())
-                      : null,
-                  child: const Text('Add Field'),
+                  onChanged: (_) => setDialogState(() {}),
+                  onSubmitted: (val) {
+                    final trimmed = val.trim();
+                    if (trimmed.isNotEmpty) {
+                      Navigator.of(dialogCtx).pop(trimmed);
+                    }
+                  },
                 ),
-              ],
-            );
-          },
+                ),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.of(dialogCtx).pop(null),
+                    child: const Text('Cancel'),
+                  ),
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: isDark
+                          ? KeyNestPalette.primaryDark
+                          : KeyNestPalette.primary,
+                      foregroundColor: isDark
+                          ? const Color(0xFF00315D)
+                          : Colors.white,
+                      disabledBackgroundColor: isDark
+                          ? Colors.white12
+                          : Colors.black12,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ),
+                    onPressed: isValid
+                        ? () =>
+                              Navigator.of(dialogCtx).pop(controller.text.trim())
+                        : null,
+                    child: const Text('Add Field'),
+                  ),
+                ],
+              );
+            },
+          ),
         );
       },
     );
@@ -551,132 +556,135 @@ class KeyNestAddFieldSheet extends StatelessWidget {
     return showDialog<(String, bool)>(
       context: context,
       builder: (dialogCtx) {
-        return StatefulBuilder(
-          builder: (context, setDialogState) {
-            final isValid = controller.text.trim().isNotEmpty;
-            return AlertDialog(
-              clipBehavior: Clip.antiAlias,
-              backgroundColor: isDark
-                  ? KeyNestPalette.cardDark
-                  : KeyNestPalette.cardLight,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(KeyNestShapes.radiusCard),
-              ),
-              insetPadding: KeyNestDialogDefaults.insetPadding,
-              actionsOverflowDirection: VerticalDirection.down,
-              actionsPadding: const EdgeInsets.symmetric(
-                horizontal: 16,
-                vertical: 12,
-              ),
-              title: KeyNestDialogTitle(
-                title: 'Add Switch Field',
-                icon: Icons.toggle_on_rounded,
-                iconColor: isDark
-                    ? KeyNestPalette.primaryDark
-                    : KeyNestPalette.primary,
-              ),
-              content: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    TextField(
-                      controller: controller,
-                      autofocus: true,
-                      textCapitalization: TextCapitalization.words,
-                      decoration: InputDecoration(
-                        labelText: label,
-                        hintText: 'e.g. 2FA Enabled, Auto-Pay',
-                        filled: true,
-                        fillColor: isDark
-                            ? KeyNestPalette.surfaceDark
-                            : KeyNestPalette.surfaceLight,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(10),
-                          borderSide: BorderSide.none,
+        return KeyNestDisposeScope(
+          disposables: [controller],
+          child: StatefulBuilder(
+            builder: (context, setDialogState) {
+              final isValid = controller.text.trim().isNotEmpty;
+              return AlertDialog(
+                clipBehavior: Clip.antiAlias,
+                backgroundColor: isDark
+                    ? KeyNestPalette.cardDark
+                    : KeyNestPalette.cardLight,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(KeyNestShapes.radiusCard),
+                ),
+                insetPadding: KeyNestDialogDefaults.insetPadding,
+                actionsOverflowDirection: VerticalDirection.down,
+                actionsPadding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
+                title: KeyNestDialogTitle(
+                  title: 'Add Switch Field',
+                  icon: Icons.toggle_on_rounded,
+                  iconColor: isDark
+                      ? KeyNestPalette.primaryDark
+                      : KeyNestPalette.primary,
+                ),
+                content: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      TextField(
+                        controller: controller,
+                        autofocus: true,
+                        textCapitalization: TextCapitalization.words,
+                        decoration: InputDecoration(
+                          labelText: label,
+                          hintText: 'e.g. 2FA Enabled, Auto-Pay',
+                          filled: true,
+                          fillColor: isDark
+                              ? KeyNestPalette.surfaceDark
+                              : KeyNestPalette.surfaceLight,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(10),
+                            borderSide: BorderSide.none,
+                          ),
                         ),
+                        onChanged: (_) => setDialogState(() {}),
                       ),
-                      onChanged: (_) => setDialogState(() {}),
-                    ),
-                    const SizedBox(height: 16),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: isDark
-                            ? KeyNestPalette.surfaceDark
-                            : KeyNestPalette.surfaceLight,
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(
+                      const SizedBox(height: 16),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
                           color: isDark
-                              ? KeyNestPalette.cardBorderDark
-                              : KeyNestPalette.cardBorderLight,
-                        ),
-                      ),
-                      child: Material(
-                        color: Colors.transparent,
-                        child: SwitchListTile(
-                          contentPadding: EdgeInsets.zero,
-                          title: Text(
-                            isTrue ? 'State: On' : 'State: Off',
-                            style: const TextStyle(fontWeight: FontWeight.w600),
+                              ? KeyNestPalette.surfaceDark
+                              : KeyNestPalette.surfaceLight,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(
+                            color: isDark
+                                ? KeyNestPalette.cardBorderDark
+                                : KeyNestPalette.cardBorderLight,
                           ),
-                          subtitle: Text(
-                            isTrue ? 'Enabled' : 'Disabled',
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: isDark
-                                  ? KeyNestPalette.textSecondaryDark
-                                  : KeyNestPalette.textSecondaryLight,
+                        ),
+                        child: Material(
+                          color: Colors.transparent,
+                          child: SwitchListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: Text(
+                              isTrue ? 'State: On' : 'State: Off',
+                              style: const TextStyle(fontWeight: FontWeight.w600),
                             ),
+                            subtitle: Text(
+                              isTrue ? 'Enabled' : 'Disabled',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: isDark
+                                    ? KeyNestPalette.textSecondaryDark
+                                    : KeyNestPalette.textSecondaryLight,
+                              ),
+                            ),
+                            value: isTrue,
+                            activeThumbColor: isDark
+                                ? KeyNestPalette.primaryDark
+                                : KeyNestPalette.primary,
+                            onChanged: (val) {
+                              setDialogState(() {
+                                isTrue = val;
+                              });
+                            },
                           ),
-                          value: isTrue,
-                          activeThumbColor: isDark
-                              ? KeyNestPalette.primaryDark
-                              : KeyNestPalette.primary,
-                          onChanged: (val) {
-                            setDialogState(() {
-                              isTrue = val;
-                            });
-                          },
                         ),
                       ),
-                    ),
-                  ],
-                ),
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.of(dialogCtx).pop(null),
-                  child: const Text('Cancel'),
-                ),
-                ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: isDark
-                        ? KeyNestPalette.primaryDark
-                        : KeyNestPalette.primary,
-                    foregroundColor: isDark
-                        ? const Color(0xFF00315D)
-                        : Colors.white,
-                    disabledBackgroundColor: isDark
-                        ? Colors.white12
-                        : Colors.black12,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
+                    ],
                   ),
-                  onPressed: isValid
-                      ? () => Navigator.of(dialogCtx).pop(
-                          (controller.text.trim(), isTrue),
-                        )
-                      : null,
-                  child: const Text('Add Field'),
                 ),
-              ],
-            );
-          },
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.of(dialogCtx).pop(null),
+                    child: const Text('Cancel'),
+                  ),
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: isDark
+                          ? KeyNestPalette.primaryDark
+                          : KeyNestPalette.primary,
+                      foregroundColor: isDark
+                          ? const Color(0xFF00315D)
+                          : Colors.white,
+                      disabledBackgroundColor: isDark
+                          ? Colors.white12
+                          : Colors.black12,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ),
+                    onPressed: isValid
+                        ? () => Navigator.of(dialogCtx).pop(
+                            (controller.text.trim(), isTrue),
+                          )
+                        : null,
+                    child: const Text('Add Field'),
+                  ),
+                ],
+              );
+            },
+          ),
         );
       },
     );
@@ -697,131 +705,134 @@ class KeyNestAddFieldSheet extends StatelessWidget {
     return showDialog<(String, String)>(
       context: context,
       builder: (dialogCtx) {
-        return StatefulBuilder(
-          builder: (context, setDialogState) {
-            final isValid = controller.text.trim().isNotEmpty;
-            return AlertDialog(
-              clipBehavior: Clip.antiAlias,
-              backgroundColor: isDark
-                  ? KeyNestPalette.cardDark
-                  : KeyNestPalette.cardLight,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(KeyNestShapes.radiusCard),
-              ),
-              insetPadding: KeyNestDialogDefaults.insetPadding,
-              actionsOverflowDirection: VerticalDirection.down,
-              actionsPadding: const EdgeInsets.symmetric(
-                horizontal: 16,
-                vertical: 12,
-              ),
-              title: KeyNestDialogTitle(
-                title: 'Add Date / Expiration',
-                icon: Icons.calendar_today_rounded,
-                iconColor: const Color(0xFF10B981),
-              ),
-              content: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    TextField(
-                      controller: controller,
-                      autofocus: true,
-                      textCapitalization: TextCapitalization.words,
-                      decoration: InputDecoration(
-                        labelText: label,
-                        hintText: 'e.g. Expires, Renew Date',
-                        filled: true,
-                        fillColor: isDark
-                            ? KeyNestPalette.surfaceDark
-                            : KeyNestPalette.surfaceLight,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(10),
-                          borderSide: BorderSide(
-                            color: isDark
-                                ? KeyNestPalette.entryBorderDark
-                                : KeyNestPalette.entryBorderLight,
-                          ),
-                        ),
-                      ),
-                      onChanged: (_) => setDialogState(() {}),
-                    ),
-                    const SizedBox(height: 16),
-                    InkWell(
-                      onTap: () async {
-                        final picked = await showDatePicker(
-                          context: dialogCtx,
-                          initialDate: selectedDate ?? DateTime.now(),
-                          firstDate: DateTime(1900),
-                          lastDate: DateTime(2100),
-                        );
-                        if (picked != null) {
-                          setDialogState(() {
-                            selectedDate = picked;
-                            formattedDate =
-                                '${picked.year.toString().padLeft(4, '0')}-${picked.month.toString().padLeft(2, '0')}-${picked.day.toString().padLeft(2, '0')}';
-                            dateController.text = formattedDate;
-                          });
-                        }
-                      },
-                      borderRadius: BorderRadius.circular(10),
-                      child: InputDecorator(
+        return KeyNestDisposeScope(
+          disposables: [controller, dateController],
+          child: StatefulBuilder(
+            builder: (context, setDialogState) {
+              final isValid = controller.text.trim().isNotEmpty;
+              return AlertDialog(
+                clipBehavior: Clip.antiAlias,
+                backgroundColor: isDark
+                    ? KeyNestPalette.cardDark
+                    : KeyNestPalette.cardLight,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(KeyNestShapes.radiusCard),
+                ),
+                insetPadding: KeyNestDialogDefaults.insetPadding,
+                actionsOverflowDirection: VerticalDirection.down,
+                actionsPadding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
+                title: KeyNestDialogTitle(
+                  title: 'Add Date / Expiration',
+                  icon: Icons.calendar_today_rounded,
+                  iconColor: const Color(0xFF10B981),
+                ),
+                content: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      TextField(
+                        controller: controller,
+                        autofocus: true,
+                        textCapitalization: TextCapitalization.words,
                         decoration: InputDecoration(
-                          labelText: 'Select Date',
+                          labelText: label,
+                          hintText: 'e.g. Expires, Renew Date',
                           filled: true,
                           fillColor: isDark
                               ? KeyNestPalette.surfaceDark
                               : KeyNestPalette.surfaceLight,
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(10),
-                          ),
-                          suffixIcon: const Icon(
-                            Icons.calendar_today_rounded,
-                            size: 20,
+                            borderSide: BorderSide(
+                              color: isDark
+                                  ? KeyNestPalette.entryBorderDark
+                                  : KeyNestPalette.entryBorderLight,
+                            ),
                           ),
                         ),
-                        child: Text(
-                          dateController.text.isNotEmpty
-                              ? dateController.text
-                              : 'Tap to select date',
-                          style: TextStyle(
-                            color: dateController.text.isNotEmpty
-                                ? (isDark ? Colors.white : Colors.black87)
-                                : Colors.grey,
+                        onChanged: (_) => setDialogState(() {}),
+                      ),
+                      const SizedBox(height: 16),
+                      InkWell(
+                        onTap: () async {
+                          final picked = await showDatePicker(
+                            context: dialogCtx,
+                            initialDate: selectedDate ?? DateTime.now(),
+                            firstDate: DateTime(1900),
+                            lastDate: DateTime(2100),
+                          );
+                          if (picked != null) {
+                            setDialogState(() {
+                              selectedDate = picked;
+                              formattedDate =
+                                  '${picked.year.toString().padLeft(4, '0')}-${picked.month.toString().padLeft(2, '0')}-${picked.day.toString().padLeft(2, '0')}';
+                              dateController.text = formattedDate;
+                            });
+                          }
+                        },
+                        borderRadius: BorderRadius.circular(10),
+                        child: InputDecorator(
+                          decoration: InputDecoration(
+                            labelText: 'Select Date',
+                            filled: true,
+                            fillColor: isDark
+                                ? KeyNestPalette.surfaceDark
+                                : KeyNestPalette.surfaceLight,
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            suffixIcon: const Icon(
+                              Icons.calendar_today_rounded,
+                              size: 20,
+                            ),
+                          ),
+                          child: Text(
+                            dateController.text.isNotEmpty
+                                ? dateController.text
+                                : 'Tap to select date',
+                            style: TextStyle(
+                              color: dateController.text.isNotEmpty
+                                  ? (isDark ? Colors.white : Colors.black87)
+                                  : Colors.grey,
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                  ],
-                ),
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.of(dialogCtx).pop(null),
-                  child: const Text('Cancel'),
-                ),
-                ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: isDark
-                        ? KeyNestPalette.primaryDark
-                        : KeyNestPalette.primary,
-                    foregroundColor: isDark
-                        ? const Color(0xFF00315D)
-                        : Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
+                    ],
                   ),
-                  onPressed: isValid
-                      ? () => Navigator.of(dialogCtx).pop(
-                          (controller.text.trim(), dateController.text.trim()),
-                        )
-                      : null,
-                  child: const Text('Add Field'),
                 ),
-              ],
-            );
-          },
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.of(dialogCtx).pop(null),
+                    child: const Text('Cancel'),
+                  ),
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: isDark
+                          ? KeyNestPalette.primaryDark
+                          : KeyNestPalette.primary,
+                      foregroundColor: isDark
+                          ? const Color(0xFF00315D)
+                          : Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ),
+                    onPressed: isValid
+                        ? () => Navigator.of(dialogCtx).pop(
+                            (controller.text.trim(), dateController.text.trim()),
+                          )
+                        : null,
+                    child: const Text('Add Field'),
+                  ),
+                ],
+              );
+            },
+          ),
         );
       },
     );

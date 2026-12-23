@@ -4,6 +4,11 @@ val ndkProp = (if (rootProject.hasProperty("com.moshinop.keynest.ndkVersion")) {
     System.getProperty("com.moshinop.keynest.ndkVersion") ?: "28.2.13676358"
 })
 System.setProperty("com.moshinop.keynest.ndkVersion", ndkProp)
+// The argon2_ffi plugin still reads the upstream property name. Without this
+// it builds libargon2_ffi.so with its own default NDK (r27), which does not
+// align to 16 KB pages: Play rejects such uploads and Argon2 fails to load on
+// 16 KB devices.
+System.setProperty("design.codeux.ndkVersion", ndkProp)
 println("ndkVersion: $ndkProp")
 
 allprojects {

@@ -72,8 +72,29 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
     }
   }
 
+  /// Cancel handle and completion of the running Dropbox OAuth loopback
+  /// listener, if any. The listener binds a fixed local port, so it must be
+  /// stopped when the modal goes away and before another session starts.
+  Completer<void>? _loopbackCancel;
+  Future<void>? _loopbackDone;
+
+  /// Stops the running loopback listener and waits until its port is free.
+  Future<void> _cancelDropboxLoopback() async {
+    final cancel = _loopbackCancel;
+    final done = _loopbackDone;
+    _loopbackCancel = null;
+    _loopbackDone = null;
+    if (cancel != null && !cancel.isCompleted) {
+      cancel.complete();
+    }
+    if (done != null) {
+      await done;
+    }
+  }
+
   @override
   void dispose() {
+    unawaited(_cancelDropboxLoopback());
     _urlController.dispose();
     _userController.dispose();
     _passController.dispose();
@@ -133,6 +154,8 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
     }
 
     try {
+      // A previous attempt may still be listening for its (now stale) session.
+      await _cancelDropboxLoopback();
       final redirect = dropbox.configuredRedirectUri;
       _pkceSession = dropbox.createPkceSession(
         appKey: effectiveKey,
@@ -146,14 +169,18 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
               redirect.startsWith('http://localhost'))) {
         final uri = Uri.parse(redirect);
         final port = uri.port != 0 ? uri.port : 8080;
+        final cancel = Completer<void>();
+        final capture = dropbox.authService.captureLoopbackRedirect(
+          port: port,
+          session: _pkceSession!,
+          cancelSignal: cancel.future,
+        );
+        _loopbackCancel = cancel;
+        _loopbackDone = capture.then<void>((_) {}, onError: (_) {});
         unawaited(
-          dropbox.authService
-              .captureLoopbackRedirect(
-                port: port,
-                session: _pkceSession!,
-              )
+          capture
               .then((code) async {
-                if (code != null && mounted) {
+                if (code != null && mounted && !cancel.isCompleted) {
                   _codeController.text = code;
                   await _connectDropbox();
                 }
@@ -548,6 +575,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                   ),
                   const SizedBox(width: 8),
                   IconButton(
+                    tooltip: 'Close',
                     visualDensity: VisualDensity.compact,
                     padding: const EdgeInsets.all(6),
                     constraints: const BoxConstraints(),
@@ -720,6 +748,8 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                           TextField(
                             controller: _passController,
                             obscureText: _obscurePass,
+                            enableSuggestions: false,
+                            autocorrect: false,
                             decoration: InputDecoration(
                               labelText: 'Password / App Password',
                               prefixIcon: const Icon(
@@ -727,6 +757,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                                 size: 20,
                               ),
                               suffixIcon: IconButton(
+                                tooltip: _obscurePass ? 'Show password' : 'Hide password',
                                 icon: Icon(
                                   _obscurePass
                                       ? Icons.visibility_rounded
@@ -1200,6 +1231,8 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                             TextField(
                               controller: _tokenController,
                               obscureText: _obscurePat,
+                              enableSuggestions: false,
+                              autocorrect: false,
                               decoration: InputDecoration(
                                 labelText: 'Dropbox Access Token',
                                 hintText: 'sl.u...',

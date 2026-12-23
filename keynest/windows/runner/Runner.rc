@@ -89,6 +89,7 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
+            VALUE "CompanyName", "KeyNest" "\0"
             VALUE "FileDescription", "KeyNest" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "KeyNest" "\0"

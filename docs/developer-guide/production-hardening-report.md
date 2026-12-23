@@ -1,0 +1,222 @@
+# Production hardening report
+
+Status of the production-readiness audit started on 2026-12-23. This file is the
+running record: what was verified, what was fixed, and what is still open.
+
+## Verification
+
+| Check | Before | After |
+| :--- | :--- | :--- |
+| `flutter analyze` (keynest) | 2 infos | no issues |
+| `flutter test` (keynest) | 449 passed | 458 passed |
+| `dart analyze` / `dart test` (autofill_shared) | not in CI | no issues, 64 passed |
+| `flutter analyze` / `flutter test` (autofill_module) | not in CI | no issues, 6 passed |
+
+Toolchain: Flutter 3.47.0 / Dart 3.13.0 (same as CI). New regression tests live
+in `keynest/test/production_hardening_regression_test.dart`.
+
+Not verified by running the app: everything below was checked by tests and code
+reading only. No change has been exercised on a device or in a desktop window.
+
+No Android build was produced: `flutter build apk` failed on this machine
+before Gradle started (the Flutter tool could not read a stale Android Studio
+`.home` file). The 16 KB alignment fix for `libargon2_ffi.so` is therefore
+**unconfirmed**; check a release APK/AAB before uploading to Play.
+
+## Fixed
+
+### Data loss and corruption
+- **Cross-vault move** could lose an entry: when saving the source vault failed,
+  the rollback deleted the copy while the original stayed deleted in memory.
+  The copy is now kept (`utils/item_type_helper.dart`).
+- **Password history** was dropped when an entry was copied or moved to another
+  vault and when vaults were merged; merge also dropped the creation time.
+- **Attachments** were stored twice on copy/merge, and repeated merges added a
+  renamed copy each time.
+- **Local saves** moved the live vault aside before promoting the new file,
+  leaving a window with no vault at its path. The old file is now copied to the
+  backup and replaced atomically (`file_source_local.dart`,
+  `keynest_saf_service.dart`).
+- **"Reload"** called `KdbxFile.save()` on the live vault, which marks every
+  object clean without writing anything and left dirty tracking permanently
+  inconsistent (`kdbx_bloc.dart`).
+- **Saving could target the wrong file**: an unknown vault was resolved to "the
+  only open vault". Save paths now refuse that fallback.
+- **Cloud working copy**: a save made while an upload was in flight was
+  overwritten by the uploaded (older) bytes and marked clean.
+
+### Cloud sync
+- **First sync without a checkpoint** replaced the local vault with the remote
+  one, discarding offline edits, and could overwrite the local file with a
+  vault the user's password cannot open. Such a sync now always goes through
+  the merge path, which decrypts and validates the remote first (Drive and
+  Dropbox).
+- **Google Drive merge** uploaded over a newer remote revision on its last
+  retry, and recorded a checkpoint after a checksum mismatch. Both now stop
+  with a conflict/error.
+- **Sync preferences** were used before being loaded, so "Sync now" on a fresh
+  launch ignored and then erased per-vault opt-outs.
+- **Dropbox** uploads and downloads failed for vault names with non-ASCII
+  characters (header encoding).
+- **Drive `Retry-After`** is clamped to 30 s; it was honoured unbounded while
+  holding the vault lock.
+
+### Security and privacy
+- **Search queries** were written to the persistent log file on every
+  keystroke. Removed, together with OAuth state/authorize-URL logging.
+- **Clipboard auto-clear** was skipped on Android 10+ whenever the app was in
+  the background (the usual case when pasting elsewhere).
+- **Soft keyboards** could learn revealed secrets: suggestions and autocorrect
+  are now disabled on password, card, PIN and token fields.
+- Legacy storage permissions are limited to the Android versions where they
+  still apply.
+
+### UI robustness and accessibility
+- `mounted` guards after `await` at ~45 sites that could throw
+  "setState() called after dispose()" when auto-lock replaced the route stack.
+- Back navigation is blocked while a master password change or CSV import is
+  in flight.
+- Tooltips / screen-reader labels on ~50 icon-only buttons.
+- Controller and listener leaks (`add_record_catalog.dart`,
+  `keyboard_handler.dart`).
+- The "new forum topic" link was malformed.
+
+### Build, packaging, CI, docs
+- `libargon2_ffi.so` was built with the plugin's default NDK (r27, 4 KB
+  alignment) because the plugin reads a property the app no longer set.
+  The property is set again in `android/build.gradle.kts` (not yet confirmed
+  by a build, see above).
+- MSIX: version now follows the app version; language list reduced to the one
+  locale that ships.
+- `window_manager` is pinned to a commit instead of a branch.
+- `android/app/_proguard_usage.txt` (generated, 5 MB) is no longer tracked.
+- CI analyzes and tests `autofill_shared` and `autofill_module`, and no longer
+  ignores analyzer infos; dependabot covers pub and gradle.
+- Docs corrected: minimum Android/macOS versions, clipboard timeout, auto-lock
+  description, non-existent build flags, localization claims.
+
+## Second pass (2026-12-23)
+
+Verification after this pass: `flutter analyze` clean; `flutter test` 559
+passed (was 458); `autofill_shared` 64 and `autofill_module` 6 passed.
+`flutter build windows --debug` succeeded and the single-instance guard was
+run live. No Android build (toolchain problem, see above). One existing
+wall-clock benchmark (`keynest_biometric_transition_benchmark_test.dart`,
+"< 5 ms") fails intermittently under load.
+
+### Fixed
+- **Desktop idle auto-lock**: pointer/keyboard inactivity for the configured
+  auto-lock time now locks the vault on desktop. Mobile is unchanged.
+- **"Lock immediately"** locks when the app reaches the background instead of
+  at the next resume.
+- **External changes to a local vault** (sync folder, KeePassXC) are detected
+  on save and merged instead of overwritten (desktop, directly accessed
+  files).
+- **`AppData.json`** is written atomically with a backup that is used when the
+  file is empty, partial or missing; the key-file store likewise.
+- Closing or locking waits for in-flight saves; a vault closed during a
+  settings update no longer reappears as open.
+- **Cloud**: request timeouts everywhere; Dropbox no longer moves a
+  user-chosen file out of the Dropbox root; download integrity checks; merge
+  keeps the vault's own history limit; credential store is not overwritten
+  after a failed read; OAuth loopback listener is closed with the dialog;
+  "Delete from Cloud" stops sync for the mirrored local vault; list/search
+  errors are shown instead of "no vaults".
+- **Sync merge and KDBX import/export** no longer turn history revisions into
+  live entries (a `kdbx` `cloneInto` behaviour).
+- **Import**: trashed/tombstoned UUIDs get a fresh UUID; attachments are no
+  longer duplicated; passwords are not trimmed; CSV parser handles stray and
+  unterminated quotes, other delimiters and non-UTF-8 files; failed imports
+  roll back updated entries; secrets are masked in the mapping preview;
+  Chrome `note` and KeePassXC `Group` headers are recognised.
+- **Duplicate detector** no longer offers entries that differ only in TOTP or
+  other fields, or live entries matched against trashed copies.
+- **Key files**: plain XML/HTML files are accepted (hashed) like KeePass does;
+  64-hex files follow the KeePass rule (see decisions).
+- **Picker-backed vaults (Android/iOS)** keep an app-private backup of the
+  previous version and verify the write by reading it back.
+- **UI**: password list no longer recomputes on every parent rebuild and
+  keyboard navigation follows the displayed order; no synchronous file IO in
+  `build`; vault health scan yields on a time budget; favicons decoded at
+  display size; readable text on light payment cards; 40 dp tap targets;
+  dialog controllers disposed; dead widgets removed.
+- **Release**: 21 unused dependencies and WinSparkle removed; Windows
+  single-instance guard; `MainActivity` works on API 24; `PRIVACY.md` added
+  and linked from About; README/docs no longer advertise a `.deb` or missing
+  screenshots.
+
+### Behaviour changes to review
+- A 64-hex key file with trailing whitespace is now hashed (KeePass rule). A
+  vault created in KeyNest with such a file will not open until the
+  whitespace is removed from the key file.
+- CSV "skip duplicates" skips only rows whose password, URL, notes and TOTP
+  also match.
+- CSV export writes secret columns verbatim (no leading apostrophe guard).
+- Emerald and amber payment cards now use dark text.
+- `PRIVACY.md` has two "TODO (owner)" lines (effective date, legal contact).
+
+### Still open after this pass
+- Autofill web-domain verification and the Play APK button (left by request).
+- **Localization** and **UI redesign**: not started.
+- Windows session lock/sleep does not lock (idle timer covers inactivity).
+- Lock screen appears only after pending saves finish.
+- `main.dart`: silent unlock runs before the first frame; unhandled-error
+  dialogs can stack.
+- Sync-engine merge fallbacks still call `KdbxFile.save()` on the live file.
+- A failed external KDBX merge has no rollback; Bitwarden JSON folders are
+  not mapped.
+- Apple team id / Google client ids in iOS/macOS projects need the owner.
+- Text scaling at 1.3-2.0x was not checked; nothing was run on a device.
+
+The two sections below are the state after the first pass and are kept for
+reference; items listed there and fixed above are done.
+
+## Open: needs a decision
+
+1. **Autofill trusts the web domain any app claims** (high). A malicious app
+   can present a form that claims to be `paypal.com` and be offered that
+   entry. `isOriginVerifiedForWebDomain` exists in
+   `deps/autofill_service/.../AssistStructureParser.kt` but has no callers.
+   Not changed, because it alters which suggestions appear inside third-party
+   WebView apps and unlisted browsers and needs device testing.
+2. **No idle auto-lock in the foreground** (medium). On desktop an unlocked,
+   focused window never locks, and Windows session lock/sleep is not handled.
+   The empty `_checkForegroundInactivity()` is commented as intentional.
+3. **"Lock immediately" only locks on the next resume** (medium); the vault
+   stays decrypted in memory while the app is in the background.
+4. **External changes to a local vault are overwritten** on save (high for
+   vaults in Syncthing/OneDrive folders or shared with KeePassXC). The
+   conflict handler in `kdbx_bloc.dart` exists but nothing raises the
+   conflict.
+5. **Dropbox moves a user-chosen file from the Dropbox root into `/KeyNest/`**
+   on first sync, breaking other clients that use the same file.
+6. **Privacy policy**: none exists; required by Google Play and the Microsoft
+   Store.
+7. **Play flavor shows a direct APK download button** in About, which Play
+   policy does not allow.
+
+## Open: known work
+
+- No timeouts on Google Drive, WebDAV, OneDrive and token requests; a stalled
+  socket holds the vault sync lock until restart.
+- `AppData.json` is written non-atomically; a partial write makes every later
+  load fail.
+- Picker-backed vaults on Android/iOS are overwritten in place without a
+  backup or read-back check.
+- KDBX import ignores trashed/tombstoned UUIDs in the target.
+- Lock paths that skip `waitForPendingSaves()`; locking discards unsaved
+  changes after a failed save without warning.
+- Lock screen appears only after pending saves finish.
+- Password list recomputes all view models on every parent rebuild; keyboard
+  navigation order differs from the displayed order while searching.
+- Synchronous file IO in `build()` on the unlock screen; vault health scan
+  stutters on large vaults.
+- Localization: English only; roughly two thirds of UI strings are hardcoded.
+- 18 unused runtime dependencies; several git dependencies on third-party
+  forks; WinSparkle bundled although the updater is a stub.
+- No single-instance handling on Windows.
+- Apple team id and Google client ids in the iOS/macOS projects need the
+  owner's confirmation.
+- Unaudited: `main.dart`, CSV import, `duplicate_detector.dart`, key file
+  store and widgets. Text scaling at 1.3–2.0x was not checked.
+- No UI redesign was done.

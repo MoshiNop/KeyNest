@@ -256,7 +256,7 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
             ? KeyNestVaultScope.cleanVaultName(widget.kdbxBloc, _selectedFile!)
             : 'keynest_export',
       );
-      if (!keyFileOk) {
+      if (!keyFileOk || !mounted) {
         return;
       }
 
@@ -442,6 +442,7 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
                       ),
                     ),
                     IconButton(
+                      tooltip: 'Close',
                       icon: const Icon(Icons.close_rounded),
                       onPressed: () => Navigator.of(context).pop(),
                     ),
@@ -973,6 +974,7 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
                                   : KeyNestPalette.primary,
                             ),
                             suffixIcon: IconButton(
+                              tooltip: _obscureVerify ? 'Show password' : 'Hide password',
                               icon: Icon(
                                 _obscureVerify
                                     ? Icons.visibility
@@ -1028,6 +1030,7 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
                                 : KeyNestPalette.primary,
                           ),
                           suffixIcon: IconButton(
+                            tooltip: _obscureNew ? 'Show password' : 'Hide password',
                             icon: Icon(
                               _obscureNew
                                   ? Icons.visibility
@@ -1051,6 +1054,8 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
                       TextFormField(
                         controller: _confirmPasswordController,
                         obscureText: _obscureConfirm,
+                        enableSuggestions: false,
+                        autocorrect: false,
                         decoration: InputDecoration(
                           labelText: 'Confirm Export Master Password',
                           prefixIcon: Icon(
@@ -1061,6 +1066,7 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
                                 : KeyNestPalette.primary,
                           ),
                           suffixIcon: IconButton(
+                            tooltip: _obscureConfirm ? 'Show password' : 'Hide password',
                             icon: Icon(
                               _obscureConfirm
                                   ? Icons.visibility

@@ -128,6 +128,11 @@ class GoogleDriveProvider extends CloudStorageProvider
     return migrated ?? originalId;
   }
 
+  /// Lists vault files in the KeyNest folder (plus not yet migrated legacy
+  /// app-data vaults).
+  ///
+  /// Failures (offline, 401, 5xx) are rethrown: reporting them as an empty
+  /// result would make an unreachable account look like one without vaults.
   @override
   Future<SearchResponse> search({String name = Env.KeePassExtension}) async {
     try {
@@ -177,7 +182,7 @@ class GoogleDriveProvider extends CloudStorageProvider
       );
     } catch (e) {
       _logger.warning('search failed in KeyNest folder: $e');
-      return SearchResponse((srb) => srb..hasMore = false);
+      rethrow;
     }
   }
 
@@ -189,15 +194,37 @@ class GoogleDriveProvider extends CloudStorageProvider
   @override
   Future<FileContent> loadEntity(CloudStorageEntity file) async {
     final effectiveId = await _resolveEffectiveFileId(file.id);
-    final bytes = await driveClient.downloadFile(effectiveId);
-    final meta = await driveClient.getFileMetadata(effectiveId);
+    // The stored version/md5 feed the conflict check in [saveEntity], so they
+    // must describe exactly the revision whose bytes are returned. Metadata
+    // and content are separate requests: read the metadata first, verify the
+    // bytes against it, and retry once if the file changed in between.
+    Uint8List? bytes;
+    GoogleDriveFileMetadata? meta;
+    var consistent = false;
+    for (var attempt = 0; attempt < 2 && !consistent; attempt++) {
+      meta = await driveClient.getFileMetadata(effectiveId);
+      bytes = await driveClient.downloadFile(effectiveId);
+      final remoteMd5 = meta?.md5Checksum;
+      consistent =
+          remoteMd5 == null ||
+          remoteMd5.toLowerCase() == GoogleDriveClient.computeMd5(bytes);
+      if (!consistent) {
+        _logger.info(
+          'Google Drive file $effectiveId changed while loading '
+          '(attempt ${attempt + 1}).',
+        );
+      }
+    }
+    final loaded = bytes!;
     return FileContent(
-      bytes,
+      loaded,
       {
         _METADATA_KEY_GOOGLE_DRIVE_DATA: {
           'id': effectiveId,
-          'version': meta?.version,
-          'md5Checksum': meta?.md5Checksum,
+          // An unverifiable version is dropped rather than recorded for the
+          // wrong revision; the md5 always describes the returned bytes.
+          'version': consistent ? meta?.version : null,
+          'md5Checksum': GoogleDriveClient.computeMd5(loaded),
         },
       },
     );

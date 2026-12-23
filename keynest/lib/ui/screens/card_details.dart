@@ -955,6 +955,7 @@ class _InfoTile extends StatelessWidget {
                 ),
                 if (onToggleVisibility != null)
                   IconButton(
+                    tooltip: isMasked == true ? 'Show value' : 'Hide value',
                     padding: compact
                         ? EdgeInsets.zero
                         : const EdgeInsets.all(8),

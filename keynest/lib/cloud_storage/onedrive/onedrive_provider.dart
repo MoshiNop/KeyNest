@@ -6,6 +6,7 @@ import 'package:http/http.dart';
 import 'package:keynest/bloc/kdbx/file_content.dart';
 import 'package:keynest/bloc/kdbx/file_source.dart';
 import 'package:keynest/bloc/kdbx/storage_exception.dart';
+import 'package:keynest/cloud_storage/cloud_http_timeouts.dart';
 import 'package:keynest/cloud_storage/cloud_storage_provider.dart';
 import 'package:keynest/cloud_storage/onedrive/onedrive_models.dart';
 import 'package:keynest/env/_base.dart';
@@ -96,7 +97,9 @@ class OneDriveProvider extends CloudStorageProviderClientBase<oauth2.Client> {
       _logger.warning('User cancelled authorization. (did not provide code)');
       return null;
     }
-    final client = await grant.handleAuthorizationCode(code);
+    final client = await grant
+        .handleAuthorizationCode(code)
+        .withCloudTimeout(cloudMetadataTimeout, _service);
     _onCredentialsRefreshed(client.credentials);
     return client;
   }
@@ -115,6 +118,9 @@ class OneDriveProvider extends CloudStorageProviderClientBase<oauth2.Client> {
       onCredentialsRefreshed: _onCredentialsRefreshed,
     );
   }
+
+  @NonNls
+  static const _service = 'OneDrive';
 
   @override
   FileSourceIcon get displayIcon => FileSourceIcon.oneDrive;
@@ -153,7 +159,9 @@ class OneDriveProvider extends CloudStorageProviderClientBase<oauth2.Client> {
     final allItems = <CloudStorageEntity>[];
 
     while (nextUri != null) {
-      final response = await client.get(nextUri);
+      final response = await client
+          .get(nextUri)
+          .withCloudTimeout(cloudMetadataTimeout, _service);
       _assertSuccessResponse(response);
       final jsonData = json.decode(response.body) as Map<String, dynamic>;
       _logger.finest('response: $jsonData');
@@ -179,7 +187,9 @@ class OneDriveProvider extends CloudStorageProviderClientBase<oauth2.Client> {
   Future<FileContent> loadEntity(CloudStorageEntity file) async {
     final uri = _uri(['items', file.id, 'content']);
     final Client client = await requireAuthenticatedClient();
-    final response = await client.get(uri);
+    final response = await client
+        .get(uri)
+        .withCloudTimeout(cloudTransferTimeout(), _service);
     if (response.statusCode == 404) {
       throw LoadFileNotFoundException(
         'File was not found on OneDrive (${file.id}).',
@@ -230,25 +240,27 @@ class OneDriveProvider extends CloudStorageProviderClientBase<oauth2.Client> {
     if (cTag != null) {
       _logger.finer('Setting if-match to: $cTag');
     }
-    final createResponse = await client.post(
-      uri,
-      headers: {
-        HttpHeaders.contentTypeHeader: ContentType.json.toString(),
-        ...?cTag == null ? null : {_headerIfMatch: cTag},
-      },
-      body: json.encode(
-        nonNls({
-          'item': fileName == null
-              ? {
-                  '@microsoft.graph.conflictBehavior': 'replace',
-                }
-              : {
-                  '@microsoft.graph.conflictBehavior': 'fail',
-                  'name': fileName,
-                },
-        }),
-      ),
-    );
+    final createResponse = await client
+        .post(
+          uri,
+          headers: {
+            HttpHeaders.contentTypeHeader: ContentType.json.toString(),
+            ...?cTag == null ? null : {_headerIfMatch: cTag},
+          },
+          body: json.encode(
+            nonNls({
+              'item': fileName == null
+                  ? {
+                      '@microsoft.graph.conflictBehavior': 'replace',
+                    }
+                  : {
+                      '@microsoft.graph.conflictBehavior': 'fail',
+                      'name': fileName,
+                    },
+            }),
+          ),
+        )
+        .withCloudTimeout(cloudMetadataTimeout, _service);
 
     try {
       _assertSuccessResponse(createResponse);
@@ -264,7 +276,9 @@ class OneDriveProvider extends CloudStorageProviderClientBase<oauth2.Client> {
     }
     final createJson = json.decode(createResponse.body) as Map<String, dynamic>;
     final uploadUrl = createJson[nonNls('uploadUrl')] as String;
-    final uploadResponse = await client.put(Uri.parse(uploadUrl), body: bytes);
+    final uploadResponse = await client
+        .put(Uri.parse(uploadUrl), body: bytes)
+        .withCloudTimeout(cloudTransferTimeout(bytes.lengthInBytes), _service);
     if (uploadResponse.statusCode == 412 || uploadResponse.statusCode == 409) {
       throw StorageException.conflict(
         'Conflict while committing upload session to One Drive.',

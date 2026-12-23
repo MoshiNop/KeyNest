@@ -156,6 +156,7 @@ class KeyNestPrivacyScoreSheet extends StatelessWidget {
                       ),
                     ),
                     IconButton(
+                      tooltip: 'Close',
                       icon: const Icon(Icons.close_rounded),
                       onPressed: () => Navigator.of(context).pop(),
                     ),
@@ -491,6 +492,9 @@ class _KeyNestManageCategoriesScreenState
         kdbxBloc: kdbxBloc,
         category: newCat,
       );
+      if (!mounted) {
+        return;
+      }
       _showMessage('Category "${newCat.name}" created.');
       setState(() {});
     }
@@ -512,6 +516,9 @@ class _KeyNestManageCategoriesScreenState
         oldName: category.name,
         updated: updated,
       );
+      if (!mounted) {
+        return;
+      }
       _showMessage('Category "${updated.name}" updated.');
       setState(() {});
     }
@@ -558,6 +565,9 @@ class _KeyNestManageCategoriesScreenState
         categoryName: category.name,
         reassignTo: 'General',
       );
+      if (!mounted) {
+        return;
+      }
       _showMessage(
         count > 0
             ? 'Category "${category.name}" deleted. $count items moved to General.'
@@ -802,6 +812,7 @@ class _KeyNestManageCategoriesScreenState
               prefixIcon: const Icon(Icons.search_rounded, size: 20),
               suffixIcon: _searchQuery.isNotEmpty
                   ? IconButton(
+                      tooltip: 'Clear',
                       icon: const Icon(Icons.clear_rounded, size: 18),
                       onPressed: () => setState(() => _searchQuery = ''),
                     )
@@ -1101,6 +1112,9 @@ class _KeyNestCategoryDetailScreenState
         oldName: _category.name,
         updated: updated,
       );
+      if (!mounted) {
+        return;
+      }
       setState(() => _category = updated);
       _showMessage('Category "${updated.name}" updated.');
     }
@@ -1118,6 +1132,9 @@ class _KeyNestCategoryDetailScreenState
         targetCategory != _category.name) {
       entry.setString(KdbxKey('ItemCategory'), PlainValue(targetCategory));
       await kdbxBloc.saveFile(widget.file);
+      if (!mounted) {
+        return;
+      }
       _showMessage('Moved item to "$targetCategory".');
       setState(() {});
     }
@@ -1127,6 +1144,9 @@ class _KeyNestCategoryDetailScreenState
     final kdbxBloc = context.read<KdbxBloc>();
     entry.setString(KdbxKey('ItemCategory'), PlainValue('General'));
     await kdbxBloc.saveFile(widget.file);
+    if (!mounted) {
+      return;
+    }
     _showMessage('Moved item to "General".');
     setState(() {});
   }
@@ -1491,12 +1511,12 @@ class _KeyNestRecentlyDeletedScreenState
                       List<KdbxGroup>.from(
                         recycleBin.groups,
                       ).forEach(file.deletePermanently);
-                      List<KdbxEntry>.from(
+                      for (final re in List<KdbxEntry>.from(
                         recycleBin.entries,
-                      ).forEach((re) {
+                      )) {
                         file.deletePermanently(re);
                         KeyNestItemTypeHelper.invalidateCache(re);
-                      });
+                      }
                     }
                   }
                   setState(() {});
@@ -2133,6 +2153,7 @@ class _KeyNestReceiveItemSheetState extends State<KeyNestReceiveItemSheet> {
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 ),
                 IconButton(
+                  tooltip: 'Close',
                   icon: const Icon(Icons.close_rounded),
                   onPressed: _isImporting
                       ? null

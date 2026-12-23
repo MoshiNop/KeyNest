@@ -230,6 +230,7 @@ class KeyNestCsvMappingHelper {
           lower == 'link') {
         detected = KeyNestStandardField.website;
       } else if (lower == 'notes' ||
+          lower == 'note' ||
           lower == 'extra' ||
           lower == 'comment' ||
           lower == 'comments' ||
@@ -243,6 +244,7 @@ class KeyNestCsvMappingHelper {
         detected = KeyNestStandardField.totp;
       } else if (lower == 'category' ||
           lower == 'folder' ||
+          lower == 'group' ||
           lower == 'grouping') {
         detected = KeyNestStandardField.category;
       } else if (lower == 'cardholder' ||

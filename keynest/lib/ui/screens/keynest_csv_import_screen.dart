@@ -8,6 +8,7 @@ import 'package:keynest/theme.dart';
 import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/ui/widgets/keynest_card.dart';
 import 'package:keynest/ui/widgets/keynest_destination_picker.dart';
+import 'package:keynest/utils/item_type_helper.dart';
 import 'package:keynest/utils/platform.dart';
 import 'package:provider/provider.dart';
 
@@ -115,6 +116,49 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
     }
     return '';
   }
+
+  /// Whether the values of the column behind [mapping] must be masked: it
+  /// is mapped to a sensitive field, or its header / custom name says so.
+  bool _isSensitiveColumn(KeyNestColumnMapping mapping) {
+    if (mapping.destinationType == KeyNestMappingDestinationType.standard &&
+        (mapping.standardField?.isSensitive ?? false)) {
+      return true;
+    }
+    if (_sensitiveStandardHeaders.contains(
+      mapping.sourceColumnName.toLowerCase().replaceAll(
+        RegExp(r'[\s_\-]+'),
+        '',
+      ),
+    )) {
+      return true;
+    }
+    return KeyNestItemTypeHelper.isSensitiveFieldKey(
+          mapping.sourceColumnName,
+        ) ||
+        KeyNestItemTypeHelper.isSensitiveFieldKey(
+          mapping.customFieldName ?? '',
+        );
+  }
+
+  /// Normalized headers of well-known exports that carry secrets.
+  static const Set<String> _sensitiveStandardHeaders = {
+    'password',
+    'loginpassword',
+    'pass',
+    'totp',
+    'logintotp',
+    'otpauth',
+    'otp',
+    '2fa',
+    'cardnumber',
+    'creditcardnumber',
+    'number',
+    'cvv',
+    'cvc',
+    'securitycode',
+    'verificationcode',
+    'pin',
+  };
 
   Future<void> _changeDestination() async {
     final newDest = await KeyNestDestinationPickerSheet.show(
@@ -224,7 +268,7 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
     final readyCount = previews.where((p) => p.isValid).length;
     final issueCount = previews.where((p) => !p.isValid).length;
 
-    return Scaffold(
+    final scaffold = Scaffold(
       backgroundColor: isDark ? KeyNestPalette.bgDark : KeyNestPalette.bgLight,
       appBar: AppBar(
         title: Column(
@@ -313,6 +357,9 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
         ],
       ),
     );
+
+    // Back must not abandon an in-flight import.
+    return PopScope(canPop: !_isImporting, child: scaffold);
   }
 
   Widget _buildDestinationCard(
@@ -810,7 +857,15 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
 
   Widget _buildColumnMappingCard(int index, bool isDark) {
     final mapping = _customMappings[index];
-    final sampleVal = _sampleValueForColumn(mapping.sourceColumnIndex);
+    final rawSample = _sampleValueForColumn(mapping.sourceColumnIndex);
+    // The sample is a real value from the file: never show a password, TOTP
+    // seed or card secret in clear text unless the user asked to reveal them.
+    final sampleVal =
+        (rawSample.isNotEmpty &&
+            !_showSensitive &&
+            _isSensitiveColumn(mapping))
+        ? '\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022'
+        : rawSample;
 
     return KeyNestCard(
       margin: const EdgeInsets.only(bottom: 10),
@@ -1295,10 +1350,14 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
             runSpacing: 6,
             children: preview.mappedValues.entries.map((e) {
               final isSensitive =
-                  (e.key == 'Password' ||
-                  e.key == 'TOTP / 2FA Secret' ||
-                  e.key == 'CVC / CVV' ||
-                  e.key == 'PIN');
+                  KeyNestStandardField.values.any(
+                    (f) => f.isSensitive && f.label == e.key,
+                  ) ||
+                  KeyNestItemTypeHelper.isSensitiveFieldKey(
+                    e.key.startsWith('[Custom] ')
+                        ? e.key.substring('[Custom] '.length)
+                        : e.key,
+                  );
               final displayVal = (isSensitive && !_showSensitive)
                   ? '••••••••'
                   : e.value;

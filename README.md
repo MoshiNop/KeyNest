@@ -14,42 +14,9 @@
 
 KeyNest is a modern, zero-knowledge credential manager built with Flutter. It puts you in total control of your digital keys using standard, battle-tested KeePass (`.kdbx`) databases—with no vendor lock-in, no mandatory cloud accounts, and no subscriptions.
 
-[User Guide](docs/user-guide/README.md) • [Installation](docs/user-guide/installation.md) • [Developer Docs](docs/developer-guide/README.md) • [Security Policy](SECURITY.md) • [Contributing](CONTRIBUTING.md)
+[User Guide](docs/user-guide/README.md) • [Installation](docs/user-guide/installation.md) • [Developer Docs](docs/developer-guide/README.md) • [Security Policy](SECURITY.md) • [Privacy Policy](PRIVACY.md) • [Contributing](CONTRIBUTING.md)
 
 </div>
-
----
-
-## Screenshot Showcase
-
-The gallery below presents the core interface across desktop and mobile.
-
-<table>
-  <tr>
-    <td width="50%" align="center">
-      <b>Multi-Vault Dashboard & Search</b><br/>
-      <img src="docs/assets/screenshots/vaults-dark.png" alt="KeyNest Multi-Vault Dashboard" width="100%" onerror="this.onerror=null; this.src='https://placehold.co/1280x800/1e1e1e/00e5ff?text=Dashboard+%26+Multi-Vault+View%0A(docs/assets/screenshots/vaults-dark.png)';"/><br/>
-      <sub>Manage multiple KDBX vaults with real-time search, category chips, and compact sync badges.</sub>
-    </td>
-    <td width="50%" align="center">
-      <b>Entry Details & Protected Fields</b><br/>
-      <img src="docs/assets/screenshots/password-details.png" alt="Entry Details Screen" width="100%" onerror="this.onerror=null; this.src='https://placehold.co/1280x800/1e1e1e/00e5ff?text=Entry+Details+%26+Protected+Fields%0A(docs/assets/screenshots/password-details.png)';"/><br/>
-      <sub>Protected memory fields, custom attributes, notes, and visual password strength indicator.</sub>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" align="center">
-      <b>Two-Factor Authenticator (TOTP)</b><br/>
-      <img src="docs/assets/screenshots/totp-authenticator.png" alt="TOTP Authenticator Card" width="100%" onerror="this.onerror=null; this.src='https://placehold.co/1080x2400/1e1e1e/00e5ff?text=Integrated+TOTP+Authenticator%0A(docs/assets/screenshots/totp-authenticator.png)';"/><br/>
-      <sub>Built-in RFC 6238 one-time code generation with animated countdown progress rings.</sub>
-    </td>
-    <td width="50%" align="center">
-      <b>Cloud Storage & 3-Way Synchronization</b><br/>
-      <img src="docs/assets/screenshots/cloud-vaults.png" alt="Cloud Vault Synchronization" width="100%" onerror="this.onerror=null; this.src='https://placehold.co/1280x800/1e1e1e/00e5ff?text=Cloud+Storage+%26+3-Way+Sync%0A(docs/assets/screenshots/cloud-vaults.png)';"/><br/>
-      <sub>Sync via Nextcloud (WebDAV), Google Drive and Dropbox with automatic merge resolution.</sub>
-    </td>
-  </tr>
-</table>
 
 ---
 
@@ -84,12 +51,12 @@ KeyNest targets desktop, mobile, and web environments:
 
 | Platform | Minimum Requirement | Distribution | Status |
 | :--- | :--- | :--- | :--- |
-| **Android** | Android 8.0 (API 26)+ | Direct APK, Google Play Bundle | Verified |
+| **Android** | Android 7.0 (API 24)+ | Direct APK, Google Play Bundle | Verified |
 | **Windows** | Windows 10 (Build 19041+) / Windows 11 (x64) | MSIX Installer, Portable ZIP | Verified |
-| **Linux** | Ubuntu 20.04+, Debian 11+, Fedora 36+ | Debian `.deb`, Standalone Tarball | Verified |
+| **Linux** | Ubuntu 20.04+, Debian 11+, Fedora 36+ | Standalone Tarball, build from source (no `.deb` package yet) | Verified |
 | **Web** | Modern Web Browsers (Chrome, Firefox, Safari, Edge) | Static Progressive Web App (PWA) | Verified |
 | **iOS** | iOS 15.0+ | Apple App Store, TestFlight | Not verified |
-| **macOS** | macOS 11.0 (Big Sur)+ (Intel & Apple Silicon) | Signed macOS `.app`, DMG | Not verified |
+| **macOS** | macOS 10.15 (Catalina)+ (Intel & Apple Silicon) | Signed macOS `.app`, DMG | Not verified |
 
 ---
 
@@ -155,7 +122,7 @@ docs/
 │   ├── ios-integration.md      # Apple Credential Provider, headless module
 │   ├── cloud-integrations.md   # CloudStorageProvider interface, background sync
 │   ├── testing.md              # Running tests (flutter test), mockito, CI pipeline
-│   └── build-and-release.md    # Release scripts, packaging MSIX/deb/AAB
+│   └── build-and-release.md    # Release scripts, packaging MSIX/tarball/AAB
 └── reference/                  # Technical specifications
     ├── dependencies.md         # Third-party dependency audit & justifications
     ├── configuration.md        # Build-time environment flags, packaging schema
@@ -183,6 +150,12 @@ We welcome community contributions! Please review our [Contributing Guidelines](
 flutter analyze
 flutter test
 ```
+
+---
+
+## Privacy
+
+KeyNest has no accounts, no analytics and no ads. What the app stores and which network requests it makes are described in the **[Privacy Policy](PRIVACY.md)**.
 
 ---
 

@@ -163,6 +163,7 @@ class KeyNestTopChipsBar extends StatelessWidget {
                   ),
                   if (KeyNestPlatform.isDesktopOrWeb)
                     IconButton(
+                      tooltip: 'Close',
                       icon: const Icon(Icons.close_rounded, size: 20),
                       onPressed: () => Navigator.pop(ctx),
                     ),
@@ -307,6 +308,7 @@ class KeyNestTopChipsBar extends StatelessWidget {
                   ),
                   if (KeyNestPlatform.isDesktopOrWeb)
                     IconButton(
+                      tooltip: 'Close',
                       icon: const Icon(Icons.close_rounded, size: 20),
                       onPressed: () => Navigator.pop(ctx),
                     ),

@@ -102,13 +102,17 @@ abstract class Env {
     int category = 5,
     List<String> tags = const <String>[],
   }) => nonNls(
-    Uri.parse('${forumUrl}new-topic')
+    // GitHub Discussions "new discussion" form. The numeric [category] and
+    // [tags] are Discourse concepts with no GitHub equivalent; they are kept
+    // in the signature for source compatibility but not sent.
+    Uri.parse(
+          forumUrl.endsWith('/') ? '${forumUrl}new' : '$forumUrl/new',
+        )
         .replace(
           queryParameters: <String, String>{
+            'category': 'general',
             'title': title,
             'body': body,
-            'category_id': category.toString(),
-            'tags': tags.join(','),
           }..removeWhere((key, value) => value.isEmpty),
         )
         .toString(),

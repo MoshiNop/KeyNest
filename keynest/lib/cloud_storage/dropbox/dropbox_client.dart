@@ -4,6 +4,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
+import 'package:keynest/cloud_storage/cloud_http_timeouts.dart';
 import 'package:keynest/cloud_storage/dropbox/dropbox_auth.dart';
 import 'package:logging/logging.dart';
 import 'package:synchronized/synchronized.dart';
@@ -26,6 +27,15 @@ class DropboxNotFoundException implements Exception {
 
   @override
   String toString() => 'DropboxNotFoundException: $message';
+}
+
+/// Downloaded bytes do not match the size Dropbox reported for the file.
+class DropboxIntegrityException implements Exception {
+  DropboxIntegrityException(this.message);
+  final String message;
+
+  @override
+  String toString() => 'DropboxIntegrityException: $message';
 }
 
 /// Metadata describing a remote file on Dropbox.
@@ -80,6 +90,27 @@ class DropboxDownloadResult {
 /// Public API client for interacting with Dropbox over HTTPS.
 ///
 /// Handles raw encrypted byte transfer without ever parsing, decrypting, or logging vault data.
+/// Encodes a `Dropbox-API-Arg` header value.
+///
+/// HTTP header values must be ASCII, so every character above 0x7E (and
+/// DEL) is written as a JSON `\uXXXX` escape, as the Dropbox API requires.
+/// Without this, any vault whose name contains a non-ASCII character
+/// cannot be uploaded or downloaded.
+String encodeDropboxApiArg(Map<String, dynamic> arg) {
+  final encoded = json.encode(arg);
+  final out = StringBuffer();
+  for (final unit in encoded.codeUnits) {
+    if (unit > 0x7E) {
+      out
+        ..write(r'\u')
+        ..write(unit.toRadixString(16).padLeft(4, '0'));
+    } else {
+      out.writeCharCode(unit);
+    }
+  }
+  return out.toString();
+}
+
 class DropboxClient {
   DropboxClient({
     required this.appKey,
@@ -191,33 +222,54 @@ class DropboxClient {
     return _refreshAccessTokenLocked();
   }
 
+  /// Timeout for metadata-sized Dropbox API calls.
+  static const Duration defaultRequestTimeout = Duration(seconds: 45);
+
+  /// Throws [DropboxIntegrityException] when the `Dropbox-API-Result` metadata
+  /// that accompanied a download reports a size different from [bytes].
+  static void _verifyDownloadSize(
+    Map<String, dynamic> metadata,
+    Uint8List bytes,
+  ) {
+    final reported = metadata['size'];
+    if (reported is num && reported.toInt() != bytes.lengthInBytes) {
+      throw DropboxIntegrityException(
+        'Downloaded ${bytes.lengthInBytes} bytes from Dropbox but expected '
+        '${reported.toInt()}. The transfer was incomplete.',
+      );
+    }
+  }
+
   /// Executes an HTTP request with automatic 401 refresh-and-retry,
   /// 429 rate-limit handling, and network exception management.
+  ///
+  /// [timeout] bounds each individual attempt. Requests that carry a file
+  /// body pass a payload-scaled value (see [cloudTransferTimeout]).
   Future<http.Response> _sendWithAuth(
-    Future<http.Response> Function(String token) executeRequest,
-  ) async {
+    Future<http.Response> Function(String token) executeRequest, {
+    Duration timeout = defaultRequestTimeout,
+  }) async {
     String token = await _ensureValidAccessToken();
 
-    http.Response response;
-    try {
-      response = await executeRequest(
-        token,
-      ).timeout(const Duration(seconds: 45));
-    } on SocketException catch (e) {
-      _logger.warning('Network unreachable during Dropbox call: $e');
-      throw const SocketException('No network connection to Dropbox.');
-    } on TimeoutException {
-      _logger.warning('Timeout during Dropbox call.');
-      throw TimeoutException('Connection to Dropbox timed out.');
+    Future<http.Response> attempt(String token) async {
+      try {
+        return await executeRequest(token).timeout(timeout);
+      } on SocketException catch (e) {
+        _logger.warning('Network unreachable during Dropbox call: $e');
+        throw const SocketException('No network connection to Dropbox.');
+      } on TimeoutException {
+        _logger.warning('Timeout during Dropbox call.');
+        throw TimeoutException('Connection to Dropbox timed out.', timeout);
+      }
     }
+
+    http.Response response = await attempt(token);
 
     // Handle 401 Unauthorized by refreshing token (single-flight) and retrying once
     if (response.statusCode == 401) {
       _logger.info('Received 401 from Dropbox. Attempting token refresh...');
       token = await _refreshAccessTokenLocked(failedToken: token);
-      response = await executeRequest(
-        token,
-      ).timeout(const Duration(seconds: 45));
+      response = await attempt(token);
     }
 
     // Handle 429 Rate Limit
@@ -229,7 +281,7 @@ class DropboxClient {
       );
       if (retryAfterSec <= 10) {
         await Future<void>.delayed(Duration(seconds: retryAfterSec));
-        return executeRequest(token).timeout(const Duration(seconds: 45));
+        return attempt(token);
       }
       throw HttpException(
         'Dropbox rate limit reached. Retry after $retryAfterSec seconds.',
@@ -269,17 +321,27 @@ class DropboxClient {
   }
 
   /// Downloads raw encrypted KDBX bytes and the remote revision identifier.
-  Future<DropboxDownloadResult> downloadVault(String vaultFilename) async {
+  ///
+  /// [sizeHintBytes] (the size from metadata the caller already holds) only
+  /// scales the request timeout; the downloaded length is always verified
+  /// against the size Dropbox reports alongside the download itself.
+  Future<DropboxDownloadResult> downloadVault(
+    String vaultFilename, {
+    int? sizeHintBytes,
+  }) async {
     final path = _normalizePath(vaultFilename);
-    final response = await _sendWithAuth((token) {
-      return _httpClient.post(
-        Uri.parse(_contentEndpointDownload),
-        headers: {
-          'Authorization': 'Bearer $token',
-          'Dropbox-API-Arg': json.encode({'path': path}),
-        },
-      );
-    });
+    final response = await _sendWithAuth(
+      (token) {
+        return _httpClient.post(
+          Uri.parse(_contentEndpointDownload),
+          headers: {
+            'Authorization': 'Bearer $token',
+            'Dropbox-API-Arg': encodeDropboxApiArg({'path': path}),
+          },
+        );
+      },
+      timeout: cloudTransferTimeout(sizeHintBytes),
+    );
 
     if (response.statusCode != 200) {
       throw HttpException(
@@ -297,6 +359,7 @@ class DropboxClient {
     final metadataMap = json.decode(resultHeader) as Map<String, dynamic>;
     final metadata = DropboxFileMetadata.fromJson(metadataMap);
     final bytes = response.bodyBytes;
+    _verifyDownloadSize(metadataMap, bytes);
 
     return DropboxDownloadResult(
       bytes: bytes,
@@ -332,17 +395,20 @@ class DropboxClient {
       apiArg['mode'] = 'add';
     }
 
-    final response = await _sendWithAuth((token) {
-      return _httpClient.post(
-        Uri.parse(_contentEndpointUpload),
-        headers: {
-          'Authorization': 'Bearer $token',
-          'Content-Type': 'application/octet-stream',
-          'Dropbox-API-Arg': json.encode(apiArg),
-        },
-        body: bytes,
-      );
-    });
+    final response = await _sendWithAuth(
+      (token) {
+        return _httpClient.post(
+          Uri.parse(_contentEndpointUpload),
+          headers: {
+            'Authorization': 'Bearer $token',
+            'Content-Type': 'application/octet-stream',
+            'Dropbox-API-Arg': encodeDropboxApiArg(apiArg),
+          },
+          body: bytes,
+        );
+      },
+      timeout: cloudTransferTimeout(bytes.lengthInBytes),
+    );
 
     if (response.statusCode == 409) {
       _logger.warning('Upload returned 409 conflict for $vaultFilename.');
@@ -429,10 +495,12 @@ class DropboxClient {
 
     if (token != null && token.isNotEmpty) {
       try {
-        await _httpClient.post(
-          Uri.parse(_apiEndpointRevoke),
-          headers: {'Authorization': 'Bearer $token'},
-        );
+        await _httpClient
+            .post(
+              Uri.parse(_apiEndpointRevoke),
+              headers: {'Authorization': 'Bearer $token'},
+            )
+            .timeout(cloudMetadataTimeout);
       } catch (e) {
         _logger.warning('Remote token revoke ignored: $e');
       }
@@ -609,15 +677,18 @@ class DropboxClient {
     final argPath = pathOrId.startsWith('id:') || pathOrId.startsWith('/')
         ? pathOrId
         : _normalizePath(pathOrId);
-    final response = await _sendWithAuth((token) {
-      return _httpClient.post(
-        Uri.parse(_contentEndpointDownload),
-        headers: {
-          'Authorization': 'Bearer $token',
-          'Dropbox-API-Arg': json.encode({'path': argPath}),
-        },
-      );
-    });
+    final response = await _sendWithAuth(
+      (token) {
+        return _httpClient.post(
+          Uri.parse(_contentEndpointDownload),
+          headers: {
+            'Authorization': 'Bearer $token',
+            'Dropbox-API-Arg': encodeDropboxApiArg({'path': argPath}),
+          },
+        );
+      },
+      timeout: cloudTransferTimeout(),
+    );
 
     if (response.statusCode == 409 && response.body.contains('not_found')) {
       throw DropboxNotFoundException(
@@ -638,6 +709,7 @@ class DropboxClient {
     }
 
     final metadataMap = json.decode(resultHeader) as Map<String, dynamic>;
+    _verifyDownloadSize(metadataMap, response.bodyBytes);
     return (response.bodyBytes, metadataMap);
   }
 
@@ -650,22 +722,25 @@ class DropboxClient {
     final argPath = pathOrId.startsWith('id:') || pathOrId.startsWith('/')
         ? pathOrId
         : _normalizePath(pathOrId);
-    final response = await _sendWithAuth((token) {
-      return _httpClient.post(
-        Uri.parse(_contentEndpointUpload),
-        headers: {
-          'Authorization': 'Bearer $token',
-          'Content-Type': 'application/octet-stream',
-          'Dropbox-API-Arg': json.encode({
-            'path': argPath,
-            'mode': mode,
-            'autorename': false,
-            'mute': true,
-          }),
-        },
-        body: bytes,
-      );
-    });
+    final response = await _sendWithAuth(
+      (token) {
+        return _httpClient.post(
+          Uri.parse(_contentEndpointUpload),
+          headers: {
+            'Authorization': 'Bearer $token',
+            'Content-Type': 'application/octet-stream',
+            'Dropbox-API-Arg': encodeDropboxApiArg({
+              'path': argPath,
+              'mode': mode,
+              'autorename': false,
+              'mute': true,
+            }),
+          },
+          body: bytes,
+        );
+      },
+      timeout: cloudTransferTimeout(bytes.lengthInBytes),
+    );
 
     if (response.statusCode == 409) {
       throw DropboxConflictException(

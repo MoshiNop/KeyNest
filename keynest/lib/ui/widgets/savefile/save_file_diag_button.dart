@@ -80,6 +80,7 @@ class SaveFileAsDialogButton extends StatelessWidget {
       );
     }
     return IconButton(
+      tooltip: 'More options',
       icon: const Icon(Icons.more_vert),
       onPressed: () => _showBottomModal(context),
     );

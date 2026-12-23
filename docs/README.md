@@ -30,7 +30,7 @@ Technical architecture, system designs, and development workflows for contributo
 - [iOS Integration](developer-guide/ios-integration.md) - Apple Credential Provider Extension, headless Flutter module, Keychain App Group.
 - [Cloud Integrations](developer-guide/cloud-integrations.md) - `CloudStorageProvider` interface, OAuth2, WebDAV, background sync engine.
 - [Testing Guide](developer-guide/testing.md) - Unit tests, widget tests, Mockito mocks, integration test suite.
-- [Build & Release](developer-guide/build-and-release.md) - Build configurations, MSIX packaging, Debian packages, release scripts.
+- [Build & Release](developer-guide/build-and-release.md) - Build configurations, MSIX packaging, Linux tarball, release scripts.
 
 ### 3. [Technical Reference](reference/README.md)
 Specifications, dependencies, and compatibility tables:
@@ -40,6 +40,9 @@ Specifications, dependencies, and compatibility tables:
 
 ### 4. [Assets & Branding](assets/README.md)
 - [Logo Specifications](assets/logo/README.md) - Official logos, colors, and iconography.
+
+### 5. Policies
+- [Privacy Policy](../PRIVACY.md) - What KeyNest stores, which network requests it makes, and what never leaves the device.
 
 ---
 

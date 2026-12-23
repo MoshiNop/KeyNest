@@ -64,6 +64,12 @@ class _AddRecordCatalogScreenState extends State<AddRecordCatalogScreen> {
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
 
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
   static const List<RecordTypeItem> allRecordTypes = [
     // SECURITY
     RecordTypeItem(
@@ -408,6 +414,7 @@ class _AddRecordCatalogScreenState extends State<AddRecordCatalogScreen> {
           style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
         ),
         leading: IconButton(
+          tooltip: KeyNestPlatform.isDesktopOrWeb ? 'Close' : 'Back',
           icon: Icon(
             KeyNestPlatform.isDesktopOrWeb
                 ? Icons.close_rounded

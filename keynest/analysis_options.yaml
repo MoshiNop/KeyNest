@@ -4,11 +4,6 @@
 include: package:flutter_lints/flutter.yaml
 
 analyzer:
-#  FIXME: externalize / annotate all strings so this can be enabled.
-#  plugins:
-##    - string_literal_finder
-#    - string_literal_finder:
-#        path: /Users/herbert/dev/dart/string_literal_finder/packages/string_literal_finder
   errors:
     # treat missing required parameters as a warning (not a hint)
     missing_required_param: warning
@@ -31,15 +26,6 @@ analyzer:
   language:
     strict-casts: true
     strict-raw-types: true
-
-string_literal_finder:
-  exclude_globs:
-    - '_tools/**'
-    - 'test_driver/**'
-    - 'integration_test/**'
-    - 'test/**'
-    - '**/*.freezed.dart'
-    - 'lib/l10n-generated/**'
 
 linter:
   rules:

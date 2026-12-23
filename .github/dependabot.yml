@@ -10,3 +10,13 @@ updates:
       # Check for updates to GitHub Actions every weekday
       interval: "daily"
 
+  - package-ecosystem: "pub"
+    directory: "/keynest"
+    schedule:
+      interval: "weekly"
+
+  - package-ecosystem: "gradle"
+    directory: "/keynest/android"
+    schedule:
+      interval: "weekly"
+

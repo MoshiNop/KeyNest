@@ -10,9 +10,15 @@ When invoking `flutter build` or `flutter run`, you can pass configuration flags
 
 | Flag | Default | Description |
 | :--- | :--- | :--- |
-| `KEYNEST_ENV` | `production` | Target deployment environment (`development`, `staging`, `production`). |
-| `KEYNEST_ENABLE_ANALYTICS` | `false` | Enables anonymous Matomo crash and usage telemetry (opt-in only). |
-| `KEYNEST_WEBDAV_TIMEOUT_SEC` | `30` | Timeout threshold in seconds for WebDAV HTTP requests. |
+| `KEYNEST_PORTABLE` | `false` | Builds the portable desktop variant (data kept next to the executable). |
+
+Cloud provider client ids are supplied with `--dart-define-from-file=cloud_config.json`
+(see `cloud_config.json.example`). There is no analytics flag: telemetry is not
+configured in any build environment and nothing is sent.
+
+There is no in-app updater on Windows: the WinSparkle integration and its
+`KEYNEST_WIN_AUTOUPDATE` flag were removed. New versions are installed by
+downloading a release package.
 
 ---
 
@@ -42,14 +48,16 @@ msix_config:
 
 ## 3. Localization Configuration (`l10n.yaml`)
 
-KeyNest supports full localization generated from ARB files located in `keynest/lib/l10n/`:
+Localization is generated from ARB files in `keynest/lib/l10n/`. Only English
+(`app_en.arb`) ships today, and a large part of the newer screens still uses
+hardcoded English text, so adding a locale currently translates the app only
+partially:
 
 ```yaml
 arb-dir: lib/l10n
 template-arb-file: app_en.arb
 output-localization-file: app_localizations.dart
 output-dir: lib/l10n-generated
-untranslated-messages-file: lib/l10n-generated/untranslated.json
 ```
 
 ---

@@ -58,17 +58,19 @@ class _KeyboardHandlerState extends State<KeyboardHandler> {
       _registerSystemWideShortcuts();
     }
 
-    _keyboardShortcutEvents._changeNotifier.addListener(() {
-      SchedulerBinding.instance.addPostFrameCallback((timeStamp) {
-        if (!mounted) {
-          _logger.warning(
-            'Got keyboard shortcut event, but was no longer mounted.',
-          );
-          return;
-        }
-        setState(() {
-          _logger.fine('actions changed.');
-        });
+    _keyboardShortcutEvents._changeNotifier.addListener(_onActionsChanged);
+  }
+
+  void _onActionsChanged() {
+    SchedulerBinding.instance.addPostFrameCallback((timeStamp) {
+      if (!mounted) {
+        _logger.warning(
+          'Got keyboard shortcut event, but was no longer mounted.',
+        );
+        return;
+      }
+      setState(() {
+        _logger.fine('actions changed.');
       });
     });
   }
@@ -168,6 +170,7 @@ class _KeyboardHandlerState extends State<KeyboardHandler> {
   @override
   void dispose() {
     _focusNode.dispose();
+    _keyboardShortcutEvents._changeNotifier.removeListener(_onActionsChanged);
     _keyboardShortcutEvents.dispose();
     _disposeSystemWideShortcuts();
     super.dispose();
@@ -207,6 +210,7 @@ class KeyboardShortcutEvents with StreamSubscriberBase {
   KeyboardShortcutEvents();
 
   final _changeNotifier = ChangeNotifier();
+  bool _disposed = false;
   final List<MapEntry<Type, Action<Intent>>> _intentActions = [];
   Map<Type, Action<Intent>> _intentActionsMap = {};
 
@@ -214,20 +218,30 @@ class KeyboardShortcutEvents with StreamSubscriberBase {
     final newEntries = actions.entries.toList();
     _intentActions.addAll(newEntries);
     _intentActionsMap = Map.fromEntries(_intentActions);
-    // ignore: invalid_use_of_protected_member, invalid_use_of_visible_for_testing_member
-    _changeNotifier.notifyListeners();
+    if (!_disposed) {
+      // ignore: invalid_use_of_protected_member, invalid_use_of_visible_for_testing_member
+      _changeNotifier.notifyListeners();
+    }
     return IntentActionRegistration._(this, newEntries);
   }
 
   void _removeActions(IntentActionRegistration registration) {
     registration._registeredActions.forEach(_intentActions.remove);
     _intentActionsMap = Map.fromEntries(_intentActions);
-    // ignore: invalid_use_of_protected_member, invalid_use_of_visible_for_testing_member
-    _changeNotifier.notifyListeners();
+    // A registration may be released after the owning handler is gone.
+    if (!_disposed) {
+      // ignore: invalid_use_of_protected_member, invalid_use_of_visible_for_testing_member
+      _changeNotifier.notifyListeners();
+    }
   }
 
   void dispose() {
+    if (_disposed) {
+      return;
+    }
+    _disposed = true;
     cancelSubscriptions();
+    _changeNotifier.dispose();
   }
 }
 

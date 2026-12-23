@@ -323,7 +323,8 @@ class KeyNestSafService {
         try {
           if (finalFile.existsSync()) {
             bakFile = io.File(p.join(targetDir.path, '$fileName.bak_$ts'));
-            finalFile.renameSync(bakFile.path);
+            // Copy, not move: the vault path must never cease to exist.
+            finalFile.copySync(bakFile.path);
           }
 
           try {

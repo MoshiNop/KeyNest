@@ -442,6 +442,8 @@ class KeyNestCloudSyncManager extends ChangeNotifier {
 
   /// Recovers pending dirty vault synchronization on app startup/resume.
   Future<void> recoverPendingSync(KdbxBloc kdbxBloc) async {
+    // Per-vault opt-outs must be known before anything is queued.
+    await load();
     final cloudBloc = kdbxBloc.cloudStorageBloc;
     final authedProviders = cloudBloc.availableCloudStorage
         .where((p) => p.isAuthenticated)
@@ -542,6 +544,10 @@ class KeyNestCloudSyncManager extends ChangeNotifier {
     required KdbxOpenedFile openedFile,
     required KdbxBloc kdbxBloc,
   }) async {
+    // Callers reach this without visiting the cloud screen first. Without the
+    // stored preferences every vault looks opted in, and the next write
+    // would persist that empty state over the user's choices.
+    await load();
     final vaultId = source.uuid;
     final remoteFilename = resolveRemoteVaultFilename(source);
     final vaultDisplayName = source.displayName;
@@ -574,7 +580,11 @@ class KeyNestCloudSyncManager extends ChangeNotifier {
                 source.lastContent!.content.isNotEmpty) {
               return lastLocalRead = source.lastContent!.content;
             }
-            return lastLocalRead = await openedFile.kdbxFile.save();
+            // No persisted bytes at all: go through the regular save path.
+            // A bare `KdbxFile.save()` here would mark every object clean
+            // without writing anything, losing unsaved-change tracking.
+            final saved = await kdbxBloc.saveFile(openedFile.kdbxFile);
+            return lastLocalRead = saved.content;
           }
 
           // Applies synced bytes onto the live vault in place, using the local
@@ -671,6 +681,9 @@ class KeyNestCloudSyncManager extends ChangeNotifier {
               saveLocalBytes: applySynced,
               unlockedLocalFile: openedFile.kdbxFile,
               credentials: openedFile.kdbxFile.credentials,
+              // The remote path was chosen by the user when opening the
+              // vault from Dropbox; never relocate it into /KeyNest.
+              allowLegacyRootMigration: false,
             );
 
             if (syncRes.status == SyncStatus.upToDate ||
@@ -701,7 +714,26 @@ class KeyNestCloudSyncManager extends ChangeNotifier {
           // Native cloud-backed vault for OneDrive / WebDAV / other providers:
           // Upload working copy, and on 409/412 conflict perform 3-way KDBX merge.
           try {
-            await source.uploadWorkingCopy();
+            final uploadedMeta = await source.uploadWorkingCopy();
+            if (uploadedMeta == null) {
+              // No local working copy on disk: nothing was sent.
+              final res = VaultSyncResult(
+                vaultId: vaultId,
+                vaultName: remoteFilename,
+                status: KeyNestSyncStatus.error,
+                message:
+                    'Nothing to upload: no local working copy of this vault '
+                    'was found. Save the vault and sync again.',
+                timestamp: DateTime.now(),
+              );
+              _updateSyncInfo(
+                provider.id,
+                vaultId,
+                KeyNestSyncStatus.error,
+                res.message,
+              );
+              return res;
+            }
           } on StorageConflictException {
             final remoteContent = await source
                 .content(updateCache: false, forceReload: true)
@@ -781,7 +813,10 @@ class KeyNestCloudSyncManager extends ChangeNotifier {
           if (loaded.content.isNotEmpty) {
             return loaded.content;
           }
-          return compute((_) => openedFile.kdbxFile.save(), null);
+          // No persisted bytes at all: go through the regular save path
+          // rather than serialising the live vault behind the bloc's back.
+          final saved = await kdbxBloc.saveFile(openedFile.kdbxFile);
+          return saved.content;
         }
 
         Future<Uint8List> getLatestBytes() async =>

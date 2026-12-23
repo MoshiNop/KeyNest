@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:clock/clock.dart';
 import 'package:file/file.dart';
+import 'package:kdbx/kdbx.dart' show ByteUtils;
 import 'package:keynest/bloc/kdbx/file_content.dart';
 import 'package:keynest/bloc/kdbx/file_source.dart';
 import 'package:keynest/cloud_storage/cloud_storage_provider.dart';
@@ -361,6 +362,34 @@ class FileSourceCloudStorage extends FileSource {
       } catch (_) {}
     }
     final newMetadata = await provider.saveFile(fileInfo, bytes, prevMeta);
+    // A save may have landed in the working copy while the upload was in
+    // flight. Never replace those newer bytes with the ones just uploaded:
+    // keep them, keep the copy dirty, and only record the new remote metadata.
+    Uint8List? newerBytes;
+    await _cacheLock.synchronized(() async {
+      if (!kdbxFile.existsSync()) {
+        return;
+      }
+      final current = await kdbxFile.readAsBytes();
+      if (ByteUtils.eq(current, bytes)) {
+        return;
+      }
+      await _writeAtomicBytesAndMetadata(
+        cacheDir: cacheDir,
+        bytes: current,
+        metadata: newMetadata,
+        isDirty: true,
+      );
+      _isWorkingCopyDirty = true;
+      newerBytes = current;
+    });
+    final newer = newerBytes;
+    if (newer != null) {
+      setCachedContent(
+        FileContent(newer, newMetadata, FileContentSource.memoryCache),
+      );
+      return newMetadata;
+    }
     await markWorkingCopySynced(bytes, newMetadata);
     return newMetadata;
   }

@@ -205,6 +205,10 @@ class GoogleDriveSyncEngine {
         return GoogleDriveSyncResult.offline(
           'Offline: no connection to Google Drive.',
         );
+      } on TimeoutException {
+        return GoogleDriveSyncResult.offline(
+          'Offline: connection to Google Drive timed out.',
+        );
       } catch (e) {
         _logger.warning('Error resolving KeyNest visible folder: $e');
         return GoogleDriveSyncResult.error(
@@ -404,6 +408,10 @@ class GoogleDriveSyncEngine {
         return GoogleDriveSyncResult.offline(
           'Offline: no connection to Google Drive.',
         );
+      } on TimeoutException {
+        return GoogleDriveSyncResult.offline(
+          'Offline: connection to Google Drive timed out.',
+        );
       } catch (e) {
         _logger.warning('Error querying Google Drive: $e');
         return GoogleDriveSyncResult.error('Google Drive network error: $e');
@@ -487,9 +495,19 @@ class GoogleDriveSyncEngine {
       final localCalculatedMd5 = GoogleDriveClient.computeMd5(localBytes);
       final md5DiffersFromLastSync =
           lastSyncedMd5 != null && lastSyncedMd5 != localCalculatedMd5;
+      // A vault that has never been synced on this device has no checkpoint
+      // to prove the local copy is an ancestor of the remote one. If the two
+      // differ, "download and replace" would silently discard local edits
+      // (or clobber the local file with a different vault of the same name),
+      // so such a first sync always goes through the merge procedure, which
+      // decrypts and validates the remote before touching anything local.
+      final neverSynced = lastSyncedMd5 == null && baseCopy == null;
+      final unsyncedLocalDiffers =
+          neverSynced && remoteMeta.md5Checksum != localCalculatedMd5;
       final effectiveLocalDirty = localDirty ||
           hasLocalBytesChangedFromBase ||
-          md5DiffersFromLastSync;
+          md5DiffersFromLastSync ||
+          unsyncedLocalDiffers;
 
       // Decision Branch 1: Neither changed -> Up to date
       if (!effectiveLocalDirty && !remoteChanged) {
@@ -587,7 +605,11 @@ class GoogleDriveSyncEngine {
         _logger.info(
           'Remote vault updated on Drive and local clean. Downloading...',
         );
-        final remoteBytes = await client.downloadFile(remoteMeta.id);
+        final remoteBytes = await client.downloadFile(
+          remoteMeta.id,
+          expectedMd5: remoteMeta.md5Checksum,
+          expectedSizeBytes: remoteMeta.sizeBytes,
+        );
 
         if (!isValidKdbxBytes(remoteBytes)) {
           return GoogleDriveSyncResult.error(
@@ -626,6 +648,14 @@ class GoogleDriveSyncEngine {
         saveLocalBytes: saveLocalBytes,
         unlockedLocalFile: unlockedLocalFile,
         credentials: credentials,
+      );
+    } on SocketException {
+      return GoogleDriveSyncResult.offline(
+        'Offline: no connection to Google Drive.',
+      );
+    } on TimeoutException {
+      return GoogleDriveSyncResult.offline(
+        'Offline: connection to Google Drive timed out.',
       );
     } catch (e) {
       _logger.severe('Unexpected error during Google Drive sync: $e');
@@ -742,6 +772,12 @@ class GoogleDriveSyncEngine {
           );
           continue;
         }
+        // Out of attempts: uploading now would overwrite a remote revision
+        // this merge never saw. Leave local and remote untouched instead.
+        return GoogleDriveSyncResult.conflict(
+          'The vault on Google Drive kept changing during sync. '
+          'Please try again.',
+        );
       }
 
       // 7. Upload merged database
@@ -758,6 +794,11 @@ class GoogleDriveSyncEngine {
           _logger.warning('Post-upload MD5 mismatch. Retrying merge...');
           continue;
         }
+        // Do not record a checkpoint for bytes the server does not hold.
+        return GoogleDriveSyncResult.error(
+          'Google Drive reported different contents than were uploaded. '
+          'Please sync again.',
+        );
       }
 
       // 9. Commit merged state to unlockedLocalFile, disk, and checkpoints!
@@ -835,7 +876,11 @@ class GoogleDriveSyncEngine {
         _logger.info(
           'Remote legacy vault has newer changes. Downloading authoritative bytes for migration...',
         );
-        final remoteBytes = await client.downloadFile(legacyMeta.id);
+        final remoteBytes = await client.downloadFile(
+          legacyMeta.id,
+          expectedMd5: legacyMeta.md5Checksum,
+          expectedSizeBytes: legacyMeta.sizeBytes,
+        );
         if (!isValidKdbxBytes(remoteBytes)) {
           return GoogleDriveSyncResult.error(
             'Downloaded legacy vault is corrupted or invalid KDBX format.',
@@ -873,7 +918,11 @@ class GoogleDriveSyncEngine {
         _logger.warning(
           'Stale local cache detected during migration. Downloading authoritative remote legacy vault.',
         );
-        final remoteBytes = await client.downloadFile(legacyMeta.id);
+        final remoteBytes = await client.downloadFile(
+          legacyMeta.id,
+          expectedMd5: legacyMeta.md5Checksum,
+          expectedSizeBytes: legacyMeta.sizeBytes,
+        );
         if (!isValidKdbxBytes(remoteBytes)) {
           return GoogleDriveSyncResult.error(
             'Downloaded legacy vault is corrupted or invalid KDBX format.',

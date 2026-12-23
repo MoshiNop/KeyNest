@@ -7,6 +7,7 @@ import 'package:keynest/bloc/app_data.dart';
 import 'package:keynest/bloc/kdbx/file_content.dart';
 import 'package:keynest/bloc/kdbx/file_source.dart';
 import 'package:keynest/bloc/kdbx/storage_exception.dart';
+import 'package:keynest/cloud_storage/cloud_http_timeouts.dart';
 import 'package:keynest/cloud_storage/cloud_storage_provider.dart';
 import 'package:keynest/cloud_storage/webdav/webdav_models.dart';
 import 'package:keynest/utils/format_utils.dart';
@@ -184,7 +185,9 @@ class WebDavProvider extends CloudStorageProviderClientBase<WebDavClient> {
     final request = Request(METHOD_PUT, uri);
     request.headers[HttpHeaders.ifNoneMatchHeader] = Nls.STAR;
     request.bodyBytes = bytes;
-    final response = await client.send(request);
+    final response = await client
+        .send(request)
+        .withCloudTimeout(cloudTransferTimeout(bytes.lengthInBytes), _service);
     await _expectSuccessResponse(response);
     final etag =
         response.headers[HttpHeaders.etagHeader] ??
@@ -209,7 +212,9 @@ class WebDavProvider extends CloudStorageProviderClientBase<WebDavClient> {
   Future<String?> _refetchEtagFromHead(Uri uri) async {
     final client = await requireAuthenticatedClient();
     _logger.info('No etag on PUT, fetch HEAD.');
-    final headResponse = await client.send(Request(METHOD_HEAD, uri));
+    final headResponse = await client
+        .send(Request(METHOD_HEAD, uri))
+        .withCloudTimeout(cloudMetadataTimeout, _service);
     await _expectSuccessResponse(headResponse);
     final etag = headResponse.headers[HttpHeaders.etagHeader];
     if (etag == null) {
@@ -217,6 +222,9 @@ class WebDavProvider extends CloudStorageProviderClientBase<WebDavClient> {
     }
     return etag;
   }
+
+  @NonNls
+  static const _service = 'the WebDAV server';
 
   @override
   FileSourceIcon get displayIcon => FileSourceIcon.webDav;
@@ -244,11 +252,16 @@ class WebDavProvider extends CloudStorageProviderClientBase<WebDavClient> {
     request.headers['Depth'] = '1'; // NON-NLS
     final body = _propfindRequest();
     request.body = body.toXmlString();
-    final response = await client.send(request);
+    final response = await client
+        .send(request)
+        .withCloudTimeout(cloudMetadataTimeout, _service);
 
     await _expectSuccessResponse(response);
 
-    final bytes = await response.stream.toBytes();
+    final bytes = await response.stream.toBytes().withCloudTimeout(
+      cloudMetadataTimeout,
+      _service,
+    );
     final doc = xml.XmlDocument.parse(utf8.decode(bytes));
     @NonNls
     final entities = doc.findAllElements(
@@ -340,7 +353,9 @@ class WebDavProvider extends CloudStorageProviderClientBase<WebDavClient> {
   Future<FileContent> loadEntity(CloudStorageEntity file) async {
     final client = await requireAuthenticatedClient();
     final uri = _uriForEntity(client, file);
-    final response = await client.get(uri);
+    final response = await client
+        .get(uri)
+        .withCloudTimeout(cloudTransferTimeout(), _service);
     if (response.statusCode == HttpStatus.notFound) {
       throw LoadFileNotFoundException(
         'File was not found on webdav server. $uri',
@@ -385,7 +400,9 @@ class WebDavProvider extends CloudStorageProviderClientBase<WebDavClient> {
       }
     }
     request.bodyBytes = bytes;
-    final response = await client.send(request);
+    final response = await client
+        .send(request)
+        .withCloudTimeout(cloudTransferTimeout(bytes.lengthInBytes), _service);
     await _expectSuccessResponse(response);
     final etag =
         response.headers[HttpHeaders.etagHeader] ??
@@ -412,7 +429,12 @@ class WebDavProvider extends CloudStorageProviderClientBase<WebDavClient> {
       if (response.statusCode == HttpStatus.preconditionFailed) {
         throw StorageException.conflict('Precondition failed.');
       }
-      final body = utf8.decode(await response.stream.toBytes());
+      final body = utf8.decode(
+        await response.stream.toBytes().withCloudTimeout(
+          cloudMetadataTimeout,
+          _service,
+        ),
+      );
       _logger.severe(
         'Error during call to webdav endpoint: HTTP ${response.statusCode} ${response.reasonPhrase}',
       );

@@ -1,5 +1,6 @@
 // ignore_for_file: implementation_imports, invalid_use_of_visible_for_testing_member, invalid_use_of_internal_member, always_put_control_body_on_new_line, prefer_final_locals
 
+import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
 import 'package:kdbx/kdbx.dart';
 import 'package:kdbx/src/kdbx_deleted_object.dart';
@@ -400,7 +401,22 @@ class DropboxVaultMergeEngine {
           : null;
       targetParent ??= localFile.body.rootGroup;
 
-      final cloned = remoteEntry.cloneInto(targetParent);
+      // kdbx's cloneInto() adds every history revision of an entry to the
+      // target group as a *live* entry (sharing one UUID). Clone without the
+      // history and attach the revisions as history explicitly.
+      final remoteHistory = List<KdbxEntry>.of(remoteEntry.history);
+      remoteEntry.history.clear();
+      final KdbxEntry cloned;
+      try {
+        cloned = remoteEntry.cloneInto(targetParent);
+      } finally {
+        remoteEntry.history.addAll(remoteHistory);
+      }
+      for (final revision in remoteHistory) {
+        cloned.history.add(
+          revision.cloneInto(targetParent, toHistoryEntry: true),
+        );
+      }
       _applyEntryCustomIcon(localFile, cloned, remoteEntry.customIcon);
       localEntries[remoteEntry.uuid] = cloned;
       added++;
@@ -649,7 +665,23 @@ class DropboxVaultMergeEngine {
       }
 
       // Update timestamps
-      if (remoteModTime.isAfter(localModTime)) {
+      final differsFromRemote = !_areEntriesIdentical(localEntry, remoteEntry);
+      final differsFromLocal =
+          preMergeLocalSnapshot != null &&
+          !_areEntriesIdentical(localEntry, preMergeLocalSnapshot);
+      if (differsFromRemote && differsFromLocal) {
+        // Both sides contributed: the merged entry equals neither input, so
+        // it must not carry either input's timestamp. A peer merging without
+        // a base copy would otherwise see an identical timestamp on different
+        // content and keep its own (stale) values.
+        final later = remoteModTime.isAfter(localModTime)
+            ? remoteModTime
+            : localModTime;
+        final now = clock.now().toUtc();
+        localEntry.times.lastModificationTime.set(
+          now.isAfter(later) ? now : later.add(const Duration(seconds: 1)),
+        );
+      } else if (remoteModTime.isAfter(localModTime)) {
         localEntry.times.lastModificationTime.set(remoteModTime);
       }
       KeyNestItemTypeHelper.upgradeEntrySensitiveFields(localEntry);
@@ -730,11 +762,35 @@ class DropboxVaultMergeEngine {
       return ta.compareTo(tb);
     });
 
-    // Cap history by vault limit (max 10 entries)
-    const maxHistoryEntries = 10;
+    // Cap history by the vault's own limit; never prune below what the
+    // vault's settings allow.
+    final maxHistoryEntries = resolveHistoryLimit(
+      localEntry.file.body.meta.historyMaxItems.get(),
+    );
+    if (maxHistoryEntries == null) {
+      return;
+    }
     while (localEntry.history.length > maxHistoryEntries) {
       localEntry.history.removeAt(0);
     }
+  }
+
+  /// History cap used when the vault does not carry a usable setting.
+  static const int defaultMaxHistoryEntries = 10;
+
+  /// Maps the vault's `HistoryMaxItems` to the number of history entries a
+  /// merge may keep: a positive value is honoured as is, a negative value
+  /// means "unlimited" in KDBX (returns `null`, no pruning), and a missing or
+  /// zero value falls back to [defaultMaxHistoryEntries].
+  @visibleForTesting
+  static int? resolveHistoryLimit(int? configured) {
+    if (configured == null || configured == 0) {
+      return defaultMaxHistoryEntries;
+    }
+    if (configured < 0) {
+      return null;
+    }
+    return configured;
   }
 
   static void _mergeCustomData(

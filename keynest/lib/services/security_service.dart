@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:autofill_service/autofill_service.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:keynest/bloc/kdbx_bloc.dart';
@@ -168,7 +169,13 @@ class KeyNestClipboard {
             final currentClip = await Clipboard.getData(Clipboard.kTextPlain);
             // Verify that the clipboard still holds the exact value we copied.
             // If the user copied something else in another app, do not wipe it!
-            if (currentClip?.text == text) {
+            // Android 10+ returns no clip to an app without input focus, which
+            // is the normal case here (the user switched away to paste). An
+            // unreadable clipboard must still be cleared, otherwise the
+            // secret stays there indefinitely despite the promised timeout.
+            final unreadableInBackground =
+                KeyNestPlatform.isAndroid && currentClip?.text == null;
+            if (currentClip?.text == text || unreadableInBackground) {
               if (KeyNestPlatform.isAndroid) {
                 try {
                   await _miscChannel.invokeMethod('clearClipboardIfMatches', {
@@ -348,11 +355,81 @@ class SecurityLifecycleManager with WidgetsBindingObserver {
       _initialized = true;
       SecuritySettingsStore.instance.load();
     }
+    _startIdleWatch();
+  }
+
+  /// Whether sitting idle in the foreground locks the vault.
+  ///
+  /// Enabled on desktop only: a desktop window can stay focused and unlocked
+  /// for hours on an unattended machine, and never passes through the
+  /// lifecycle states that drive locking on mobile. Mobile behaviour is
+  /// unchanged (the vault locks only after the app was backgrounded).
+  @visibleForTesting
+  bool foregroundIdleLockEnabled = KeyNestPlatform.isDesktop;
+
+  bool _idleWatchStarted = false;
+
+  /// Set when "lock immediately" already locked the vault for the current
+  /// background period, so resuming does not lock a second time.
+  bool _lockedInBackground = false;
+
+  void _noteInteraction([Object? _]) {
+    lastInteractionAt = DateTime.now();
+  }
+
+  bool _noteKeyEvent(KeyEvent event) {
+    lastInteractionAt = DateTime.now();
+    return false; // never consume the event
+  }
+
+  /// Starts tracking pointer and keyboard activity and periodically checks
+  /// whether the configured auto-lock time has passed without any.
+  void _startIdleWatch() {
+    if (_idleWatchStarted || !foregroundIdleLockEnabled) {
+      return;
+    }
+    _idleWatchStarted = true;
+    GestureBinding.instance.pointerRouter.addGlobalRoute(_noteInteraction);
+    HardwareKeyboard.instance.addHandler(_noteKeyEvent);
+    inactivityCheckTimer?.cancel();
+    inactivityCheckTimer = Timer.periodic(
+      const Duration(seconds: 5),
+      (_) => _checkForegroundInactivity(),
+    );
   }
 
   void _checkForegroundInactivity() {
-    // Inactivity while sitting idle inside the foreground app must NOT lock the vault.
-    // Vault auto-lock applies strictly when the app has been backgrounded.
+    if (!foregroundIdleLockEnabled) {
+      // Mobile: auto-lock applies strictly when the app has been backgrounded.
+      return;
+    }
+    final timeout = SecuritySettingsStore.instance.autoLockSeconds;
+    // 0 means "lock when leaving the app" and negative means "never": neither
+    // describes an idle period.
+    if (timeout <= 0) {
+      return;
+    }
+    if (pausedAt != null) {
+      // Unfocused or hidden: the background timer is in charge.
+      return;
+    }
+    final last = lastInteractionAt;
+    if (last == null) {
+      return;
+    }
+    final kdbxBloc = _kdbxBloc;
+    final hasOpenVault = kdbxBloc == null
+        ? QuickUnlockStorage.hasSessionCredentials
+        : kdbxBloc.openedFilesKdbx.isNotEmpty;
+    if (!hasOpenVault) {
+      return;
+    }
+    final idle = DateTime.now().difference(last).inSeconds;
+    if (idle >= timeout) {
+      _logger.info('Idle auto-lock triggered ($idle s >= $timeout s).');
+      lastInteractionAt = DateTime.now();
+      _lockVaultNow();
+    }
   }
 
   @visibleForTesting
@@ -437,13 +514,28 @@ class SecurityLifecycleManager with WidgetsBindingObserver {
           });
         }
       }
+      // "Lock immediately": once the app is really in the background (not
+      // merely `inactive`, which also covers system dialogs and biometric
+      // prompts) lock now, so the decrypted vault does not stay in memory
+      // until the next resume. Resuming would lock anyway, so what the user
+      // sees is unchanged.
+      if (pausedAt != null &&
+          !_lockedInBackground &&
+          state != AppLifecycleState.inactive &&
+          SecuritySettingsStore.instance.autoLockSeconds == 0) {
+        _logger.info('Immediate auto-lock: app moved to the background.');
+        _lockedInBackground = true;
+        _lockVaultNow();
+      }
     } else if (state == AppLifecycleState.resumed) {
       _backgroundLockTimer?.cancel();
       _backgroundLockTimer = null;
       final paused = pausedAt;
       pausedAt = null;
       lastInteractionAt = DateTime.now();
-      if (paused != null) {
+      final alreadyLocked = _lockedInBackground;
+      _lockedInBackground = false;
+      if (paused != null && !alreadyLocked) {
         final timeout = SecuritySettingsStore.instance.autoLockSeconds;
         if (timeout >= 0) {
           final diff = DateTime.now().difference(paused).inSeconds;

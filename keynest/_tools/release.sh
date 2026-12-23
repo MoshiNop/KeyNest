@@ -273,7 +273,7 @@ case "${flavor}" in
             --dart-define=KEYNEST_VERSION=$version \
             --dart-define=KEYNEST_BUILD_NUMBER=$buildnumber \
             --dart-define=KEYNEST_PACKAGE_NAME=com.moshinop.keynest.${flavor} \
-            --dart-define=KEYNEST_WIN_AUTOUPDATE=false
+           
         git checkout -- pubspec.lock
         $FLT pub run msix:create --version "${version}.0"
 

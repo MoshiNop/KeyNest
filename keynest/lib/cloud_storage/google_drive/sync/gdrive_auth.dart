@@ -8,6 +8,7 @@ import 'package:google_sign_in/google_sign_in.dart';
 import 'package:google_sign_in_platform_interface/google_sign_in_platform_interface.dart';
 import 'package:http/http.dart' as http;
 import 'package:keynest/cloud_storage/cloud_config_store.dart';
+import 'package:keynest/cloud_storage/cloud_http_timeouts.dart';
 import 'package:keynest/cloud_storage/cloud_storage_provider.dart';
 import 'package:keynest/env/_base.dart';
 import 'package:keynest/utils/dialog_utils.dart';
@@ -662,10 +663,12 @@ class PkceDesktopGoogleTokenSource implements GoogleDriveTokenSource {
 
       _inMemoryToken = tokens;
       try {
-        final profileRes = await _httpClient.get(
-          Uri.parse('https://www.googleapis.com/oauth2/v3/userinfo'),
-          headers: {'Authorization': 'Bearer ${tokens.accessToken}'},
-        );
+        final profileRes = await _httpClient
+            .get(
+              Uri.parse('https://www.googleapis.com/oauth2/v3/userinfo'),
+              headers: {'Authorization': 'Bearer ${tokens.accessToken}'},
+            )
+            .timeout(cloudMetadataTimeout);
         if (profileRes.statusCode == 200) {
           final profileData =
               json.decode(profileRes.body) as Map<String, dynamic>;
@@ -703,7 +706,7 @@ class PkceDesktopGoogleTokenSource implements GoogleDriveTokenSource {
         'redirect_uri': redirectUri,
         'code_verifier': codeVerifier,
       },
-    );
+    ).timeout(cloudMetadataTimeout);
 
     if (response.statusCode != 200) {
       _logger.warning(
@@ -730,7 +733,7 @@ class PkceDesktopGoogleTokenSource implements GoogleDriveTokenSource {
         'client_id': _clientId,
         if (clientSecret.isNotEmpty) 'client_secret': clientSecret,
       },
-    );
+    ).timeout(cloudMetadataTimeout);
 
     if (response.statusCode != 200) {
       final body = response.body;
@@ -795,11 +798,13 @@ class PkceDesktopGoogleTokenSource implements GoogleDriveTokenSource {
     await _saveStoredRefreshToken('');
     if (token != null && token.isNotEmpty) {
       try {
-        await _httpClient.post(
-          Uri.parse('https://oauth2.googleapis.com/revoke'),
-          headers: {'content-type': 'application/x-www-form-urlencoded'},
-          body: {'token': token},
-        );
+        await _httpClient
+            .post(
+              Uri.parse('https://oauth2.googleapis.com/revoke'),
+              headers: {'content-type': 'application/x-www-form-urlencoded'},
+              body: {'token': token},
+            )
+            .timeout(cloudMetadataTimeout);
       } catch (_) {}
     }
   }

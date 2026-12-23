@@ -297,6 +297,9 @@ class _MasterPasswordChangeScreenState
       if (KeyNestPlatform.isIOS || KeyNestPlatform.isAndroid) {
         await FilePickerWritable().openFile((fileInfo, file) async {
           final bytes = await file.readAsBytes();
+          if (!mounted) {
+            return fileInfo;
+          }
           try {
             final parsed = KeyNestKeyFile.parse(
               bytes,
@@ -338,6 +341,9 @@ class _MasterPasswordChangeScreenState
               macOsBookmark = await SecureBookmarks().bookmark(
                 io.File(file.path),
               );
+            }
+            if (!mounted) {
+              return;
             }
             setState(() {
               _newKeyFileResult = parsed;
@@ -548,7 +554,7 @@ class _MasterPasswordChangeScreenState
     );
     final selectedFile = selectedEntry.value;
 
-    return Scaffold(
+    final scaffold = Scaffold(
       appBar: AppBar(
         title: const Text('Change Master Password'),
         actions: [
@@ -556,7 +562,9 @@ class _MasterPasswordChangeScreenState
             IconButton(
               icon: const Icon(Icons.close_rounded),
               tooltip: 'Close',
-              onPressed: () => Navigator.of(context).pop(),
+              onPressed: _isSaving
+                  ? null
+                  : () => Navigator.of(context).pop(),
             ),
         ],
       ),
@@ -682,6 +690,7 @@ class _MasterPasswordChangeScreenState
                     hintText: 'Enter current master password',
                     prefixIcon: const Icon(Icons.lock_outline_rounded),
                     suffixIcon: IconButton(
+                      tooltip: _obscureCurrent ? 'Show password' : 'Hide password',
                       icon: Icon(
                         _obscureCurrent
                             ? Icons.visibility_outlined
@@ -731,7 +740,11 @@ class _MasterPasswordChangeScreenState
                       if (val.isEmpty) {
                         _newPasswordStrength = null;
                       } else {
-                        _newPasswordStrength = _zxcvbn.evaluate(val);
+                        // cost grows steeply with length; the first 100
+                        // characters settle the score.
+                        _newPasswordStrength = _zxcvbn.evaluate(
+                          val.length > 100 ? val.substring(0, 100) : val,
+                        );
                       }
                       if (_newPasswordError != null) {
                         _newPasswordError = null;
@@ -742,6 +755,7 @@ class _MasterPasswordChangeScreenState
                     hintText: 'Enter new master password',
                     prefixIcon: const Icon(Icons.lock_reset_rounded),
                     suffixIcon: IconButton(
+                      tooltip: _obscureNew ? 'Show password' : 'Hide password',
                       icon: Icon(
                         _obscureNew
                             ? Icons.visibility_outlined
@@ -804,6 +818,7 @@ class _MasterPasswordChangeScreenState
                     hintText: 'Confirm new master password',
                     prefixIcon: const Icon(Icons.check_circle_outline_rounded),
                     suffixIcon: IconButton(
+                      tooltip: _obscureConfirm ? 'Show password' : 'Hide password',
                       icon: Icon(
                         _obscureConfirm
                             ? Icons.visibility_outlined
@@ -951,6 +966,7 @@ class _MasterPasswordChangeScreenState
                               ),
                             ),
                             IconButton(
+                              tooltip: 'Remove key file',
                               icon: const Icon(Icons.close_rounded, size: 18),
                               onPressed: () => setState(() {
                                 _newKeyFileBytes = null;
@@ -1084,6 +1100,9 @@ class _MasterPasswordChangeScreenState
         ),
       ),
     );
+
+    // Back must not abandon an in-flight master password change.
+    return PopScope(canPop: !_isSaving, child: scaffold);
   }
 
   Widget _buildVaultSelector({

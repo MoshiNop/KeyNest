@@ -8,11 +8,11 @@ KeyNest is a cross-platform password manager engineered with Flutter. This guide
 
 | Platform | Minimum Supported Version | Distribution Formats | Status |
 | :--- | :--- | :--- | :--- |
-| **Android** | Android 8.0 (API Level 26)+ | APK, Google Play Store / AAB | Production |
+| **Android** | Android 7.0 (API Level 24)+ | APK, Google Play Store / AAB | Production |
 | **iOS** | iOS 15.0+ | Apple App Store / TestFlight | Production |
 | **Windows** | Windows 10 (Build 19041+) / Windows 11 | MSIX Package, Portable ZIP | Production |
-| **macOS** | macOS 11.0 (Big Sur)+ | macOS App Bundle (.app), DMG | Production |
-| **Linux** | Ubuntu 20.04+, Debian 11+, Fedora 36+ | Debian Package (.deb), Tarball (.tar.gz) | Production |
+| **macOS** | macOS 10.15 (Catalina)+ | macOS App Bundle (.app), DMG | Production |
+| **Linux** | Ubuntu 20.04+, Debian 11+, Fedora 36+ | Tarball (.tar.gz), build from source | Production |
 | **Web** | Modern Evergreen Browsers (Chrome, Firefox, Safari, Edge) | Static Progressive Web App (PWA) | Production / Offline Capable |
 
 ---
@@ -59,11 +59,8 @@ KeyNest is a cross-platform password manager engineered with Flutter. This guide
 
 ## 4. Linux Installation
 
-### Debian / Ubuntu (.deb)
-```bash
-sudo dpkg -i keynest-linux-amd64.deb
-sudo apt-get install -f   # Resolves any missing GTK or runtime libraries
-```
+A Debian `.deb` package is not published yet. Use the tarball, or build from
+source as described in the [developer guide](../developer-guide/build-and-release.md).
 
 ### Standalone Tarball (.tar.gz)
 ```bash

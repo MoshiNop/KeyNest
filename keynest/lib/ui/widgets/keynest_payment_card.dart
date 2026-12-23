@@ -17,16 +17,20 @@ class KeyNestPaymentCardView extends StatelessWidget {
     this.expiry = 'MM/YY',
     this.cardNetwork = 'Auto',
     this.cardColor = const Color(0xFF1E293B),
-    this.secondaryColor = const Color(0xFF0F172A),
+    Color? secondaryColor,
     this.finish = CardFinish.matte,
     this.gradientDirection = GradientDirection.diagonal,
     this.orientation = CardOrientation.landscape,
     this.namePosition = NamePosition.left,
-    this.nameColor = Colors.white,
+    Color? nameColor,
     this.isMasked = true,
     this.onToggleMask,
     this.searchQuery,
-  });
+  }) : _secondaryColor = secondaryColor,
+       _nameColor = nameColor;
+
+  /// Text and icons drawn on a light [cardColor].
+  static const _foregroundOnLight = Color(0xFF0F172A);
 
   /// Safely parses hex color strings (supports #, 0x, 6-digit RRGGBB, and 8-digit AARRGGBB),
   /// preventing 100% transparent or failed color rendering.
@@ -62,12 +66,36 @@ class KeyNestPaymentCardView extends StatelessWidget {
   final String expiry;
   final String cardNetwork;
   final Color cardColor;
-  final Color secondaryColor;
+  final Color? _secondaryColor;
   final CardFinish finish;
   final GradientDirection gradientDirection;
   final CardOrientation orientation;
   final NamePosition namePosition;
-  final Color nameColor;
+  final Color? _nameColor;
+
+  /// Whether [cardColor] is light enough that white text would be hard to
+  /// read on it (e.g. the amber preset, about 2:1 against white).
+  bool get _isLightCard =>
+      ThemeData.estimateBrightnessForColor(cardColor) == Brightness.light;
+
+  /// White on dark cards, near-black on light ones.
+  Color get _foreground => _isLightCard ? _foregroundOnLight : Colors.white;
+
+  /// For secondary details: expiry and decorative icons.
+  Color get _mutedForeground => _isLightCard
+      ? _foregroundOnLight.withValues(alpha: 0.75)
+      : Colors.white70;
+
+  /// The far end of the gradient. Left unset, a light card fades into a
+  /// darker shade of itself rather than into the dark default, which the
+  /// dark foreground would vanish on.
+  Color get secondaryColor =>
+      _secondaryColor ??
+      (_isLightCard
+          ? Color.lerp(cardColor, Colors.black, 0.3)!
+          : const Color(0xFF0F172A));
+
+  Color get nameColor => _nameColor ?? _foreground;
   final bool isMasked;
   final VoidCallback? onToggleMask;
   final String? searchQuery;
@@ -171,10 +199,10 @@ class KeyNestPaymentCardView extends StatelessWidget {
     final net = _detectedNetwork();
     switch (net) {
       case 'Visa':
-        return const Text(
+        return Text(
           'VISA',
           style: TextStyle(
-            color: Colors.white,
+            color: _foreground,
             fontSize: 20,
             fontWeight: FontWeight.w900,
             fontStyle: FontStyle.italic,
@@ -223,9 +251,9 @@ class KeyNestPaymentCardView extends StatelessWidget {
           ),
         );
       default:
-        return const Icon(
+        return Icon(
           Icons.credit_card_rounded,
-          color: Colors.white70,
+          color: _mutedForeground,
           size: 26,
         );
     }
@@ -342,9 +370,9 @@ class KeyNestPaymentCardView extends StatelessWidget {
                               ),
                               const SizedBox(width: 8),
                             ],
-                            const Icon(
+                            Icon(
                               Icons.contactless_rounded,
-                              color: Colors.white70,
+                              color: _mutedForeground,
                               size: 26,
                             ),
                           ],
@@ -363,8 +391,8 @@ class KeyNestPaymentCardView extends StatelessWidget {
                           query: searchQuery,
                           isDark: false,
                           highlightColor: Colors.amberAccent,
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: _foreground,
                             fontSize: 18,
                             letterSpacing: 1.8,
                             fontWeight: FontWeight.w600,
@@ -403,8 +431,8 @@ class KeyNestPaymentCardView extends StatelessWidget {
                               const SizedBox(height: 4),
                               Text(
                                 expiry.isEmpty ? 'MM/YY' : expiry,
-                                style: const TextStyle(
-                                  color: Colors.white70,
+                                style: TextStyle(
+                                  color: _mutedForeground,
                                   fontSize: 12,
                                   letterSpacing: 1.0,
                                   fontWeight: FontWeight.w500,

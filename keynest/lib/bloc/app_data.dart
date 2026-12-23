@@ -9,6 +9,7 @@ import 'package:clock/clock.dart';
 import 'package:collection/collection.dart' show IterableExtension;
 import 'package:file/local.dart';
 import 'package:flutter/material.dart' show Color;
+import 'package:keynest/bloc/atomic_json_store.dart';
 import 'package:keynest/bloc/kdbx/file_source.dart';
 import 'package:keynest/bloc/kdbx/file_source_cloud_storage.dart';
 import 'package:keynest/bloc/kdbx/file_source_local.dart';
@@ -355,7 +356,9 @@ class AppDataBloc {
     name: nonNls('AppData'),
     defaultCreator: () =>
         AppData((b) => b..firstLaunchedAt = clock.now().toUtc()),
-    storeBackend: createStoreBackend(
+    // Atomic writes with a backup: this file holds the recent-vault list,
+    // biometric enrolment flags and cloud working-copy mappings.
+    storeBackend: AtomicJsonStoreBackend(
       () async => (await PathUtils().getAppDataDirectory()).path,
     ),
   );

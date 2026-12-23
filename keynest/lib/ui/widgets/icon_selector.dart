@@ -262,6 +262,9 @@ class IconSelectorCustomIcon extends StatelessWidget {
             iconData!,
             width: iconSize,
             height: iconSize,
+            cacheWidth: iconSize == null
+                ? null
+                : (iconSize * MediaQuery.devicePixelRatioOf(context)).round(),
             fit: BoxFit.contain,
           ),
         ),
@@ -336,6 +339,9 @@ class IconSelectorFormField extends StatelessWidget {
                       custom.custom.data,
                       width: iconSize,
                       height: iconSize,
+                      cacheWidth:
+                          (iconSize * MediaQuery.devicePixelRatioOf(context))
+                              .round(),
                       fit: BoxFit.contain,
                     ),
                   ),

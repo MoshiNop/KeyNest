@@ -392,12 +392,23 @@ class MockKdbxBloc extends _i1.Mock implements _i6.KdbxBloc {
           as _i11.Future<_i10.FileContent>);
 
   @override
-  _i6.KdbxOpenedFile fileForKdbxFile(_i7.KdbxFile? file) =>
+  _i6.KdbxOpenedFile fileForKdbxFile(
+    _i7.KdbxFile? file, {
+    bool? allowSingleFileFallback = true,
+  }) =>
       (super.noSuchMethod(
-            Invocation.method(#fileForKdbxFile, [file]),
+            Invocation.method(
+              #fileForKdbxFile,
+              [file],
+              {#allowSingleFileFallback: allowSingleFileFallback},
+            ),
             returnValue: _FakeKdbxOpenedFile_8(
               this,
-              Invocation.method(#fileForKdbxFile, [file]),
+              Invocation.method(
+                #fileForKdbxFile,
+                [file],
+                {#allowSingleFileFallback: allowSingleFileFallback},
+              ),
             ),
           )
           as _i6.KdbxOpenedFile);

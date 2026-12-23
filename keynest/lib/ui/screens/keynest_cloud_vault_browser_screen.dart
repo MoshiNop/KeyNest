@@ -17,6 +17,7 @@ import 'package:keynest/cloud_storage/dropbox/dropbox_provider.dart';
 import 'package:keynest/cloud_storage/dropbox/dropbox_sync_state.dart';
 import 'package:keynest/cloud_storage/google_drive/google_drive_provider.dart';
 import 'package:keynest/cloud_storage/google_drive/sync/gdrive_sync_state.dart';
+import 'package:keynest/cloud_storage/keynest_cloud_sync_manager.dart';
 import 'package:keynest/services/key_file_store.dart';
 import 'package:keynest/services/keynest_preferences_service.dart';
 import 'package:keynest/services/keynest_saf_service.dart';
@@ -130,6 +131,72 @@ class _KeyNestCloudVaultBrowserScreenState
     } catch (e) {
       _logger.warning('Failed to initialize destination directory: $e');
     }
+  }
+
+  /// After a remote vault file was deleted: turns sync off for a local vault
+  /// that was mirrored to it and forgets its sync state. Otherwise the next
+  /// save of that vault would silently upload the file again.
+  ///
+  /// [excludeVaultId] is the natively cloud-backed vault (if any) that the
+  /// caller already closed and detached. Returns the number of local vaults
+  /// that were detached.
+  Future<int> _detachMirroredLocalVaults(
+    CloudVaultItem vault,
+    KdbxBloc kdbxBloc, {
+    String? excludeVaultId,
+  }) async {
+    final ownerIds = <String>{};
+    String Function(String) sanitize;
+    Future<void> Function(String) clearState;
+    if (widget.provider is GoogleDriveProvider) {
+      final store = GoogleDriveSyncStateStore();
+      sanitize = store.sanitizeVaultId;
+      clearState = store.clearVaultSyncState;
+      final owner = await store.findVaultIdByDriveFileId(vault.id);
+      if (owner != null) {
+        ownerIds.add(owner);
+      }
+    } else if (widget.provider is DropboxProvider) {
+      final store = DropboxSyncStateStore();
+      sanitize = store.sanitizeVaultId;
+      clearState = store.clearVaultSyncState;
+      final byPath = await store.findVaultIdByRemotePath(vault.id);
+      if (byPath != null) {
+        ownerIds.add(byPath);
+      }
+      final meta = vault.rawMetadata;
+      if (meta is DropboxFileMetadata && meta.id.isNotEmpty) {
+        final byId = await store.findVaultIdByDropboxFileId(meta.id);
+        if (byId != null) {
+          ownerIds.add(byId);
+        }
+      }
+    } else {
+      return 0;
+    }
+
+    var detached = 0;
+    for (final ownerId in ownerIds) {
+      // The state stores key vaults by a sanitized id; map it back to the
+      // real vault uuid where the vault is open.
+      final vaultId =
+          kdbxBloc.openedFiles.entries
+              .map((e) => e.key.uuid)
+              .firstWhereOrNull((uuid) => sanitize(uuid) == ownerId) ??
+          ownerId;
+      if (excludeVaultId != null &&
+          (vaultId == excludeVaultId || sanitize(excludeVaultId) == ownerId)) {
+        continue;
+      }
+      await KeyNestCloudSyncManager.instance.setVaultSyncEnabled(
+        widget.provider.id,
+        vaultId,
+        false,
+      );
+      await clearState(vaultId);
+      detached++;
+    }
+    return detached;
   }
 
   Future<void> _fetchCloudVaults() async {
@@ -525,6 +592,14 @@ class _KeyNestCloudVaultBrowserScreenState
         });
       }
 
+      // 3. A local vault mirrored to this remote file must stop syncing,
+      // or its next save would upload the deleted file again.
+      final detached = await _detachMirroredLocalVaults(
+        vault,
+        kdbxBloc,
+        excludeVaultId: openEntry?.key.uuid,
+      );
+
       _selectedIds.remove(vault.id);
 
       if (mounted) {
@@ -532,7 +607,8 @@ class _KeyNestCloudVaultBrowserScreenState
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Successfully deleted "${vault.name}" from ${widget.provider.displayName}.',
+              'Successfully deleted "${vault.name}" from ${widget.provider.displayName}.'
+              '${detached > 0 ? ' Sync was turned off for the linked local vault.' : ''}',
             ),
           ),
         );
@@ -658,6 +734,7 @@ class _KeyNestCloudVaultBrowserScreenState
       final kdbxBloc = context.read<KdbxBloc>();
       final appDataBloc = context.read<AppDataBloc>();
       int deletedCount = 0;
+      int detachedCount = 0;
 
       for (final vault in selectedVaults) {
         if (widget.provider is GoogleDriveProvider) {
@@ -720,6 +797,14 @@ class _KeyNestCloudVaultBrowserScreenState
           });
         }
 
+        // A local vault mirrored to this remote file must stop syncing, or
+        // its next save would upload the deleted file again.
+        detachedCount += await _detachMirroredLocalVaults(
+          vault,
+          kdbxBloc,
+          excludeVaultId: openEntry?.key.uuid,
+        );
+
         _selectedIds.remove(vault.id);
         deletedCount++;
       }
@@ -729,7 +814,8 @@ class _KeyNestCloudVaultBrowserScreenState
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Successfully deleted $deletedCount vault${deletedCount > 1 ? 's' : ''} from ${widget.provider.displayName}.',
+              'Successfully deleted $deletedCount vault${deletedCount > 1 ? 's' : ''} from ${widget.provider.displayName}.'
+              '${detachedCount > 0 ? ' Sync was turned off for $detachedCount linked local vault${detachedCount > 1 ? 's' : ''}.' : ''}',
             ),
           ),
         );

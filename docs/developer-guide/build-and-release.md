@@ -268,9 +268,11 @@ flutter build apk --release \
 #### 4.2.3 Windows Inno Setup EXE Installer
 * **Compile Installer:**
   ```powershell
-  & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" _tools/windows/KeyNestSetup.iss
+  & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DMyAppVersion=1.0.1 _tools/windows/KeyNestSetup.iss
   ```
   *Output:* `build/keynest/windows/setup/KeyNest-setup-x64.exe`
+
+  Always pass `/DMyAppVersion=<version>` with the `version` from `pubspec.yaml` (without the `+build` suffix). The script only falls back to a built-in default when the define is missing, and that default is not updated automatically.
 
 * **Sign Inno Setup Installer (Signed):**
   ```powershell

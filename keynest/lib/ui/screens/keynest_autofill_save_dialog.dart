@@ -710,6 +710,8 @@ class _KeyNestAutofillSaveDialogState extends State<KeyNestAutofillSaveDialog> {
                 TextField(
                   controller: _passwordController,
                   obscureText: _obscurePassword,
+                  enableSuggestions: false,
+                  autocorrect: false,
                   decoration: InputDecoration(
                     labelText: 'New Password',
                     isDense: true,
@@ -717,6 +719,7 @@ class _KeyNestAutofillSaveDialogState extends State<KeyNestAutofillSaveDialog> {
                       borderRadius: BorderRadius.circular(12),
                     ),
                     suffixIcon: IconButton(
+                      tooltip: _obscurePassword ? 'Show password' : 'Hide password',
                       icon: Icon(
                         _obscurePassword
                             ? Icons.visibility_off_rounded
@@ -760,6 +763,8 @@ class _KeyNestAutofillSaveDialogState extends State<KeyNestAutofillSaveDialog> {
                 TextField(
                   controller: _passwordController,
                   obscureText: _obscurePassword,
+                  enableSuggestions: false,
+                  autocorrect: false,
                   decoration: InputDecoration(
                     labelText: 'Password',
                     isDense: true,
@@ -767,6 +772,7 @@ class _KeyNestAutofillSaveDialogState extends State<KeyNestAutofillSaveDialog> {
                       borderRadius: BorderRadius.circular(12),
                     ),
                     suffixIcon: IconButton(
+                      tooltip: _obscurePassword ? 'Show password' : 'Hide password',
                       icon: Icon(
                         _obscurePassword
                             ? Icons.visibility_off_rounded

@@ -21,7 +21,7 @@ This document outlines KeyNest's security architecture, memory safety guarantees
 
 - **ProtectedValue Encrypted Streams:** Sensitive fields (passwords, PINs, OTP seeds) are maintained as `ProtectedValue` instances. In memory, they are not stored as contiguous raw ASCII strings.
 - **Short-Lived Allocations:** Cryptographic keys and plain buffers are overwritten with zeros or garbage collected as rapidly as possible after I/O operations.
-- **Auto-Lock Timers:** Inactivity timers automatically clear decrypted vault state and master credentials from memory when the app is backgrounded or idle.
+- **Auto-Lock Timers:** Inactivity timers automatically clear decrypted vault state and master credentials from memory when the app has been in the background for the configured time. (There is no foreground idle timer: an unlocked window that stays focused does not lock by itself.)
 
 ---
 
@@ -43,7 +43,7 @@ When Biometric Unlock is enabled:
 - **iOS Privacy Shield:**
   - When the app is backgrounded on iOS, KeyNest displays an opaque privacy overlay to prevent iOS multitasking snapshots from exposing credentials.
 - **Clipboard Auto-Clearing:**
-  - Whenever a password or TOTP token is copied, KeyNest schedules an automatic clipboard purge (default: 45 seconds).
+  - Whenever a password or TOTP token is copied, KeyNest schedules an automatic clipboard purge (default: 30 seconds).
 
 ---
 

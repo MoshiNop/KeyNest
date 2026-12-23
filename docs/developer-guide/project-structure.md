@@ -7,7 +7,7 @@ This document details the monorepo organization, directory responsibilities, and
 ## 1. Top-Level Repository Layout
 
 ```text
-authpass-main/
+keynest-main/
 ├── .github/                      # GitHub Actions CI/CD workflows
 ├── keynest/                      # Primary Flutter cross-platform client app
 ├── autofill_shared/              # Pure Dart package: shared manifest & matching contract

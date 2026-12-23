@@ -19,8 +19,6 @@ import 'package:keynest/ui/widgets/keynest_popup_menu.dart';
 import 'package:keynest/utils/dialog_utils.dart';
 import 'package:keynest/utils/logging_utils.dart';
 import 'package:keynest/utils/platform.dart';
-import 'package:keynest/utils/winsparkle_init_noop.dart'
-    if (dart.library.io) 'package:keynest/utils/winsparkle_init.dart';
 import 'package:logging/logging.dart';
 import 'package:provider/provider.dart';
 import 'package:string_literal_finder_annotations/string_literal_finder_annotations.dart';
@@ -289,19 +287,6 @@ class AppBarMenu {
       ],
       if (secondaryBuilder != null) ...secondaryBuilder(context),
       const PopupMenuDivider(),
-      ...?!KeyNestPlatform.isWindowsWinAutoUpdate
-          ? null
-          : [
-              PopupMenuItem(
-                value: () {
-                  winSparkleCheckUpdate();
-                },
-                child: ListTile(
-                  leading: const Icon(Icons.update),
-                  title: Text(loc.menuItemCheckForUpdates),
-                ),
-              ),
-            ],
       PopupMenuItem(
         value: () {
           KeyNestSupportService.sendLogs(context);

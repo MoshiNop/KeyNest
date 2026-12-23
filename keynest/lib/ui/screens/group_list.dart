@@ -77,6 +77,7 @@ class GroupList extends StatelessWidget {
             ? null
             : <Widget>[
                 IconButton(
+                  tooltip: 'New group',
                   icon: const FaIcon(FontAwesomeIcons.folderPlus),
                   onPressed: () async {
                     final newName = await SimplePromptDialog(
@@ -110,7 +111,7 @@ class GroupList extends StatelessWidget {
                   final result = await Navigator.of(
                     context,
                   ).push(GroupList.route(group.group));
-                  if (result != null) {
+                  if (result != null && context.mounted) {
                     Navigator.of(context).pop(result);
                   }
                 },
@@ -628,10 +629,13 @@ class _GroupListFlatContentState extends State<GroupListFlatContent> {
               final saved = await Navigator.of(
                 context,
               ).push(GroupEditScreen.route(group.group));
-              if (saved == true) {
+              if (saved == true && mounted) {
                 _refreshGroups();
               }
               break;
+          }
+          if (!mounted) {
+            return;
           }
           setState(() {});
         },
@@ -1060,6 +1064,9 @@ class GroupListTile extends StatelessWidget {
                           customIcon.data,
                           width: 24,
                           height: 24,
+                          cacheWidth:
+                              (24 * MediaQuery.devicePixelRatioOf(context))
+                                  .round(),
                           fit: BoxFit.contain,
                         ),
                       ) ??
@@ -1082,6 +1089,7 @@ class GroupListTile extends StatelessWidget {
             ),
             const SizedBox(width: 8),
             IconButton(
+              tooltip: 'More options',
               icon: const Icon(Icons.more_vert),
               onPressed: onLongPress,
             ),

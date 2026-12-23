@@ -5,6 +5,7 @@ import 'dart:math';
 
 import 'package:crypto/crypto.dart';
 import 'package:http/http.dart' as http;
+import 'package:keynest/cloud_storage/cloud_http_timeouts.dart';
 import 'package:logging/logging.dart';
 import 'package:string_literal_finder_annotations/string_literal_finder_annotations.dart';
 
@@ -207,9 +208,7 @@ class DropboxAuthService {
     // Verify state matches
     final incomingState = params['state'];
     if (incomingState == null || incomingState != session.state) {
-      _logger.warning(
-        'Dropbox auth state mismatch. Expected ${session.state}, got $incomingState',
-      );
+      _logger.warning('Dropbox auth state mismatch; rejecting redirect.');
       throw DropboxAuthException(
         'OAuth state parameter mismatch. Authorization rejected.',
       );
@@ -273,10 +272,15 @@ class DropboxAuthService {
 
   /// Captures an incoming OAuth redirect code on a local loopback listener.
   /// Automatically shuts down the server upon receiving the callback, timeout, or error.
+  ///
+  /// Completing [cancelSignal] stops the listener early: the returned future
+  /// then resolves to `null` once the port has been released, so the caller
+  /// can await it before binding the same port for a new session.
   Future<String?> captureLoopbackRedirect({
     required int port,
     required DropboxPkceSession session,
     Duration timeout = const Duration(minutes: 5),
+    Future<void>? cancelSignal,
   }) async {
     HttpServer? server;
     try {
@@ -349,10 +353,23 @@ class DropboxAuthService {
         }
       });
 
-      final result = await completer.future;
-      timer.cancel();
-      await sub.cancel();
-      return result;
+      if (cancelSignal != null) {
+        unawaited(
+          cancelSignal.then((_) {
+            if (!completer.isCompleted) {
+              _logger.fine('Dropbox OAuth loopback listener cancelled.');
+              completer.complete(null);
+            }
+          }),
+        );
+      }
+
+      try {
+        return await completer.future;
+      } finally {
+        timer.cancel();
+        await sub.cancel();
+      }
     } catch (e) {
       _logger.warning('Loopback listener failed or timed out: $e');
       return null;
@@ -385,7 +402,7 @@ class DropboxAuthService {
         'content-type': 'application/x-www-form-urlencoded',
       },
       body: body,
-    );
+    ).timeout(cloudMetadataTimeout);
 
     if (response.statusCode != 200) {
       final body = response.body;
@@ -427,7 +444,7 @@ class DropboxAuthService {
         'refresh_token': refreshToken,
         'client_id': appKey,
       },
-    );
+    ).timeout(cloudMetadataTimeout);
 
     if (response.statusCode != 200) {
       final body = response.body;
@@ -461,12 +478,14 @@ class DropboxAuthService {
   /// Revokes the current access/refresh token on Dropbox server during disconnect.
   Future<void> revokeToken(String accessToken) async {
     try {
-      final response = await _httpClient.post(
-        Uri.parse('https://api.dropboxapi.com/2/auth/token/revoke'),
-        headers: {
-          'authorization': 'Bearer $accessToken',
-        },
-      );
+      final response = await _httpClient
+          .post(
+            Uri.parse('https://api.dropboxapi.com/2/auth/token/revoke'),
+            headers: {
+              'authorization': 'Bearer $accessToken',
+            },
+          )
+          .timeout(cloudMetadataTimeout);
       _logger.info('Token revoke response: ${response.statusCode}');
     } catch (e) {
       _logger.warning('Failed to revoke token on remote: $e');

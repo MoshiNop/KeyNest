@@ -183,6 +183,12 @@ class DropboxSyncEngine {
   }
 
   /// Executes the synchronization cycle for a vault file according to the decision table.
+  ///
+  /// [allowLegacyRootMigration] controls the one-time migration that moves a
+  /// vault KeyNest itself once uploaded to the Dropbox root (`/<vault>.kdbx`)
+  /// into `/KeyNest/`. Pass `false` when the remote path was chosen by the
+  /// user (a vault opened directly from Dropbox): such a file may be shared
+  /// with other clients and must never be moved or renamed.
   Future<DropboxSyncResult> syncVault({
     required String vaultId,
     required String vaultFilename,
@@ -190,6 +196,7 @@ class DropboxSyncEngine {
     required Future<void> Function(Uint8List bytes) saveLocalBytes,
     KdbxFile? unlockedLocalFile,
     Credentials? credentials,
+    bool allowLegacyRootMigration = true,
   }) {
     return _getLockForVault(vaultId).synchronized(
       () => _syncVaultInternal(
@@ -199,6 +206,7 @@ class DropboxSyncEngine {
         saveLocalBytes: saveLocalBytes,
         unlockedLocalFile: unlockedLocalFile,
         credentials: credentials,
+        allowLegacyRootMigration: allowLegacyRootMigration,
       ),
     );
   }
@@ -210,6 +218,7 @@ class DropboxSyncEngine {
     required Future<void> Function(Uint8List bytes) saveLocalBytes,
     KdbxFile? unlockedLocalFile,
     Credentials? credentials,
+    bool allowLegacyRootMigration = true,
   }) async {
     var targetRemotePath = resolveCanonicalDropboxPath(vaultFilename);
     final baseFilename = p.posix.basename(targetRemotePath);
@@ -227,7 +236,8 @@ class DropboxSyncEngine {
           targetRemotePath = storedRemotePath;
           remoteMeta = await client.getMetadata(storedRemotePath);
           // Migrate legacy root `/<vault>.kdbx` into `/KeyNest/<vault>.kdbx` if unclaimed
-          if (remoteMeta != null &&
+          if (allowLegacyRootMigration &&
+              remoteMeta != null &&
               p.posix.dirname(remoteMeta.pathLower) == '/') {
             final migratedTarget = p.posix.join(keyNestFolder, baseFilename);
             final existingCanonical = await client.getMetadata(migratedTarget);
@@ -278,6 +288,12 @@ class DropboxSyncEngine {
               final legacyMeta = await client.getMetadata(legacyPath);
               if (legacyMeta != null &&
                   !(await _isOwnedByAnotherVault(vaultId, legacyMeta))) {
+                if (!allowLegacyRootMigration) {
+                  // User-chosen location: use the file where it is.
+                  remoteMeta = legacyMeta;
+                  targetRemotePath = legacyPath;
+                  break;
+                }
                 try {
                   remoteMeta = await client.moveFile(
                     fromFilename: legacyPath,
@@ -305,7 +321,10 @@ class DropboxSyncEngine {
           );
           if (existingOwner == null) {
             try {
-              final probe = await client.downloadVault(targetRemotePath);
+              final probe = await client.downloadVault(
+                targetRemotePath,
+                sizeHintBytes: remoteMeta.size,
+              );
               if (isValidKdbxBytes(probe.bytes)) {
                 final probeKdbx = await KdbxFormat().read(
                   probe.bytes,
@@ -333,6 +352,10 @@ class DropboxSyncEngine {
       } on SocketException {
         return DropboxSyncResult.offline(
           'Offline: no network connection to Dropbox.',
+        );
+      } on TimeoutException {
+        return DropboxSyncResult.offline(
+          'Offline: connection to Dropbox timed out.',
         );
       } catch (e) {
         _logger.warning('Failed to query remote metadata: $e');
@@ -375,7 +398,12 @@ class DropboxSyncEngine {
       final baseCopy = await stateStore.getBaseCopy(vaultId);
       final hasLocalBytesChangedFromBase =
           baseCopy != null && !listEquals(baseCopy, localBytes);
-      final effectiveLocalDirty = localDirty || hasLocalBytesChangedFromBase;
+      // No checkpoint means nothing proves the local copy is an ancestor of
+      // the remote one: never "download and replace" in that state, merge
+      // instead (the merge decrypts and validates the remote first).
+      final neverSynced = lastSyncedRev == null && baseCopy == null;
+      final effectiveLocalDirty =
+          localDirty || hasLocalBytesChangedFromBase || neverSynced;
 
       // Decision Branch 1: Neither changed -> Up to date
       if (!effectiveLocalDirty && !remoteRevChanged) {
@@ -413,7 +441,10 @@ class DropboxSyncEngine {
       // Decision Branch 3: not local_dirty + remote rev changed -> Download, validate, back up, replace local
       if (!effectiveLocalDirty && remoteRevChanged) {
         _logger.info('Remote vault updated and local clean. Downloading...');
-        final downloadResult = await client.downloadVault(targetRemotePath);
+        final downloadResult = await client.downloadVault(
+          targetRemotePath,
+          sizeHintBytes: remoteMeta.size,
+        );
 
         // Verify KDBX signature & header
         if (!isValidKdbxBytes(downloadResult.bytes)) {
@@ -455,6 +486,14 @@ class DropboxSyncEngine {
         unlockedLocalFile: unlockedLocalFile,
         credentials: effectiveCreds,
         initialRemoteRev: remoteMeta.rev,
+      );
+    } on SocketException {
+      return DropboxSyncResult.offline(
+        'Offline: no network connection to Dropbox.',
+      );
+    } on TimeoutException {
+      return DropboxSyncResult.offline(
+        'Offline: connection to Dropbox timed out.',
       );
     } catch (e, st) {
       _logger.severe('Unhandled error during syncVault: $e\n$st');

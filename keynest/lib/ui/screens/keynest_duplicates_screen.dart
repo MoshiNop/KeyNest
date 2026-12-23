@@ -137,7 +137,7 @@ class _KeyNestDuplicatesScreenState extends State<KeyNestDuplicatesScreen> {
         positiveButtonText: 'Move to Trash',
       ),
     );
-    if (!confirmed) return;
+    if (!confirmed || !mounted) return;
 
     setState(() => _isLoading = true);
     try {
@@ -176,7 +176,7 @@ class _KeyNestDuplicatesScreenState extends State<KeyNestDuplicatesScreen> {
         positiveButtonText: 'Delete Duplicates',
       ),
     );
-    if (!confirmed) return;
+    if (!confirmed || !mounted) return;
 
     setState(() => _isLoading = true);
     try {
@@ -214,7 +214,7 @@ class _KeyNestDuplicatesScreenState extends State<KeyNestDuplicatesScreen> {
         positiveButtonText: 'Merge Items',
       ),
     );
-    if (!confirmed) return;
+    if (!confirmed || !mounted) return;
 
     setState(() => _isLoading = true);
     try {

@@ -187,6 +187,7 @@ class _CloudStorageSearchState extends State<CloudStorageSearch>
     with TaskStateMixin {
   final _searchController = TextEditingController(text: Env.KeePassExtension);
   SearchResponse? _searchResponse;
+  Object? _searchError;
 
   @override
   void initState() {
@@ -225,6 +226,19 @@ class _CloudStorageSearchState extends State<CloudStorageSearch>
             ),
             task != null
                 ? const CircularProgressIndicator()
+                : _searchError != null
+                ? Padding(
+                    padding: const EdgeInsets.all(16.0),
+                    child: Text(
+                      'Could not load files from '
+                      '${widget.provider.displayName}. Check your connection '
+                      'and try again.\n\n$_searchError',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                    ),
+                  )
                 : searchResponse == null
                 ? Container()
                 : Expanded(
@@ -254,16 +268,33 @@ class _CloudStorageSearchState extends State<CloudStorageSearch>
 
   Future<void> _search() => asyncRunTask(
     () async {
-      final results = await widget.provider.search(
-        name: _searchController.text,
-      );
-      _logger.fine('Got results:');
-      for (final result in results.results) {
-        _logger.fine('${result!.name} (${result.id}');
+      try {
+        final results = await widget.provider.search(
+          name: _searchController.text,
+        );
+        _logger.fine('Got results:');
+        for (final result in results.results) {
+          _logger.fine('${result!.name} (${result.id}');
+        }
+        if (!mounted) {
+          return;
+        }
+        setState(() {
+          _searchResponse = results;
+          _searchError = null;
+        });
+      } catch (e, stackTrace) {
+        // A failed listing must not look like an empty account: that invites
+        // uploading a duplicate of a vault that already exists remotely.
+        _logger.warning('Cloud storage search failed.', e, stackTrace);
+        if (!mounted) {
+          return;
+        }
+        setState(() {
+          _searchResponse = null;
+          _searchError = e;
+        });
       }
-      setState(() {
-        _searchResponse = results;
-      });
     },
   );
 }

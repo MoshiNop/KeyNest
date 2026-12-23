@@ -81,6 +81,7 @@ class KeyNestSearchBar extends StatelessWidget {
                   ),
                   suffixIcon: controller.text.isNotEmpty
                       ? IconButton(
+                          tooltip: 'Clear',
                           icon: const Icon(Icons.clear_rounded, size: 18),
                           splashRadius: 18,
                           onPressed: () {

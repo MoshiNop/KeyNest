@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:kdbx/kdbx.dart';
 import 'package:keynest/theme.dart';
 import 'package:keynest/ui/screens/barcodescan_screen.dart';
+import 'package:keynest/ui/widgets/keynest_dispose_scope.dart';
 import 'package:keynest/utils/dialog_utils.dart';
 import 'package:keynest/utils/platform.dart';
 import 'package:keynest/utils/totp_parser.dart';
@@ -375,6 +376,12 @@ class KeyNestCustomFieldSheet extends StatelessWidget {
     bool isYesNoTrue = existing != null && isTruthy(existing.value);
     bool obscureValue =
         kind == CustomFieldKind.hidden || kind == CustomFieldKind.pin;
+    // Secret-bearing kinds must never feed the keyboard's learning dictionary,
+    // even while the value is revealed.
+    final isSecretValue =
+        kind == CustomFieldKind.hidden ||
+        kind == CustomFieldKind.pin ||
+        isAuth;
 
     DateTime? selectedDate;
     if (kind == CustomFieldKind.date &&
@@ -424,294 +431,300 @@ class KeyNestCustomFieldSheet extends StatelessWidget {
     return showDialog<CustomFieldModel>(
       context: context,
       builder: (ctx) {
-        return StatefulBuilder(
-          builder: (ctx, setDialogState) {
-            final isDark = Theme.of(ctx).brightness == Brightness.dark;
+        return KeyNestDisposeScope(
+          disposables: [nameController, valueController],
+          child: StatefulBuilder(
+            builder: (ctx, setDialogState) {
+              final isDark = Theme.of(ctx).brightness == Brightness.dark;
 
-            return AlertDialog(
-              clipBehavior: Clip.antiAlias,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-              ),
-              insetPadding: KeyNestDialogDefaults.insetPadding,
-              actionsOverflowDirection: VerticalDirection.down,
-              actionsPadding: const EdgeInsets.symmetric(
-                horizontal: 16,
-                vertical: 12,
-              ),
-              title: KeyNestDialogTitle(
-                title: titleText,
-                icon: typeItem.icon,
-                iconColor: isDark
-                    ? KeyNestPalette.primaryDark
-                    : KeyNestPalette.primary,
-              ),
-              content: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (!isAuth) ...[
-                      TextField(
-                        controller: nameController,
-                        autofocus: existing == null,
-                        decoration: InputDecoration(
-                          labelText: 'Field Name',
-                          hintText: hintName,
-                          border: const OutlineInputBorder(),
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 12,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                    ],
-                    if (kind == CustomFieldKind.yesNo) ...[
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 6,
-                        ),
-                        decoration: BoxDecoration(
-                          color: isDark
-                              ? KeyNestPalette.surfaceDark
-                              : KeyNestPalette.surfaceLight,
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(
-                            color: isDark
-                                ? KeyNestPalette.cardBorderDark
-                                : KeyNestPalette.cardBorderLight,
-                          ),
-                        ),
-                        child: Material(
-                          color: Colors.transparent,
-                          child: SwitchListTile(
-                            contentPadding: EdgeInsets.zero,
-                            title: Text(
-                              isYesNoTrue ? 'State: On' : 'State: Off',
-                              style: const TextStyle(fontWeight: FontWeight.w600),
-                            ),
-                            subtitle: Text(
-                              isYesNoTrue ? 'Enabled' : 'Disabled',
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: isDark
-                                    ? KeyNestPalette.textSecondaryDark
-                                    : KeyNestPalette.textSecondaryLight,
-                              ),
-                            ),
-                            value: isYesNoTrue,
-                            activeThumbColor: isDark
-                                ? KeyNestPalette.primaryDark
-                                : KeyNestPalette.primary,
-                            onChanged: (val) {
-                              setDialogState(() {
-                                isYesNoTrue = val;
-                              });
-                            },
-                          ),
-                        ),
-                      ),
-                    ] else if (kind == CustomFieldKind.date) ...[
-                      InkWell(
-                        onTap: () async {
-                          final now = DateTime.now();
-                          final picked = await showDatePicker(
-                            context: ctx,
-                            initialDate: selectedDate ?? now,
-                            firstDate: DateTime(1900),
-                            lastDate: DateTime(2100),
-                          );
-                          if (picked != null) {
-                            setDialogState(() {
-                              selectedDate = picked;
-                              final formatted =
-                                  '${picked.year.toString().padLeft(4, '0')}-${picked.month.toString().padLeft(2, '0')}-${picked.day.toString().padLeft(2, '0')}';
-                              valueController.text = formatted;
-                            });
-                          }
-                        },
-                        borderRadius: BorderRadius.circular(8),
-                        child: InputDecorator(
-                          decoration: const InputDecoration(
-                            labelText: 'Date Value',
-                            border: OutlineInputBorder(),
-                            suffixIcon: Icon(
-                              Icons.calendar_today_rounded,
-                              size: 20,
-                            ),
-                            contentPadding: EdgeInsets.symmetric(
+              return AlertDialog(
+                clipBehavior: Clip.antiAlias,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                insetPadding: KeyNestDialogDefaults.insetPadding,
+                actionsOverflowDirection: VerticalDirection.down,
+                actionsPadding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
+                title: KeyNestDialogTitle(
+                  title: titleText,
+                  icon: typeItem.icon,
+                  iconColor: isDark
+                      ? KeyNestPalette.primaryDark
+                      : KeyNestPalette.primary,
+                ),
+                content: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (!isAuth) ...[
+                        TextField(
+                          controller: nameController,
+                          autofocus: existing == null,
+                          decoration: InputDecoration(
+                            labelText: 'Field Name',
+                            hintText: hintName,
+                            border: const OutlineInputBorder(),
+                            contentPadding: const EdgeInsets.symmetric(
                               horizontal: 12,
                               vertical: 12,
                             ),
                           ),
-                          child: Text(
-                            valueController.text.isNotEmpty
-                                ? valueController.text
-                                : 'Tap to pick date (YYYY-MM-DD)',
-                            style: TextStyle(
-                              color: valueController.text.isNotEmpty
-                                  ? (isDark ? Colors.white : Colors.black87)
-                                  : Colors.grey,
+                        ),
+                        const SizedBox(height: 16),
+                      ],
+                      if (kind == CustomFieldKind.yesNo) ...[
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 6,
+                          ),
+                          decoration: BoxDecoration(
+                            color: isDark
+                                ? KeyNestPalette.surfaceDark
+                                : KeyNestPalette.surfaceLight,
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(
+                              color: isDark
+                                  ? KeyNestPalette.cardBorderDark
+                                  : KeyNestPalette.cardBorderLight,
+                            ),
+                          ),
+                          child: Material(
+                            color: Colors.transparent,
+                            child: SwitchListTile(
+                              contentPadding: EdgeInsets.zero,
+                              title: Text(
+                                isYesNoTrue ? 'State: On' : 'State: Off',
+                                style: const TextStyle(fontWeight: FontWeight.w600),
+                              ),
+                              subtitle: Text(
+                                isYesNoTrue ? 'Enabled' : 'Disabled',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: isDark
+                                      ? KeyNestPalette.textSecondaryDark
+                                      : KeyNestPalette.textSecondaryLight,
+                                ),
+                              ),
+                              value: isYesNoTrue,
+                              activeThumbColor: isDark
+                                  ? KeyNestPalette.primaryDark
+                                  : KeyNestPalette.primary,
+                              onChanged: (val) {
+                                setDialogState(() {
+                                  isYesNoTrue = val;
+                                });
+                              },
                             ),
                           ),
                         ),
-                      ),
-                    ] else ...[
-                      TextField(
-                        controller: valueController,
-                        autofocus: isAuth && existing == null,
-                        obscureText: obscureValue,
-                        keyboardType: kind == CustomFieldKind.pin
-                            ? TextInputType.number
-                            : TextInputType.text,
-                        inputFormatters: kind == CustomFieldKind.pin
-                            ? [FilteringTextInputFormatter.digitsOnly]
-                            : null,
-                        decoration: InputDecoration(
-                          labelText: isAuth ? 'Secret Key (TOTP)' : 'Field Value',
-                          hintText: kind == CustomFieldKind.pin
-                              ? 'Digits only'
-                              : (kind == CustomFieldKind.authenticator
-                                    ? 'Base32 secret (e.g. JBSWY3DPEHPK3PXP)'
-                                    : 'Value'),
-                          border: const OutlineInputBorder(),
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 12,
+                      ] else if (kind == CustomFieldKind.date) ...[
+                        InkWell(
+                          onTap: () async {
+                            final now = DateTime.now();
+                            final picked = await showDatePicker(
+                              context: ctx,
+                              initialDate: selectedDate ?? now,
+                              firstDate: DateTime(1900),
+                              lastDate: DateTime(2100),
+                            );
+                            if (picked != null) {
+                              setDialogState(() {
+                                selectedDate = picked;
+                                final formatted =
+                                    '${picked.year.toString().padLeft(4, '0')}-${picked.month.toString().padLeft(2, '0')}-${picked.day.toString().padLeft(2, '0')}';
+                                valueController.text = formatted;
+                              });
+                            }
+                          },
+                          borderRadius: BorderRadius.circular(8),
+                          child: InputDecorator(
+                            decoration: const InputDecoration(
+                              labelText: 'Date Value',
+                              border: OutlineInputBorder(),
+                              suffixIcon: Icon(
+                                Icons.calendar_today_rounded,
+                                size: 20,
+                              ),
+                              contentPadding: EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 12,
+                              ),
+                            ),
+                            child: Text(
+                              valueController.text.isNotEmpty
+                                  ? valueController.text
+                                  : 'Tap to pick date (YYYY-MM-DD)',
+                              style: TextStyle(
+                                color: valueController.text.isNotEmpty
+                                    ? (isDark ? Colors.white : Colors.black87)
+                                    : Colors.grey,
+                              ),
+                            ),
                           ),
-                          suffixIcon:
-                              (kind == CustomFieldKind.hidden ||
-                                  kind == CustomFieldKind.pin)
-                              ? IconButton(
-                                  icon: Icon(
-                                    obscureValue
-                                        ? Icons.visibility_rounded
-                                        : Icons.visibility_off_rounded,
-                                    size: 20,
-                                  ),
-                                  onPressed: () {
-                                    setDialogState(() {
-                                      obscureValue = !obscureValue;
-                                    });
-                                  },
-                                )
-                              : (isAuth
-                                  ? IconButton(
-                                      icon: const Icon(
-                                        Icons.qr_code_scanner_rounded,
-                                        size: 20,
-                                      ),
-                                      tooltip: 'Scan QR Code',
-                                      onPressed: () async {
-                                        final barcodeResult =
-                                            await BarcodeScanHelper.scanBarcode(
-                                          ctx,
-                                          titleText: 'Scan TOTP QR Code',
-                                          formats: const [
-                                            BarcodeFormat.qrCode,
-                                            BarcodeFormat.microQRCode,
-                                          ],
-                                          validator: (rawText) {
-                                            final parsed =
-                                                TotpQrData.parse(rawText.trim());
-                                            if (parsed == null) {
-                                              return 'Not a valid TOTP QR code. Align a TOTP QR code within the frame.';
-                                            }
-                                            return null;
-                                          },
-                                        );
-                                        if (barcodeResult
-                                            case ScanResultValid(
-                                              barcode: final barcode,
-                                            )) {
-                                          final raw = barcode.text.trim();
-                                          final parsed = TotpQrData.parse(raw);
-                                          setDialogState(() {
-                                            valueController.text =
-                                                parsed?.secret ?? raw;
-                                          });
-                                        }
-                                      },
-                                    )
-                                  : null),
                         ),
-                      ),
+                      ] else ...[
+                        TextField(
+                          controller: valueController,
+                          autofocus: isAuth && existing == null,
+                          obscureText: obscureValue,
+                          enableSuggestions: !isSecretValue,
+                          autocorrect: !isSecretValue,
+                          keyboardType: kind == CustomFieldKind.pin
+                              ? TextInputType.number
+                              : TextInputType.text,
+                          inputFormatters: kind == CustomFieldKind.pin
+                              ? [FilteringTextInputFormatter.digitsOnly]
+                              : null,
+                          decoration: InputDecoration(
+                            labelText: isAuth ? 'Secret Key (TOTP)' : 'Field Value',
+                            hintText: kind == CustomFieldKind.pin
+                                ? 'Digits only'
+                                : (kind == CustomFieldKind.authenticator
+                                      ? 'Base32 secret (e.g. JBSWY3DPEHPK3PXP)'
+                                      : 'Value'),
+                            border: const OutlineInputBorder(),
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 12,
+                            ),
+                            suffixIcon:
+                                (kind == CustomFieldKind.hidden ||
+                                    kind == CustomFieldKind.pin)
+                                ? IconButton(
+                                    tooltip: obscureValue ? 'Show value' : 'Hide value',
+                                    icon: Icon(
+                                      obscureValue
+                                          ? Icons.visibility_rounded
+                                          : Icons.visibility_off_rounded,
+                                      size: 20,
+                                    ),
+                                    onPressed: () {
+                                      setDialogState(() {
+                                        obscureValue = !obscureValue;
+                                      });
+                                    },
+                                  )
+                                : (isAuth
+                                    ? IconButton(
+                                        icon: const Icon(
+                                          Icons.qr_code_scanner_rounded,
+                                          size: 20,
+                                        ),
+                                        tooltip: 'Scan QR Code',
+                                        onPressed: () async {
+                                          final barcodeResult =
+                                              await BarcodeScanHelper.scanBarcode(
+                                            ctx,
+                                            titleText: 'Scan TOTP QR Code',
+                                            formats: const [
+                                              BarcodeFormat.qrCode,
+                                              BarcodeFormat.microQRCode,
+                                            ],
+                                            validator: (rawText) {
+                                              final parsed =
+                                                  TotpQrData.parse(rawText.trim());
+                                              if (parsed == null) {
+                                                return 'Not a valid TOTP QR code. Align a TOTP QR code within the frame.';
+                                              }
+                                              return null;
+                                            },
+                                          );
+                                          if (barcodeResult
+                                              case ScanResultValid(
+                                                barcode: final barcode,
+                                              )) {
+                                            final raw = barcode.text.trim();
+                                            final parsed = TotpQrData.parse(raw);
+                                            setDialogState(() {
+                                              valueController.text =
+                                                  parsed?.secret ?? raw;
+                                            });
+                                          }
+                                        },
+                                      )
+                                    : null),
+                          ),
+                        ),
+                      ],
                     ],
-                  ],
-                ),
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.of(ctx).pop(null),
-                  child: const Text('Cancel'),
-                ),
-                ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: isDark
-                        ? KeyNestPalette.primaryDark
-                        : KeyNestPalette.primary,
-                    foregroundColor: isDark
-                        ? const Color(0xFF00315D)
-                        : Colors.white,
                   ),
-                  onPressed: () {
-                    final rawKeyName = nameController.text.trim();
-                    final keyName = isAuth
-                        ? (rawKeyName.isNotEmpty
-                            ? rawKeyName
-                            : (existing?.key.isNotEmpty == true
-                                ? existing!.key
-                                : 'Authenticator'))
-                        : rawKeyName;
-                    if (keyName.isEmpty) {
-                      ScaffoldMessenger.of(ctx).showSnackBar(
-                        const SnackBar(
-                          content: Text('Field name cannot be empty'),
-                          duration: Duration(milliseconds: 1500),
-                        ),
-                      );
-                      return;
-                    }
-                    if (existing == null &&
-                        existingKeys != null &&
-                        existingKeys.contains(keyName)) {
-                      ScaffoldMessenger.of(ctx).showSnackBar(
-                        SnackBar(
-                          content: Text('Field "$keyName" already exists'),
-                          duration: const Duration(milliseconds: 1500),
-                        ),
-                      );
-                      return;
-                    }
-
-                    String val;
-                    if (kind == CustomFieldKind.yesNo) {
-                      val = boolToString(isYesNoTrue, originalValue: existing?.value);
-                    } else if (kind == CustomFieldKind.date) {
-                      val = valueController.text.trim();
-                      if (val.isEmpty && selectedDate != null) {
-                        val =
-                            '${selectedDate!.year.toString().padLeft(4, '0')}-${selectedDate!.month.toString().padLeft(2, '0')}-${selectedDate!.day.toString().padLeft(2, '0')}';
-                      }
-                    } else {
-                      val = valueController.text.trim();
-                    }
-
-                    Navigator.of(ctx).pop(
-                      CustomFieldModel(
-                        key: keyName,
-                        value: val,
-                        kind: kind!,
-                      ),
-                    );
-                  },
-                  child: Text(existing != null ? 'Update' : 'Add'),
                 ),
-              ],
-            );
-          },
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.of(ctx).pop(null),
+                    child: const Text('Cancel'),
+                  ),
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: isDark
+                          ? KeyNestPalette.primaryDark
+                          : KeyNestPalette.primary,
+                      foregroundColor: isDark
+                          ? const Color(0xFF00315D)
+                          : Colors.white,
+                    ),
+                    onPressed: () {
+                      final rawKeyName = nameController.text.trim();
+                      final keyName = isAuth
+                          ? (rawKeyName.isNotEmpty
+                              ? rawKeyName
+                              : (existing?.key.isNotEmpty == true
+                                  ? existing!.key
+                                  : 'Authenticator'))
+                          : rawKeyName;
+                      if (keyName.isEmpty) {
+                        ScaffoldMessenger.of(ctx).showSnackBar(
+                          const SnackBar(
+                            content: Text('Field name cannot be empty'),
+                            duration: Duration(milliseconds: 1500),
+                          ),
+                        );
+                        return;
+                      }
+                      if (existing == null &&
+                          existingKeys != null &&
+                          existingKeys.contains(keyName)) {
+                        ScaffoldMessenger.of(ctx).showSnackBar(
+                          SnackBar(
+                            content: Text('Field "$keyName" already exists'),
+                            duration: const Duration(milliseconds: 1500),
+                          ),
+                        );
+                        return;
+                      }
+
+                      String val;
+                      if (kind == CustomFieldKind.yesNo) {
+                        val = boolToString(isYesNoTrue, originalValue: existing?.value);
+                      } else if (kind == CustomFieldKind.date) {
+                        val = valueController.text.trim();
+                        if (val.isEmpty && selectedDate != null) {
+                          val =
+                              '${selectedDate!.year.toString().padLeft(4, '0')}-${selectedDate!.month.toString().padLeft(2, '0')}-${selectedDate!.day.toString().padLeft(2, '0')}';
+                        }
+                      } else {
+                        val = valueController.text.trim();
+                      }
+
+                      Navigator.of(ctx).pop(
+                        CustomFieldModel(
+                          key: keyName,
+                          value: val,
+                          kind: kind!,
+                        ),
+                      );
+                    },
+                    child: Text(existing != null ? 'Update' : 'Add'),
+                  ),
+                ],
+              );
+            },
+          ),
         );
       },
     );
@@ -775,6 +788,7 @@ class KeyNestCustomFieldSheet extends StatelessWidget {
                       ),
                     ),
                     IconButton(
+                      tooltip: 'Close',
                       icon: const Icon(Icons.close_rounded, size: 20),
                       splashRadius: 18,
                       onPressed: () => Navigator.pop(context),

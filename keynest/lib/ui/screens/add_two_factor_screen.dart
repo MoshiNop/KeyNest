@@ -345,6 +345,7 @@ class _AddTwoFactorScreenState extends State<AddTwoFactorScreen> {
         title: const Text('Add 2FA Account'),
         leading: KeyNestPlatform.isDesktopOrWeb
             ? IconButton(
+                tooltip: 'Close',
                 icon: const Icon(Icons.close_rounded),
                 onPressed: () => Navigator.of(context).maybePop(),
               )
@@ -481,6 +482,7 @@ class _AddTwoFactorScreenState extends State<AddTwoFactorScreen> {
                         hintText: 'e.g. JBSWY3DPEHPK3PXP',
                         prefixIcon: const Icon(Icons.key_rounded),
                         suffixIcon: IconButton(
+                          tooltip: _isSecretObscured ? 'Show value' : 'Hide value',
                           icon: Icon(
                             _isSecretObscured
                                 ? Icons.visibility_outlined

@@ -446,6 +446,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
                       ),
                     ),
                     IconButton(
+                      tooltip: 'Open autofill settings',
                       icon: const Icon(Icons.open_in_new_rounded, size: 20),
                       onPressed: () async {
                         await AutofillService().openBrowserAutofillSettings(
@@ -986,6 +987,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
                       ],
                     ),
                     IconButton(
+                      tooltip: 'Close',
                       icon: const Icon(Icons.close_rounded, size: 18),
                       padding: EdgeInsets.zero,
                       constraints: const BoxConstraints(),
@@ -1138,6 +1140,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
                         ],
                       ),
                       IconButton(
+                        tooltip: 'Close',
                         icon: const Icon(Icons.close_rounded),
                         onPressed: () => Navigator.of(sheetContext).pop(),
                       ),
@@ -1276,6 +1279,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
                       ],
                     ),
                     IconButton(
+                      tooltip: 'Close',
                       icon: const Icon(Icons.close_rounded, size: 18),
                       padding: EdgeInsets.zero,
                       constraints: const BoxConstraints(),
@@ -1428,6 +1432,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
                         ],
                       ),
                       IconButton(
+                        tooltip: 'Close',
                         icon: const Icon(Icons.close_rounded),
                         onPressed: () => Navigator.of(sheetContext).pop(),
                       ),
@@ -1798,9 +1803,11 @@ class _PreferencesBodyState extends State<PreferencesBody>
           kdbxBloc: kdbxBloc,
         );
 
-        setState(() {
-          _googleDriveSyncStatus = result.message;
-        });
+        if (mounted) {
+          setState(() {
+            _googleDriveSyncStatus = result.message;
+          });
+        }
 
         if (mounted) {
           ScaffoldMessenger.of(context)
@@ -1814,9 +1821,11 @@ class _PreferencesBodyState extends State<PreferencesBody>
         }
       }
     } catch (e) {
-      setState(() {
-        _googleDriveSyncStatus = 'Sync error: $e';
-      });
+      if (mounted) {
+        setState(() {
+          _googleDriveSyncStatus = 'Sync error: $e';
+        });
+      }
       if (mounted) {
         ScaffoldMessenger.of(context)
           ..clearSnackBars()
@@ -1893,6 +1902,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
                     ),
                     const Spacer(),
                     IconButton(
+                      tooltip: 'Close',
                       icon: const Icon(Icons.close_rounded),
                       onPressed: () => Navigator.of(modalCtx).pop(),
                     ),
@@ -2090,9 +2100,11 @@ class _PreferencesBodyState extends State<PreferencesBody>
           kdbxBloc: kdbxBloc,
         );
 
-        setState(() {
-          _dropboxSyncStatus = result.message;
-        });
+        if (mounted) {
+          setState(() {
+            _dropboxSyncStatus = result.message;
+          });
+        }
 
         if (mounted) {
           ScaffoldMessenger.of(context)
@@ -2106,9 +2118,11 @@ class _PreferencesBodyState extends State<PreferencesBody>
         }
       }
     } catch (e) {
-      setState(() {
-        _dropboxSyncStatus = 'Sync error: $e';
-      });
+      if (mounted) {
+        setState(() {
+          _dropboxSyncStatus = 'Sync error: $e';
+        });
+      }
       if (mounted) {
         ScaffoldMessenger.of(context)
           ..clearSnackBars()
@@ -2185,6 +2199,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
                     ),
                     const Spacer(),
                     IconButton(
+                      tooltip: 'Close',
                       icon: const Icon(Icons.close_rounded),
                       onPressed: () => Navigator.of(modalCtx).pop(),
                     ),
@@ -2469,6 +2484,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
                     ),
                   ),
                   IconButton(
+                    tooltip: 'Close',
                     icon: const Icon(Icons.close_rounded),
                     onPressed: () => Navigator.of(ctx).pop(),
                   ),
@@ -2769,11 +2785,12 @@ class PreferencesOverflowMenuAction extends HookWidget {
             PopupMenuItem(
               value: () async {
                 await kdbxBloc.closeAllFiles(clearQuickUnlock: true);
-                // ignore: use_build_context_synchronously
+                if (!context.mounted) {
+                  return;
+                }
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(content: Text(loc.clearQuickUnlockSuccess)),
                 );
-                // ignore: use_build_context_synchronously
                 await SelectFileScreen.navigate(context);
               },
               child: ListTile(

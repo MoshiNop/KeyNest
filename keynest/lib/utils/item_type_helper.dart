@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:kdbx/kdbx.dart';
+// ignore: implementation_imports
+import 'package:kdbx/src/kdbx_entry.dart' show KdbxEntryInternal;
 import 'package:keynest/bloc/kdbx_bloc.dart';
 import 'package:keynest/services/keynest_preferences_service.dart';
 import 'package:keynest/ui/widgets/keynest_custom_field_sheet.dart';
@@ -498,8 +500,8 @@ class KeyNestItemTypeHelper {
     }
 
     // Copy attachments / binaries
+    // (createBinary registers the binary with the target file itself.)
     for (final bin in sourceEntry.binaryEntries) {
-      targetFile.ctx.addBinary(bin.value);
       newEntry.createBinary(
         isProtected: bin.value.isProtected,
         name: bin.key.key,
@@ -510,6 +512,11 @@ class KeyNestItemTypeHelper {
     // Copy custom data
     for (final cd in sourceEntry.customData.entries) {
       newEntry.customData[cd.key] = cd.value;
+    }
+
+    // Copy history, so previous passwords survive a copy/move across vaults.
+    for (final h in sourceEntry.history) {
+      newEntry.history.add(h.cloneInto(targetGroup, toHistoryEntry: true));
     }
 
     // Copy timestamps & expiration
@@ -572,15 +579,10 @@ class KeyNestItemTypeHelper {
           await sourceFile.save();
         }
       } catch (e) {
-        // Safe rollback: remove copied entry from target vault if source save fails
-        try {
-          targetFile.deletePermanently(copied);
-          if (kdbxBloc != null) {
-            await kdbxBloc.saveFile(targetFile);
-          } else {
-            await targetFile.save();
-          }
-        } catch (_) {}
+        // The copy is already safely stored in the target vault. Do NOT remove
+        // it: the source entry is already deleted in memory, so removing the
+        // copy would lose the entry entirely once the source vault is saved
+        // later. Keeping it means the worst case is a finished move.
         rethrow;
       }
       return copied;

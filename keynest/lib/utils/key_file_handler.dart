@@ -105,16 +105,24 @@ class KeyNestKeyFile {
 
     final trimmed = text.trim();
 
-    // 3. Check for XML Key File
-    if (trimmed.contains('<KeyFile>') ||
-        trimmed.contains('<KeyFile ') ||
-        trimmed.startsWith('<?xml')) {
+    // 3. Check for XML Key File.
+    // Only documents that actually carry a <KeyFile> element are treated as
+    // KeePass XML key files (and validated strictly). Any other XML / HTML /
+    // SVG document is an ordinary file and, exactly like in KeePass and
+    // KeePassXC, falls through to the SHA-256 fallback below - rejecting it
+    // made vaults keyed with such a file impossible to open.
+    if (trimmed.contains('<KeyFile>') || trimmed.contains('<KeyFile ')) {
       return _parseXmlKeyFile(trimmed, fileBytes);
     }
 
-    // 4. Check for 64-character Hex string (ignoring whitespace)
-    final hexCharsOnly = trimmed.replaceAll(RegExp(r'\s+'), '');
-    if (RegExp(r'^[0-9a-fA-F]{64}$').hasMatch(hexCharsOnly)) {
+    // 4. Check for a 64-character hex key file.
+    // KeePass / KeePassXC only use the hex interpretation when the file is
+    // exactly 64 bytes long; a hex string followed by a line break (65+ bytes)
+    // is hashed like any other file. Decoding it here instead derived a
+    // different key than KeePass does for the same file.
+    if (fileBytes.length == 64 &&
+        RegExp(r'^[0-9a-fA-F]{64}$').hasMatch(text)) {
+      final hexCharsOnly = text;
       try {
         final decoded = convert.hex.decode(hexCharsOnly);
         return KeyNestKeyFileResult(
@@ -128,14 +136,7 @@ class KeyNestKeyFile {
       }
     }
 
-    // 5. If file looks like an XML file but failed XML detection/validation
-    if (trimmed.startsWith('<') && trimmed.endsWith('>')) {
-      throw const KeyFileValidationException(
-        'Invalid or unrecognized XML format. Key file must contain <KeyFile> and <Key><Data> elements.',
-      );
-    }
-
-    // 6. Arbitrary file hashed representation (standard KeePass fallback)
+    // 5. Arbitrary file hashed representation (standard KeePass fallback)
     final hash = crypto.sha256.convert(fileBytes).bytes;
     return KeyNestKeyFileResult(
       keyBytes: Uint8List.fromList(hash),

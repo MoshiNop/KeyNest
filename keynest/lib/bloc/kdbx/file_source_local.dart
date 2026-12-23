@@ -13,6 +13,7 @@ import 'package:keynest/utils/platform.dart';
 import 'package:keynest/utils/uuid_util.dart';
 import 'package:logging/logging.dart';
 import 'package:macos_secure_bookmarks/macos_secure_bookmarks.dart';
+import 'package:meta/meta.dart';
 import 'package:string_literal_finder_annotations/string_literal_finder_annotations.dart';
 
 final _logger = Logger('file_source_local');
@@ -206,6 +207,12 @@ class FileSourceLocal extends FileSource {
           displayNameFromPath.toLowerCase().endsWith(AppConstants.kdbxExtension)
           ? displayNameFromPath
           : '$displayNameFromPath${AppConstants.kdbxExtension}';
+      // The picker (Android SAF / iOS document provider) streams the new
+      // bytes straight over the document: there is no temp-file + rename, so
+      // a failure mid-write truncates the only copy. Keep the previous
+      // known-good vault in app-private storage first, and verify the
+      // document afterwards.
+      await _backupPreviousContent();
       await createFileInNewTempDirectory(
         baseName,
         (f) async {
@@ -219,6 +226,7 @@ class FileSourceLocal extends FileSource {
           }
         },
       );
+      await _verifyPickerWrite(bytes);
     } else {
       _logger.finer('Writing into file directly.');
       await _accessFile((f) async {
@@ -251,12 +259,14 @@ class FileSourceLocal extends FileSource {
           rethrow;
         }
 
-        // 2. Move existing live vault to .bak, promote .tmp -> live path,
-        // and restore .bak on any promotion error before removing .bak.
+        // 2. Copy the existing live vault to .bak, then promote .tmp over the
+        // live path. The live file is copied (not moved) so that the vault
+        // path never ceases to exist: rename replaces the target atomically,
+        // and a crash at any point leaves either the old or the new vault.
         try {
           if (f.existsSync()) {
             bakFile = parentDir.childFile('${f.basename}.bak_$ts');
-            await f.rename(bakFile.path);
+            await f.copy(bakFile.path);
           }
 
           try {
@@ -307,6 +317,91 @@ class FileSourceLocal extends FileSource {
       });
     }
     return null;
+  }
+
+  /// Overrides the directory used for [backupFile] in tests.
+  @visibleForTesting
+  static Future<Directory> Function()? debugBackupDirectoryOverride;
+
+  @NonNls
+  static const _backupDirectoryName = 'vault_backups';
+
+  /// App-private copy of the last known-good vault content, written before
+  /// every picker-backed save. Only the latest one is kept. It holds the
+  /// encrypted KDBX bytes, exactly as they were stored in the document.
+  @NonNls
+  Future<File> backupFile() async {
+    final override = debugBackupDirectoryOverride;
+    final Directory directory = override != null
+        ? await override()
+        : (await PathUtils().getAppDataDirectory()).childDirectory(
+            _backupDirectoryName,
+          );
+    final safeUuid = uuid.replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '_');
+    return directory.childFile('$safeUuid${AppConstants.kdbxExtension}.bak');
+  }
+
+  /// Persists the previous known-good content atomically (tmp + rename).
+  /// Never throws: failing to create the safety copy must not block saving.
+  Future<void> _backupPreviousContent() async {
+    final previous = cached?.content;
+    if (previous == null || previous.isEmpty) {
+      return;
+    }
+    try {
+      final target = await backupFile();
+      await target.parent.create(recursive: true);
+      final tmp = target.parent.childFile('${target.basename}.tmp');
+      await tmp.writeAsBytes(previous, flush: true);
+      if (tmp.lengthSync() != previous.length) {
+        throw FileSystemException(
+          'Incomplete write of vault backup.',
+          tmp.path,
+        );
+      }
+      await tmp.rename(target.path);
+    } catch (e, stackTrace) {
+      _logger.warning(
+        'Unable to keep a backup of the previous vault content before '
+        'saving. Continuing without it.',
+        e,
+        stackTrace,
+      );
+    }
+  }
+
+  /// Reads the document back and makes sure it holds exactly [expected].
+  /// Throws if it does not, so the vault stays dirty and the user is told
+  /// instead of trusting a truncated or partially written document.
+  Future<void> _verifyPickerWrite(Uint8List expected) async {
+    final Uint8List actual;
+    try {
+      actual = await _accessFile((f) => f.readAsBytes());
+    } catch (e, stackTrace) {
+      _logger.severe('Unable to read back vault after saving.', e, stackTrace);
+      throw FileSystemException(
+        'The vault was written, but could not be read back to verify it. '
+        'Please save again.',
+        displayPath,
+      );
+    }
+    var matches = actual.length == expected.length;
+    for (var i = 0; matches && i < expected.length; i++) {
+      matches = actual[i] == expected[i];
+    }
+    if (!matches) {
+      _logger.severe(
+        'Vault verification failed after saving '
+        '(${actual.length} bytes stored, ${expected.length} expected).',
+      );
+      throw FileSystemException(
+        'The vault was not saved completely '
+        '(${actual.length} of ${expected.length} bytes verified). '
+        'Your changes are still open in the app - please save again. '
+        'The previous version was kept as an internal backup.',
+        displayPath,
+      );
+    }
   }
 
   static Future<T> createFileInNewTempDirectory<T>(

@@ -194,6 +194,10 @@ void main() {
           const Duration(minutes: 6),
         );
 
+        // Mobile behaviour: idling in the foreground never locks.
+        manager.foregroundIdleLockEnabled = false;
+        addTearDown(() => manager.foregroundIdleLockEnabled = true);
+
         // Trigger check
         manager.checkForegroundInactivityForTesting();
 
@@ -202,5 +206,61 @@ void main() {
         expect(QuickUnlockStorage.hasSessionCredentials, isTrue);
       },
     );
+
+    group('desktop idle auto-lock', () {
+      setUp(() {
+        manager.foregroundIdleLockEnabled = true;
+        manager.pausedAt = null;
+        QuickUnlockStorage.cacheSessionCredentials({dummySource: creds});
+      });
+
+      test('locks once the timeout passes without interaction', () {
+        SecuritySettingsStore.instance.save(autoLockSeconds: 300);
+        manager.lastInteractionAt = DateTime.now().subtract(
+          const Duration(minutes: 6),
+        );
+
+        manager.checkForegroundInactivityForTesting();
+
+        expect(QuickUnlockStorage.hasSessionCredentials, isFalse);
+      });
+
+      test('does not lock while the user is active', () {
+        SecuritySettingsStore.instance.save(autoLockSeconds: 300);
+        manager.lastInteractionAt = DateTime.now().subtract(
+          const Duration(minutes: 4),
+        );
+
+        manager.checkForegroundInactivityForTesting();
+
+        expect(QuickUnlockStorage.hasSessionCredentials, isTrue);
+      });
+
+      test('"never" and "immediately" are not idle timeouts', () {
+        manager.lastInteractionAt = DateTime.now().subtract(
+          const Duration(hours: 5),
+        );
+        for (final setting in [-1, 0]) {
+          SecuritySettingsStore.instance.save(autoLockSeconds: setting);
+          manager.checkForegroundInactivityForTesting();
+          expect(QuickUnlockStorage.hasSessionCredentials, isTrue);
+        }
+      });
+    });
+
+    test('"Lock immediately" locks as soon as the app is backgrounded', () {
+      SecuritySettingsStore.instance.save(autoLockSeconds: 0);
+      QuickUnlockStorage.cacheSessionCredentials({dummySource: creds});
+
+      // `inactive` alone (system dialog, biometric prompt) must not lock.
+      manager.didChangeAppLifecycleState(AppLifecycleState.inactive);
+      expect(QuickUnlockStorage.hasSessionCredentials, isTrue);
+
+      manager.didChangeAppLifecycleState(AppLifecycleState.paused);
+      expect(QuickUnlockStorage.hasSessionCredentials, isFalse);
+
+      manager.didChangeAppLifecycleState(AppLifecycleState.resumed);
+      expect(manager.pausedAt, isNull);
+    });
   });
 }

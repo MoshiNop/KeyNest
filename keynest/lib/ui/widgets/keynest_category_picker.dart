@@ -501,6 +501,7 @@ class _CategoryBottomSheetState extends State<_CategoryBottomSheet> {
                   ),
                   if (widget.isDialog)
                     IconButton(
+                      tooltip: 'Close',
                       icon: const Icon(Icons.close_rounded, size: 20),
                       splashRadius: 18,
                       onPressed: () => Navigator.of(context).pop(),

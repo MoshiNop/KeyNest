@@ -36,10 +36,12 @@ jobs:
 
       - name: Run Static Code Analysis
         run: |
-          cd keynest
-          flutter analyze --no-fatal-infos
+          cd autofill_shared && dart analyze && cd ..
+          cd autofill_module && flutter analyze && cd ..
+          cd keynest && flutter analyze
 
       - name: Run Automated Test Suite
         run: |
-          cd keynest
-          flutter test --reporter=expanded
+          cd autofill_shared && dart test && cd ..
+          cd autofill_module && flutter test && cd ..
+          cd keynest && flutter test --reporter=expanded

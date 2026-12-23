@@ -349,9 +349,19 @@ class DesktopCredentialCipher {
     final key = Uint8List.fromList(
       List<int>.generate(32, (_) => rand.nextInt(256)),
     );
-    await keyFile.writeAsString(base64.encode(key), flush: true);
-    await restrictPosixPermissions(keyFile);
+    await writeRestrictedFile(keyFile, base64.encode(key));
     return key;
+  }
+
+  /// Writes [content] to [file] so that the secret never exists on disk with
+  /// default (umask) permissions: the file is created empty, restricted to
+  /// the owner (POSIX `600`), and only then filled.
+  static Future<void> writeRestrictedFile(File file, String content) async {
+    if (!file.existsSync()) {
+      await file.create(recursive: true);
+    }
+    await restrictPosixPermissions(file);
+    await file.writeAsString(content, flush: true);
   }
 
   static Future<void> restrictPosixPermissions(File file) async {

@@ -24,6 +24,7 @@ import 'package:keynest/theme.dart';
 import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/ui/screens/locked_screen.dart';
 import 'package:keynest/ui/screens/select_file_screen.dart';
+import 'package:keynest/ui/widgets/keynest_dispose_scope.dart';
 import 'package:keynest/ui/widgets/keynest_key_file_creation_section.dart';
 import 'package:keynest/ui/widgets/keynest_popup_menu.dart';
 import 'package:keynest/ui/widgets/password_input_field.dart';
@@ -536,6 +537,7 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             IconButton(
+                              tooltip: isCollapsed ? 'Expand' : 'Collapse',
                               visualDensity: VisualDensity.compact,
                               padding: const EdgeInsets.all(4),
                               constraints: const BoxConstraints(
@@ -1768,51 +1770,54 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
     final textController = TextEditingController();
     final name = await showDialog<String>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(KeyNestTokens.radiusDialog),
-        ),
-        title: const Text('New Folder'),
-        content: TextField(
-          controller: textController,
-          autofocus: true,
-          decoration: const InputDecoration(
-            labelText: 'Folder Name',
-            hintText: 'e.g. Work, Banking, Social',
+      builder: (ctx) => KeyNestDisposeScope(
+        disposables: [textController],
+        child: AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(KeyNestTokens.radiusDialog),
           ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(null),
-            child: const Text('Cancel'),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Theme.of(ctx).brightness == Brightness.dark
-                  ? KeyNestPalette.primaryDark
-                  : KeyNestTokens.primary,
-              foregroundColor: Theme.of(ctx).brightness == Brightness.dark
-                  ? const Color(0xFF00315D)
-                  : Colors.white,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
-              ),
+          title: const Text('New Folder'),
+          content: TextField(
+            controller: textController,
+            autofocus: true,
+            decoration: const InputDecoration(
+              labelText: 'Folder Name',
+              hintText: 'e.g. Work, Banking, Social',
             ),
-            onPressed: () {
-              final val = textController.text.trim();
-              if (val.isNotEmpty) Navigator.of(ctx).pop(val);
-            },
-            child: Text(
-              'Create',
-              style: TextStyle(
-                color: Theme.of(ctx).brightness == Brightness.dark
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(null),
+              child: const Text('Cancel'),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Theme.of(ctx).brightness == Brightness.dark
+                    ? KeyNestPalette.primaryDark
+                    : KeyNestTokens.primary,
+                foregroundColor: Theme.of(ctx).brightness == Brightness.dark
                     ? const Color(0xFF00315D)
                     : Colors.white,
-                fontWeight: FontWeight.bold,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
+                ),
+              ),
+              onPressed: () {
+                final val = textController.text.trim();
+                if (val.isNotEmpty) Navigator.of(ctx).pop(val);
+              },
+              child: Text(
+                'Create',
+                style: TextStyle(
+                  color: Theme.of(ctx).brightness == Brightness.dark
+                      ? const Color(0xFF00315D)
+                      : Colors.white,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
 
@@ -1846,48 +1851,51 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
     );
     final newName = await showDialog<String>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(KeyNestTokens.radiusDialog),
-        ),
-        title: const Text('Rename Folder'),
-        content: TextField(
-          controller: textController,
-          autofocus: true,
-          decoration: const InputDecoration(labelText: 'Folder Name'),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(null),
-            child: const Text('Cancel'),
+      builder: (ctx) => KeyNestDisposeScope(
+        disposables: [textController],
+        child: AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(KeyNestTokens.radiusDialog),
           ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Theme.of(ctx).brightness == Brightness.dark
-                  ? KeyNestPalette.primaryDark
-                  : KeyNestTokens.primary,
-              foregroundColor: Theme.of(ctx).brightness == Brightness.dark
-                  ? const Color(0xFF00315D)
-                  : Colors.white,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
-              ),
+          title: const Text('Rename Folder'),
+          content: TextField(
+            controller: textController,
+            autofocus: true,
+            decoration: const InputDecoration(labelText: 'Folder Name'),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(null),
+              child: const Text('Cancel'),
             ),
-            onPressed: () {
-              final val = textController.text.trim();
-              if (val.isNotEmpty) Navigator.of(ctx).pop(val);
-            },
-            child: Text(
-              'Rename',
-              style: TextStyle(
-                color: Theme.of(ctx).brightness == Brightness.dark
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Theme.of(ctx).brightness == Brightness.dark
+                    ? KeyNestPalette.primaryDark
+                    : KeyNestTokens.primary,
+                foregroundColor: Theme.of(ctx).brightness == Brightness.dark
                     ? const Color(0xFF00315D)
                     : Colors.white,
-                fontWeight: FontWeight.bold,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
+                ),
+              ),
+              onPressed: () {
+                final val = textController.text.trim();
+                if (val.isNotEmpty) Navigator.of(ctx).pop(val);
+              },
+              child: Text(
+                'Rename',
+                style: TextStyle(
+                  color: Theme.of(ctx).brightness == Brightness.dark
+                      ? const Color(0xFF00315D)
+                      : Colors.white,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
 

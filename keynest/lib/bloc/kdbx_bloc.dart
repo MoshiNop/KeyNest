@@ -576,7 +576,8 @@ class KdbxBloc {
     appGroupIdentifier: env.autofillAppGroupIdentifier,
   );
   late final autofillIdentities = AutofillIdentities();
-  late final KdbxFormat kdbxFormat = KdbxFormat(FlutterArgon2());
+  /// Replaceable so tests can run without the native Argon2 library.
+  late KdbxFormat kdbxFormat = KdbxFormat(FlutterArgon2());
   KdbxBlocDelegate? delegate;
 
   final _openedFiles = BehaviorSubject<OpenedKdbxFiles>.seeded(
@@ -661,12 +662,20 @@ class KdbxBloc {
         return updatedFile;
       });
     });
+    // The awaits above give the vault time to be saved, locked or closed.
+    // Build on its current state, and never put a vault back that was closed
+    // in the meantime (it would reappear as open with a disposed KdbxFile).
+    final current = _openedFiles.value._files[file.fileSource];
     final newFile = KdbxOpenedFile(
       fileSource: file.fileSource,
       openedFile: updatedFile,
-      kdbxFile: file.kdbxFile,
-      kdbxFileContent: file.kdbxFileContent,
+      kdbxFile: current?.kdbxFile ?? file.kdbxFile,
+      kdbxFileContent: current?.kdbxFileContent ?? file.kdbxFileContent,
     );
+    if (current == null) {
+      _logger.fine('Vault was closed while its settings were updated.');
+      return newFile;
+    }
     _openedFiles.add(
       OpenedKdbxFiles({
         ..._openedFiles.value._files,
@@ -1547,6 +1556,11 @@ class KdbxBloc {
 
   Future<void> close(KdbxFile file) async {
     _logger.fine('Close file.');
+    if (isSaving) {
+      try {
+        await waitForPendingSaves();
+      } catch (_) {}
+    }
     analytics.events.trackCloseFile();
     final openedFile = fileForKdbxFile(file);
     final fileSource = openedFile.fileSource;
@@ -1631,6 +1645,14 @@ class KdbxBloc {
 
   Future<void> closeAllFiles({required bool clearQuickUnlock}) async {
     _logger.finer('Closing all files, clearing quick unlock.');
+    // Disposing a vault in the middle of a save makes the save throw after
+    // its bytes were written, skipping the autofill mirror and cloud-sync
+    // bookkeeping. Not every caller waits, so wait here.
+    if (isSaving) {
+      try {
+        await waitForPendingSaves();
+      } catch (_) {}
+    }
     final filesToClose = _openedFiles.value.values.toList();
     _openedFiles.add(OpenedKdbxFiles({}));
     if (!clearQuickUnlock && _pendingAutofillMirrorSyncs.isNotEmpty) {
@@ -1919,7 +1941,9 @@ class KdbxBloc {
       file.credentials = updateCredentials;
     }
 
-    final fileSource = toFileSource ?? fileForKdbxFile(file).fileSource;
+    final fileSource =
+        toFileSource ??
+        fileForKdbxFile(file, allowSingleFileFallback: false).fileSource;
 
     Future<void> updateQuickUnlock() async {
       if (updateCredentials == null) {
@@ -1943,6 +1967,7 @@ class KdbxBloc {
         final ret = await _saveFileToBytes(file, (bytes) async {
           initialAttemptBytes = bytes;
           writtenBytes = bytes;
+          await _throwIfChangedOnDisk(file, fileSource);
           return await fileSource.contentWrite(bytes, metadata: null);
         });
         _lastSavedBytes[file] = ret.content;
@@ -2097,7 +2122,70 @@ class KdbxBloc {
     }
   }
 
-  KdbxOpenedFile fileForKdbxFile(KdbxFile file) {
+  /// Detects that a directly accessed local vault file was changed by
+  /// something else (a sync client such as Syncthing or OneDrive, or another
+  /// KeePass application) since KeyNest last read or wrote it.
+  ///
+  /// Throws [StorageConflictException], which [saveFile] answers by reloading
+  /// the file, merging and writing the merged result, instead of silently
+  /// overwriting the foreign changes.
+  Future<void> _throwIfChangedOnDisk(
+    KdbxFile file,
+    FileSource fileSource,
+  ) async {
+    if (fileSource is! FileSourceLocal ||
+        fileSource.filePickerIdentifier != null) {
+      // Picker-backed documents and remote sources have their own handling.
+      return;
+    }
+    final lastSaved = _lastSavedBytes[file];
+    final KdbxOpenedFile opened;
+    try {
+      opened = fileForKdbxFile(file, allowSingleFileFallback: false);
+    } on StateError {
+      return;
+    }
+    if (opened.fileSource != fileSource) {
+      // "Save as" / export to another location: whatever is there is not a
+      // previous version of this vault, so there is nothing to merge.
+      return;
+    }
+    final lastRead = opened.kdbxFileContent.content;
+    if (lastSaved == null && lastRead.isEmpty) {
+      // Nothing to compare against (e.g. a vault that was just created).
+      return;
+    }
+    final Uint8List onDisk;
+    try {
+      onDisk = (await fileSource
+              .content(updateCache: false, forceReload: true)
+              .last)
+          .content;
+    } catch (e) {
+      // Missing or unreadable file: there is nothing to merge with, and the
+      // write below reports any real problem.
+      _logger.fine('Could not read vault before saving: $e');
+      return;
+    }
+    final matchesKnownState =
+        (lastSaved != null && ByteUtils.eq(onDisk, lastSaved)) ||
+        ByteUtils.eq(onDisk, lastRead);
+    if (!matchesKnownState) {
+      throw StorageConflictException(
+        'Vault file was modified outside of KeyNest since it was last read.',
+      );
+    }
+  }
+
+  /// Resolves the opened file for [file].
+  ///
+  /// [allowSingleFileFallback] must be false wherever the result decides
+  /// *where bytes are written*: resolving an unknown vault to "the only open
+  /// one" would write one vault's contents over another vault's file.
+  KdbxOpenedFile fileForKdbxFile(
+    KdbxFile file, {
+    bool allowSingleFileFallback = true,
+  }) {
     final cached = _openedFilesByKdbxFile[file];
     if (cached != null) {
       return cached;
@@ -2116,9 +2204,8 @@ class KdbxBloc {
       }
     }
     // Fallback 2: if only a single vault is currently open, resolve to it
-    if (_openedFiles.value.values.length == 1) {
+    if (allowSingleFileFallback && _openedFiles.value.values.length == 1) {
       final only = _openedFiles.value.values.single;
-      _openedFilesByKdbxFile[file] = only;
       return only;
     }
     throw StateError('Missing file source for kdbxFile.');
@@ -2382,14 +2469,13 @@ class KdbxBloc {
   }
 
   Stream<ReloadStatus> reload(KdbxOpenedFile file) async* {
-    Uint8List? bytes;
     final currentOpened = _openedFilesByKdbxFile[file.kdbxFile] ?? file;
     final targetKdbx = currentOpened.kdbxFile;
-    final dirtyObjects = targetKdbx.dirtyObjects.toSet();
-    try {
-      if (targetKdbx.isDirty) {
-        bytes = await targetKdbx.save();
-      }
+    // Only remember whether there were unsaved changes. Never call
+    // KdbxFile.save() here: it marks every object clean without writing
+    // anything, which desynchronises the dirty tracking for good.
+    final wasDirty = targetKdbx.isDirty;
+    {
       yield ReloadStatus.downloading;
       final reloadedContent = await currentOpened.fileSource
           .content(forceReload: true)
@@ -2440,7 +2526,8 @@ class KdbxBloc {
       );
       _entryUuidLookup = null;
 
-      if (bytes == null && _openedFiles.value.containsKey(currentOpened.fileSource)) {
+      if (!wasDirty &&
+          _openedFiles.value.containsKey(currentOpened.fileSource)) {
         final updatedOpened = KdbxOpenedFile(
           fileSource: currentOpened.fileSource,
           openedFile: currentOpened.openedFile,
@@ -2461,10 +2548,6 @@ class KdbxBloc {
       _logger.info('DONE MERGE');
 
       yield ReloadStatus.merged;
-    } finally {
-      if (bytes != null && !targetKdbx.isDirty) {
-        dirtyObjects.forEach(targetKdbx.dirtyObject);
-      }
     }
   }
 

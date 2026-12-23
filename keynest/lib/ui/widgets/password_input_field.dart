@@ -66,6 +66,7 @@ class _PasswordInputFieldState extends State<PasswordInputField> {
         ),
       ),
       autocorrect: false,
+      enableSuggestions: false,
       autovalidateMode: widget.autovalidateMode,
       obscureText: _obscureText,
       validator: widget.validator,

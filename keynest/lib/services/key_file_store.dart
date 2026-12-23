@@ -111,12 +111,22 @@ class KeyNestKeyFileStore {
         if (content.trim().isNotEmpty) {
           final decoded = json.decode(content);
           if (decoded is Map<String, dynamic>) {
-            _cache = decoded.map(
-              (key, val) => MapEntry(
-                key,
-                KeyFileReference.fromJson(val as Map<String, dynamic>),
-              ),
-            );
+            // Tolerate individual malformed records: one bad entry must not
+            // discard (and, on the next save, erase) every other vault's
+            // key file association.
+            final loaded = <String, KeyFileReference>{};
+            for (final record in decoded.entries) {
+              final value = record.value;
+              if (value is Map<String, dynamic> &&
+                  value['vaultUuid'] is String) {
+                try {
+                  loaded[record.key] = KeyFileReference.fromJson(value);
+                } catch (e) {
+                  _logger.warning('Skipping malformed key file reference.', e);
+                }
+              }
+            }
+            _cache = loaded;
             return _cache!;
           }
         }
@@ -137,7 +147,19 @@ class KeyNestKeyFileStore {
       final file = await _getFile();
       await file.parent.create(recursive: true);
       final jsonMap = _cache!.map((key, val) => MapEntry(key, val.toJson()));
-      await file.writeAsString(json.encode(jsonMap), flush: true);
+      // Write to a sibling temp file and rename it into place, so a crash or
+      // full disk mid-write cannot leave a truncated file that loses every
+      // stored key file association.
+      final tmp = io.File('${file.path}.tmp');
+      await tmp.writeAsString(json.encode(jsonMap), flush: true);
+      try {
+        await tmp.rename(file.path);
+      } on io.FileSystemException {
+        await tmp.copy(file.path);
+        try {
+          await tmp.delete();
+        } catch (_) {}
+      }
     } catch (e, st) {
       _logger.severe('Failed to save key file references: $e', e, st);
     }

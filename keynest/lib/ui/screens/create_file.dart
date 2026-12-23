@@ -196,7 +196,7 @@ class _CreateFileState extends State<CreateFile> with FutureTaskStateMixin {
           },
         );
 
-        if (fileInfo != null) {
+        if (fileInfo != null && mounted) {
           setState(() {
             _storageType = _StorageLocationType.customPath;
             _customFileSource = FileSourceLocal(
@@ -221,6 +221,9 @@ class _CreateFileState extends State<CreateFile> with FutureTaskStateMixin {
           if (KeyNestPlatform.isMacOS) {
             await outputFile.writeAsString('.');
             macOsBookmark = await SecureBookmarks().bookmark(outputFile);
+          }
+          if (!mounted) {
+            return;
           }
           setState(() {
             _customFileSource = FileSourceLocal(
@@ -260,7 +263,7 @@ class _CreateFileState extends State<CreateFile> with FutureTaskStateMixin {
           ),
         );
 
-    if (createFileInfo != null) {
+    if (createFileInfo != null && mounted) {
       setState(() {
         _cloudTarget = CloudStorageSaveTarget(
           provider: provider,
@@ -382,8 +385,12 @@ class _CreateFileState extends State<CreateFile> with FutureTaskStateMixin {
                         if (value.isEmpty) {
                           _strength = null;
                         } else {
+                          // cost grows steeply with length; the first
+                          // 100 characters settle the score.
                           _strength = _zxcvbn.evaluate(
-                            value,
+                            value.length > 100
+                                ? value.substring(0, 100)
+                                : value,
                             userInputs: userInput,
                           );
                         }

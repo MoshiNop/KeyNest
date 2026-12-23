@@ -182,7 +182,23 @@ class KeyNestDynamicIconService {
     }
   }
 
+  /// Returns icon bytes only if they are already held in memory. Never
+  /// touches the disk, so it is safe to call from `build` while a list
+  /// scrolls; pair it with [getCachedIcon] or [getIcon], which read the disk
+  /// cache asynchronously and fill the memory cache for the next call.
+  Uint8List? getMemoryCachedIcon(String? rawUrl) {
+    final domain = extractDomain(rawUrl);
+    if (domain == null) {
+      return null;
+    }
+    final inMem = _memoryCache[domain];
+    return inMem != null && inMem.isNotEmpty ? inMem : null;
+  }
+
   /// Synchronously returns cached icon bytes from in-memory cache or initialized disk cache if available.
+  ///
+  /// Falls back to blocking file I/O on a memory miss: do not call it from a
+  /// scrolling list's `build`, use [getMemoryCachedIcon] there.
   Uint8List? getCachedIconSync(String? rawUrl) {
     final domain = extractDomain(rawUrl);
     if (domain == null) {

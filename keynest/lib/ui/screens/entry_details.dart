@@ -1114,6 +1114,9 @@ class _EntryDetailsState extends State<EntryDetails>
         return true;
       }
     }
+    if (!mounted) {
+      return false;
+    }
     final loc = AppLocalizations.of(context);
     ScaffoldMessenger.of(context)
       ..clearSnackBars()
@@ -1132,6 +1135,9 @@ class _EntryDetailsState extends State<EntryDetails>
       if (await field.copyValue()) {
         return true;
       }
+    }
+    if (!mounted) {
+      return false;
     }
     final entry = widget.entry.entry;
     final value = entry.getString(commonField.key);
@@ -1548,6 +1554,9 @@ class _EntryDetailsState extends State<EntryDetails>
                           entry.customData['FieldType_${key.key}'] =
                               result.customKind!.name;
                         }
+                      }
+                      if (!mounted) {
+                        return;
                       }
                       Provider.of<Analytics>(
                         context,
@@ -2611,6 +2620,9 @@ class _EntryFieldState extends State<EntryField>
       context,
       listen: false,
     ).store.load();
+    if (!mounted) {
+      return;
+    }
     final characterSets = CharacterSet.characterSetFromIds(
       appData.passwordGeneratorCharacterSets,
     );
@@ -2630,7 +2642,7 @@ class _EntryFieldState extends State<EntryField>
     final password = await Navigator.of(
       context,
     ).push(PasswordGeneratorScreen.route(finishButton: FinishButtonStyle.done));
-    if (password != null) {
+    if (password != null && mounted) {
       setState(() {
         _generatedPassword(password);
       });
@@ -2704,7 +2716,7 @@ class _EntryFieldState extends State<EntryField>
             firstDate: DateTime(1900),
             lastDate: DateTime(2100),
           );
-          if (picked != null) {
+          if (picked != null && mounted) {
             final formatted =
                 '${picked.year.toString().padLeft(4, '0')}-${picked.month.toString().padLeft(2, '0')}-${picked.day.toString().padLeft(2, '0')}';
             setState(() {
@@ -3415,66 +3427,6 @@ class _OtpEntryFieldState extends _EntryFieldState with WidgetsBindingObserver {
   }
 }
 
-class ObscuredEntryFieldEditor extends StatelessWidget {
-  const ObscuredEntryFieldEditor({
-    super.key,
-    required this.onPressed,
-    required this.onShowPressed,
-    required this.commonField,
-    required this.fieldKey,
-  });
-
-  final CommonField? commonField;
-  final KdbxKey fieldKey;
-  final VoidCallback onPressed;
-  final VoidCallback onShowPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final loc = AppLocalizations.of(context);
-
-    return Row(
-      children: [
-        Expanded(
-          child: InkWell(
-            onTap: onPressed,
-            borderRadius: BorderRadius.circular(6),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              child: Text(
-                '••••••••••••',
-                style: theme.textTheme.bodyLarge?.copyWith(
-                  fontWeight: FontWeight.w600,
-                  fontFamily: KeyNestTheme.monoFontFamily,
-                  color: isDark
-                      ? KeyNestPalette.textPrimaryDark
-                      : KeyNestPalette.textPrimaryLight,
-                  letterSpacing: 2.0,
-                ),
-              ),
-            ),
-          ),
-        ),
-        IconButton(
-          padding: EdgeInsets.zero,
-          constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-          icon: Icon(
-            Icons.visibility_rounded,
-            size: 20,
-            color: isDark
-                ? KeyNestPalette.textSecondaryDark
-                : KeyNestPalette.textSecondaryLight,
-          ),
-          tooltip: loc.entryFieldActionRevealField,
-          onPressed: onShowPressed,
-        ),
-      ],
-    );
-  }
-}
-
 class StringEntryFieldEditor extends StatelessWidget {
   const StringEntryFieldEditor({
     super.key,
@@ -3598,8 +3550,8 @@ class StringEntryFieldEditor extends StatelessWidget {
             child: IconButton(
               padding: EdgeInsets.zero,
               constraints: const BoxConstraints(
-                minWidth: 32,
-                minHeight: 32,
+                minWidth: 40,
+                minHeight: 40,
               ),
               iconSize: 20,
               tooltip: effectiveObscured
@@ -3625,8 +3577,8 @@ class StringEntryFieldEditor extends StatelessWidget {
                 child: IconButton(
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints(
-                    minWidth: 32,
-                    minHeight: 32,
+                    minWidth: 40,
+                    minHeight: 40,
                   ),
                   iconSize: 20,
                   tooltip: '${loc.menuItemGeneratePassword} (cmd+g)',
@@ -3647,8 +3599,8 @@ class StringEntryFieldEditor extends StatelessWidget {
                 child: IconButton(
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints(
-                    minWidth: 32,
-                    minHeight: 32,
+                    minWidth: 40,
+                    minHeight: 40,
                   ),
                   iconSize: 18,
                   tooltip: '${loc.actionOpenUrl} (shift+cmd+U)',
@@ -4547,6 +4499,7 @@ class _ViewFieldTile extends StatelessWidget {
                   ),
                   if (onToggleMask != null)
                     IconButton(
+                      tooltip: isMasked ? 'Show value' : 'Hide value',
                       icon: Icon(
                         isMasked
                             ? Icons.visibility_off_rounded

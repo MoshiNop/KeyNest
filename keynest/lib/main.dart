@@ -40,8 +40,6 @@ import 'package:keynest/utils/format_utils.dart';
 import 'package:keynest/utils/logging_utils.dart';
 import 'package:keynest/utils/path_utils.dart';
 import 'package:keynest/utils/platform.dart';
-import 'package:keynest/utils/winsparkle_init_noop.dart'
-    if (dart.library.io) 'package:keynest/utils/winsparkle_init.dart';
 import 'package:logging/logging.dart';
 import 'package:logging_appenders/logging_appenders.dart';
 import 'package:provider/provider.dart';
@@ -136,8 +134,19 @@ Future<void> startApp(Env env) async {
   };
 
   WidgetsFlutterBinding.ensureInitialized();
-  await SecuritySettingsStore.instance.load();
-  await KeyNestVaultScope.instance.init();
+  // Neither of these may keep the app from starting: a failure here would
+  // leave a blank window with no way to show an error. Both fall back to
+  // their defaults.
+  try {
+    await SecuritySettingsStore.instance.load();
+  } catch (e, stackTrace) {
+    _logger.severe('Loading security settings failed', e, stackTrace);
+  }
+  try {
+    await KeyNestVaultScope.instance.init();
+  } catch (e, stackTrace) {
+    _logger.severe('Initializing the vault scope failed', e, stackTrace);
+  }
   final deps = Deps(env: env);
   deps.kdbxBloc.delegate = KdbxBlocDelegateHandler(navigatorKey);
 
@@ -246,7 +255,9 @@ class _KeyNestAppState extends State<KeyNestApp> with StreamSubscriberMixin {
       kdbxBloc: _deps.kdbxBloc,
       navigatorKey: widget.navigatorKey,
     );
-    PathUtils.runAppFinished.complete(true);
+    if (!PathUtils.runAppFinished.isCompleted) {
+      PathUtils.runAppFinished.complete(true);
+    }
     _appData = _deps.appDataBloc.store.cachedValue;
     handleSubscription(
       _deps.appDataBloc.store.onValueChangedAndLoad.listen((appData) {
@@ -280,7 +291,7 @@ class _KeyNestAppState extends State<KeyNestApp> with StreamSubscriberMixin {
           }
           if (isUnlocked) {
             QuickUnlockStorage.touchSession();
-            if (nav.context.mounted) {
+            if (nav.mounted) {
               await AutofillResumeHelper.resumeAutofill(
                 nav.context,
                 _deps.kdbxBloc,
@@ -346,14 +357,6 @@ class _KeyNestAppState extends State<KeyNestApp> with StreamSubscriberMixin {
               }
             }),
       );
-    }
-    if (KeyNestPlatform.isWindows) {
-      if (KeyNestPlatform.isWindowsWinAutoUpdate) {
-        _logger.info('Initializing winsparkle.');
-        initWinSparkle(widget.env);
-      } else {
-        _logger.info('Disabled winsparkle.');
-      }
     }
   }
 

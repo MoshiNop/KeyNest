@@ -16,6 +16,20 @@ import 'package:synchronized/synchronized.dart';
 
 final _logger = Logger('cloud_storage_helper');
 
+/// The persisted credential store exists but could not be decrypted/parsed.
+///
+/// Thrown by write paths only: saving on top of an unreadable store would
+/// replace every provider's credentials with the single entry being saved.
+class CloudCredentialStoreUnreadableException implements Exception {
+  CloudCredentialStoreUnreadableException(this.message, {this.cause});
+
+  final String message;
+  final Object? cause;
+
+  @override
+  String toString() => message;
+}
+
 /// Common functionality shared across all cloud storages,
 /// storing cloud credentials securely using platform encrypted storage.
 class CloudStorageHelper implements CloudStorageHelperBase {
@@ -65,7 +79,17 @@ class CloudStorageHelper implements CloudStorageHelperBase {
         options: StorageFileInitOptions(authenticationRequired: false),
       );
 
-  Future<Map<String, dynamic>> _readDataMap() async {
+  /// Key under which an unparseable secure-storage payload is preserved.
+  @NonNls
+  static const unreadableBackupKey = '_unreadableStoreBackup';
+
+  /// Reads the credential map.
+  ///
+  /// By default this is tolerant (an unreadable store reads as empty) so
+  /// that callers which only display connection state keep working. Write
+  /// paths pass [strict] and get a [CloudCredentialStoreUnreadableException]
+  /// instead, so they never persist a map that silently lost entries.
+  Future<Map<String, dynamic>> _readDataMap({bool strict = false}) async {
     if (!_useDesktopFileStorage) {
       final file = await _getStorageFile();
       final data = await file.read();
@@ -76,6 +100,12 @@ class CloudStorageHelper implements CloudStorageHelperBase {
           _logger.warning(
             'Failed to parse credentials data from secure storage: $e',
           );
+          if (strict) {
+            throw CloudCredentialStoreUnreadableException(
+              'Stored cloud credentials could not be read.',
+              cause: e,
+            );
+          }
           return <String, dynamic>{};
         }
       }
@@ -94,10 +124,34 @@ class CloudStorageHelper implements CloudStorageHelperBase {
           }
         } catch (e) {
           _logger.warning('Failed to decrypt desktop cloud credentials: $e');
+          if (strict) {
+            throw CloudCredentialStoreUnreadableException(
+              'Stored cloud credentials could not be decrypted.',
+              cause: e,
+            );
+          }
         }
       }
       return <String, dynamic>{};
     }
+  }
+
+  /// Moves an unreadable credential store out of the way without destroying
+  /// it, so that a later save starts from a clean store instead of failing
+  /// forever. Returns a short description of where the data was kept.
+  Future<String> _quarantineUnreadableStore() async {
+    if (!_useDesktopFileStorage) {
+      final file = await _getStorageFile();
+      final raw = await file.read();
+      await file.write(json.encode({unreadableBackupKey: raw}));
+      return 'inside secure storage';
+    }
+    final file = await _getDesktopStorageFile();
+    final backup = File(
+      '${file.path}.unreadable-${DateTime.now().millisecondsSinceEpoch}',
+    );
+    await file.rename(backup.path);
+    return 'as ${p.basename(backup.path)}';
   }
 
   Future<void> _writeDataMap(Map<String, dynamic> dataMap) async {
@@ -115,8 +169,7 @@ class CloudStorageHelper implements CloudStorageHelperBase {
         appDataDir: appDir,
       );
       final tempFile = File('${file.path}.tmp');
-      await tempFile.writeAsString(encrypted, flush: true);
-      await DesktopCredentialCipher.restrictPosixPermissions(tempFile);
+      await DesktopCredentialCipher.writeRestrictedFile(tempFile, encrypted);
       if (file.existsSync()) {
         await file.delete();
       }
@@ -271,7 +324,9 @@ class CloudStorageHelper implements CloudStorageHelperBase {
       }
 
       if (sensitiveKeysToMigrate.isNotEmpty) {
-        final secureMap = await _readDataMap();
+        // Strict: an unreadable store must not be overwritten by the
+        // migration either (the outer catch preserves the legacy file).
+        final secureMap = await _readDataMap(strict: true);
         for (final item in sensitiveKeysToMigrate.entries) {
           secureMap.putIfAbsent(item.key, () => item.value);
         }
@@ -364,7 +419,30 @@ class CloudStorageHelper implements CloudStorageHelperBase {
         _migrationAttempted = true;
         await _migrateLegacyPlaintextFileLocked();
       }
-      final dataMap = await _readDataMap();
+      Map<String, dynamic> dataMap;
+      try {
+        dataMap = await _readDataMap(strict: true);
+      } on CloudCredentialStoreUnreadableException catch (e) {
+        // Writing now would replace the whole store with this one entry and
+        // drop every other provider's credentials. Refuse, but keep the
+        // unreadable data and clear the way so a retry can succeed.
+        String kept;
+        try {
+          kept = await _quarantineUnreadableStore();
+        } catch (quarantineError) {
+          _logger.severe(
+            'Could not set aside unreadable cloud credential store: '
+            '$quarantineError',
+          );
+          rethrow;
+        }
+        throw CloudCredentialStoreUnreadableException(
+          'Stored cloud credentials could not be read, so nothing was '
+          'saved. The unreadable data was kept $kept. Other cloud accounts '
+          'may need to be reconnected. Please try again.',
+          cause: e.cause,
+        );
+      }
       if (data.trim().isEmpty) {
         dataMap.remove(cloudStorageId);
         if (cloudStorageId == 'DropboxProvider') {

@@ -19,10 +19,6 @@ class KeyNestPlatform {
   static bool get isWeb => _kIsWeb;
   static bool get isLinux => !_kIsWeb && Platform.isLinux;
   static bool get isWindows => !_kIsWeb && Platform.isWindows;
-  @NonNls
-  static final bool isWindowsWinAutoUpdate =
-      isWindows &&
-      const bool.fromEnvironment('KEYNEST_WIN_AUTOUPDATE', defaultValue: true);
 
   /// Whether this is a "portable" build -
   /// ie. no files will be written outside the application directory.

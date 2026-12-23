@@ -201,6 +201,8 @@ class _KeyNestTextFieldState extends State<KeyNestTextField> {
       enabled: widget.enabled,
       readOnly: widget.readOnly,
       obscureText: _obscureText,
+      enableSuggestions: !widget.isPassword,
+      autocorrect: !widget.isPassword,
       maxLines: widget.isPassword ? 1 : widget.maxLines,
       keyboardType: widget.keyboardType,
       textInputAction: widget.textInputAction,

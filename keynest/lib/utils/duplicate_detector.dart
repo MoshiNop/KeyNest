@@ -155,14 +155,17 @@ class KeyNestDuplicateDetector {
     return normalizeTotpSecret(rawOtp);
   }
 
-  /// Strips duplicate suffixes like " - Copy", " (Copy)", " - Copy 2", etc.
+  /// Strips trailing duplicate suffixes like " - Copy", " (Copy)", " - Copy 2".
+  ///
+  /// Anchored to the end of the title: an unanchored pattern also ate the
+  /// middle of unrelated titles ("Acme - Copyright" became "acmeright").
   static String cleanTitle(String? text) {
     if (text == null) return '';
     return text
         .trim()
         .replaceAll(
           RegExp(
-            r'\s*-\s*copy(\s*\d+)?|\s*\(copy(\s*\d+)?\)',
+            r'(?:\s*-\s*copy(?:\s*\d+)?|\s*\(copy(?:\s*\d+)?\))+$',
             caseSensitive: false,
           ),
           '',
@@ -286,41 +289,27 @@ class KeyNestDuplicateDetector {
         break;
     }
 
-    // 3. Compare Custom String Fields (ignoring metadata and system keys)
-    final aEntries = a.stringEntries
-        .where((e) => !isSystemKey(e.key.key))
-        .toList();
-    final bEntries = b.stringEntries
-        .where((e) => !isSystemKey(e.key.key))
-        .toList();
-
-    final mapA = {for (final e in aEntries) e.key.key: e.value};
-    final mapB = {for (final e in bEntries) e.key.key: e.value};
-
-    const coreKeys = {
-      'Title',
-      'UserName',
-      'Password',
-      'URL',
-      'Notes',
-      'CardNumber',
-      'Cardholder',
-      'Expiry',
-      'CVV',
-      'PIN',
-      'Network',
-      'OTPAuth',
-      'otp',
-      'TOTP Seed',
-      'TOTP Settings',
+    // 3. Compare every remaining string field (ignoring metadata / system
+    // keys and the fields already compared with archetype-specific
+    // normalization above). This deliberately includes TOTP secrets, PINs,
+    // card data stored on non-card entries, etc.: two entries that differ in
+    // any of them are NOT duplicates, and the duplicates screen offers
+    // deletion.
+    final handledKeys = _archetypeHandledKeys(typeA);
+    final mapA = <String, StringValue?>{
+      for (final e in a.stringEntries)
+        if (!isSystemKey(e.key.key) && !handledKeys.contains(e.key.key))
+          e.key.key: e.value,
+    };
+    final mapB = <String, StringValue?>{
+      for (final e in b.stringEntries)
+        if (!isSystemKey(e.key.key) && !handledKeys.contains(e.key.key))
+          e.key.key: e.value,
     };
 
-    final customKeys = <String>{
-      ...mapA.keys.where((k) => !coreKeys.contains(k)),
-      ...mapB.keys.where((k) => !coreKeys.contains(k)),
-    };
+    final remainingKeys = <String>{...mapA.keys, ...mapB.keys};
 
-    for (final key in customKeys) {
+    for (final key in remainingKeys) {
       final valA = mapA[key];
       final valB = mapB[key];
       if (valA == null && valB == null) continue;
@@ -347,6 +336,121 @@ class KeyNestDuplicateDetector {
     }
 
     return true;
+  }
+
+  /// String keys that [areCompleteDuplicates] already compares with
+  /// archetype-specific normalization; everything else is compared verbatim.
+  static Set<String> _archetypeHandledKeys(KeyNestItemType type) {
+    switch (type) {
+      case KeyNestItemType.login:
+        return const {'Title', 'UserName', 'Password', 'URL', 'Notes'};
+      case KeyNestItemType.note:
+        return const {'Title', 'Notes'};
+      case KeyNestItemType.card:
+        return const {
+          'Title',
+          'CardNumber',
+          'Password',
+          'Cardholder',
+          'Expiry',
+          'CVV',
+        };
+      case KeyNestItemType.twoFactor:
+        return const {
+          'Title',
+          'UserName',
+          'Password',
+          'OTPAuth',
+          'otp',
+          'TOTP Seed',
+        };
+      case KeyNestItemType.record:
+        return const {'Title', 'Password', 'Notes'};
+    }
+  }
+
+  /// Cheap bucketing key: entries that are complete duplicates always share
+  /// it, so only entries inside one bucket need the full pairwise comparison.
+  /// Keeps large vaults with many same-titled entries away from O(n^2).
+  static String _duplicateBucketKey(KdbxEntry entry) {
+    final type = KeyNestItemTypeHelper.getItemType(entry);
+    final cTitle = cleanTitle(entry.getString(KdbxKeyCommon.TITLE)?.getText());
+    final int signature;
+    switch (type) {
+      case KeyNestItemType.login:
+        signature = Object.hash(
+          normalize(entry.getString(KdbxKeyCommon.USER_NAME)?.getText()),
+          entry.getString(KdbxKeyCommon.PASSWORD)?.getText() ?? '',
+          normalizeUrlPreservingPath(
+            entry.getString(KdbxKeyCommon.URL)?.getText(),
+          ),
+        );
+        break;
+      case KeyNestItemType.note:
+        signature = normalizeNotes(
+          entry.getString(KdbxKey('Notes'))?.getText(),
+        ).hashCode;
+        break;
+      case KeyNestItemType.card:
+        signature = normalizeCardNumber(
+          entry.getString(KdbxKey('CardNumber'))?.getText() ??
+              entry.getString(KdbxKeyCommon.PASSWORD)?.getText(),
+        ).hashCode;
+        break;
+      case KeyNestItemType.twoFactor:
+        signature = Object.hash(
+          extractTotpSecret(entry),
+          normalize(entry.getString(KdbxKeyCommon.USER_NAME)?.getText()),
+        );
+        break;
+      case KeyNestItemType.record:
+        signature =
+            (entry.getString(KdbxKeyCommon.PASSWORD)?.getText() ?? '').hashCode;
+        break;
+    }
+    return '${type.name}__${cTitle}__$signature';
+  }
+
+  /// Entries eligible for duplicate detection: everything that is not in the
+  /// Recycle Bin, a trash folder, or flagged as deleted. A trashed copy must
+  /// never be paired with a live entry, otherwise the live one can end up
+  /// being offered for deletion as the "duplicate".
+  static List<KdbxEntry> _liveEntries(KdbxFile file) => file.body.rootGroup
+      .getAllEntries()
+      .where((e) => !KeyNestItemTypeHelper.isEntryInTrash(e))
+      .toList();
+
+  static void _collectClusters(
+    List<KdbxEntry> bucket,
+    List<DuplicateCluster> clusters,
+  ) {
+    final visited = Set<KdbxEntry>.identity();
+    for (int i = 0; i < bucket.length; i++) {
+      final a = bucket[i];
+      if (visited.contains(a)) continue;
+
+      final dupes = <KdbxEntry>[];
+      for (int j = i + 1; j < bucket.length; j++) {
+        final b = bucket[j];
+        if (visited.contains(b)) continue;
+
+        if (areCompleteDuplicates(a, b)) {
+          dupes.add(b);
+          visited.add(b);
+        }
+      }
+
+      if (dupes.isNotEmpty) {
+        visited.add(a);
+        clusters.add(
+          DuplicateCluster(
+            primaryEntry: a,
+            duplicates: dupes,
+            reason: 'Identical entry (all fields match)',
+          ),
+        );
+      }
+    }
   }
 
   /// Finds potential duplicates in [file] for a given [entry] (excluding itself).
@@ -384,6 +488,24 @@ class KeyNestDuplicateDetector {
     String? password,
     KdbxUuid? ignoreUuid,
   }) {
+    return _matchCandidates(
+      file.body.rootGroup.getAllEntries(),
+      title: title,
+      username: username,
+      url: url,
+      password: password,
+      ignoreUuid: ignoreUuid,
+    );
+  }
+
+  static List<DuplicateMatch> _matchCandidates(
+    Iterable<KdbxEntry> candidates, {
+    required String title,
+    required String username,
+    required String url,
+    String? password,
+    KdbxUuid? ignoreUuid,
+  }) {
     final matches = <DuplicateMatch>[];
     final normTitle = normalize(title);
     final cTitle = cleanTitle(title);
@@ -391,11 +513,8 @@ class KeyNestDuplicateDetector {
     final normUrl = normalizeUrl(url);
     final pass = password ?? '';
 
-    final root = file.body.rootGroup;
-    final allEntries = root.getAllEntries();
-
-    for (final other in allEntries) {
-      if (other.isInRecycleBin()) continue;
+    for (final other in candidates) {
+      if (KeyNestItemTypeHelper.isEntryInTrash(other)) continue;
       if (ignoreUuid != null && other.uuid == ignoreUuid) continue;
 
       final otherTitle = normalize(
@@ -433,61 +552,19 @@ class KeyNestDuplicateDetector {
 
   /// Scans the entire vault and groups duplicate entries into clusters.
   /// An item is considered a duplicate ONLY IF all of its fields match.
-  /// Optimized with pre-bucketing by archetype and normalized clean title to avoid O(N^2) stalls.
+  /// Entries are pre-bucketed by archetype, clean title and a signature of
+  /// their identifying fields, so the pairwise comparison only runs between
+  /// plausible candidates.
   static List<DuplicateCluster> findDuplicatesInVault(KdbxFile file) {
     final clusters = <DuplicateCluster>[];
-    final visitedUuids = <KdbxUuid>{};
-
-    final allEntries = file.body.rootGroup
-        .getAllEntries()
-        .where((e) => !e.isInRecycleBin())
-        .toList();
-
-    // Fast bucketing: complete duplicates must share the same archetype and clean title
     final buckets = <String, List<KdbxEntry>>{};
-    for (final entry in allEntries) {
-      final type = KeyNestItemTypeHelper.getItemType(entry);
-      final rawTitle = normalize(
-        entry.getString(KdbxKeyCommon.TITLE)?.getText(),
-      );
-      final cTitle = cleanTitle(rawTitle);
-      final key = '${type.name}__$cTitle';
-      (buckets[key] ??= []).add(entry);
+    for (final entry in _liveEntries(file)) {
+      (buckets[_duplicateBucketKey(entry)] ??= []).add(entry);
     }
-
     for (final bucket in buckets.values) {
       if (bucket.length < 2) continue;
-
-      for (int i = 0; i < bucket.length; i++) {
-        final a = bucket[i];
-        if (visitedUuids.contains(a.uuid)) continue;
-
-        final dupes = <KdbxEntry>[];
-        const reason = 'Identical entry (all fields match)';
-
-        for (int j = i + 1; j < bucket.length; j++) {
-          final b = bucket[j];
-          if (visitedUuids.contains(b.uuid)) continue;
-
-          if (areCompleteDuplicates(a, b)) {
-            dupes.add(b);
-            visitedUuids.add(b.uuid);
-          }
-        }
-
-        if (dupes.isNotEmpty) {
-          visitedUuids.add(a.uuid);
-          clusters.add(
-            DuplicateCluster(
-              primaryEntry: a,
-              duplicates: dupes,
-              reason: reason,
-            ),
-          );
-        }
-      }
+      _collectClusters(bucket, clusters);
     }
-
     return clusters;
   }
 
@@ -498,12 +575,7 @@ class KeyNestDuplicateDetector {
     void Function(double progress)? onProgress,
   }) async {
     final clusters = <DuplicateCluster>[];
-    final visitedUuids = <KdbxUuid>{};
-
-    final allEntries = file.body.rootGroup
-        .getAllEntries()
-        .where((e) => !e.isInRecycleBin())
-        .toList();
+    final allEntries = _liveEntries(file);
 
     if (allEntries.isEmpty) {
       onProgress?.call(1.0);
@@ -513,13 +585,7 @@ class KeyNestDuplicateDetector {
     final buckets = <String, List<KdbxEntry>>{};
     for (int i = 0; i < allEntries.length; i++) {
       final entry = allEntries[i];
-      final type = KeyNestItemTypeHelper.getItemType(entry);
-      final rawTitle = normalize(
-        entry.getString(KdbxKeyCommon.TITLE)?.getText(),
-      );
-      final cTitle = cleanTitle(rawTitle);
-      final key = '${type.name}__$cTitle';
-      (buckets[key] ??= []).add(entry);
+      (buckets[_duplicateBucketKey(entry)] ??= []).add(entry);
 
       if (i % 200 == 0) {
         onProgress?.call((i / allEntries.length) * 0.4);
@@ -530,40 +596,17 @@ class KeyNestDuplicateDetector {
     final candidateBuckets = buckets.values.where((b) => b.length > 1).toList();
     final totalBuckets = candidateBuckets.length;
 
+    // Yield by amount of work done rather than by bucket count, so one very
+    // large bucket cannot starve the UI either.
+    var processedSinceYield = 0;
     for (int b = 0; b < totalBuckets; b++) {
       final bucket = candidateBuckets[b];
-      for (int i = 0; i < bucket.length; i++) {
-        final a = bucket[i];
-        if (visitedUuids.contains(a.uuid)) continue;
+      _collectClusters(bucket, clusters);
 
-        final dupes = <KdbxEntry>[];
-        const reason = 'Identical entry (all fields match)';
-
-        for (int j = i + 1; j < bucket.length; j++) {
-          final other = bucket[j];
-          if (visitedUuids.contains(other.uuid)) continue;
-
-          if (areCompleteDuplicates(a, other)) {
-            dupes.add(other);
-            visitedUuids.add(other.uuid);
-          }
-        }
-
-        if (dupes.isNotEmpty) {
-          visitedUuids.add(a.uuid);
-          clusters.add(
-            DuplicateCluster(
-              primaryEntry: a,
-              duplicates: dupes,
-              reason: reason,
-            ),
-          );
-        }
-      }
-
-      if (b % 5 == 0) {
-        final prog =
-            0.4 + (((b + 1) / (totalBuckets == 0 ? 1 : totalBuckets)) * 0.6);
+      processedSinceYield += bucket.length;
+      if (processedSinceYield >= 200 || b % 5 == 0) {
+        processedSinceYield = 0;
+        final prog = 0.4 + (((b + 1) / totalBuckets) * 0.6);
         onProgress?.call(prog);
         await Future<void>.delayed(Duration.zero);
       }
@@ -571,5 +614,50 @@ class KeyNestDuplicateDetector {
 
     onProgress?.call(1.0);
     return clusters;
+  }
+}
+
+/// Title-keyed lookup over the live entries of a vault, giving the same
+/// results as [KeyNestDuplicateDetector.findMatchesForCredential] without
+/// walking the whole vault for every imported item (which made bulk imports
+/// quadratic and froze the UI on large vaults).
+class KeyNestCredentialIndex {
+  KeyNestCredentialIndex.fromFile(KdbxFile file) {
+    for (final entry in file.body.rootGroup.getAllEntries()) {
+      if (!KeyNestItemTypeHelper.isEntryInTrash(entry)) {
+        add(entry);
+      }
+    }
+  }
+
+  final Map<String, Set<KdbxEntry>> _byCleanTitle = {};
+
+  /// Registers [entry] under its current title. Call again after the title of
+  /// an indexed entry changed; matches are always verified against the live
+  /// field values, so a stale registration can never produce a false match.
+  void add(KdbxEntry entry) {
+    final key = KeyNestDuplicateDetector.cleanTitle(
+      entry.getString(KdbxKeyCommon.TITLE)?.getText(),
+    );
+    (_byCleanTitle[key] ??= Set<KdbxEntry>.identity()).add(entry);
+  }
+
+  List<DuplicateMatch> findMatches({
+    required String title,
+    required String username,
+    required String url,
+    String? password,
+  }) {
+    final candidates = _byCleanTitle[KeyNestDuplicateDetector.cleanTitle(
+      title,
+    )];
+    if (candidates == null) return const [];
+    return KeyNestDuplicateDetector._matchCandidates(
+      candidates,
+      title: title,
+      username: username,
+      url: url,
+      password: password,
+    );
   }
 }

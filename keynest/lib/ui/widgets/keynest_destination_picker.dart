@@ -109,6 +109,9 @@ class _KeyNestDestinationPickerSheetState
         name: name.trim(),
       );
       await kdbxBloc.saveFile(_selectedFile);
+      if (!mounted) {
+        return;
+      }
       setState(() {
         _selectedGroup = newFolder;
       });

@@ -34,7 +34,7 @@ abstract class CloudStorageProvider {
 - Supports Nextcloud, ownCloud, mailbox.org, and generic Apache/Nginx WebDAV servers.
 
 ### 2. Google Drive (`lib/cloud_storage/google_drive/`)
-- Authenticates using `google_sign_in` and `googleapis_auth`.
+- Authenticates using `google_sign_in` on mobile and web, and a PKCE authorization-code flow with a loopback listener on desktop.
 - Operates within restricted OAuth scopes (`https://www.googleapis.com/auth/drive.file` and app data folder), preventing broad access to unrelated user files.
 
 ### 3. Dropbox (`lib/cloud_storage/dropbox/`)
