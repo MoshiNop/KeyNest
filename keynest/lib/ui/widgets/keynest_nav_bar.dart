@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:keynest/ui/design_system/design_system.dart';
 
-/// Bottom navigation for phones and narrow desktop windows. One pill marks the
-/// current tab and springs over to the next.
+/// Bottom navigation for phones and narrow desktop windows. A soft block in the
+/// color of the tab holds icon and name and glides over to the next.
 class KeyNestBottomNav extends StatelessWidget {
   const KeyNestBottomNav({
     super.key,
@@ -32,21 +32,46 @@ class KeyNestBottomNav extends StatelessWidget {
     _NavItemData(Icons.shield_outlined, Icons.shield_rounded, '2FA'),
   ];
 
-  static const _pillHeight = 32.0;
+  static const _blockSize = Size(66, 54);
+  static const _blockRadius = BorderRadius.all(Radius.circular(18));
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final hue = KeyNestHue.forTab(currentIndex);
-    return ColoredBox(
-      color: KeyNestTokens.sidebar(isDark),
-      child: SafeArea(
-        top: false,
-        child: SizedBox(
-          height: 72,
+    final surface = KeyNestTokens.segment(isDark);
+    final block = Color.lerp(
+      surface,
+      KeyNestHue.forTab(currentIndex).container(isDark),
+      isDark ? 0.72 : 0.7,
+    );
+    const top = BorderRadius.vertical(
+      top: Radius.circular(KeyNestTokens.radiusPane),
+    );
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: top,
+        boxShadow: [
+          BoxShadow(
+            color: const Color(
+              0xFF1B1B40,
+            ).withValues(alpha: isDark ? 0.4 : 0.07),
+            blurRadius: 20,
+            offset: const Offset(0, -4),
+          ),
+        ],
+      ),
+      child: Material(
+        color: surface,
+        borderRadius: top,
+        clipBehavior: Clip.antiAlias,
+        child: SafeArea(
+          top: false,
           child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 560),
+            heightFactor: 1,
+            child: Container(
+              height: 72,
+              constraints: const BoxConstraints(maxWidth: 520),
+              padding: const EdgeInsets.symmetric(horizontal: 6),
               child: Stack(
                 children: [
                   AnimatedAlign(
@@ -57,29 +82,27 @@ class KeyNestBottomNav extends StatelessWidget {
                     curve: KeyNestMotion.spatial.curve,
                     alignment: AlignmentDirectional(
                       -1 + currentIndex * 2 / (_navItems.length - 1),
-                      -1,
+                      0,
                     ),
                     child: FractionallySizedBox(
                       widthFactor: 1 / _navItems.length,
-                      child: Padding(
-                        padding: const EdgeInsets.only(top: 10),
-                        child: Center(
-                          heightFactor: 1,
-                          child: AnimatedContainer(
-                            duration: KeyNestMotion.effects.duration,
-                            width: 60,
-                            height: _pillHeight,
-                            decoration: BoxDecoration(
-                              color: hue.container(isDark),
-                              borderRadius: BorderRadius.circular(KeyNestTokens.radiusCard),
-                            ),
+                      child: Center(
+                        child: AnimatedContainer(
+                          duration: KeyNestMotion.duration(
+                            context,
+                            KeyNestMotion.spatial,
+                          ),
+                          width: _blockSize.width,
+                          height: _blockSize.height,
+                          decoration: BoxDecoration(
+                            color: block,
+                            borderRadius: _blockRadius,
                           ),
                         ),
                       ),
                     ),
                   ),
                   Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       for (var i = 0; i < _navItems.length; i++)
                         Expanded(
@@ -133,49 +156,62 @@ class _NavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final secondary = KeyNestTokens.textSecondaryFor(isDark);
+    final color = isSelected
+        ? hue.content(isDark)
+        : KeyNestTokens.textSecondaryFor(isDark);
+    final fade = KeyNestMotion.duration(context, KeyNestMotion.effects);
     return Semantics(
       selected: isSelected,
       button: true,
-      child: InkResponse(
+      // The whole column can be tapped, the feedback stays within the block.
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        radius: 40,
-        child: Column(
-          children: [
-            const SizedBox(height: 10),
-            SizedBox(
-              height: KeyNestBottomNav._pillHeight,
-              child: AnimatedScale(
-                scale: isSelected ? 1 : 0.92,
-                duration: KeyNestMotion.duration(
-                  context,
-                  KeyNestMotion.spatialFast,
-                ),
-                curve: KeyNestMotion.spatialFast.curve,
-                child: Icon(
-                  isSelected ? data.selectedIcon : data.icon,
-                  size: 25,
-                  color: isSelected ? hue.content(isDark) : secondary,
-                ),
+        excludeFromSemantics: true,
+        child: Center(
+          child: SizedBox.fromSize(
+            size: KeyNestBottomNav._blockSize,
+            child: InkWell(
+              onTap: onTap,
+              borderRadius: KeyNestBottomNav._blockRadius,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  AnimatedSwitcher(
+                    duration: fade,
+                    child: Icon(
+                      isSelected ? data.selectedIcon : data.icon,
+                      key: ValueKey(isSelected),
+                      size: 22,
+                      color: color,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  AnimatedDefaultTextStyle(
+                    duration: fade,
+                    style: Theme.of(context).textTheme.labelSmall!.copyWith(
+                      fontSize: 12,
+                      height: 1.2,
+                      letterSpacing: 0.1,
+                      color: color,
+                      fontWeight: isSelected
+                          ? FontWeight.w600
+                          : FontWeight.w500,
+                    ),
+                    child: Text(
+                      data.label,
+                      maxLines: 1,
+                      softWrap: false,
+                      overflow: TextOverflow.fade,
+                      textScaler: MediaQuery.textScalerOf(
+                        context,
+                      ).clamp(maxScaleFactor: 1.2),
+                    ),
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: 4),
-            Text(
-              data.label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textScaler: MediaQuery.textScalerOf(
-                context,
-              ).clamp(maxScaleFactor: 1.2),
-              style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                fontSize: 12.5,
-                color: isSelected
-                    ? KeyNestTokens.textPrimaryFor(isDark)
-                    : secondary,
-                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
