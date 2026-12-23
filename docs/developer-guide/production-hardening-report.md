@@ -263,6 +263,36 @@ compiler and failed at random. Its limit is unchanged.
 Not checked: a physical phone, iOS, macOS, Linux, screen readers and live cloud
 accounts.
 
+### Calmer second version (2026-12-24)
+
+The colors, icons and spacing described above were then toned down in every
+screen, dialog, sheet and menu:
+
+- **Color**: neutral greys with one indigo accent. Item type colors are only
+  used for small icon tiles, status colors for a small icon or text. Buttons
+  that delete or discard are red.
+- **Icons**: Material Symbols Rounded at one weight, cut to the icons in use by
+  `tool/generate_symbols.py`. `tool/generate_android_icons.py` draws the native
+  autofill suggestions from the same font.
+- **Progress**: the curvy loader is used wherever the app works or syncs. The
+  countdown of one-time codes is a circle with a very small wave.
+- **Shared parts**: one notice, one row, one group title and one chip bar
+  replace the copies that single screens had.
+- **Launch screens** match the theme of the system on all platforms.
+
+Behavior that changed: the vault picker counts items without the trash on every
+tab; the favorites filter in Secrets accepts `IsFavorite` as the other tabs do;
+failed unlocks are counted with their real result.
+
+Verification: `dart analyze` clean, 584 tests passed. Narrow screens and text
+up to 200 % were checked on the main pages. Both APKs are signed with the
+release key. The Windows build was started with an empty profile. Speed was not
+measured again. The new launch code for macOS and Linux has not been compiled,
+and nothing was run on a phone.
+
+Known: the cloud vault browser lists vaults only for Google Drive and Dropbox;
+for WebDAV and OneDrive it always reports that none were found.
+
 The two sections below are the state after the first pass and are kept for
 reference; items listed there and fixed above are done.
 
