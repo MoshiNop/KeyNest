@@ -218,7 +218,7 @@ class _LockedScreenState extends State<LockedScreen> {
                           KeyNestEntrance(
                             child: KeyNestShapeIcon(
                             size: 112,
-                            lobes: 9,
+                            shape: KeyNestShape.cookie,
                             child: _isUnlocking
                                 ? const KeyNestLoader(size: 48)
                                 : Icon(

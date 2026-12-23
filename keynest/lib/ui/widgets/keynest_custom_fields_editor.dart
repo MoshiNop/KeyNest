@@ -71,6 +71,7 @@ class KeyNestCustomFieldsEditor extends StatelessWidget {
         field.kind == CustomFieldKind.pin;
     return KeyNestFieldRow(
       label: field.key,
+      icon: keyNestFieldIcon(field.key),
       value: Text(
         isYesNo
             ? (isOn ? 'Yes' : 'No')

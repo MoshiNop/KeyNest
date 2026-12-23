@@ -152,10 +152,6 @@ class _KeyNestTotpTileState extends State<KeyNestTotpTile>
           }
         : null;
 
-    final isUrgent = _remaining <= 5;
-    final accent = isUrgent
-        ? KeyNestTokens.errorColorFor(isDark)
-        : KeyNestTokens.primaryColorFor(isDark);
     final code = _totpCode;
     final text = widget.isMasked ? '••••••' : (code ?? '------');
     // Groups the digits with a gap that is not part of the text, so that
@@ -164,6 +160,7 @@ class _KeyNestTotpTileState extends State<KeyNestTotpTile>
 
     final row = KeyNestFieldRow(
       label: displayLabel,
+      icon: Icons.timer_outlined,
       onTap: copyCallback,
       value: Text.rich(
         TextSpan(
@@ -190,31 +187,7 @@ class _KeyNestTotpTileState extends State<KeyNestTotpTile>
         if (code != null)
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 6),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  '${_remaining}s',
-                  textScaler: TextScaler.noScaling,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                    color: isUrgent
-                        ? accent
-                        : KeyNestTokens.textSecondaryFor(isDark),
-                  ),
-                ),
-                const SizedBox(width: 6),
-                KeyNestWavyRing(
-                  value: _remaining / _period,
-                  color: accent,
-                  trackColor: KeyNestTokens.selection(isDark),
-                  size: 24,
-                  strokeWidth: 3,
-                  waves: 8,
-                ),
-              ],
-            ),
+            child: KeyNestCountdown(remaining: _remaining, period: _period),
           ),
         if (widget.onToggleMask != null)
           KeyNestRowAction(

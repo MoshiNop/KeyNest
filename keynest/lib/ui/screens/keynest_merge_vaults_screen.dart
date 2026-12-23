@@ -194,6 +194,8 @@ class _KeyNestMergeVaultsScreenState extends State<KeyNestMergeVaultsScreen> {
   ) {
     return KeyNestPlaceholder(
       icon: Icons.merge_type_rounded,
+      hue: KeyNestHue.orchid,
+      shape: KeyNestShape.leaf,
       title: 'Open a second vault first',
       message: openedCount == 1
           ? 'Merging needs two open vaults. You have one open.'

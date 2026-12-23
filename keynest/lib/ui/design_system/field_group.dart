@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:keynest/ui/design_system/design_tokens.dart';
 import 'package:keynest/ui/design_system/list_row.dart';
+import 'package:keynest/ui/design_system/motion.dart';
 import 'package:keynest/ui/design_system/shapes.dart';
 import 'package:keynest/utils/platform.dart';
 
@@ -36,10 +37,9 @@ class KeyNestFieldGroup extends StatelessWidget {
               padding: EdgeInsets.only(
                 top: i == 0 ? 0 : KeyNestTokens.segmentGap,
               ),
-              child: Material(
+              child: _Segment(
                 color: KeyNestTokens.segment(isDark),
-                borderRadius: KeyNestSegment.of(i, children.length).radius(),
-                clipBehavior: Clip.antiAlias,
+                radius: KeyNestSegment.of(i, children.length).radius(),
                 child: children[i],
               ),
             ),
@@ -47,6 +47,144 @@ class KeyNestFieldGroup extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Surface of one row. While text in it is being edited it is outlined and
+/// rounds off, so the eye finds the active field at once.
+class _Segment extends StatefulWidget {
+  const _Segment({
+    required this.color,
+    required this.radius,
+    required this.child,
+  });
+
+  final Color color;
+  final BorderRadius radius;
+  final Widget child;
+
+  @override
+  State<_Segment> createState() => _SegmentState();
+}
+
+class _SegmentState extends State<_Segment> {
+  bool _isEditing = false;
+
+  void _onFocusChange(bool hasFocus) {
+    final focused = FocusManager.instance.primaryFocus?.context;
+    final isEditing =
+        hasFocus &&
+        focused != null &&
+        focused.findAncestorWidgetOfExactType<EditableText>() != null;
+    if (isEditing != _isEditing) {
+      setState(() => _isEditing = isEditing);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Focus(
+    canRequestFocus: false,
+    skipTraversal: true,
+    includeSemantics: false,
+    onFocusChange: _onFocusChange,
+    child: AnimatedContainer(
+      duration: KeyNestMotion.duration(context, KeyNestMotion.spatialFast),
+      curve: Curves.easeOutCubic,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: widget.color,
+        borderRadius: _isEditing
+            ? BorderRadius.circular(KeyNestTokens.radiusCompact)
+            : widget.radius,
+      ),
+      foregroundDecoration: BoxDecoration(
+        borderRadius: _isEditing
+            ? BorderRadius.circular(KeyNestTokens.radiusCompact)
+            : widget.radius,
+        border: Border.all(
+          width: 1.6,
+          color: Theme.of(
+            context,
+          ).colorScheme.primary.withValues(alpha: _isEditing ? 1 : 0),
+        ),
+      ),
+      child: Material(type: MaterialType.transparency, child: widget.child),
+    ),
+  );
+}
+
+/// Icon in front of a field.
+class KeyNestFieldGlyph extends StatelessWidget {
+  const KeyNestFieldGlyph(this.icon, {super.key});
+
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsetsDirectional.only(end: 16),
+    child: Icon(
+      icon,
+      size: 21,
+      color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.85),
+    ),
+  );
+}
+
+/// Icon for a field, by its name.
+IconData keyNestFieldIcon(String label) {
+  final name = label.toLowerCase();
+  bool has(String pattern) => RegExp(pattern).hasMatch(name);
+  if (has(r'e-?mail')) {
+    return Icons.alternate_email_rounded;
+  }
+  if (has(r'one[- ]time|totp|2fa|authenticator')) {
+    return Icons.timer_outlined;
+  }
+  if (has(r'\bpin\b|security code|cvv|cvc')) {
+    return Icons.pin_outlined;
+  }
+  if (has('passw|secret|private key|api key|token')) {
+    return Icons.key_rounded;
+  }
+  if (has('website|url|domain|server|host')) {
+    return Icons.language_rounded;
+  }
+  if (has('phone|mobile')) {
+    return Icons.call_outlined;
+  }
+  if (has('expir|date|birth|issued|valid')) {
+    return Icons.event_outlined;
+  }
+  if (has('address|city|country|nationality|place')) {
+    return Icons.place_outlined;
+  }
+  if (has('card number|card type|account number|iban')) {
+    return Icons.credit_card_rounded;
+  }
+  if (has('bank')) {
+    return Icons.account_balance_outlined;
+  }
+  if (has('network|ssid|wi-?fi')) {
+    return Icons.contactless_outlined;
+  }
+  if (has('number|licen|passport|serial|\\bid\\b')) {
+    return Icons.badge_outlined;
+  }
+  if (has('user|name|holder|owner|login')) {
+    return Icons.person_outline_rounded;
+  }
+  if (has('note')) {
+    return Icons.notes_rounded;
+  }
+  if (has('tag')) {
+    return Icons.sell_outlined;
+  }
+  if (has('category')) {
+    return Icons.category_outlined;
+  }
+  if (has('title')) {
+    return Icons.title_rounded;
+  }
+  return Icons.short_text_rounded;
 }
 
 /// Text input that sits inside a [KeyNestFieldRow] without a box of its own.
@@ -97,6 +235,7 @@ class KeyNestFieldRow extends StatefulWidget {
   const KeyNestFieldRow({
     super.key,
     this.label,
+    this.icon,
     required this.value,
     this.actions = const [],
     this.onTap,
@@ -105,6 +244,9 @@ class KeyNestFieldRow extends StatefulWidget {
 
   /// Omitted when the group title already names the field.
   final String? label;
+
+  /// Shown before the field, to find it without reading the labels.
+  final IconData? icon;
   final Widget value;
   final List<Widget> actions;
   final VoidCallback? onTap;
@@ -133,6 +275,7 @@ class _KeyNestFieldRowState extends State<KeyNestFieldRow> {
           padding: EdgeInsets.fromLTRB(18, isDesktop ? 10 : 12, 10, isDesktop ? 11 : 13),
           child: Row(
             children: [
+              if (widget.icon != null) KeyNestFieldGlyph(widget.icon!),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

@@ -82,6 +82,7 @@ class KeyNestEmptyState extends StatelessWidget {
               KeyNestShapeIcon(
                 icon: icon,
                 hue: KeyNestHue.forTab(type.index),
+                shape: KeyNestShape.forTab(type.index),
                 size: isDesktop ? 84 : 112,
               ),
               SizedBox(height: isDesktop ? 18 : 24),

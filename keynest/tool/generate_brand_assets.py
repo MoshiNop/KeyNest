@@ -3,7 +3,6 @@
 Run from the `keynest` folder (needs Pillow):  python tool/generate_brand_assets.py
 """
 import glob
-import math
 import os
 import sys
 
@@ -76,18 +75,9 @@ def glyph(scale, color=None):
     return canvas
 
 
-def cookie(r, lobes=9, depth=0.05, turn=0.0):
-    pts = []
-    for i in range(720):
-        a = i / 720 * 2 * math.pi
-        q = r * (1 - depth + depth * math.cos(lobes * a))
-        pts.append((50 + q * math.sin(a + turn), 50 - q * math.cos(a + turn)))
-    return _mask(lambda d, u: d.polygon([(x * u, y * u) for x, y in pts], fill=255))
-
-
 def background():
     b = Image.new('RGBA', (N, N), INDIGO + (255,))
-    b.paste(TONE + (255,), (0, 0), cookie(44))
+    b.paste(TONE + (255,), (0, 0), _circle(50, 50, 42))
     return b
 
 
@@ -114,9 +104,7 @@ def tile(size, radius):
     return cut(canvas, rounded(size, radius))
 
 
-BADGE = Image.new('RGBA', (N, N), INDIGO + (0,))
-BADGE.paste(INDIGO + (255,), (0, 0), cookie(49.5))
-BADGE = Image.alpha_composite(BADGE, glyph(0.8))
+BADGE = tile(100, 27)
 
 
 def save(image, path, size=None, opaque=False):
@@ -149,7 +137,7 @@ SVG = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="10
 def banner(path):
     w, h = 2172, 724
     b = Image.new('RGB', (w, h), INDIGO)
-    art = cookie(49.5).resize((1500, 1500), Image.LANCZOS)
+    art = _circle(50, 50, 50).resize((1500, 1500), Image.LANCZOS)
     b.paste(TONE, (-420, -390), art)
     b.paste((66, 81, 238), (1420, 90), art)
     mark = glyph(1).resize((520, 520), Image.LANCZOS)

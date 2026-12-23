@@ -311,6 +311,7 @@ class KeyNestDetailField extends StatelessWidget {
     super.key,
     required this.label,
     required this.value,
+    this.icon,
     this.displayValue,
     this.isMasked = false,
     this.onToggleMask,
@@ -325,6 +326,9 @@ class KeyNestDetailField extends StatelessWidget {
 
   final String label;
   final String value;
+
+  /// Chosen by [label] if not set.
+  final IconData? icon;
 
   /// Shown instead of [value], for example with digits grouped.
   final String? displayValue;
@@ -383,6 +387,7 @@ class KeyNestDetailField extends StatelessWidget {
     }
     return KeyNestFieldRow(
       label: label,
+      icon: icon ?? keyNestFieldIcon(label),
       value: content,
       onTap: !canCopy || value.isEmpty
           ? null
@@ -453,7 +458,11 @@ class KeyNestCustomFieldsGroup extends StatelessWidget {
 
     if (kind == CustomFieldKind.yesNo) {
       final isOn = KeyNestCustomFieldSheet.isTruthy(value);
-      return KeyNestDetailField(label: key, value: isOn ? 'Yes' : 'No');
+      return KeyNestDetailField(
+        label: key,
+        value: isOn ? 'Yes' : 'No',
+        icon: isOn ? Icons.toggle_on_outlined : Icons.toggle_off_outlined,
+      );
     }
     if (kind == CustomFieldKind.authenticator) {
       return KeyNestTotpTile(
@@ -500,6 +509,7 @@ class KeyNestTagsRow extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
     return KeyNestFieldRow(
       label: 'Tags',
+      icon: Icons.sell_outlined,
       value: Padding(
         padding: const EdgeInsets.only(top: 4),
         child: Wrap(

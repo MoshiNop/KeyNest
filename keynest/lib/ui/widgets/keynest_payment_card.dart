@@ -466,7 +466,7 @@ class KeyNestPaymentCardView extends StatelessWidget {
   }
 }
 
-/// Two large waved shapes that run off the edge of the card.
+/// Fine rings that run off the corner, like the engraving on a bank note.
 class _CardArtPainter extends CustomPainter {
   const _CardArtPainter(this.color);
 
@@ -474,17 +474,15 @@ class _CardArtPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final paint = Paint()..color = color;
-    void shape(Offset center, double radius, int lobes) => canvas.drawPath(
-      KeyNestCookieBorder.unitPath(lobes, 0.08, 0.2).transform(
-        (Matrix4.translationValues(center.dx, center.dy, 0)
-              ..scaleByDouble(radius, radius, 1, 1))
-            .storage,
-      ),
-      paint,
-    );
-    shape(Offset(size.width * 0.96, size.height * 0.1), 118, 9);
-    shape(Offset(size.width * 0.72, size.height * 1.12), 92, 7);
+    final center = Offset(size.width * 1.02, -size.height * 0.08);
+    canvas.drawCircle(center, size.height * 0.62, Paint()..color = color);
+    final line = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2;
+    for (var i = 0; i < 7; i++) {
+      canvas.drawCircle(center, size.height * (0.74 + i * 0.12), line);
+    }
   }
 
   @override

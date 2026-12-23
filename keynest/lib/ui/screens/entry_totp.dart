@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:keynest/l10n-generated/app_localizations.dart';
 import 'package:keynest/theme.dart';
-import 'package:keynest/ui/design_system/design_tokens.dart';
+import 'package:keynest/ui/design_system/design_system.dart';
 
 class OtpFieldEntryEditor extends StatelessWidget {
   const OtpFieldEntryEditor({
@@ -21,8 +21,6 @@ class OtpFieldEntryEditor extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
     final loc = AppLocalizations.of(context);
     final remaining = period - (elapsed % period);
-
-    final urgent = remaining <= 5;
 
     return Row(
       children: [
@@ -50,15 +48,7 @@ class OtpFieldEntryEditor extends StatelessWidget {
             ],
           ),
         ),
-        Text(
-          '${remaining}s',
-          style: theme.textTheme.bodySmall?.copyWith(
-            fontFeatures: const [FontFeature.tabularFigures()],
-            color: urgent
-                ? KeyNestPalette.errorColorFor(isDark)
-                : KeyNestTokens.textSecondaryFor(isDark),
-          ),
-        ),
+        KeyNestCountdown(remaining: remaining, period: period),
       ],
     );
   }

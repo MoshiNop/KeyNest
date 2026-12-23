@@ -1850,6 +1850,7 @@ class _CategoryRow extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return KeyNestFieldRow(
       label: 'Category',
+      icon: Icons.category_outlined,
       value: Text(category),
       showCopyHint: false,
       onTap: onTap,
@@ -2087,10 +2088,15 @@ class _EntryFieldState extends State<EntryField>
               .apply(fontSizeFactor: 1.2),
         ),
         child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 9, 8, 7),
+              padding: const EdgeInsets.fromLTRB(18, 9, 8, 7),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: <Widget>[
+                  KeyNestFieldGlyph(
+                    widget.fieldType == FieldType.otp
+                        ? Icons.timer_outlined
+                        : keyNestFieldIcon(widget.fieldKey.key),
+                  ),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,

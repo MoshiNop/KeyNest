@@ -210,6 +210,7 @@ class KeyNestItemAvatar extends StatelessWidget {
     this.size,
     this.isImage = false,
     this.hue,
+    this.shape,
   });
 
   final IconData? icon;
@@ -220,6 +221,9 @@ class KeyNestItemAvatar extends StatelessWidget {
   /// Website icons are drawn for a white page, so they keep one in dark mode.
   final bool isImage;
   final KeyNestHue? hue;
+
+  /// Rounded square if not set.
+  final KeyNestShape? shape;
 
   static double get defaultSize => KeyNestPlatform.isDesktopOrWeb ? 38 : 46;
 
@@ -236,17 +240,22 @@ class KeyNestItemAvatar extends StatelessWidget {
       width: extent,
       height: extent,
       alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: isImage ? Colors.white : colors.container(isDark),
-        borderRadius: BorderRadius.circular(extent * 0.36),
-        border: isImage && !isDark
-            ? Border.all(color: KeyNestTokens.hairline(isDark))
-            : null,
-      ),
+      decoration: shape != null
+          ? ShapeDecoration(
+              color: colors.container(isDark),
+              shape: KeyNestShapeBorder(shape!),
+            )
+          : BoxDecoration(
+              color: isImage ? Colors.white : colors.container(isDark),
+              borderRadius: BorderRadius.circular(extent * 0.32),
+              border: isImage && !isDark
+                  ? Border.all(color: KeyNestTokens.hairline(isDark))
+                  : null,
+            ),
       child:
           child ??
           (icon != null
-              ? Icon(icon, size: extent * 0.54, color: foreground)
+              ? Icon(icon, size: extent * 0.5, color: foreground)
               : Text(
                   letter == null || letter.isEmpty
                       ? '?'

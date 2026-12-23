@@ -670,6 +670,8 @@ class _KeyNestDuplicatesScreenState extends State<KeyNestDuplicatesScreen> {
   Widget _buildEmptyState(BuildContext context, bool isDark) {
     return const KeyNestPlaceholder(
       icon: Icons.check_circle_outline_rounded,
+      hue: KeyNestHue.green,
+      shape: KeyNestShape.clover,
       title: 'No Duplicates Found',
       message: 'Every entry in this vault has its own login and website.',
     );

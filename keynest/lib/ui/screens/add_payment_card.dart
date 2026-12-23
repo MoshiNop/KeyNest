@@ -1631,7 +1631,12 @@ class _InputFieldContainer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      KeyNestFieldRow(label: label, value: child, actions: [?trailing]);
+      KeyNestFieldRow(
+        label: label,
+        icon: keyNestFieldIcon(label),
+        value: child,
+        actions: [?trailing],
+      );
 }
 
 class _SegmentedPills<T> extends StatelessWidget {

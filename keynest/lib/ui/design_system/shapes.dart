@@ -120,6 +120,160 @@ class KeyNestCookieBorder extends OutlinedBorder {
   int get hashCode => Object.hash(lobes, depth, rotation, side);
 }
 
+/// Outlines for icons. Each kind of thing keeps the same one, so that the shape
+/// says what it is before the icon is read.
+enum KeyNestShape {
+  /// Waved disc, for the lock screen.
+  cookie,
+  squircle,
+  arch,
+
+  /// Two round and two tight corners across from each other.
+  leaf,
+
+  /// Hexagon with soft corners.
+  gem,
+  clover,
+  circle;
+
+  static const secrets = clover;
+  static const records = arch;
+  static const cards = squircle;
+  static const notes = leaf;
+  static const twoFactor = gem;
+
+  static const _tabs = [secrets, records, cards, notes, twoFactor];
+
+  static KeyNestShape forTab(int index) => _tabs[index.clamp(0, 4)];
+}
+
+/// Draws a [KeyNestShape] as large as fits.
+class KeyNestShapeBorder extends OutlinedBorder {
+  const KeyNestShapeBorder(this.shape, {super.side});
+
+  final KeyNestShape shape;
+
+  static final _unitPaths = <KeyNestShape, Path>{};
+
+  static Path unitPath(KeyNestShape shape) =>
+      _unitPaths.putIfAbsent(shape, () => _build(shape));
+
+  static Path _polar(double Function(double angle) radiusAt) {
+    const steps = 144;
+    final path = Path();
+    for (var i = 0; i < steps; i++) {
+      final angle = i / steps * 2 * math.pi;
+      final radius = radiusAt(angle);
+      final x = math.cos(angle) * radius;
+      final y = math.sin(angle) * radius;
+      i == 0 ? path.moveTo(x, y) : path.lineTo(x, y);
+    }
+    return path..close();
+  }
+
+  static Path _build(KeyNestShape shape) {
+    switch (shape) {
+      case KeyNestShape.cookie:
+        return KeyNestCookieBorder.unitPath(9, 0.06, 0);
+      case KeyNestShape.circle:
+        return Path()..addOval(const Rect.fromLTRB(-1, -1, 1, 1));
+      case KeyNestShape.squircle:
+        const power = 4.0;
+        return _polar(
+          (a) =>
+              0.93 /
+              math
+                  .pow(
+                    math.pow(math.cos(a).abs(), power) +
+                        math.pow(math.sin(a).abs(), power),
+                    1 / power,
+                  )
+                  .toDouble(),
+        );
+      case KeyNestShape.clover:
+        return _polar((a) => 0.86 - 0.14 * math.cos(4 * a));
+      case KeyNestShape.arch:
+        return Path()..addRRect(
+          RRect.fromLTRBAndCorners(
+            -0.88,
+            -0.95,
+            0.88,
+            0.95,
+            topLeft: const Radius.circular(0.88),
+            topRight: const Radius.circular(0.88),
+            bottomLeft: const Radius.circular(0.36),
+            bottomRight: const Radius.circular(0.36),
+          ),
+        );
+      case KeyNestShape.leaf:
+        return Path()..addRRect(
+          RRect.fromLTRBAndCorners(
+            -0.92,
+            -0.92,
+            0.92,
+            0.92,
+            topLeft: const Radius.circular(0.92),
+            bottomRight: const Radius.circular(0.92),
+            topRight: const Radius.circular(0.36),
+            bottomLeft: const Radius.circular(0.36),
+          ),
+        );
+      case KeyNestShape.gem:
+        final corners = [
+          for (var i = 0; i < 6; i++)
+            Offset.fromDirection(-math.pi / 2 + i * math.pi / 3, 1.06),
+        ];
+        const cut = 0.3;
+        final path = Path();
+        for (var i = 0; i < 6; i++) {
+          final at = corners[i];
+          final from = Offset.lerp(at, corners[(i + 5) % 6], cut)!;
+          final to = Offset.lerp(at, corners[(i + 1) % 6], cut)!;
+          i == 0 ? path.moveTo(from.dx, from.dy) : path.lineTo(from.dx, from.dy);
+          path.quadraticBezierTo(at.dx, at.dy, to.dx, to.dy);
+        }
+        return path..close();
+    }
+  }
+
+  Path _path(Rect rect) {
+    final radius = rect.shortestSide / 2;
+    return unitPath(shape).transform(
+      (Matrix4.translationValues(rect.center.dx, rect.center.dy, 0)
+            ..scaleByDouble(radius, radius, 1, 1))
+          .storage,
+    );
+  }
+
+  @override
+  Path getInnerPath(Rect rect, {TextDirection? textDirection}) =>
+      _path(rect.deflate(side.strokeInset));
+
+  @override
+  Path getOuterPath(Rect rect, {TextDirection? textDirection}) => _path(rect);
+
+  @override
+  void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {
+    if (side.style == BorderStyle.solid) {
+      canvas.drawPath(_path(rect), side.toPaint());
+    }
+  }
+
+  @override
+  KeyNestShapeBorder copyWith({BorderSide? side}) =>
+      KeyNestShapeBorder(shape, side: side ?? this.side);
+
+  @override
+  ShapeBorder scale(double t) => copyWith(side: side.scale(t));
+
+  @override
+  bool operator ==(Object other) =>
+      other is KeyNestShapeBorder && other.shape == shape && other.side == side;
+
+  @override
+  int get hashCode => Object.hash(shape, side);
+}
+
 /// Color pair for one kind of item. The hue tells item types apart at a
 /// glance; the tones are the same for all, so none of them shouts.
 @immutable
@@ -205,8 +359,7 @@ class KeyNestHue {
   }
 }
 
-/// Icon in a softly waved disc: heading of an item, a dialog or an empty
-/// screen.
+/// Icon on a [KeyNestShape]: heading of a dialog or an empty screen.
 class KeyNestShapeIcon extends StatelessWidget {
   const KeyNestShapeIcon({
     super.key,
@@ -214,14 +367,14 @@ class KeyNestShapeIcon extends StatelessWidget {
     this.child,
     this.hue = KeyNestHue.indigo,
     this.size = 72,
-    this.lobes = 8,
+    this.shape = KeyNestShape.squircle,
   }) : assert(icon != null || child != null, 'needs something to show');
 
   final IconData? icon;
   final Widget? child;
   final KeyNestHue hue;
   final double size;
-  final int lobes;
+  final KeyNestShape shape;
 
   @override
   Widget build(BuildContext context) {
@@ -232,14 +385,15 @@ class KeyNestShapeIcon extends StatelessWidget {
       alignment: Alignment.center,
       decoration: ShapeDecoration(
         color: hue.container(isDark),
-        shape: KeyNestCookieBorder(lobes: lobes),
+        shape: KeyNestShapeBorder(shape),
       ),
       child: child ?? Icon(icon, size: size * 0.46, color: hue.content(isDark)),
     );
   }
 }
 
-/// Indeterminate progress: a cookie that turns while its waves swell.
+/// Indeterminate progress: a cookie that turns while its waves swell. Inside
+/// buttons and fields, where that would only be a blob, a plain arc.
 class KeyNestLoader extends StatefulWidget {
   const KeyNestLoader({super.key, this.size = 44, this.color});
 
@@ -299,6 +453,24 @@ class _LoaderPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final t = animation.value;
     final radius = size.shortestSide / 2;
+    if (size.shortestSide < 30) {
+      final width = math.max(2.0, radius * 0.2);
+      canvas.drawArc(
+        Rect.fromCircle(
+          center: size.center(Offset.zero),
+          radius: radius - width / 2,
+        ),
+        t * 8 * math.pi,
+        math.pi * (0.9 + 0.5 * math.sin(t * 4 * math.pi)),
+        false,
+        Paint()
+          ..color = color
+          ..style = PaintingStyle.stroke
+          ..strokeCap = StrokeCap.round
+          ..strokeWidth = width,
+      );
+      return;
+    }
     final swell = 0.055 + 0.035 * math.sin(t * 6 * math.pi);
     final path = Path();
     const steps = 96;
@@ -315,6 +487,80 @@ class _LoaderPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_LoaderPainter oldDelegate) => oldDelegate.color != color;
+}
+
+/// Seconds left of a one-time code, in a capsule that drains with them.
+class KeyNestCountdown extends StatelessWidget {
+  const KeyNestCountdown({
+    super.key,
+    required this.remaining,
+    required this.period,
+  });
+
+  final int remaining;
+  final int period;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isEnding = remaining <= 5;
+    final content = isEnding
+        ? KeyNestTokens.errorColorFor(isDark)
+        : KeyNestTokens.onSelection(isDark);
+    final left = period <= 0 ? 0.0 : (remaining / period).clamp(0.0, 1.0);
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(KeyNestTokens.radiusPill),
+      child: SizedBox(
+        width: 46,
+        height: 24,
+        child: ColoredBox(
+          color: content.withValues(alpha: isDark ? 0.12 : 0.07),
+          child: TweenAnimationBuilder<double>(
+            tween: Tween(end: left),
+            duration: KeyNestMotion.duration(context, KeyNestMotion.spatial),
+            curve: Curves.easeOutCubic,
+            builder: (context, shown, child) => CustomPaint(
+              painter: _DrainPainter(
+                shown,
+                content.withValues(alpha: isDark ? 0.26 : 0.16),
+              ),
+              child: child,
+            ),
+            child: Center(
+              child: Text(
+                '${remaining}s',
+                textScaler: TextScaler.noScaling,
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  fontSize: 12,
+                  height: 1,
+                  fontWeight: FontWeight.w600,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                  color: content,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DrainPainter extends CustomPainter {
+  const _DrainPainter(this.value, this.color);
+
+  final double value;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) => canvas.drawRect(
+    Rect.fromLTWH(0, 0, size.width * value, size.height),
+    Paint()..color = color,
+  );
+
+  @override
+  bool shouldRepaint(_DrainPainter old) =>
+      old.value != value || old.color != color;
 }
 
 /// Circular progress whose filled part is waved and whose track is plain.

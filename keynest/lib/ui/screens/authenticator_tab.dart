@@ -15,6 +15,7 @@ import 'package:keynest/ui/screens/barcodescan_screen.dart';
 import 'package:keynest/ui/screens/card_details.dart';
 import 'package:keynest/ui/screens/entry_details.dart';
 import 'package:keynest/ui/screens/note_details.dart';
+import 'package:keynest/ui/screens/password_list.dart';
 import 'package:keynest/ui/widgets/keynest_empty_state.dart';
 import 'package:keynest/ui/widgets/keynest_entry_count_header.dart';
 import 'package:keynest/ui/widgets/keynest_search_highlight.dart';
@@ -725,7 +726,6 @@ class _KeyNestTotpCardItemState extends State<KeyNestTotpCardItem> {
         }
 
         final remaining = _cachedPeriod - (nowSec % _cachedPeriod);
-        final percent = (remaining / _cachedPeriod).clamp(0.0, 1.0);
 
         final isDesktop = KeyNestPlatform.isDesktopOrWeb;
         final isEnding = remaining <= 5;
@@ -736,7 +736,7 @@ class _KeyNestTotpCardItemState extends State<KeyNestTotpCardItem> {
           _cachedCode,
           style: TextStyle(
             fontFamily: KeyNestTheme.monoFontFamily,
-            fontSize: isDesktop ? 18 : 26,
+            fontSize: isDesktop ? 20 : 26,
             fontWeight: FontWeight.w700,
             letterSpacing: isDesktop ? 0.5 : 1,
             height: 1.2,
@@ -749,7 +749,7 @@ class _KeyNestTotpCardItemState extends State<KeyNestTotpCardItem> {
         return KeyNestListRow(
           segment: widget.segment,
           isSelected: widget.isSelected,
-          minHeight: isDesktop ? 62 : 96,
+          minHeight: isDesktop ? 84 : 96,
           onTap: () {
             if (isDesktop && widget.onSelect != null) {
               widget.onSelect!();
@@ -764,49 +764,31 @@ class _KeyNestTotpCardItemState extends State<KeyNestTotpCardItem> {
               );
             }
           },
-          leading: KeyNestWavyRing(
-            size: isDesktop ? 38 : 48,
-            strokeWidth: isDesktop ? 3 : 3.5,
-            value: percent,
-            color: accent,
-            trackColor: KeyNestTokens.hairline(widget.isDark),
-            child: Text(
-              '$remaining',
-              textScaler: TextScaler.noScaling,
-              style: TextStyle(
-                fontSize: isDesktop ? 11.5 : 14,
-                fontWeight: FontWeight.w700,
-                fontFeatures: const [FontFeature.tabularFigures()],
-                color: isEnding
-                    ? accent
-                    : KeyNestTokens.textSecondaryFor(widget.isDark),
-              ),
-            ),
-          ),
+          leading: EntryAvatar(entry: widget.entry),
           title: KeyNestSearchHighlight.text(
             text: title,
             query: widget.searchQuery,
             isDark: widget.isDark,
           ),
-          subtitle: isDesktop && username.isEmpty
-              ? null
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (username.isNotEmpty)
-                      KeyNestSearchHighlight.text(
-                        text: username,
-                        query: widget.searchQuery,
-                        isDark: widget.isDark,
-                      ),
-                    if (!isDesktop) ...[const SizedBox(height: 4), code],
-                  ],
+          subtitle: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (username.isNotEmpty)
+                KeyNestSearchHighlight.text(
+                  text: username,
+                  query: widget.searchQuery,
+                  isDark: widget.isDark,
                 ),
+              const SizedBox(height: 4),
+              code,
+            ],
+          ),
           trailing: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (isDesktop) ...[code, const SizedBox(width: 4)],
+              KeyNestCountdown(remaining: remaining, period: _cachedPeriod),
+              const SizedBox(width: 4),
               if (isDesktop)
                 KeyNestRowAction(
                   icon: Icons.visibility_outlined,

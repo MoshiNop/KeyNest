@@ -3923,6 +3923,13 @@ class EntryAvatar extends StatelessWidget {
           KeyNestItemType.twoFactor => KeyNestHue.twoFactor,
           KeyNestItemType.login => KeyNestHue.secrets,
         },
+        shape: switch (KeyNestItemTypeHelper.getItemType(entry)) {
+          KeyNestItemType.record => KeyNestShape.records,
+          KeyNestItemType.card => KeyNestShape.cards,
+          KeyNestItemType.note => KeyNestShape.notes,
+          KeyNestItemType.twoFactor => KeyNestShape.twoFactor,
+          KeyNestItemType.login => null,
+        },
       );
     }
     final chosen = entry.icon.get();

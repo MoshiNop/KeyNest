@@ -603,6 +603,8 @@ class _KeyNestManageCategoriesScreenState
         ),
         body: const KeyNestPlaceholder(
           icon: Icons.lock_outline_rounded,
+          hue: KeyNestHue.indigo,
+          shape: KeyNestShape.gem,
           title: 'No vault open',
           message: 'Open or unlock a vault to manage its categories.',
         ),
@@ -983,6 +985,8 @@ class _KeyNestCategoryDetailScreenState
               padding: const EdgeInsets.only(top: 24),
               child: KeyNestPlaceholder(
                 icon: Icons.folder_open_rounded,
+                hue: KeyNestHue.teal,
+                shape: KeyNestShape.arch,
                 title: 'No items in this category',
                 message:
                     'Add items to "${_category.name}" to organize your vault.',
@@ -1215,6 +1219,8 @@ class _KeyNestRecentlyDeletedScreenState
       body: trashEntries.isEmpty
           ? const KeyNestPlaceholder(
               icon: Icons.delete_outline_rounded,
+              hue: KeyNestHue.neutral,
+              shape: KeyNestShape.circle,
               title: 'Trash is Empty',
               message: 'Deleted items stay here until you remove them for good.',
             )
@@ -1397,6 +1403,8 @@ class KeyNestArchivedScreen extends StatelessWidget {
       body: archivedEntries.isEmpty
           ? const KeyNestPlaceholder(
               icon: Icons.archive_outlined,
+              hue: KeyNestHue.amber,
+              shape: KeyNestShape.squircle,
               title: 'No Archived Items',
               message: 'Archive items you no longer use to keep your vault tidy.',
             )

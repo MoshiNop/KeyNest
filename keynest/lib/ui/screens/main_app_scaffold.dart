@@ -1329,6 +1329,7 @@ class EmptyStateInitialRoute extends StatelessWidget {
                   KeyNestShapeIcon(
                     icon: _emptyIcon(activeTab),
                     hue: KeyNestHue.forTab(activeTab),
+                    shape: KeyNestShape.forTab(activeTab),
                     size: 112,
                   ),
                   const SizedBox(height: 22),

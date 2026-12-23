@@ -12,6 +12,7 @@ class KeyNestPlaceholder extends StatelessWidget {
     required this.message,
     this.action,
     this.hue = KeyNestHue.indigo,
+    this.shape = KeyNestShape.squircle,
   });
 
   final IconData icon;
@@ -19,6 +20,7 @@ class KeyNestPlaceholder extends StatelessWidget {
   final String message;
   final Widget? action;
   final KeyNestHue hue;
+  final KeyNestShape shape;
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +35,12 @@ class KeyNestPlaceholder extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               KeyNestEntrance(
-                child: KeyNestShapeIcon(icon: icon, hue: hue, size: 88),
+                child: KeyNestShapeIcon(
+                  icon: icon,
+                  hue: hue,
+                  shape: shape,
+                  size: 88,
+                ),
               ),
               const SizedBox(height: 20),
               Text(
