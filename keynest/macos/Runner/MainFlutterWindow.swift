@@ -5,6 +5,8 @@ class MainFlutterWindow: NSWindow {
   override func awakeFromNib() {
     let flutterViewController = FlutterViewController.init()
     let windowFrame = self.frame
+    // Shown until the first frame of Flutter, instead of black.
+    flutterViewController.backgroundColor = NSColor(named: "LaunchBackground")
     self.contentViewController = flutterViewController
     self.setFrame(windowFrame, display: true)
     self.minSize = NSSize(width: 800, height: 600)

@@ -1,15 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="1024" height="1024">
   <title>KeyNest</title>
-  <defs>
-    <clipPath id="above"><circle cx="50" cy="20" r="48.4"/></clipPath>
-    <mask id="nest"><circle cx="50" cy="36" r="44" fill="#fff"/><circle cx="50" cy="20" r="51"/></mask>
-    <mask id="under"><circle cx="50" cy="47.5" r="42" fill="#fff"/><circle cx="50" cy="37" r="46.5"/></mask>
-  </defs>
-  <rect width="100" height="100" rx="24" fill="#3a49e8"/>
-  <g transform="translate(6 6) scale(.88)">
-    <path d="M50 15 78 35.5V74H22V35.5z" fill="none" stroke="#fff" stroke-width="8.6" stroke-linejoin="round" clip-path="url(#above)"/>
-    <path d="M52.8 49.6a7.6 7.6 0 1 0-5.6 0L44.8 60h10.4z" fill="#fff"/>
-    <path d="M0 0H100V100H0z" fill="#dee1ff" mask="url(#nest)"/>
-    <path d="M0 0H100V100H0z" fill="#96a3ff" mask="url(#under)"/>
+  <clipPath id="above"><circle cx="50" cy="22.4" r="46.8"/></clipPath>
+  <rect width="100" height="100" rx="25" fill="#3a49e8"/>
+  <g transform="translate(6 6) scale(.88)" fill="#fff" stroke-linejoin="round">
+    <path d="M46.4 14Q50 11.1 53.6 14L76 32.1Q79.8 35.2 79.8 40.2V84H72.2V41.9Q72.2 38.8 69.8 36.8L52.4 22.8Q50 20.9 47.6 22.8L30.2 36.8Q27.8 38.8 27.8 41.9V84H20.2V40.2Q20.2 35.2 24 32.1z" clip-path="url(#above)"/>
+    <path d="M54 49.5a7.2 7.2 0 1 0-8 0Q46.8 50.3 46.6 51.6L45.4 58.6Q45.2 60 46.6 60H53.4Q54.8 60 54.6 58.6L53.4 51.6Q53.2 50.3 54 49.5z"/>
+    <path d="M12.73 56.57A50.5 50.5 0 0 0 87.27 56.57A42.1 42.1 0 0 1 12.73 56.57z" stroke="#fff" stroke-width="1.8"/>
+    <path d="M14.90 68.41A47.1 47.1 0 0 0 85.10 68.41A40.6 40.6 0 0 1 14.90 68.41z" fill="#96a3ff" stroke="#96a3ff" stroke-width="1.8"/>
   </g>
 </svg>

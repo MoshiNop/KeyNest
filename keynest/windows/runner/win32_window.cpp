@@ -35,6 +35,28 @@ void EnableFullDpiSupportIfAvailable(HWND hwnd) {
   }
 }
 
+// Fills the still empty window with the background color of the app. Without
+// it the window is black until Flutter draws its first frame.
+void PaintLaunchBackground(HWND window) {
+  DWORD light = 1;
+  DWORD size = sizeof(light);
+  RegGetValueW(HKEY_CURRENT_USER,
+               L"Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\"
+               L"Personalize",
+               L"AppsUseLightTheme", RRF_RT_REG_DWORD, nullptr, &light, &size);
+  HDC dc = GetDC(window);
+  if (!dc) {
+    return;
+  }
+  HBRUSH brush = CreateSolidBrush(light != 0 ? RGB(0xF4, 0xF4, 0xF8)
+                                             : RGB(0x11, 0x11, 0x14));
+  RECT area;
+  GetClientRect(window, &area);
+  FillRect(dc, &area, brush);
+  DeleteObject(brush);
+  ReleaseDC(window, dc);
+}
+
 }  // namespace
 
 // Manages the Win32Window's window class registration.
@@ -125,6 +147,7 @@ bool Win32Window::CreateAndShow(const std::wstring& title,
   if (!window) {
     return false;
   }
+  PaintLaunchBackground(window);
 
   // Exclude vault window from screen capture / Windows Recall (WDA_EXCLUDEFROMCAPTURE = 0x11).
   if (!SetWindowDisplayAffinity(window, 0x00000011)) {
