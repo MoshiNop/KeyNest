@@ -4,7 +4,7 @@ publish_to: none
 # The app version, set only here. Write it as 1.2.0 and build as usual: every
 # platform, installer and screen takes it from this line. Android's build number
 # is worked out from it (see android/app/build.gradle).
-version: 1.0.1
+version: 1.1.0
 
 environment:
   sdk: '>=3.10.0 <4.0.0'
