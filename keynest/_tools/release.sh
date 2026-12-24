@@ -79,6 +79,9 @@ if test -z "$buildnumber" && test "${RELEASE_PHASE}" = upload ; then
     buildnumber=$(cat "${buildnumber_record}")
     echo "reusing build number ${buildnumber} from the build step"
 fi
+# The one place the version is written.
+version=$(sed -nE 's/^version:[[:space:]]*([^+[:space:]]+).*/\1/p' pubspec.yaml)
+
 if test -z "$buildnumber" ; then
     git --version
     echo "=========="
@@ -116,7 +119,7 @@ echo "${buildnumber}" > "${buildnumber_record}"
 # What every build manifest records, captured *before* any build step can move
 # the tree — the writer refuses to derive gitSha and dirty itself, because it
 # runs after the build, where a moved tree is invisible.
-manifest_version=$(grep version pubspec.yaml | head -1 | cut -d' ' -f2 | cut -d'+' -f1)
+manifest_version=${version}
 manifest_gitsha=$(git rev-parse HEAD)
 if test -z "$(git status --porcelain)" ; then
     manifest_dirty=--no-dirty
@@ -190,7 +193,6 @@ case "${flavor}" in
         fi
     ;;
     samsungapps | huawei | sideload | amazon)
-        version=$(cat pubspec.yaml | grep version | cut -d' ' -f2 | cut -d'+' -f1)
         $FLT build -v apk -t lib/env/production.dart --release --build-number $buildnumber --flavor ${flavor}
         apkpath="build/app/outputs/apk/${flavor}/release"
         apk="${apkpath}/app-${flavor}-release.apk"
@@ -234,8 +236,7 @@ case "${flavor}" in
         ./_tools/upload-android.sh -f playstore -t internal -b $buildnumber
     ;;
     linux)
-        version=$(cat pubspec.yaml | grep version | cut -d' ' -f2 | cut -d'+' -f1)
-        $FLT build -v ${flavor} -t lib/env/production.dart --release --dart-define=KEYNEST_VERSION=$version --dart-define=KEYNEST_BUILD_NUMBER=$buildnumber --dart-define=KEYNEST_PACKAGE_NAME=com.moshinop.keynest.${flavor}
+        $FLT build -v ${flavor} -t lib/env/production.dart --release --build-number $buildnumber --dart-define=KEYNEST_PACKAGE_NAME=com.moshinop.keynest.${flavor}
         arch=x64
 
         outputfilename="keynest-${flavor}-${version}_${buildnumber}.tar.gz"
@@ -251,8 +252,7 @@ case "${flavor}" in
         echo "::set-output name=outputpath::${outputpath}"
     ;;
     windows)
-        version=$(cat pubspec.yaml | grep version | cut -d' ' -f2 | cut -d'+' -f1)
-        $FLT build -v ${flavor} -t lib/env/production.dart --release --dart-define=KEYNEST_VERSION=$version --dart-define=KEYNEST_BUILD_NUMBER=$buildnumber --dart-define=KEYNEST_PACKAGE_NAME=com.moshinop.keynest.${flavor}
+        $FLT build -v ${flavor} -t lib/env/production.dart --release --build-number $buildnumber --dart-define=KEYNEST_PACKAGE_NAME=com.moshinop.keynest.${flavor}
 
         _tools/windows/create_release.sh
 
@@ -268,10 +268,8 @@ case "${flavor}" in
         echo "::set-output name=outputpath::${outputpath}"
     ;;
     msix)
-        version=$(cat pubspec.yaml | grep version | cut -d' ' -f2 | cut -d'+' -f1)
         $FLT build -v windows -t lib/env/production.dart --release \
-            --dart-define=KEYNEST_VERSION=$version \
-            --dart-define=KEYNEST_BUILD_NUMBER=$buildnumber \
+            --build-number $buildnumber \
             --dart-define=KEYNEST_PACKAGE_NAME=com.moshinop.keynest.${flavor} \
            
         git checkout -- pubspec.lock
@@ -292,10 +290,8 @@ case "${flavor}" in
         # No manifest, deliberately: web deploys a directory to gh-pages, no
         # archive exists in the flow, and a required digest of a directory is
         # not a thing. If web ever ships as an archive, it gets one then.
-        version=$(cat pubspec.yaml | grep version | cut -d' ' -f2 | cut -d'+' -f1)
         $FLT build web -t lib/env/web.dart --release \
-            --dart-define=KEYNEST_VERSION=$version \
-            --dart-define=KEYNEST_BUILD_NUMBER=$buildnumber \
+            --build-number $buildnumber \
             --dart-define=KEYNEST_PACKAGE_NAME=com.moshinop.keynest.${flavor}
         echo "::set-output name=appversion::${version}"
     ;;

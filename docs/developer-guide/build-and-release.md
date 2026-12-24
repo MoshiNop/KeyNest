@@ -44,6 +44,26 @@ cd keynest && flutter pub get && cd ..
 
 ---
 
+## Changing the App Version
+
+Edit one line at the top of `keynest/pubspec.yaml` and build as usual:
+
+```yaml
+version: 1.2.0
+```
+
+About, Settings, diagnostic logs, the APK, the Windows executable, the MSIX and
+Inno Setup installers, macOS, iOS, Linux and web all take it from there. Nothing
+is added to the build command.
+
+- Raise the version for every release. Android works its build number out from it
+  (1.2.0 becomes 10200) and refuses to install an older one.
+- Leave out the `+3` that Flutter projects often add. A number given there or with
+  `--build-number` replaces the one above, and has to be higher than the last
+  one that was installed.
+
+---
+
 ## 3. Release Automation Tooling (`keynest/_tools/`)
 
 KeyNest maintains production release and signing scripts inside [`keynest/_tools/`](../../keynest/_tools/):
@@ -268,11 +288,11 @@ flutter build apk --release \
 #### 4.2.3 Windows Inno Setup EXE Installer
 * **Compile Installer:**
   ```powershell
-  & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DMyAppVersion=1.0.1 _tools/windows/KeyNestSetup.iss
+  & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" _tools/windows/KeyNestSetup.iss
   ```
-  *Output:* `build/keynest/windows/setup/KeyNest-setup-x64.exe`
+  *Output:* `build/keynest/windows/setup/KeyNest-setup-<version>.exe`
 
-  Always pass `/DMyAppVersion=<version>` with the `version` from `pubspec.yaml` (without the `+build` suffix). The script only falls back to a built-in default when the define is missing, and that default is not updated automatically.
+  The version comes from the packed `keynest.exe`. `/DMyAppVersion=<version>` overrides it.
 
 * **Sign Inno Setup Installer (Signed):**
   ```powershell
@@ -282,7 +302,7 @@ flutter build apk --release \
     /fd sha256 `
     /f "path\to\certificate.pfx" `
     /p "YourCertPassword" `
-    "build\keynest\windows\setup\KeyNest-setup-x64.exe"
+    "build\keynest\windows\setup\KeyNest-setup-<version>.exe"
   ```
 
 ---
@@ -410,7 +430,7 @@ flutter build web --release \
 | **Windows** | Portable | **Unsigned** (EXE) | `flutter build windows --release --dart-define-from-file=cloud_config.json` | `build/windows/x64/runner/Release/keynest.exe` |
 | **Windows** | MSIX Package | **Signed** (MSIX) | `dart run msix:create --certificate-path cert.pfx --certificate-password pwd --publisher "CN=KeyNest" --dart-define-from-file=cloud_config.json` | `build/windows/x64/runner/Release/keynest.msix` |
 | **Windows** | MSIX Package | **Unsigned** (MSIX) | `dart run msix:create --dart-define-from-file=cloud_config.json` | `build/windows/x64/runner/Release/keynest.msix` |
-| **Windows** | Inno Setup | **Signed** (EXE Setup) | `signtool sign /tr http://timestamp.digicert.com /td sha256 /fd sha256 /f cert.pfx /p pwd build/keynest/windows/setup/KeyNest-setup-x64.exe` | `build/keynest/windows/setup/KeyNest-setup-x64.exe` |
+| **Windows** | Inno Setup | **Signed** (EXE Setup) | `signtool sign /tr http://timestamp.digicert.com /td sha256 /fd sha256 /f cert.pfx /p pwd build/keynest/windows/setup/KeyNest-setup-<version>.exe` | `build/keynest/windows/setup/KeyNest-setup-<version>.exe` |
 | **macOS** | Desktop | **Signed** (.app) | `codesign --deep --force --verify --verbose --options runtime --sign "Developer ID Application: ..." build/macos/Build/Products/Release/keynest.app` | `build/macos/Build/Products/Release/keynest.app` |
 | **macOS** | Desktop | **Signed & Notarized** (.pkg) | `./_tools/build-macos.sh -t lib/env/production.dart && productsign ... && xcrun notarytool submit ...` | `build/macos/pkg/KeyNest.pkg` |
 | **iOS** | App Store | **Signed** (IPA) | `flutter build ipa --release --export-options-plist=ios/ExportOptions.plist --dart-define-from-file=cloud_config.json` | `build/ios/ipa/keynest.ipa` |

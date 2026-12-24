@@ -304,7 +304,7 @@ class KeyNestSupportService {
     final deviceInfo = await LoggingUtils.getDebugDeviceInfo();
 
     rawBuffer.writeln('=== KeyNest Diagnostic Report ===');
-    rawBuffer.writeln('App Version: ${appInfo.versionLabel} (${appInfo.buildNumber})');
+    rawBuffer.writeln('App Version: ${appInfo.versionLabel}');
     rawBuffer.writeln('Platform: ${KeyNestPlatform.operatingSystem} ${KeyNestPlatform.operatingSystemVersion}');
     rawBuffer.writeln('Generated: ${DateTime.now().toUtc().toIso8601String()}');
     rawBuffer.writeln('Device Info: ${jsonEncode(deviceInfo)}');
@@ -359,7 +359,7 @@ class KeyNestSupportService {
     final subject = 'KeyNest Diagnostic Logs - ${appInfo.versionLabel} (${KeyNestPlatform.operatingSystem})';
     final emailBody =
         'KeyNest Diagnostic Information\n'
-        'App: ${appInfo.versionLabel} (${appInfo.buildNumber})\n'
+        'App: ${appInfo.versionLabel}\n'
         'Platform: ${KeyNestPlatform.operatingSystem} ${KeyNestPlatform.operatingSystemVersion}\n'
         'Generated: ${DateTime.now().toUtc().toIso8601String()}\n\n'
         'Attached are the sanitized diagnostic logs.\n'

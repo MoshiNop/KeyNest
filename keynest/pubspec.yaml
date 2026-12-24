@@ -1,7 +1,10 @@
 name: keynest
 description: KeyNest - Password Manager with support for kdbx 3.x and 4.x
 publish_to: none
-version: 1.0.1+2
+# The app version, set only here. Write it as 1.2.0 and build as usual: every
+# platform, installer and screen takes it from this line. Android's build number
+# is worked out from it (see android/app/build.gradle).
+version: 1.0.1
 
 environment:
   sdk: '>=3.10.0 <4.0.0'
@@ -222,8 +225,7 @@ msix_config:
   display_name: KeyNest
   publisher_display_name: KeyNest
   identity_name: KeyNest.PasswordManager
-  # Keep in step with `version` above. The Store requires the 4th part to be 0.
-  msix_version: 1.0.1.0
+  # No msix_version: the packager then uses `version` above.
   publisher: CN=KeyNest
   logo_path: assets/images/app_icon_windows.png
   start_menu_icon_path: assets/images/app_icon_windows.png

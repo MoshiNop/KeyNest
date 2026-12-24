@@ -127,6 +127,8 @@ class _PreferencesBodyState extends State<PreferencesBody>
 
   Analytics get _analytics => context.read<Analytics>();
 
+  late final Future<AppInfo> _appInfo = context.read<Env>().getAppInfo();
+
   @override
   void initState() {
     super.initState();
@@ -698,11 +700,17 @@ class _PreferencesBodyState extends State<PreferencesBody>
           hue: KeyNestHue.neutral,
           headerIcon: KeyNestSymbols.info,
           children: [
-            KeyNestSettingsTile(
-              title: 'KeyNest Password Manager',
-              subtitle: 'Help, About, and Contact • v1.0.1',
-              icon: KeyNestSymbols.shield,
-              onTap: () => KeyNestSupportService.openAbout(context),
+            FutureBuilder(
+              future: _appInfo,
+              builder: (context, snapshot) => KeyNestSettingsTile(
+                title: 'KeyNest Password Manager',
+                subtitle: [
+                  'Help, About, and Contact',
+                  if (snapshot.data case final info?) 'v${info.version}',
+                ].join(' • '),
+                icon: KeyNestSymbols.shield,
+                onTap: () => KeyNestSupportService.openAbout(context),
+              ),
             ),
           ],
         ),

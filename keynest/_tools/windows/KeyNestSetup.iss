@@ -2,14 +2,18 @@
 ; SEE THE DOCUMENTATION FOR DETAILS ON CREATING INNO SETUP SCRIPT FILES!
 
 #define MyAppName "KeyNest"
-#ifndef MyAppVersion
-  #define MyAppVersion "1.0.1"
-#endif
 #define MyAppPublisher "KeyNest"
 #define MyAppExeName "keynest.exe"
 #define AppSourceDir "../.."
 #define BaseDirSource "."
 #define BaseDirRelease "build\keynest\windows\release\keynest"
+; The version of the app being packed, which comes from pubspec.yaml.
+#ifndef MyAppVersion
+  #define MyAppVersion GetStringFileInfo(AddBackslash(SourcePath) + AppSourceDir + "\" + BaseDirRelease + "\keynest.exe", "ProductVersion")
+  #if MyAppVersion == ""
+    #error keynest.exe not found. Build it and run _tools/windows/create_release.sh first.
+  #endif
+#endif
 
 [Setup]
 ; NOTE: The value of AppId uniquely identifies this application.

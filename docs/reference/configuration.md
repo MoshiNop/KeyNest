@@ -24,14 +24,14 @@ downloading a release package.
 
 ## 2. Windows MSIX Configuration (`pubspec.yaml`)
 
-KeyNest defines MSIX packaging metadata directly in `keynest/pubspec.yaml`:
+KeyNest defines MSIX packaging metadata directly in `keynest/pubspec.yaml`. The
+package version is the app `version` from the top of the same file:
 
 ```yaml
 msix_config:
   display_name: KeyNest
   publisher_display_name: KeyNest
   identity_name: KeyNest.PasswordManager
-  msix_version: 1.7.12.151
   publisher: CN=9A3091A5-8ED6-447B-8681-7F59FF7FE2BE
   logo_path: assets/images/app_icon_squircle.png
   start_menu_icon_path: assets/images/app_icon_squircle.png

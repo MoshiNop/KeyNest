@@ -20,14 +20,21 @@ if (keystorePropertiesFile.exists()) {
     }
 }
 
-def flutterVersionCode = localProperties.getProperty('flutter.versionCode')
-if (flutterVersionCode == null) {
-    flutterVersionCode = '1'
-}
-
+// Written by the flutter tool from `version` in pubspec.yaml.
 def flutterVersionName = localProperties.getProperty('flutter.versionName')
 if (flutterVersionName == null) {
-    flutterVersionName = '1.0'
+    flutterVersionName = '1.0.0'
+}
+
+// Android refuses an update whose number is not higher, so it is worked out from
+// the version: 1.2.3 becomes 10203. `--build-number` still overrides it.
+def flutterVersionCode = localProperties.getProperty('flutter.versionCode')
+if (flutterVersionCode == null) {
+    def parts = (flutterVersionName =~ /^(\d+)\.(\d{1,2})\.(\d{1,2})(?!\d)/)
+    if (!parts.find()) {
+        throw new GradleException("Write the version in pubspec.yaml as 1.2.3, each of the last two parts at most 99. Found: ${flutterVersionName}")
+    }
+    flutterVersionCode = (parts.group(1).toInteger() * 10000 + parts.group(2).toInteger() * 100 + parts.group(3).toInteger()).toString()
 }
 
 def keystorePath = System.getenv('ANDROID_KEYSTORE_PATH') ?:

@@ -14,10 +14,13 @@ abstract class AppInfo implements Built<AppInfo, AppInfoBuilder> {
 
   String get appName;
   String get version;
+
+  /// 0 where the platform has only the version.
   int get buildNumber;
   String get packageName;
 
-  String get versionLabel => '$version+$buildNumber'; // NON-NLS
+  String get versionLabel =>
+      buildNumber == 0 ? version : '$version+$buildNumber'; // NON-NLS
 
   String get shortString => '$appName ($versionLabel)'; // NON-NLS
 
