@@ -63,7 +63,7 @@ dependencies:
   # 5.2.0-dev.1 for darwinKeychainAccessGroup, so the extension can read the
   # keys the app caches.
   biometric_storage: ^5.2.0-dev.1
-  uuid: ^4.3.3
+  uuid: ^4.7.0
   url_launcher: ^6.0.2
   font_awesome_flutter: ^11.0.0
   otp: ^3.0.0-nullsafety.0
