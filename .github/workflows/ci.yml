@@ -43,5 +43,6 @@ jobs:
       - name: Run Automated Test Suite
         run: |
           cd autofill_shared && dart test && cd ..
-          cd autofill_module && flutter test && cd ..
+          # One test opens a generated vault that is not in the repository.
+          cd autofill_module && dart run tool/generate_test_vault.dart 50 2 && flutter test && cd ..
           cd keynest && flutter test --reporter=expanded
