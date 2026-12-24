@@ -23,7 +23,7 @@ A signed release APK was built on 2026-12-23 (`flutter build apk --release
 release certificate (APK Signature Scheme v2), `zipalign -c -P 16` passes, and
 every 64-bit native library, including `libargon2_ffi.so`, has 16 KB (or
 larger) ELF LOAD alignment. The APK has not been installed or run on a device.
-It was rebuilt the same day from `7df5345` with the redesigned UI (92.5 MB);
+It was rebuilt the same day from `10f4348` with the redesigned UI (92.5 MB);
 signature and `zipalign` checks pass again, ELF alignment was not rechecked.
 The build needs JDK 21 (`flutter config --jdk-dir`); Java 25 fails with
 Gradle 8.14.5.
