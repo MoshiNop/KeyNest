@@ -27,7 +27,7 @@ class AboutScreen extends StatefulWidget {
 
 class _AboutScreenState extends State<AboutScreen> {
   late Future<KeyNestAboutData> _aboutDataFuture;
-  PackageInfo? _packageInfo;
+  String _version = '';
   bool _isRefreshing = false;
 
   @override
@@ -42,7 +42,7 @@ class _AboutScreenState extends State<AboutScreen> {
       final info = await PackageInfo.fromPlatform();
       if (mounted) {
         setState(() {
-          _packageInfo = info;
+          _version = 'v${info.version}';
         });
       }
     } catch (_) {}
@@ -194,10 +194,6 @@ class _AboutScreenState extends State<AboutScreen> {
   }
 
   Widget _buildAppIdentityCard(bool isDark) {
-    final versionStr = _packageInfo != null
-        ? 'v${_packageInfo!.version} (Build ${_packageInfo!.buildNumber})'
-        : 'v1.0.1 (Build 2)';
-
     final theme = Theme.of(context);
     final secondary = theme.textTheme.bodyMedium?.copyWith(
       color: KeyNestTokens.textSecondaryFor(isDark),
@@ -217,7 +213,7 @@ class _AboutScreenState extends State<AboutScreen> {
           const SizedBox(height: 12),
           Text('KeyNest', style: theme.textTheme.headlineSmall),
           const SizedBox(height: 2),
-          Text(versionStr, style: secondary),
+          Text(_version, style: secondary),
           const SizedBox(height: 10),
           Text(
             'Free, open-source, cross-platform password manager built on the KeePass KDBX format.',
@@ -293,13 +289,15 @@ class _AboutScreenState extends State<AboutScreen> {
                       style: theme.textTheme.titleMedium,
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  Text(
-                    release.tagName,
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      color: KeyNestTokens.textSecondaryFor(isDark),
+                  if (!release.name.contains(release.tagName)) ...[
+                    const SizedBox(width: 12),
+                    Text(
+                      release.tagName,
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: KeyNestTokens.textSecondaryFor(isDark),
+                      ),
                     ),
-                  ),
+                  ],
                 ],
               ),
               const SizedBox(height: 4),
@@ -317,22 +315,29 @@ class _AboutScreenState extends State<AboutScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
+              Row(
                 children: [
-                  FilledButton.tonalIcon(
-                    style: keyNestTonalButton(context),
-                    icon: const Icon(KeyNestSymbols.openInNew, size: 18),
-                    label: const Text('Release Notes'),
-                    onPressed: () => _safeLaunchUrl(release.htmlUrl),
-                  ),
-                  if (release.apkDownloadUrl != null)
-                    FilledButton.icon(
-                      icon: const Icon(KeyNestSymbols.download, size: 18),
-                      label: const Text('APK Asset'),
-                      onPressed: () => _safeLaunchUrl(release.apkDownloadUrl!),
+                  // Shares follow the length of the labels.
+                  Expanded(
+                    flex: 6,
+                    child: _buildReleaseButton(
+                      icon: KeyNestSymbols.openInNew,
+                      label: 'Release Notes',
+                      style: keyNestTonalButton(context),
+                      url: release.htmlUrl,
                     ),
+                  ),
+                  if (release.apkDownloadUrl case final apkUrl?) ...[
+                    const SizedBox(width: 8),
+                    Expanded(
+                      flex: 5,
+                      child: _buildReleaseButton(
+                        icon: KeyNestSymbols.download,
+                        label: 'APK Asset',
+                        url: apkUrl,
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ],
@@ -341,6 +346,26 @@ class _AboutScreenState extends State<AboutScreen> {
       ],
     );
   }
+
+  /// One of the buttons that share a line. The label shrinks before it wraps.
+  Widget _buildReleaseButton({
+    required IconData icon,
+    required String label,
+    required String url,
+    ButtonStyle style = const ButtonStyle(),
+  }) => FilledButton.icon(
+    style: style.copyWith(
+      padding: const WidgetStatePropertyAll(
+        EdgeInsets.symmetric(horizontal: 8),
+      ),
+    ),
+    icon: Icon(icon, size: 18),
+    label: FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Text(label, maxLines: 1),
+    ),
+    onPressed: () => _safeLaunchUrl(url),
+  );
 
   Widget _buildLicensesCard(
     GitHubRepoInfo repo,
@@ -370,9 +395,7 @@ class _AboutScreenState extends State<AboutScreen> {
             showLicensePage(
               context: context,
               applicationName: 'KeyNest',
-              applicationVersion: _packageInfo != null
-                  ? 'v${_packageInfo!.version} (Build ${_packageInfo!.buildNumber})'
-                  : 'v1.0.1',
+              applicationVersion: _version,
               applicationIcon: Padding(
                 padding: const EdgeInsets.all(8.0),
                 child: Image.asset(

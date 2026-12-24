@@ -6,6 +6,7 @@ import 'package:keynest/bloc/kdbx_bloc.dart';
 import 'package:keynest/l10n-generated/app_localizations.dart';
 import 'package:keynest/services/keynest_github_service.dart';
 import 'package:keynest/services/keynest_support_service.dart';
+import 'package:keynest/theme.dart';
 import 'package:keynest/ui/screens/about.dart';
 import 'package:keynest/ui/screens/app_bar_menu.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -191,8 +192,8 @@ void main() {
       PackageInfo.setMockInitialValues(
         appName: 'KeyNest',
         packageName: 'com.moshinop.keynest',
-        version: '1.0.0',
-        buildNumber: '1',
+        version: '1.2.0',
+        buildNumber: '10200',
         buildSignature: '',
       );
 
@@ -214,7 +215,7 @@ void main() {
       // Verify App Identity
       expect(find.text('About KeyNest'), findsOneWidget);
       expect(find.text('KeyNest'), findsOneWidget);
-      expect(find.textContaining('v1.0.0'), findsWidgets);
+      expect(find.text('v1.2.0'), findsOneWidget);
       expect(
         find.textContaining('Free, open-source, cross-platform password manager'),
         findsOneWidget,
@@ -241,7 +242,61 @@ void main() {
       // Verify Support Section
       expect(find.text('Help & Contact'), findsOneWidget);
       expect(find.textContaining('moshidevs@gmail.com'), findsOneWidget);
+
+      // Without GitHub the newest release is unknown: no version, no APK.
+      expect(find.text('Releases on GitHub'), findsOneWidget);
+      expect(find.text('APK Asset'), findsNothing);
     });
+
+    for (final (width, scale) in [(390.0, 1.0), (320.0, 1.0), (320.0, 2.0)]) {
+      testWidgets('Release buttons share one line at $width px, text x$scale',
+          (tester) async {
+        tester.view
+          ..devicePixelRatio = 1
+          ..physicalSize = Size(width, 800);
+        addTearDown(tester.view.reset);
+        KeyNestGitHubService.setMockData(
+          const KeyNestAboutData(
+            repo: GitHubRepoInfo.defaultRepo,
+            contributors: [],
+            latestRelease: GitHubRelease(
+              tagName: 'v1.2.0',
+              name: 'KeyNest v1.2.0',
+              publishedAt: '',
+              htmlUrl: 'https://example.com',
+              body: '',
+              apkDownloadUrl: 'https://example.com/a.apk',
+            ),
+          ),
+        );
+        addTearDown(() => KeyNestGitHubService.setMockData(null));
+
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: keyNestLightTheme,
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(
+                context,
+              ).copyWith(textScaler: TextScaler.linear(scale)),
+              child: child!,
+            ),
+            home: const AboutScreen(),
+          ),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+
+        final notes = tester.getRect(
+          find.widgetWithText(FilledButton, 'Release Notes'),
+        );
+        final apk = tester.getRect(
+          find.widgetWithText(FilledButton, 'APK Asset'),
+        );
+        expect(notes.center.dy, apk.center.dy);
+        expect(notes.right, lessThan(apk.left));
+        expect(tester.takeException(), isNull);
+      });
+    }
   });
 
   group('Settings Screen KeyNest Section Tests', () {
@@ -257,7 +312,7 @@ void main() {
             body: ListTile(
               key: const ValueKey('keyNestHeaderTile'),
               title: const Text('KeyNest Password Manager'),
-              subtitle: const Text('Help, About, and Contact • v1.0.1'),
+              subtitle: const Text('Help, About, and Contact • v1.2.0'),
               onTap: () {
                 openedAbout = true;
               },
@@ -269,7 +324,7 @@ void main() {
       await tester.pump();
 
       expect(find.text('KeyNest Password Manager'), findsOneWidget);
-      expect(find.text('Help, About, and Contact • v1.0.1'), findsOneWidget);
+      expect(find.text('Help, About, and Contact • v1.2.0'), findsOneWidget);
 
       await tester.tap(find.byKey(const ValueKey('keyNestHeaderTile')));
       await tester.pump();

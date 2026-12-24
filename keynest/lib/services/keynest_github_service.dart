@@ -142,8 +142,8 @@ class GitHubRelease {
     }
 
     return GitHubRelease(
-      tagName: json['tag_name'] as String? ?? 'v1.0.0',
-      name: json['name'] as String? ?? 'KeyNest v1.0.0',
+      tagName: json['tag_name'] as String? ?? '',
+      name: json['name'] as String? ?? 'KeyNest',
       publishedAt: json['published_at'] as String? ?? '',
       htmlUrl: json['html_url'] as String? ?? 'https://github.com/MoshiNop/KeyNest/releases',
       body: json['body'] as String? ?? 'Initial production release of KeyNest.',
@@ -175,14 +175,14 @@ class GitHubRelease {
     ],
   };
 
+  /// Shown while GitHub cannot be reached. Names no version, because the newest
+  /// one is not known then.
   static const defaultRelease = GitHubRelease(
-    tagName: 'v1.0.0',
-    name: 'KeyNest v1.0.0',
-    publishedAt: '2026-10-20T00:59:14Z',
-    htmlUrl: 'https://github.com/MoshiNop/KeyNest/releases/tag/v1.0.0',
-    body: 'Initial production release of KeyNest, an open-source password manager based on the KeePass KDBX format.',
-    apkAssetName: 'Keynest-release-arm64-v8a.apk',
-    apkDownloadUrl: 'https://github.com/MoshiNop/KeyNest/releases/download/v1.0.0/Keynest-release-arm64-v8a.apk',
+    tagName: '',
+    name: 'Releases on GitHub',
+    publishedAt: '',
+    htmlUrl: 'https://github.com/MoshiNop/KeyNest/releases/latest',
+    body: 'See the newest version and what changed in it.',
   );
 }
 
