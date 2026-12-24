@@ -387,7 +387,7 @@ class KeyNestPaymentCardView extends StatelessWidget {
                         fontSize: 21,
                         height: 1.2,
                         letterSpacing: 0.9,
-                        fontWeight: FontWeight.w400,
+                        fontWeight: FontWeight.w500,
                         fontFamily: 'JetBrainsMono',
                       ),
                     ),

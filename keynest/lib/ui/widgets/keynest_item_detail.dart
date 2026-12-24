@@ -394,6 +394,7 @@ class KeyNestDetailField extends StatelessWidget {
               maxLines: 1,
               style: const TextStyle(
                 fontFamily: KeyNestTheme.monoFontFamily,
+                fontWeight: FontWeight.w500,
                 letterSpacing: 0.4,
               ),
             );
@@ -407,6 +408,7 @@ class KeyNestDetailField extends StatelessWidget {
         style: isMonospace
             ? const TextStyle(
                 fontFamily: KeyNestTheme.monoFontFamily,
+                fontWeight: FontWeight.w500,
                 letterSpacing: 0.4,
               )
             : null,

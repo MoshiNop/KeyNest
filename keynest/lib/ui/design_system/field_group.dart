@@ -528,6 +528,7 @@ class KeyNestSecretText extends StatelessWidget {
       overflow: maxLines == null ? null : TextOverflow.ellipsis,
       style: const TextStyle(
         fontFamily: _fontFamily,
+        fontWeight: FontWeight.w500,
         fontSize: 14,
         letterSpacing: 0.2,
       ),

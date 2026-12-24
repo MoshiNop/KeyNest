@@ -173,6 +173,7 @@ flutter:
     - assets/fonts/material_symbols/LICENSE.txt
 
   fonts:
+    # Cut from the variable font by tool/generate_text_fonts.py.
     - family: GoogleSansFlex
       fonts:
         - asset: assets/fonts/google_sans_flex/GoogleSansFlex-Regular.ttf
@@ -203,6 +204,8 @@ flutter:
     - family: JetBrainsMono
       fonts:
         - asset: assets/fonts/jetbrains/JetBrainsMono-Regular.ttf
+        - asset: assets/fonts/jetbrains/JetBrainsMono-Medium.ttf
+          weight: 500
         - asset: assets/fonts/jetbrains/JetBrainsMono-Bold.ttf
           weight: 700
     # Cut from Material Symbols by tool/generate_symbols.py.

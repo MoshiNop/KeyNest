@@ -3360,6 +3360,9 @@ class StringEntryFieldEditor extends StatelessWidget {
                           fontFamily: isMonospace && !effectiveObscured
                               ? KeyNestTheme.monoFontFamily
                               : null,
+                          fontWeight: isMonospace && !effectiveObscured
+                              ? FontWeight.w500
+                              : null,
                           color: KeyNestTokens.textPrimaryFor(isDark),
                           letterSpacing: effectiveObscured
                               ? 2.5

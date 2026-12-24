@@ -823,6 +823,7 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
       ? theme.textTheme.bodyLarge?.copyWith(letterSpacing: 2.5)
       : theme.textTheme.bodyLarge?.copyWith(
           fontFamily: KeyNestTheme.monoFontFamily,
+          fontWeight: FontWeight.w500,
           letterSpacing: 0.4,
         );
 

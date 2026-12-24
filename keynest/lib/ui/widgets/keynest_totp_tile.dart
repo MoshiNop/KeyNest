@@ -184,6 +184,7 @@ class _KeyNestTotpTileState extends State<KeyNestTotpTile>
               maxLines: 1,
               style: TextStyle(
                 fontFamily: KeyNestTheme.monoFontFamily,
+                fontWeight: FontWeight.w500,
                 fontSize: widget.compact ? 17 : 20,
                 letterSpacing: 0.8,
                 height: 1.25,

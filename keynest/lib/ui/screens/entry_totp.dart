@@ -34,6 +34,7 @@ class OtpFieldEntryEditor extends StatelessWidget {
                 maxLines: 1,
                 style: theme.textTheme.bodyLarge?.copyWith(
                   fontFamily: KeyNestTheme.monoFontFamily,
+                  fontWeight: FontWeight.w500,
                   fontSize: 20,
                   height: 1.25,
                   letterSpacing: 1.6,

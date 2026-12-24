@@ -439,6 +439,7 @@ class _AddTwoFactorScreenState extends State<AddTwoFactorScreen> {
                             )
                           : theme.textTheme.bodyLarge?.copyWith(
                               fontFamily: KeyNestTheme.monoFontFamily,
+                              fontWeight: FontWeight.w500,
                             ),
                       decoration: keyNestInlineInput('e.g. JBSWY3DPEHPK3PXP'),
                       validator: (val) {
