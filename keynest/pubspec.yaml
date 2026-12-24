@@ -49,7 +49,7 @@ dependencies:
   matomo_tracker: ^6.0.0
   package_info_plus: ^9.0.0
   device_info_plus: ^12.3.0
-  path_provider: ^2.0.1
+  path_provider: ^2.1.7
   # Directly, for getContainerPath: the app group container the autofill
   # extension reads is not reachable through path_provider's own api.
   path_provider_foundation: ^2.6.0
