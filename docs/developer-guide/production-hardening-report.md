@@ -279,12 +279,17 @@ screen, dialog, sheet and menu:
 - **Shared parts**: one notice, one row, one group title and one chip bar
   replace the copies that single screens had.
 - **Launch screens** match the theme of the system on all platforms.
+- **Text**: the same typeface with slightly stronger strokes, cut by
+  `tool/generate_text_fonts.py`. Codes, passwords and card numbers use
+  JetBrains Mono Medium.
 
 Behavior that changed: the vault picker counts items without the trash on every
 tab; the favorites filter in Secrets accepts `IsFavorite` as the other tabs do;
-failed unlocks are counted with their real result.
+failed unlocks are counted with their real result. The settings for text scale
+factor and visual density are gone; the text size set in the system still
+applies, and settings files that hold the old values still load.
 
-Verification: `dart analyze` clean, 584 tests passed. Narrow screens and text
+Verification: `dart analyze` clean, 585 tests passed. Narrow screens and text
 up to 200 % were checked on the main pages. Both APKs are signed with the
 release key. The Windows build was started with an empty profile. Speed was not
 measured again. The new launch code for macOS and Linux has not been compiled,
