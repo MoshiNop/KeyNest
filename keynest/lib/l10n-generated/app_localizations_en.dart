@@ -127,12 +127,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get preferenceLanguage => 'Language';
 
   @override
-  String get preferenceTextScaleFactor => 'Text Scale Factor';
-
-  @override
-  String get preferenceVisualDensity => 'Visual Density';
-
-  @override
   String get preferenceTheme => 'Theme';
 
   @override
@@ -143,9 +137,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get preferenceSystemDefault => 'System Default';
-
-  @override
-  String get preferenceDefault => 'Default';
 
   @override
   String get lockAllFiles => 'Lock all open files';
@@ -883,15 +874,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get saving => 'Saving';
-
-  @override
-  String get increaseValue => 'Increase';
-
-  @override
-  String get decreaseValue => 'Decrease';
-
-  @override
-  String get resetValue => 'Reset';
 
   @override
   String cloudStorageAppBarTitle(Object cloudStorageName) {

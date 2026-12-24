@@ -42,4 +42,23 @@ void main() {
       expect(restored.autofillEnabledOrDefault, isTrue);
     });
   });
+
+  // Text scale and visual density used to be settings. Their values are still
+  // in the settings file of anyone who changed them, next to the vault list.
+  test('settings saved by an older version still load', () {
+    final current = AppData(
+      (b) => b
+        ..firstLaunchedAt = DateTime.utc(2026)
+        ..theme = AppDataTheme.dark
+        ..previousFiles.add(_openedFile()),
+    );
+    final older = <String, dynamic>{
+      ...current.toJson(),
+      'themeVisualDensity': -2.0,
+      'themeFontSizeFactor': 1.4,
+    };
+    final restored = serializers.deserializeWith(AppData.serializer, older);
+    expect(restored, current);
+    expect(restored!.toJson().keys, isNot(contains('themeFontSizeFactor')));
+  });
 }

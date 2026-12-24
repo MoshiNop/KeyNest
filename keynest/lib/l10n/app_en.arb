@@ -148,10 +148,6 @@
   "@preferenceSelectLanguage": {},
   "preferenceLanguage": "Language",
   "@preferenceLanguage": {},
-  "preferenceTextScaleFactor": "Text Scale Factor",
-  "@preferenceTextScaleFactor": {},
-  "preferenceVisualDensity": "Visual Density",
-  "@preferenceVisualDensity": {},
   "preferenceTheme": "Theme",
   "@preferenceTheme": {},
   "preferenceThemeLight": "Light",
@@ -160,8 +156,6 @@
   "@preferenceThemeDark": {},
   "preferenceSystemDefault": "System Default",
   "@preferenceSystemDefault": {},
-  "preferenceDefault": "Default",
-  "@preferenceDefault": {},
   "lockAllFiles": "Lock all open files",
   "@lockAllFiles": {},
   "preferenceAllowScreenshots": "Allow Screenshots of the App",
@@ -1114,18 +1108,6 @@
   "saving": "Saving",
   "@saving": {
     "description": "Saving text"
-  },
-  "increaseValue": "Increase",
-  "@increaseValue": {
-    "description": "Preferences value modifier (Text Scale Factor/Visual Density)"
-  },
-  "decreaseValue": "Decrease",
-  "@decreaseValue": {
-    "description": "Preferences value modifier (Text Scale Factor/Visual Density)"
-  },
-  "resetValue": "Reset",
-  "@resetValue": {
-    "description": "Preferences value modifier (Text Scale Factor/Visual Density)"
   },
   "cloudStorageAppBarTitle": "CloudStorage - {cloudStorageName}",
   "@cloudStorageAppBarTitle": {

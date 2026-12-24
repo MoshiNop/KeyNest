@@ -285,10 +285,6 @@ abstract class AppData implements Built<AppData, AppDataBuilder>, HasToJson {
 
   bool? get dismissedAutofillSuggestion;
 
-  double? get themeVisualDensity;
-
-  double? get themeFontSizeFactor;
-
   bool? get diacOptIn;
 
   /// remember which build id was used, so we might be

@@ -143,9 +143,8 @@ void main() {
             ..name = 'Vault 2'),
         ));
 
-      // Check whether theme/locale/fontSize changed between appData1 and appData2
+      // Check whether theme/locale changed between appData1 and appData2
       final visualPropsChanged = appData1.theme != appData2.theme ||
-          appData1.themeFontSizeFactor != appData2.themeFontSizeFactor ||
           appData1.localeOverride != appData2.localeOverride;
 
       // Because only previousFiles changed, visualPropsChanged MUST be false,

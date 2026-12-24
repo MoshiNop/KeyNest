@@ -264,7 +264,6 @@ class _KeyNestAppState extends State<KeyNestApp> with StreamSubscriberMixin {
         final current = _appData;
         if (current == null ||
             current.theme != appData.theme ||
-            current.themeFontSizeFactor != appData.themeFontSizeFactor ||
             current.localeOverride != appData.localeOverride) {
           setState(() {
             _appData = appData;
@@ -472,8 +471,8 @@ class _KeyNestAppState extends State<KeyNestApp> with StreamSubscriberMixin {
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         debugShowCheckedModeBanner: false,
-        theme: _customizeTheme(keyNestLightTheme, _appData),
-        darkTheme: _customizeTheme(keyNestDarkTheme, _appData),
+        theme: keyNestLightTheme,
+        darkTheme: keyNestDarkTheme,
         themeMode: _toThemeMode(_appData?.theme),
         locale: _parseLocale(_appData?.localeOverride),
         //        themeMode: ThemeMode.light,
@@ -498,7 +497,7 @@ class _KeyNestAppState extends State<KeyNestApp> with StreamSubscriberMixin {
             _cachedLocalizations = localizations;
             _cachedCommonFields = CommonFields(localizations);
           }
-          final Widget ret = MultiProvider(
+          return MultiProvider(
             providers: [
               Provider.value(value: _cachedFormatUtils!),
               Provider<CommonFields>.value(value: _cachedCommonFields!),
@@ -508,24 +507,6 @@ class _KeyNestAppState extends State<KeyNestApp> with StreamSubscriberMixin {
               child: child ?? Container(),
             ),
           );
-          if (_appData?.themeFontSizeFactor != null) {
-            return TweenAnimationBuilder<double>(
-              tween: Tween<double>(
-                begin: _appData!.themeFontSizeFactor,
-                end: _appData!.themeFontSizeFactor,
-              ),
-              duration: const Duration(milliseconds: 100),
-              builder: (context, value, child) {
-                return MediaQuery(
-                  data: mq.copyWith(
-                    textScaler: TextScaler.linear(mq.textScaler.scale(value)),
-                  ),
-                  child: ret,
-                );
-              },
-            );
-          }
-          return ret;
         },
         onGenerateInitialRoutes: (initialRoute) {
           _logger.fine('initialRoute: $initialRoute');
@@ -630,23 +611,6 @@ class _KeyNestAppState extends State<KeyNestApp> with StreamSubscriberMixin {
       case AppDataTheme.dark:
         return ThemeMode.dark;
     }
-  }
-
-  ThemeData _customizeTheme(ThemeData theme, AppData? appData) {
-    if (appData == null) {
-      return theme;
-    }
-
-    final visualDensity = appData.themeVisualDensity != null
-        ? VisualDensity(
-            horizontal: appData.themeVisualDensity!,
-            vertical: appData.themeVisualDensity!,
-          )
-        : theme.visualDensity;
-    _logger.fine('appData.themeFontSizeFactor: ${appData.themeFontSizeFactor}');
-    return theme.copyWith(
-      visualDensity: visualDensity,
-    );
   }
 }
 

@@ -317,18 +317,6 @@ abstract class AppLocalizations {
   /// **'Language'**
   String get preferenceLanguage;
 
-  /// No description provided for @preferenceTextScaleFactor.
-  ///
-  /// In en, this message translates to:
-  /// **'Text Scale Factor'**
-  String get preferenceTextScaleFactor;
-
-  /// No description provided for @preferenceVisualDensity.
-  ///
-  /// In en, this message translates to:
-  /// **'Visual Density'**
-  String get preferenceVisualDensity;
-
   /// No description provided for @preferenceTheme.
   ///
   /// In en, this message translates to:
@@ -352,12 +340,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'System Default'**
   String get preferenceSystemDefault;
-
-  /// No description provided for @preferenceDefault.
-  ///
-  /// In en, this message translates to:
-  /// **'Default'**
-  String get preferenceDefault;
 
   /// No description provided for @lockAllFiles.
   ///
@@ -1631,24 +1613,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Saving'**
   String get saving;
-
-  /// Preferences value modifier (Text Scale Factor/Visual Density)
-  ///
-  /// In en, this message translates to:
-  /// **'Increase'**
-  String get increaseValue;
-
-  /// Preferences value modifier (Text Scale Factor/Visual Density)
-  ///
-  /// In en, this message translates to:
-  /// **'Decrease'**
-  String get decreaseValue;
-
-  /// Preferences value modifier (Text Scale Factor/Visual Density)
-  ///
-  /// In en, this message translates to:
-  /// **'Reset'**
-  String get resetValue;
 
   /// app bar title for opening/saving to cloud storage.
   ///
