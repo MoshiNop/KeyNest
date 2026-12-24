@@ -268,7 +268,8 @@ accounts.
 The colors, icons and spacing described above were then toned down in every
 screen, dialog, sheet and menu:
 
-- **Color**: neutral greys with one indigo accent. Item type colors are only
+- **Color**: neutral greys with one accent, the Material 3 tonal palette of the
+  brand color; only the logo is pure blue. Item type colors are only
   used for small icon tiles, status colors for a small icon or text. Buttons
   that delete or discard are red.
 - **Icons**: Material Symbols Rounded at one weight, cut to the icons in use by
@@ -283,13 +284,17 @@ screen, dialog, sheet and menu:
   `tool/generate_text_fonts.py`. Codes, passwords and card numbers use
   JetBrains Mono Medium.
 
+- **Version**: `version` in `pubspec.yaml` is the only place that holds it. The
+  APK, the Windows executable and the MSIX were checked with a test version; the
+  Inno Setup script and the Apple, Linux and web builds were not run.
+
 Behavior that changed: the vault picker counts items without the trash on every
 tab; the favorites filter in Secrets accepts `IsFavorite` as the other tabs do;
 failed unlocks are counted with their real result. The settings for text scale
 factor and visual density are gone; the text size set in the system still
 applies, and settings files that hold the old values still load.
 
-Verification: `dart analyze` clean, 585 tests passed. Narrow screens and text
+Verification: `dart analyze` clean, 591 tests passed. Narrow screens and text
 up to 200 % were checked on the main pages. Both APKs are signed with the
 release key. The Windows build was started with an empty profile. Speed was not
 measured again. The new launch code for macOS and Linux has not been compiled,
