@@ -3,15 +3,19 @@ import 'package:flutter/material.dart';
 /// KeyNest Design Tokens defining cohesive colors, spacing, corner radii,
 /// and motion physics across the application.
 class KeyNestTokens {
-  // Brand Colors
+  // Brand Colors. The blue belongs to the logo; controls use the primary below.
   static const Color brandBlue = Color(0xFF3A49E8);
   static const Color brandTeal = Color(0xFF00696C);
 
+  // The accent is the Material 3 tonal palette of the brand color
+  // (ColorScheme.fromSeed), which keeps its hue and drops most of its chroma.
+  // Selected rows and tonal buttons use the calmer secondary container tones.
+
   // Light Theme Colors
-  static const Color lightPrimary = Color(0xFF3A49E8);
+  static const Color lightPrimary = Color(0xFF545A92);
   static const Color lightOnPrimary = Color(0xFFFFFFFF);
-  static const Color lightPrimaryContainer = Color(0xFFE6E9FF);
-  static const Color lightOnPrimaryContainer = Color(0xFF2733A6);
+  static const Color lightPrimaryContainer = Color(0xFFE1E0F9);
+  static const Color lightOnPrimaryContainer = Color(0xFF3C4279);
   static const Color lightSecondary = Color(0xFF585A72);
   static const Color lightOnSecondary = Color(0xFFFFFFFF);
   static const Color lightSecondaryContainer = Color(0xFFE9EAF6);
@@ -41,16 +45,15 @@ class KeyNestTokens {
   static const Color lightOutlineVariant = Color(0xFFE4E4EB);
   static const Color lightInverseSurface = Color(0xFF26262C);
   static const Color lightInverseOnSurface = Color(0xFFF2EFF9);
-  static const Color lightInversePrimary = Color(0xFFBAC3FF);
+  static const Color lightInversePrimary = Color(0xFFBDC2FF);
 
-  // Primary Accent Color (#A8C7FA)
-  static const Color primaryAccent = Color(0xFFBAC3FF);
+  static const Color primaryAccent = darkPrimary;
 
   // Dark Theme Colors
-  static const Color darkPrimary = Color(0xFFBAC3FF);
-  static const Color darkOnPrimary = Color(0xFF14237F);
-  static const Color darkPrimaryContainer = Color(0xFF2B3268);
-  static const Color darkOnPrimaryContainer = Color(0xFFDEE1FF);
+  static const Color darkPrimary = Color(0xFFBDC2FF);
+  static const Color darkOnPrimary = Color(0xFF262B61);
+  static const Color darkPrimaryContainer = Color(0xFF3A3C53);
+  static const Color darkOnPrimaryContainer = Color(0xFFE1E0F9);
   static const Color darkSecondary = Color(0xFFC1C3EE);
   static const Color darkOnSecondary = Color(0xFF2A2D50);
   static const Color darkSecondaryContainer = Color(0xFF303247);
@@ -79,7 +82,7 @@ class KeyNestTokens {
   static const Color darkOutlineVariant = Color(0xFF2D2D35);
   static const Color darkInverseSurface = Color(0xFFE4E1EA);
   static const Color darkInverseOnSurface = Color(0xFF303037);
-  static const Color darkInversePrimary = Color(0xFF3A49E8);
+  static const Color darkInversePrimary = lightPrimary;
 
   // Entry & Container Outlines
   static const Color entryBorderLight = Color(0xFFE4E4EB);
@@ -87,12 +90,12 @@ class KeyNestTokens {
 
   // Semantic & Convenience Color Aliases
   static const Color primary = lightPrimary;
-  static const Color accent = brandBlue;
+  static const Color accent = lightPrimary;
   static const Color success = lightSuccess;
   static const Color successDark = darkSuccess;
   static const Color warning = lightWarning;
   static const Color error = lightError;
-  static const Color info = brandBlue;
+  static const Color info = lightPrimary;
 
   static Color primaryColor(BuildContext context) {
     return Theme.of(context).brightness == Brightness.dark

@@ -13,13 +13,13 @@ final _logger = Logger('theme');
 class KeyNestPalette {
   // Brand Colors
   static const Color primary = KeyNestTokens.lightPrimary;
-  static const Color primaryHover = Color(0xFF3140CF);
+  static const Color primaryHover = Color(0xFF484E85);
   static const Color primaryLight = KeyNestTokens.lightPrimary;
   static const Color primaryContainerLight =
       KeyNestTokens.lightPrimaryContainer;
   static const Color onPrimaryContainerLight =
       KeyNestTokens.lightOnPrimaryContainer;
-  static const Color accent = KeyNestTokens.brandBlue;
+  static const Color accent = KeyNestTokens.accent;
   static const Color primaryAccent = KeyNestTokens.primaryAccent;
   static const Color lightIcon = KeyNestTokens.lightIcon;
 
@@ -58,7 +58,7 @@ class KeyNestPalette {
   static const Color errorDark = KeyNestTokens.darkError;
   static const Color errorContainer = KeyNestTokens.lightErrorContainer;
   static const Color errorContainerDark = KeyNestTokens.darkErrorContainer;
-  static const Color info = KeyNestTokens.brandBlue;
+  static const Color info = KeyNestTokens.info;
   static const Color infoContainer = KeyNestTokens.lightPrimaryContainer;
 
   /// Theme-aware primary foreground color providing high contrast in light and dark modes.
@@ -132,22 +132,22 @@ class KeyNestTheme {
   @NonNls
   static const monoFontFamily = 'JetBrainsMono';
 
-  static const int _primaryColorValue = 0xFF3A49E8;
+  static const int _primaryColorValue = 0xFF545A92;
   static const Color primaryColor = KeyNestPalette.primary;
   static const Color linkColor = primaryColor;
   static const MaterialColor primarySwatch = MaterialColor(
     _primaryColorValue,
     <int, Color>{
-      50: Color(0xFFF0EFFF),
-      100: Color(0xFFDEE1FF),
-      200: Color(0xFFBAC3FF),
-      300: Color(0xFF95A6FF),
-      400: Color(0xFF6377F6),
-      500: Color(0xFF3A49E8),
-      600: Color(0xFF3140CF),
-      700: Color(0xFF2835B0),
-      800: Color(0xFF1B2A9A),
-      900: Color(0xFF14237F),
+      50: Color(0xFFF1EFFF),
+      100: Color(0xFFE0E0FF),
+      200: Color(0xFFBDC2FF),
+      300: Color(0xFFA1A7E3),
+      400: Color(0xFF868CC7),
+      500: Color(0xFF545A92),
+      600: Color(0xFF484E85),
+      700: Color(0xFF3C4279),
+      800: Color(0xFF262B61),
+      900: Color(0xFF10144B),
     },
   );
 
@@ -591,7 +591,7 @@ ThemeData _buildTheme(Brightness brightness) {
           13,
           FontWeight.w500,
         ).copyWith(color: Colors.white, height: 1.4),
-        actionTextColor: const Color(0xFFBAC3FF),
+        actionTextColor: KeyNestTokens.darkPrimary,
         closeIconColor: Colors.white70,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
@@ -717,7 +717,7 @@ ThemeData _buildTheme(Brightness brightness) {
         activeTrackColor: primary,
         inactiveTrackColor: isDark
             ? const Color(0xFF34343D)
-            : const Color(0xFFDDE0F6),
+            : const Color(0xFFDDDDEC),
         thumbColor: primary,
         overlayColor: primary.withValues(alpha: 0.12),
         activeTickMarkColor: Colors.transparent,

@@ -312,10 +312,10 @@ class KeyNestHue {
   Color content(bool isDark) => isDark ? onDark : onLight;
 
   static const indigo = KeyNestHue._(
-    light: Color(0xFFE6E9FF),
-    onLight: Color(0xFF2733A6),
-    dark: Color(0xFF2B3268),
-    onDark: Color(0xFFD5DAFF),
+    light: Color(0xFFE1E0F9),
+    onLight: Color(0xFF3C4279),
+    dark: Color(0xFF33354C),
+    onDark: Color(0xFFD9DAF6),
   );
   static const teal = KeyNestHue._(
     light: Color(0xFFDBF0F0),
