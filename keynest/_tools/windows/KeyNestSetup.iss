@@ -24,9 +24,13 @@ AppPublisher={#MyAppPublisher}
 DefaultDirName={autopf}\{#MyAppName}
 DisableProgramGroupPage=yes
 PrivilegesRequiredOverridesAllowed=commandline
+; The app is 64-bit and needs Windows 10 or newer.
+ArchitecturesAllowed=x64compatible
+ArchitecturesInstallIn64BitMode=x64compatible
+MinVersion=10.0
 OutputDir=build\keynest\windows\setup
 OutputBaseFilename=KeyNest-setup-{#MyAppVersion}
-SetupIconFile=..\..\windows\runner\resources\app_icon.ico
+SetupIconFile=windows\runner\resources\app_icon.ico
 Compression=lzma
 SolidCompression=yes
 WizardStyle=modern

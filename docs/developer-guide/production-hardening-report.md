@@ -285,8 +285,8 @@ screen, dialog, sheet and menu:
   JetBrains Mono Medium.
 
 - **Version**: `version` in `pubspec.yaml` is the only place that holds it. The
-  APK, the Windows executable and the MSIX were checked with a test version; the
-  Inno Setup script and the Apple, Linux and web builds were not run.
+  APK, the Windows executable, the MSIX and the Inno Setup installer were checked;
+  the Apple, Linux and web builds were not run.
 
 Behavior that changed: the vault picker counts items without the trash on every
 tab; the favorites filter in Secrets accepts `IsFavorite` as the other tabs do;

@@ -234,7 +234,7 @@ flutter build apk --release \
     --dart-define-from-file=cloud_config.json
   ```
   *Output Binary:* `build/windows/x64/runner/Release/keynest.exe`  
-  *Distribution Bundle:* The entire `build/windows/x64/runner/Release/` directory (includes runtime DLLs and `data/` asset folder).
+  *Distribution Bundle:* The entire `build/windows/x64/runner/Release/` directory (includes the Visual C++ runtime, plugin DLLs and the `data/` asset folder).
 
 * **Sign Binary with `signtool.exe` (Signed):**
   ```powershell
@@ -286,8 +286,11 @@ flutter build apk --release \
   ```
 
 #### 4.2.3 Windows Inno Setup EXE Installer
-* **Compile Installer:**
+* **Compile Installer:** after building `keynest.exe` (4.2.1). Delete
+  `build/windows/x64/runner/Release` before that build, so that no files of
+  removed plugins are packed.
   ```powershell
+  bash _tools/windows/create_release.sh
   & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" _tools/windows/KeyNestSetup.iss
   ```
   *Output:* `build/keynest/windows/setup/KeyNest-setup-<version>.exe`
