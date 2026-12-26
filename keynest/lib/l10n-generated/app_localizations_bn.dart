@@ -1389,10 +1389,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get vaultManagerPasswordMissing => 'একটি মাস্টার পাসওয়ার্ড লিখুন';
 
   @override
-  String get vaultManagerPasswordTooShort =>
-      'পাসওয়ার্ডে অন্তত 6টি অক্ষর থাকতে হবে';
-
-  @override
   String get vaultManagerConfirmPassword => 'মাস্টার পাসওয়ার্ড নিশ্চিত করুন';
 
   @override
@@ -6517,8 +6513,7 @@ class AppLocalizationsBn extends AppLocalizations {
       'একটি নতুন মাস্টার পাসওয়ার্ড লিখুন';
 
   @override
-  String get masterPasswordChangeNewTooShort =>
-      'পাসওয়ার্ডে অন্তত 8টি অক্ষর থাকতে হবে';
+  String get masterPasswordTooShort => 'পাসওয়ার্ডে অন্তত 8টি অক্ষর থাকতে হবে';
 
   @override
   String get masterPasswordChangeConfirmMissing =>

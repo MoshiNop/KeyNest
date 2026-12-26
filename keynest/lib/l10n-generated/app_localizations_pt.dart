@@ -1397,10 +1397,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get vaultManagerPasswordMissing => 'Digite uma senha mestra';
 
   @override
-  String get vaultManagerPasswordTooShort =>
-      'A senha deve ter pelo menos 6 caracteres';
-
-  @override
   String get vaultManagerConfirmPassword => 'Confirmar senha mestra';
 
   @override
@@ -6559,7 +6555,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get masterPasswordChangeNewMissing => 'Digite uma nova senha mestra';
 
   @override
-  String get masterPasswordChangeNewTooShort =>
+  String get masterPasswordTooShort =>
       'A senha deve ter pelo menos 8 caracteres';
 
   @override

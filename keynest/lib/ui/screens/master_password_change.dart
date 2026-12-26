@@ -13,6 +13,7 @@ import 'package:keynest/ui/screens/select_file_screen.dart';
 import 'package:keynest/ui/widgets/keynest_notice.dart';
 import 'package:keynest/ui/widgets/keynest_settings_tile.dart';
 import 'package:keynest/ui/widgets/password_strength_display.dart';
+import 'package:keynest/utils/constants.dart';
 import 'package:keynest/utils/dialog_utils.dart';
 import 'package:keynest/utils/key_file_handler.dart';
 import 'package:keynest/utils/loc.dart';
@@ -409,8 +410,8 @@ class _MasterPasswordChangeScreenState
     if (newPassword.isEmpty) {
       _newPasswordError = loc.masterPasswordChangeNewMissing;
       hasValidationErrors = true;
-    } else if (newPassword.length < 8) {
-      _newPasswordError = loc.masterPasswordChangeNewTooShort;
+    } else if (newPassword.length < AppConstants.minMasterPasswordLength) {
+      _newPasswordError = loc.masterPasswordTooShort;
       hasValidationErrors = true;
     }
 

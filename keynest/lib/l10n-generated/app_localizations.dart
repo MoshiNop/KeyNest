@@ -2408,12 +2408,6 @@ abstract class AppLocalizations {
   /// **'Please enter a master password'**
   String get vaultManagerPasswordMissing;
 
-  /// No description provided for @vaultManagerPasswordTooShort.
-  ///
-  /// In en, this message translates to:
-  /// **'Password must be at least 6 characters'**
-  String get vaultManagerPasswordTooShort;
-
   /// No description provided for @vaultManagerConfirmPassword.
   ///
   /// In en, this message translates to:
@@ -10163,11 +10157,11 @@ abstract class AppLocalizations {
   /// **'Please enter a new master password'**
   String get masterPasswordChangeNewMissing;
 
-  /// No description provided for @masterPasswordChangeNewTooShort.
+  /// No description provided for @masterPasswordTooShort.
   ///
   /// In en, this message translates to:
   /// **'Password must be at least 8 characters'**
-  String get masterPasswordChangeNewTooShort;
+  String get masterPasswordTooShort;
 
   /// No description provided for @masterPasswordChangeConfirmMissing.
   ///

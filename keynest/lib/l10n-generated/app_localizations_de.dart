@@ -1398,10 +1398,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Bitte geben Sie ein Master-Passwort ein';
 
   @override
-  String get vaultManagerPasswordTooShort =>
-      'Das Passwort muss mindestens 6 Zeichen lang sein';
-
-  @override
   String get vaultManagerConfirmPassword => 'Master-Passwort bestätigen';
 
   @override
@@ -6585,7 +6581,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Bitte geben Sie ein neues Master-Passwort ein';
 
   @override
-  String get masterPasswordChangeNewTooShort =>
+  String get masterPasswordTooShort =>
       'Das Passwort muss mindestens 8 Zeichen lang sein';
 
   @override

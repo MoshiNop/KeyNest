@@ -1389,10 +1389,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get vaultManagerPasswordMissing => 'Please enter a master password';
 
   @override
-  String get vaultManagerPasswordTooShort =>
-      'Password must be at least 6 characters';
-
-  @override
   String get vaultManagerConfirmPassword => 'Confirm Master Password';
 
   @override
@@ -6505,8 +6501,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Please enter a new master password';
 
   @override
-  String get masterPasswordChangeNewTooShort =>
-      'Password must be at least 8 characters';
+  String get masterPasswordTooShort => 'Password must be at least 8 characters';
 
   @override
   String get masterPasswordChangeConfirmMissing =>

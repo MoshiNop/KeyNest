@@ -2129,8 +2129,9 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                             if (val == null || val.isEmpty) {
                               return loc.vaultManagerPasswordMissing;
                             }
-                            if (val.length < 6) {
-                              return loc.vaultManagerPasswordTooShort;
+                            if (val.length <
+                                AppConstants.minMasterPasswordLength) {
+                              return loc.masterPasswordTooShort;
                             }
                             return null;
                           },

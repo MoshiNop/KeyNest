@@ -5,6 +5,10 @@ class AppConstants {
   static const keyNest = 'KeyNest'; // NON-NLS
   static const keyNestCloud = 'KeyNest Cloud'; // NON-NLS
 
+  /// Applies to new master passwords only; existing vaults open with any.
+  /// The number is also in the text `masterPasswordTooShort`.
+  static const minMasterPasswordLength = 8;
+
   static const routeOpenFile = '/openFile'; // NON-NLS
   static const routeOpenFileParamFile = 'file'; // NON-NLS
   /// KeyNest Cloud based share code

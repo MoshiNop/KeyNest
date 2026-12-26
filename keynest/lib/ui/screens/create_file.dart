@@ -154,6 +154,13 @@ class _CreateFileState extends State<CreateFile> with FutureTaskStateMixin {
           _passwordFocus.requestFocus();
           return;
         }
+        if (_password.text.length < AppConstants.minMasterPasswordLength) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(loc.masterPasswordTooShort)),
+          );
+          _passwordFocus.requestFocus();
+          return;
+        }
         if (_confirmPassword.text != _password.text) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
@@ -348,6 +355,9 @@ class _CreateFileState extends State<CreateFile> with FutureTaskStateMixin {
                     validator: (val) {
                       if (val == null || val.isEmpty) {
                         return loc.masterPasswordMissingCreate;
+                      }
+                      if (val.length < AppConstants.minMasterPasswordLength) {
+                        return loc.masterPasswordTooShort;
                       }
                       return null;
                     },
