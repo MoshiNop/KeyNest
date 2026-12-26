@@ -1,47 +1,27 @@
-# Dependencies & Architectural Justifications
+# Dependencies
 
-This document audits the core runtime and development dependencies utilized by KeyNest as defined in [`keynest/pubspec.yaml`](../../keynest/pubspec.yaml).
+The main packages of the app. The complete list with versions is in [`keynest/pubspec.yaml`](../../keynest/pubspec.yaml).
 
----
-
-## 1. Vault Storage & Cryptography
-
-| Package | Version | Purpose & Architectural Justification |
-| :--- | :--- | :--- |
-| `kdbx` | `^2.5.0` | Core KeePass database reader, writer, and XML DOM parser. Supports `TransformedKeyCredentials` and `kdfFingerprint` required for lightweight autofill unlocking. |
-| `argon2_ffi` / `argon2_ffi_base` | `git` (pinned commit) / `^1.1.1` | Native C FFI bindings for the Argon2 password hashing algorithm, providing high-performance key derivation across all supported OS targets. |
-| `pointycastle` | `^4.0.0` | Comprehensive Dart cryptography library used for internal crypto operations, hashes, and stream ciphers. |
-| `crypto` | `^3.0.3` | Standard Dart cryptographic hash primitives (SHA-1, SHA-256, HMAC). |
-| `zxcvbn` | `^1.0.0` | Client-side password strength estimation and entropy calculator based on realistic password-cracking patterns. |
-| `biometric_storage` | `^5.2.0-dev.1` | Secure persistent storage backed by Android KeyStore and Apple Keychain Services with `darwinKeychainAccessGroup` support. |
-
----
-
-## 2. Cloud Storage & Network Protocols
-
-| Package | Version | Purpose & Architectural Justification |
-| :--- | :--- | :--- |
-| `http` | `^1.2.0` | Foundation HTTP client for cloud API requests and synchronization. |
-| `http_auth` | `^1.0.0` | Basic and Digest authentication support for WebDAV server connections. |
-| `xml` | `>=5.5.0 <7.0.0` | Parsing WebDAV `PROPFIND` multistatus XML payloads and KeePass XML export files. |
-| `googleapis` | `^15.0.0` | Official Google APIs client library for Google Drive file operations. |
-| `google_sign_in` | `^7.0.0` | Native OAuth 2.0 Google account authentication across Android, iOS, and Web. |
-| `oauth2` | `^2.0.5` | RFC 6749 OAuth 2.0 PKCE authentication client for the OneDrive integration. |
+| Package | Purpose |
+| :--- | :--- |
+| **Vault and cryptography** | |
+| `kdbx` | Reads and writes KDBX vaults |
+| `argon2_ffi` | Native Argon2. Pinned to a commit with build fixes that are not on pub.dev. |
+| `pointycastle`, `crypto` | Ciphers and hashes |
+| `biometric_storage` | Android KeyStore and Apple Keychain |
+| `zxcvbn` | Password strength |
+| `otp`, `otpauth_migration` | One-time passwords and Google Authenticator export codes |
+| **Cloud and network** | |
+| `http`, `http_auth`, `xml` | Requests, WebDAV sign-in and responses |
+| `googleapis`, `google_sign_in` | Google Drive |
+| `oauth2` | OneDrive sign-in |
+| **Platform** | |
+| `autofill_service`, `autofill_shared` | Autofill, part of this repository |
+| `file_picker_writable`, `file_selector` | Open and save files |
+| `mobile_scanner` | QR code scanner |
+| `window_manager`, `hotkey_manager` | Desktop window and global shortcut |
+| `msix` | Windows package |
 
 ---
 
-## 3. Native Integration & System Services
-
-| Package | Version | Purpose & Architectural Justification |
-| :--- | :--- | :--- |
-| `autofill_service` | `path: ../deps/autofill_service` | Custom plugin interfacing with Android's native `AutofillService` API. |
-| `autofill_shared` | `path: ../autofill_shared` | Shared pure Dart vault manifest index and domain matcher. |
-| `file_picker_writable` | `^2.3.0` | Android Storage Access Framework (SAF) integration for persistable file write permissions. |
-| `mobile_scanner` | `^7.0.1` | Native camera-based barcode and QR code scanner for scanning 2FA/TOTP setup codes. |
-| `otp` / `otpauth_migration` | `^3.0.0` | RFC 6238 TOTP algorithm implementation and Google Authenticator protobuf migration decoder. |
-| `window_manager` | `^0.5.1` | Brings the desktop window to the front when the global shortcut is pressed. |
-| `msix` | `^3.6.2` | Generates modern Windows MSIX installer packages for Windows Store and direct distribution. |
-
----
-
-[← Reference Index](README.md) • [Configuration Reference →](configuration.md)
+[Documentation](../README.md)

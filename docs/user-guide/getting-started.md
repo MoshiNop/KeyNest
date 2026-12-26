@@ -1,77 +1,38 @@
-# Getting Started with KeyNest
+# Getting Started
 
-This guide walks you through creating your first vault, opening an existing KeePass database, and navigating the KeyNest user interface.
+## Create a vault
 
----
+1. Choose **Create New Vault**.
+2. Enter a name and a master password of at least 8 characters. Several unrelated words make a strong password that you can remember.
+3. Optional: turn on **Use key file** for a second factor. See [Key files](vault-management.md#key-files).
+4. Choose where to save the vault: on the device or in your [cloud storage](cloud-storage.md).
 
-## 1. Creating a New Vault
+> [!WARNING]
+> A forgotten master password or a lost key file cannot be recovered.
 
-When you launch KeyNest for the first time, you will be greeted by the welcome screen offering two choices: **Create New Vault** or **Open Existing Vault**.
+## Open an existing vault
 
-1. Select **Create New Vault**.
-2. **Choose a Storage Location:**
-   - **Local Storage:** Keep the `.kdbx` file directly on your device filesystem.
-   - **Cloud Storage:** Connect directly to Google Drive, WebDAV (Nextcloud / ownCloud), Dropbox, or OneDrive.
-3. **Name your Vault:** Enter a descriptive name (e.g. `Personal`, `Work`).
-4. **Set a Master Password:**
-   - Enter a strong, memorable passphrase of at least 8 characters.
-   - KeyNest includes a real-time entropy estimator (`zxcvbn`) that indicates password strength and estimated crack time.
-   - **Crucial Warning:** KeyNest cannot recover or reset a forgotten master password. Store a secure offline backup of your passphrase.
-5. **(Optional) Attach a Key File:**
-   - You can create or attach a secondary key file for composite two-factor vault authentication (something you know + something you have).
-6. Tap **Create Vault**. KeyNest derives encryption keys using Argon2id or AES-KDF and initializes your new KDBX 4.x vault.
+1. Choose **Open Existing Vault** and select a `.kdbx` file from your device or cloud storage.
+2. Enter the master password and select the key file, if the vault has one.
 
----
+Vaults from KeePass, KeePassXC and similar apps open directly. See [Compatibility](../reference/compatibility.md).
 
-## 2. Opening an Existing Vault
+## Find your way around
 
-If you already use KeePass, KeePassXC, or another KDBX-compatible manager:
+| Tab | Contents |
+| :--- | :--- |
+| **Secrets** | Logins and passwords |
+| **Records** | Structured data such as identities, licences and servers |
+| **Cards** | Payment cards |
+| **Notes** | Secure notes |
+| **2FA** | One-time passwords |
 
-1. Tap **Open Existing Vault**.
-2. Select your vault source:
-   - **Local File / Document Picker:** Browse for your `.kdbx` file. On Android, this uses the Storage Access Framework (SAF) to preserve persistent read/write permissions.
-   - **Cloud Storage:** Authenticate with your cloud provider and choose your `.kdbx` file.
-3. Enter your Master Password.
-4. If your vault requires a Key File, select **Select Key File** before unlocking.
-5. Tap **Unlock Vault**.
+Search covers all open vaults. **Settings** contains security, cloud, import and appearance options.
+
+## Unlock with biometrics
+
+Allow KeyNest to save the password with biometrics when you create or unlock a vault. From then on, your fingerprint or face opens it. To undo this for all vaults, use **Settings → Clear Biometric Storage**.
 
 ---
 
-## 3. Interface Overview
-
-KeyNest's interface is structured into four main operational areas:
-
-```text
-┌────────────────────────────────────────────────────────┐
-│  [≡] KeyNest           [Search / Quick Filter]     [+] │  ← Top App Bar & Quick Add
-├────────────────────────────────────────────────────────┤
-│  [All (142)] [Logins (98)] [Cards (4)] [Notes (12)]   │  ← Category Filter Chips
-├────────────────────────────────────────────────────────┤
-│  ▼ Personal Vault (Google Drive)                       │  ← Vault Header & Sync Status
-│    ├── 🔑 github.com (octocat)                         │
-│    ├── 🔑 google.com (user@gmail.com) [2FA Active]     │  ← Entry List with Visual Badges
-│    └── 💳 Chase Sapphire Visa (•••• 4321)              │
-│                                                        │
-├────────────────────────────────────────────────────────┤
-│  [ Vaults ]       [ Generator ]      [ Settings ]      │  ← Navigation Bar
-└────────────────────────────────────────────────────────┘
-```
-
-- **Vault Section:** Expand or collapse individual vaults. Each header displays a compact storage badge (e.g., Google Drive, SAF, Local, WebDAV) and quick sync status.
-- **Filter Chips:** Instantly filter your credential list by archetype: **Logins**, **Payment Cards**, **Secure Notes**, **Identities**, or **2FA Tokens**.
-- **Search Bar:** Real-time incremental search across entry titles, usernames, URLs, and notes.
-
----
-
-## 4. Enabling Biometric Unlock
-
-After opening your vault with your master password:
-
-1. Navigate to **Settings** → **Security**.
-2. Toggle on **Biometric Unlock** (Fingerprint / Face Unlock / Touch ID / Windows Hello).
-3. Confirm with your biometric sensor.
-4. On subsequent app launches, you can unlock your vault instantly with a biometric scan.
-
----
-
-[← Installation](installation.md) • [User Guide Index](README.md) • [Vault Management →](vault-management.md)
+[User guide](README.md) • Next: [Vaults](vault-management.md)

@@ -1,52 +1,51 @@
-# Security Design & Threat Model
+# Security Design
 
-This document outlines KeyNest's security architecture, memory safety guarantees, cryptographic boundaries, and threat model.
+## Threat model
+
+| KeyNest protects against | KeyNest cannot protect against |
+| :--- | :--- |
+| A cloud provider or attacker who reads the vault file | Malware or a keylogger with full access to the device |
+| A lost or stolen device with a locked vault | A weak master password |
+| Screenshots and previews of the app | Someone who uses the unlocked app |
+
+## Encryption
+
+Vaults use the KDBX format with AES-256 or ChaCha20. [KDBX and merging](kdbx-integration.md#format) lists the key derivation settings. New vaults and encrypted exports need a master password of at least 8 characters.
+
+## Memory
+
+- Protected values are masked in memory with random bytes until they are used.
+- Locking a vault drops its decrypted contents and credentials.
+- Dart cannot guarantee that every copy of a secret is erased. Key buffers are overwritten where possible.
+
+## Locking
+
+- Vaults lock after 5 minutes without use by default, in the foreground and in the background.
+- On Windows they also lock when the session is locked or switched, or the computer sleeps.
+- Changes that cannot be saved are kept in an encrypted copy and merged at the next unlock.
+
+## Biometric unlock
+
+Credentials are stored with `biometric_storage` in the Android KeyStore or the Apple Keychain and released only after a biometric check.
+
+## Screen and clipboard
+
+| Platform | Protection |
+| :--- | :--- |
+| Android | `FLAG_SECURE` blocks screenshots and previews, unless the user allows them |
+| iOS | The app is blurred in the app switcher |
+| Windows | The window is excluded from screen capture |
+
+Copied secrets are cleared after 30 seconds by default.
+
+## Network
+
+KeyNest has no server, analytics or crash reporting. The [privacy policy](../../PRIVACY.md#network-requests) lists every request.
+
+## Known limits
+
+- Android autofill trusts the web domain that the requesting app reports. A malicious app can claim another domain. Check which app asks before you fill in a login.
 
 ---
 
-## 1. Threat Model & Security Boundaries
-
-### In Scope
-- **Untrusted Storage Providers:** Cloud providers (Google Drive, Dropbox, WebDAV) must never be able to view decrypted vault contents, master passwords, or metadata.
-- **Lost / Stolen Devices:** An attacker who obtains an encrypted `.kdbx` file cannot decrypt it without performing an intractable brute-force attack against Argon2id / AES-KDF.
-- **Application Process Observation:** Malicious background processes or screen recorders attempting to snapshot credentials during user sessions.
-
-### Out of Scope / Fundamental Assumptions
-- **Compromised Host Kernel / Root Malware:** If the operating system kernel is rooted or keylogged, memory protection cannot prevent key extraction.
-- **Weak Master Passwords:** An excessively short or predictable master password (e.g. `password123`) cannot be saved by cryptography alone.
-
----
-
-## 2. In-Memory Protection
-
-- **ProtectedValue Encrypted Streams:** Sensitive fields (passwords, PINs, OTP seeds) are maintained as `ProtectedValue` instances. In memory, they are not stored as contiguous raw ASCII strings.
-- **Short-Lived Allocations:** Cryptographic keys and plain buffers are overwritten with zeros or garbage collected as rapidly as possible after I/O operations.
-- **Auto-Lock Timers:** Inactivity timers automatically clear decrypted vault state and master credentials from memory when the app has been unused, in the background or in front, for the configured time.
-- **System Lock:** On Windows the vaults also lock when the session is locked or switched to another user and when the computer goes to sleep, unless auto-lock is set to "Never".
-- **Changes That Cannot Be Saved:** Locking never discards them silently. They are kept as an encrypted copy in the app's data directory and merged into the vault the next time it is unlocked.
-
----
-
-## 3. Hardware-Backed Biometric Storage
-
-When Biometric Unlock is enabled:
-- KeyNest generates an encryption key stored within the OS hardware keystore:
-  - **Android:** Android KeyStore with `KeyGenParameterSpec` requiring user biometric authentication (`setUserAuthenticationRequired(true)`).
-  - **iOS / macOS:** Apple Secure Enclave / Keychain Services with `kSecAccessControlBiometryAny`.
-- The key never leaves the hardware security module and cannot be exported.
-
----
-
-## 4. Screen Security & Process Obfuscation
-
-- **Android `FLAG_SECURE`:**
-  - KeyNest sets `WindowManager.LayoutParams.FLAG_SECURE` on its Android activity window.
-  - This prevents Android from saving snapshots of the app in the recent apps task switcher and blocks OS-level screenshots or screen capture malware.
-- **iOS Privacy Shield:**
-  - When the app is backgrounded on iOS, KeyNest displays an opaque privacy overlay to prevent iOS multitasking snapshots from exposing credentials.
-- **Clipboard Auto-Clearing:**
-  - Whenever a password or TOTP token is copied, KeyNest schedules an automatic clipboard purge (default: 30 seconds).
-
----
-
-[← KDBX Integration](kdbx-integration.md) • [Developer Guide Index](README.md) • [Android Integration →](android-integration.md)
+[Documentation](../README.md) • Next: [Build and release](build-and-release.md)

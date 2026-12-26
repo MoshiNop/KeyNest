@@ -1,51 +1,30 @@
-# Troubleshooting & Common Questions
+# Troubleshooting
 
-This guide addresses common issues, diagnostic procedures, and error messages encountered while using KeyNest.
+## The vault does not open
 
----
+- Check the keyboard layout and Caps Lock.
+- Select the key file if the vault was created with one.
+- Vaults that use **Argon2id** are not supported yet. In KeePassXC, change the key derivation function to **Argon2d** in the database security settings, save, and open the vault again.
 
-## 1. Vault Unlock Failures
+## Biometric unlock stopped working
 
-### "Invalid Credentials / Master Password Incorrect"
-- **Caps Lock:** Ensure Caps Lock is not inadvertently enabled on desktop.
-- **Key File:** If the vault was created with a Key File, the vault cannot be unlocked by master password alone. Tap **Select Key File** and select your `.key` or `.keyx` file before unlocking.
-- **Argon2 Resource Constraints:** On older mobile devices, vaults created with exceptionally high Argon2 memory parameters (e.g. 512 MB+) on desktop computers may run out of memory. If this occurs, open the vault on desktop, adjust Argon2 memory to 64 MB or 128 MB in vault settings, save, and retry.
+This is expected after you change the fingerprints or faces on the device. Unlock with the master password and turn biometrics on again.
 
----
+## A vault does not synchronise
 
-## 2. Cloud Storage & Synchronization Issues
+- Check that the vault is selected under **Settings → Your Own Cloud**, then use **Sync Open Vaults Now**.
+- *Unauthorized* on WebDAV: check the address and use an app password if the server requires two-factor login.
+- After you change the master password on one device, the others need the new one before they can merge.
 
-### "Conflict Detected / Remote File Modified"
-- KeyNest automatically merges concurrent changes using its 3-way merge engine.
-- If you notice a red sync indicator on the vault header, tap the three-dot menu and select **Sync Now** to force a synchronization cycle.
-- If network connectivity was lost during an upload, KeyNest will retry automatically on the next network transition.
+## Autofill offers nothing
 
-### "WebDAV 401 Unauthorized"
-- If connecting to Nextcloud or ownCloud with Two-Factor Authentication (2FA) enabled on your cloud account, you must generate an **App Password** in Nextcloud (Settings → Security → Devices & Sessions) instead of using your primary account password.
-- Verify whether your server requires HTTPS and an explicit port (e.g. `https://cloud.example.com:443/remote.php/webdav/`).
+- Check that KeyNest is the selected autofill service, and that the browser allows it. See [Autofill](autofill.md).
+- Check that the item has a website in its URL field.
 
----
+## Get help
 
-## 3. Autofill Issues
-
-### Android: Autofill Does Not Suggest Credentials
-1. Confirm KeyNest is set as the active Autofill Service:
-   - Android **Settings** → **System** → **Languages & input** → **Autofill service** → select **KeyNest**.
-2. Verify the entry's **Website URL** field:
-   - KeyNest matches based on effective Top-Level Domain (e.g., `https://github.com/login` matches `github.com`).
-   - If an entry has no URL or an invalid URL, KeyNest cannot associate it with the web page.
-
-### iOS: Autofill Extension Shows Blank or "Locked"
-- Open the main KeyNest app and unlock your vault at least once using Face ID or master password. This populates the secure shared App Group container that the iOS extension reads.
+Search or open an [issue](https://github.com/MoshiNop/KeyNest/issues). **Send Logs** creates a report without passwords; review it before you share it.
 
 ---
 
-## 4. Biometric Unlock Fails
-
-- If biometric unlock repeatedly fails or prompts for master password:
-  - This is standard OS security behavior after device restarts, biometric hardware reconfiguration, or multiple failed attempts.
-  - Enter your master password once to re-authenticate and refresh the secure cryptographic token in hardware keystore.
-
----
-
-[← Import & Export](import-export.md) • [User Guide Index](README.md) • [Developer Guide Index →](../developer-guide/README.md)
+[User guide](README.md)

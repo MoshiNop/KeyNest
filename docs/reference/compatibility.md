@@ -1,44 +1,21 @@
-# Compatibility Specification & Matrix
+# Compatibility
 
-This document outlines KeyNest's compatibility with the KeePass database format, external KeePass clients, and operating system platforms.
+## KDBX
 
----
+| Feature | Support |
+| :--- | :--- |
+| Versions | 3.1 and 4 (read and write); new vaults use 4.0 |
+| Ciphers | AES-256, ChaCha20 |
+| Key derivation | Argon2d, AES-KDF |
+| Key files | KeePass XML 1.0 and 2.0 (`.key`, `.keyx`), 32-byte binary, 64-character hexadecimal, any other file by its SHA-256 hash |
+| Not supported | Argon2id, Twofish, KDB (KeePass 1) |
 
-## 1. KeePass / KDBX Format Matrix
+## Other apps
 
-| Format | Read Support | Write Support | Key Derivation Functions | Notes |
-| :--- | :--- | :--- | :--- | :--- |
-| **KDBX 3.1** | Yes | Yes | AES-KDF | Full backward compatibility with legacy KeePass 2.x databases. |
-| **KDBX 4.0** | Yes | Yes | Argon2id, Argon2d, AES-KDF | Primary default format for all newly created vaults. |
-| **KDBX 4.1** | Yes | Yes | Argon2id, Argon2d, AES-KDF | Supports custom entry data and enhanced header tags. |
+KeyNest writes standard KDBX files, which other apps such as KeePass 2, KeePassXC, KeePassDX and Strongbox can open. Item types and categories appear there as custom fields.
 
----
-
-## 2. Interoperability with External KeePass Clients
-
-Vaults created or edited in KeyNest are 100% interoperable with other major KeePass-compatible applications:
-
-| External Client | Platform | Compatibility Level |
-| :--- | :--- | :--- |
-| **KeePassXC** | Windows, macOS, Linux | Full read/write compatibility, custom fields, entry history, and TOTP seeds. |
-| **KeePass 2.x** | Windows (.NET / Mono) | Full read/write compatibility. (Argon2 requires KeePass 2.35+). |
-| **KeePassDX** | Android | Full read/write compatibility. |
-| **Strongbox** | iOS, macOS | Full read/write compatibility. |
-| **KeeWeb** | Web / Desktop | Full read/write compatibility. |
+If a vault uses Argon2id, change it to Argon2d in the other app before you open it in KeyNest.
 
 ---
 
-## 3. Platform Operating System Support
-
-| Operating System | Architecture | Minimum Supported OS Version | Status |
-| :--- | :--- | :--- | :--- |
-| **Android** | `arm64-v8a`, `armeabi-v7a`, `x86_64` | Android 7.0 (API 24) or newer. | Verified |
-| **Windows** | `x64` | Windows 10 (Build 19041+) or Windows 11. | Verified |
-| **Linux** | `x86_64` | Ubuntu 20.04+, Debian 11+, Fedora 36+ or compatible GTK3 distribution. | Verified |
-| **Web** | Any modern Evergreen browser | Chrome 90+, Safari 14+, Firefox 88+, Edge 90+. | Verified |
-| **iOS** | `arm64` | iOS 15.0 or newer. | Not verified |
-| **macOS** | `arm64` (Apple Silicon), `x86_64` (Intel) | macOS 10.15 (Catalina) or newer. | Not verified |
-
----
-
-[← Configuration](configuration.md) • [Reference Index](README.md) • [Documentation Index →](../README.md)
+[Documentation](../README.md)

@@ -1,66 +1,36 @@
-# Vault Management & Maintenance
+# Vaults
 
-KeyNest allows you to open, manage, and synchronize multiple KDBX vaults concurrently. This guide covers multi-vault workflows, vault security audits, master password changes, and key file operations.
+You can open several vaults at once, for example one for private use and one for work. Manage them under **Settings → Manage Vaults & Folders**.
 
----
+## Locking
 
-## 1. Managing Multiple Vaults
+- **Lock all** in the settings locks every open vault immediately.
+- **Auto-Lock Vault** locks after a period without use, 5 minutes by default. On Windows, vaults also lock when you lock the session, switch users or let the computer sleep. **Never** turns both off.
+- If changes cannot be saved while a vault locks, KeyNest keeps an encrypted copy and adds the changes the next time you unlock the vault.
 
-You can keep distinct vaults for different security domains (e.g. `Personal.kdbx`, `Work.kdbx`, and `FamilyShared.kdbx`).
+## Master password
 
-### Adding Another Vault
-1. Open the side menu or tap the `+` action button on the home screen.
-2. Select **Open Vault** or **Create Vault**.
-3. Once unlocked, both vaults appear simultaneously on your main screen under their own collapsible section headers.
+Change it under **Settings → Change Master Password**. You can add, replace or remove the key file in the same place.
 
-### Unlocking & Locking Individual Vaults
-- **Per-Vault Lock:** Tap the three-dot menu on any vault header and select **Lock Vault** to clear decrypted memory and lock that specific vault.
-- **Lock All Vaults:** Tapping **Lock All** in the drawer or pressing `Ctrl+L` (`Cmd+L` on macOS) immediately locks all active vaults.
-- **Automatic Lock:** Vaults lock after the time chosen in **Settings**. On Windows they also lock when you lock the session, switch users or let the computer sleep. Choose "Never" to turn both off.
-- **Changes That Could Not Be Saved:** If a vault cannot be written when it locks (for example because a drive was removed), KeyNest keeps an encrypted copy of your changes and adds them the next time you unlock that vault.
+## Key files
 
----
+With a key file, a vault opens only with both the master password and the file. KeyNest creates KeePass `.keyx` files and accepts existing key files.
 
-## 2. Vault Health Audit
+- Do not store the key file next to the vault or in the same cloud account.
+- Keep a backup. Without the file the vault cannot be opened.
 
-KeyNest provides an integrated **Vault Health** dashboard that analyzes your vault entries for security vulnerabilities:
+## Vault health
 
-1. Open **Settings** → **Vault Health** (or tap the health indicator icon on the vault header).
-2. The audit evaluates:
-   - **Reused Passwords:** Identifies identical passwords used across multiple unrelated services.
-   - **Weak Passwords:** Flags passwords with low entropy or fewer than 12 characters.
-   - **Missing 2FA:** Highlights login entries for high-value services that do not yet have a TOTP token attached.
-   - **Expiring Credentials:** Displays items with configured expiration dates that require rotation.
+**Settings → Vault Health Overview** lists weak and reused passwords, logins without two-factor codes and expired payment cards. **Find & Clean Duplicates** merges or removes duplicate items.
 
----
+## Merging vaults
 
-## 3. Changing Master Password & KDF Parameters
+**Settings → Vault Merge** copies items and folders from open vaults into another one. **Smart Merge** skips exact duplicates and keeps the newer version of changed items; the older version stays in the item's history. Source vaults are not changed.
 
-You can rotate your vault's master password at any time without losing any entry data or history:
+## Trash
 
-1. Open the vault header menu and select **Manage Vault** → **Change Master Password**.
-2. Enter your **Current Master Password**.
-3. Enter your **New Master Password** and re-type to confirm.
-4. **(Optional) Configure Key Derivation Function (KDF):**
-   - **Argon2id (Recommended):** Provides maximum resistance against GPU/ASIC brute-force attacks. Configurable memory limit (e.g., 64 MB) and iterations.
-   - **AES-KDF:** Standard KeePass 2.x transformation rounds for legacy compatibility.
-5. Tap **Save Changes**. KeyNest re-encrypts the entire vault file with the new master key and saves it to disk or cloud.
+Deleted items move to **Settings → Recently Deleted**, where you can restore them or remove them for good.
 
 ---
 
-## 4. Using Key Files
-
-A Key File provides hardware/file-based secondary authentication for your vault.
-
-### Generating a Key File in KeyNest
-1. While creating a vault or changing credentials, select **Create Key File**.
-2. KeyNest generates a cryptographically random 256-bit binary key file (`.keyx` or `.key`).
-3. Save the file to an external location (e.g. a secure USB drive or offline storage).
-
-### Best Practices for Key Files
-- **Never store your key file in the same cloud folder as your `.kdbx` file.** Doing so eliminates the security benefit of two-factor authentication.
-- Keep a secure offline backup of the key file. If the file is lost or corrupted, the vault cannot be unlocked.
-
----
-
-[← Getting Started](getting-started.md) • [User Guide Index](README.md) • [Passwords & Entries →](passwords-and-entries.md)
+[User guide](README.md) • Next: [Items and passwords](passwords-and-entries.md)

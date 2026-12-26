@@ -1,30 +1,30 @@
-# KeyNest Asset Repository
+# Brand Assets
 
-This directory contains visual brand assets and logos for the KeyNest project.
+| File | Use |
+| :--- | :--- |
+| [`logo/keynest-logo.svg`](logo/keynest-logo.svg) | Logo, vector |
+| [`logo/keynest-logo.png`](logo/keynest-logo.png) | Logo, 1024 × 1024 px |
+| [`banner.png`](banner.png) | Header of the README |
+| [`social-preview.png`](social-preview.png) | Preview when the repository is shared |
+| `screenshots/` | Pictures of the app, with a made-up vault |
 
-## Directory Structure
+## Logo
 
-```text
-docs/assets/
-├── banner.png                  # Official wide KeyNest repository hero banner
-├── social-preview.png          # Picture GitHub shows when the repository is shared
-├── screenshots/            # Pictures of the app for the README
-└── logo/
-    ├── README.md               # Logo specifications, colors, and usage guidelines
-    └── keynest-logo.png        # Official KeyNest squircle application icon
-```
+A key with a woven nest for a head. Sizes up to 48 px use a simpler version with one band.
 
-## Screenshots
+| Part | Colour |
+| :--- | :--- |
+| Key | Indigo `#34336A` |
+| Bands | Peach `#FFBF97`, shaded `#F3A78F` |
+| Background | Lavender `#DAD7F9` |
 
-The pictures in `screenshots/` show the real screens with a made-up vault. The layout around them is in `keynest/tool/readme_showcase.html`. After a change to the design, draw them again from the `keynest` folder (needs Python with Pillow, and Edge or Chrome):
+## Regenerate
+
+Do not edit the images by hand. Run in `keynest/`, with Python and Pillow installed; the screenshots also need Edge or Chrome:
 
 ```bash
-flutter test tool/readme_screenshots.dart
+python tool/generate_brand_assets.py          # logo and app icons
+
+flutter test tool/readme_screenshots.dart     # screenshots
 python tool/generate_readme_showcase.py
 ```
-
-## Guidelines
-
-- All visual assets in this repository are subject to the project's [GPL-3.0 License](../../LICENSE).
-- Keep raster assets compressed using tools such as `pngquant` or `oxipng` to minimize repository bloat.
-- High-resolution SVG format is preferred for vector logos and diagrams.
