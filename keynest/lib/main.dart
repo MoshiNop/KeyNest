@@ -26,6 +26,7 @@ import 'package:keynest/services/security_service.dart';
 import 'package:keynest/theme.dart';
 import 'package:keynest/ui/common_fields.dart';
 import 'package:keynest/ui/screens/keynest_autofill_sheet.dart';
+import 'package:keynest/ui/screens/keynest_startup_screen.dart';
 import 'package:keynest/ui/screens/locked_screen.dart';
 import 'package:keynest/ui/screens/main_app_scaffold.dart';
 import 'package:keynest/ui/screens/onboarding/onboarding.dart';
@@ -122,13 +123,13 @@ Future<void> startApp(Env env) async {
         : error.toString();
     Analytics.trackError(ErrorSource.dart, error.toString(), true);
     navigatorKey.currentState?.overlay?.context.let((context) {
-      String? message = 'Unexpected error: $errorString'; // NON-NLS
+      String message = 'Unexpected error: $errorString'; // NON-NLS
       try {
         message = AppLocalizations.of(context).unexpectedError(errorString);
       } catch (e, stackTrace) {
         _logger.fine('Error while localizing error message', e, stackTrace);
       }
-      DialogUtils.showErrorDialog(context, null, message);
+      DialogUtils.showUnhandledErrorDialog(context, message);
     });
     return true;
   };
@@ -165,6 +166,12 @@ Future<void> startApp(Env env) async {
   if (KeyNestPlatform.isAndroid &&
       appData.previousFiles.isNotEmpty &&
       onboardingDone) {
+    // Deriving the key can take seconds. Show something of the app for that
+    // time, except below the autofill sheet, which appears over another app.
+    if (WidgetsBinding.instance.platformDispatcher.defaultRouteName !=
+        '/autofill') {
+      runApp(KeyNestStartupScreen(themeMode: _toThemeMode(appData.theme)));
+    }
     await deps.kdbxBloc.trySilentRestoreAndUnlock();
   }
   runApp(
@@ -634,19 +641,13 @@ class _KeyNestAppState extends State<KeyNestApp> with StreamSubscriberMixin {
     }
     return Locale(parts[0], parts[1]);
   }
-
-  ThemeMode? _toThemeMode(AppDataTheme? theme) {
-    if (theme == null) {
-      return null;
-    }
-    switch (theme) {
-      case AppDataTheme.light:
-        return ThemeMode.light;
-      case AppDataTheme.dark:
-        return ThemeMode.dark;
-    }
-  }
 }
+
+ThemeMode? _toThemeMode(AppDataTheme? theme) => switch (theme) {
+  null => null,
+  AppDataTheme.light => ThemeMode.light,
+  AppDataTheme.dark => ThemeMode.dark,
+};
 
 class AnalyticsNavigatorObserver extends NavigatorObserver {
   AnalyticsNavigatorObserver(this.analytics);

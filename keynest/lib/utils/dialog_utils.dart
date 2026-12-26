@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:clock/clock.dart';
 import 'package:file_picker_writable/file_picker_writable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -141,6 +142,35 @@ Future<T?> showKeyNestDialog<T>({
 
 class DialogUtils {
   static bool _errorDialogShown = false;
+
+  static String? _lastUnhandledError;
+  static DateTime? _lastUnhandledErrorAt;
+
+  /// Shows an error nothing in the app expected.
+  ///
+  /// Such an error often comes from something that runs again and again (a
+  /// timer, a rebuild). The same message is not shown twice within a minute,
+  /// so that closing the dialog does not just open the next one.
+  static Future<void> showUnhandledErrorDialog(
+    BuildContext context,
+    String message,
+  ) async {
+    final lastAt = _lastUnhandledErrorAt;
+    final now = clock.now();
+    if (message == _lastUnhandledError &&
+        lastAt != null &&
+        now.difference(lastAt) < const Duration(minutes: 1)) {
+      return;
+    }
+    if (_errorDialogShown) {
+      return;
+    }
+    _lastUnhandledError = message;
+    _lastUnhandledErrorAt = now;
+    await showErrorDialog(context, null, message);
+    // Counts from when it was closed.
+    _lastUnhandledErrorAt = clock.now();
+  }
 
   static Future<dynamic> showSimpleAlertDialog(
     BuildContext context,
