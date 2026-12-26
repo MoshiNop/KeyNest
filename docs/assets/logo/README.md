@@ -19,8 +19,10 @@ The primary production icon assets used by the platform build toolchains are loc
 ## Brand Identity
 
 - **Name:** KeyNest
-- **Primary Color:** KeyNest Indigo / Slate Blue (`#1E88E5` / `#0D47A1`)
-- **Accent Color:** Cyan Accent (`#00E5FF`)
-- **Background Tone:** Neutral Dark (`#121212` / `#1E1E1E`) and Clean Light (`#F8F9FA`)
+- **Mark:** A key with a woven nest for a head
+- **Key:** Deep indigo (`#34336A`)
+- **Bands:** Peach (`#FFBF97`), in the shade `#F3A78F`
+- **Background:** Lavender (`#DAD7F9`)
+- **Small sizes:** Up to 48 pixels a simpler cut with one band is used
 
 All sizes for all platforms are drawn by `keynest/tool/generate_brand_assets.py`. Change the mark there and run it again.

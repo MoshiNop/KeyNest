@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 /// KeyNest Design Tokens defining cohesive colors, spacing, corner radii,
 /// and motion physics across the application.
 class KeyNestTokens {
-  // Brand Colors. The blue belongs to the logo; controls use the primary below.
-  static const Color brandBlue = Color(0xFF3A49E8);
+  // Brand Colors. The logo has colors of its own, see
+  // tool/generate_brand_assets.py.
   static const Color brandTeal = Color(0xFF00696C);
 
   // The accent is the Material 3 tonal palette of the brand color

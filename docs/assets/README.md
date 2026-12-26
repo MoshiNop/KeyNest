@@ -7,6 +7,7 @@ This directory contains visual brand assets and logos for the KeyNest project.
 ```text
 docs/assets/
 ├── banner.png                  # Official wide KeyNest repository hero banner
+├── social-preview.png          # Picture GitHub shows when the repository is shared
 └── logo/
     ├── README.md               # Logo specifications, colors, and usage guidelines
     └── keynest-logo.png        # Official KeyNest squircle application icon

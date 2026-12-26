@@ -232,7 +232,7 @@ flutter_launcher_icons:
   image_path: "assets/images/app_icon_full_bleed.png"
   android: "ic_launcher"
   image_path_android: "assets/images/app_icon_full_bleed.png"
-  adaptive_icon_background: "#3A49E8"
+  adaptive_icon_background: "#DAD7F9"
   adaptive_icon_foreground: "assets/images/app_icon_foreground.png"
   ios: true
   image_path_ios: "assets/images/app_icon_full_bleed.png"
