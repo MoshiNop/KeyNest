@@ -661,3 +661,57 @@ class KeyNestCredentialIndex {
     );
   }
 }
+
+/// Takes over what only [duplicate] knows into [primary].
+///
+/// Empty fields are filled. Where both have a different value the one of
+/// [primary] stays and the other one is kept as well: in the notes, or as an
+/// extra protected field if it is a secret.
+void mergeDuplicateStrings(KdbxEntry primary, KdbxEntry duplicate) {
+  final notesKey = KdbxKey('Notes');
+  final conflicts = <String>[];
+  for (final s in duplicate.stringEntries.toList()) {
+    if (s.key == notesKey) {
+      continue;
+    }
+    final existing = primary.getString(s.key);
+    final existingText = existing?.getText()?.trim() ?? '';
+    final text = s.value?.getText()?.trim() ?? '';
+    if (text.isEmpty || text == existingText) {
+      continue;
+    }
+    if (existingText.isEmpty) {
+      primary.setString(s.key, s.value);
+    } else if (s.value is ProtectedValue ||
+        existing is ProtectedValue ||
+        KeyNestItemTypeHelper.isSensitiveFieldKey(s.key.key)) {
+      var key = KdbxKey('${s.key.key} (duplicate)');
+      for (var i = 2; primary.getString(key) != null; i++) {
+        key = KdbxKey('${s.key.key} (duplicate $i)');
+      }
+      primary.setString(key, ProtectedValue.fromString(text));
+    } else {
+      conflicts.add('${s.key.key}: $text');
+    }
+  }
+
+  final primaryNotes = primary.getString(notesKey);
+  final duplicateNotes = duplicate.getString(notesKey);
+  final before = primaryNotes?.getText()?.trim() ?? '';
+  final other = duplicateNotes?.getText()?.trim() ?? '';
+  final notes = [
+    if (before.isNotEmpty) before,
+    if (other.isNotEmpty && !before.contains(other))
+      before.isEmpty ? other : '[Merged Notes]:\n$other',
+    if (conflicts.isNotEmpty)
+      '[Merged Alternative Values from Duplicate]:\n${conflicts.join('\n')}',
+  ].join('\n\n');
+  if (notes != before) {
+    final isProtected =
+        primaryNotes is ProtectedValue || duplicateNotes is ProtectedValue;
+    primary.setString(
+      notesKey,
+      isProtected ? ProtectedValue.fromString(notes) : PlainValue(notes),
+    );
+  }
+}
