@@ -1409,4 +1409,88 @@ class AppLocalizationsEn extends AppLocalizations {
   String unsavedChangesRecovered(String fileName) {
     return 'Changes that could not be saved earlier were added to $fileName.';
   }
+
+  @override
+  String get commonOk => 'OK';
+
+  @override
+  String get commonAdd => 'Add';
+
+  @override
+  String get commonBack => 'Back';
+
+  @override
+  String get commonCopy => 'Copy';
+
+  @override
+  String get commonRemove => 'Remove';
+
+  @override
+  String get commonTryAgain => 'Try Again';
+
+  @override
+  String get commonRefresh => 'Refresh';
+
+  @override
+  String get commonSelectAll => 'Select All';
+
+  @override
+  String get commonDeselectAll => 'Deselect All';
+
+  @override
+  String get commonCreate => 'Create';
+
+  @override
+  String get commonImport => 'Import';
+
+  @override
+  String get commonExport => 'Export';
+
+  @override
+  String get commonShare => 'Share';
+
+  @override
+  String get commonOpen => 'Open';
+
+  @override
+  String get commonRename => 'Rename';
+
+  @override
+  String get commonMove => 'Move';
+
+  @override
+  String get commonRestore => 'Restore';
+
+  @override
+  String get commonDownload => 'Download';
+
+  @override
+  String get commonLater => 'Later';
+
+  @override
+  String get commonNotNow => 'Not Now';
+
+  @override
+  String get commonUsername => 'Username';
+
+  @override
+  String get commonPassword => 'Password';
+
+  @override
+  String get commonNotes => 'Notes';
+
+  @override
+  String get commonVault => 'Vault';
+
+  @override
+  String get commonCategory => 'Category';
+
+  @override
+  String get commonFolder => 'Folder';
+
+  @override
+  String get commonRequired => 'Required';
+
+  @override
+  String get commonOptional => 'Optional';
 }
