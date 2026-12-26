@@ -6,6 +6,7 @@ import 'package:autofill_service/autofill_service.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:keynest/bloc/atomic_json_store.dart';
 import 'package:keynest/bloc/kdbx_bloc.dart';
 import 'package:keynest/cloud_storage/keynest_cloud_sync_manager.dart';
 import 'package:keynest/services/keynest_pending_login_memory.dart';
@@ -14,6 +15,7 @@ import 'package:keynest/ui/screens/locked_screen.dart';
 import 'package:keynest/utils/path_utils.dart';
 import 'package:keynest/utils/platform.dart';
 import 'package:logging/logging.dart';
+import 'package:synchronized/synchronized.dart';
 
 final _logger = Logger('security_service');
 
@@ -27,6 +29,14 @@ class SecuritySettingsStore {
   int _clipboardClearSeconds = 30; // Default: 30 seconds
   bool _loaded = false;
 
+  final Lock _writeLock = Lock();
+
+  /// A half written file would silently bring back the default lock time.
+  Future<AtomicJsonStore> _store() async {
+    final appDir = await PathUtils().getAppDataDirectory();
+    return AtomicJsonStore(File('${appDir.path}/security_settings.json'));
+  }
+
   int get autoLockSeconds => _autoLockSeconds;
   int get clipboardClearSeconds => _clipboardClearSeconds;
 
@@ -35,11 +45,9 @@ class SecuritySettingsStore {
       return;
     }
     try {
-      final appDir = await PathUtils().getAppDataDirectory();
-      final file = File('${appDir.path}/security_settings.json');
-      if (file.existsSync()) {
-        final content = await file.readAsString();
-        final map = json.decode(content) as Map<String, dynamic>;
+      final store = await _store();
+      if (await store.exists()) {
+        final map = json.decode(await store.load()) as Map<String, dynamic>;
         _autoLockSeconds = map['autoLockSeconds'] as int? ?? 300;
         _clipboardClearSeconds = map['clipboardClearSeconds'] as int? ?? 30;
       }
@@ -65,13 +73,14 @@ class SecuritySettingsStore {
       _clipboardClearSeconds = clipboardClearSeconds;
     }
     try {
-      final appDir = await PathUtils().getAppDataDirectory();
-      final file = File('${appDir.path}/security_settings.json');
-      await file.writeAsString(
-        json.encode({
-          'autoLockSeconds': _autoLockSeconds,
-          'clipboardClearSeconds': _clipboardClearSeconds,
-        }),
+      final store = await _store();
+      await _writeLock.synchronized(
+        () => store.save(
+          json.encode({
+            'autoLockSeconds': _autoLockSeconds,
+            'clipboardClearSeconds': _clipboardClearSeconds,
+          }),
+        ),
       );
     } catch (e, stack) {
       _logger.warning('Failed to save security settings: $e', e, stack);
