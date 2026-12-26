@@ -45,6 +45,9 @@ abstract class CloudStorageProvider {
 - Interacts with Microsoft Graph REST API endpoints (`/me/drive/root/children`).
 - Handles silent refresh token rotation.
 
+### Vault Browser
+`KeyNestCloudVaultBrowserScreen` uses `CloudStorageProvider.listVaults()` and `deleteEntity()`. `listVaults()` is built on `list()` and returns the `.kdbx` files of the `KeyNest` folder and the root. A new provider only has to implement `list()` and `deleteEntity()`. Google Drive and Dropbox keep their own listing, because their sync engines store file ids.
+
 ---
 
 ## 3. Background Synchronization Lifecycle

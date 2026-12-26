@@ -30,6 +30,12 @@ KeyNest supports seamless synchronization across your devices by integrating dir
 2. Authenticate through the secure browser prompt. KeyNest requests scoped access strictly limited to application files or files you explicitly open.
 3. Select your `.kdbx` file from your Drive storage.
 
+### Managing Vaults in the Cloud
+For every connected account KeyNest lists the `.kdbx` files in the `KeyNest` folder (and in the top folder, except for Google Drive). There you can:
+- **Open** a vault from the cloud. Changes synchronize automatically.
+- **Import** an independent local copy.
+- **Delete** a vault from the cloud. Local vaults that were synchronized with the file stay on your device, and synchronization is turned off for them.
+
 ---
 
 ## 2. How Synchronization Works

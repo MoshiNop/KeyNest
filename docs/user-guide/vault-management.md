@@ -16,6 +16,8 @@ You can keep distinct vaults for different security domains (e.g. `Personal.kdbx
 ### Unlocking & Locking Individual Vaults
 - **Per-Vault Lock:** Tap the three-dot menu on any vault header and select **Lock Vault** to clear decrypted memory and lock that specific vault.
 - **Lock All Vaults:** Tapping **Lock All** in the drawer or pressing `Ctrl+L` (`Cmd+L` on macOS) immediately locks all active vaults.
+- **Automatic Lock:** Vaults lock after the time chosen in **Settings**. On Windows they also lock when you lock the session, switch users or let the computer sleep. Choose "Never" to turn both off.
+- **Changes That Could Not Be Saved:** If a vault cannot be written when it locks (for example because a drive was removed), KeyNest keeps an encrypted copy of your changes and adds them the next time you unlock that vault.
 
 ---
 

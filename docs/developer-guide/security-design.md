@@ -21,7 +21,9 @@ This document outlines KeyNest's security architecture, memory safety guarantees
 
 - **ProtectedValue Encrypted Streams:** Sensitive fields (passwords, PINs, OTP seeds) are maintained as `ProtectedValue` instances. In memory, they are not stored as contiguous raw ASCII strings.
 - **Short-Lived Allocations:** Cryptographic keys and plain buffers are overwritten with zeros or garbage collected as rapidly as possible after I/O operations.
-- **Auto-Lock Timers:** Inactivity timers automatically clear decrypted vault state and master credentials from memory when the app has been in the background for the configured time. (There is no foreground idle timer: an unlocked window that stays focused does not lock by itself.)
+- **Auto-Lock Timers:** Inactivity timers automatically clear decrypted vault state and master credentials from memory when the app has been unused, in the background or in front, for the configured time.
+- **System Lock:** On Windows the vaults also lock when the session is locked or switched to another user and when the computer goes to sleep, unless auto-lock is set to "Never".
+- **Changes That Cannot Be Saved:** Locking never discards them silently. They are kept as an encrypted copy in the app's data directory and merged into the vault the next time it is unlocked.
 
 ---
 
