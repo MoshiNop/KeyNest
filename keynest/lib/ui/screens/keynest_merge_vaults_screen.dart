@@ -7,6 +7,7 @@ import 'package:keynest/services/keynest_vault_merge_engine.dart';
 import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/ui/screens/keynest_vault_manager_screen.dart';
 import 'package:keynest/ui/widgets/keynest_form_rows.dart';
+import 'package:keynest/ui/widgets/keynest_settings_tile.dart';
 import 'package:keynest/ui/widgets/primary_button.dart';
 import 'package:keynest/utils/dialog_utils.dart';
 import 'package:keynest/utils/item_type_helper.dart';
@@ -310,35 +311,29 @@ class _KeyNestMergeVaultsScreenState extends State<KeyNestMergeVaultsScreen> {
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 4, 8, 4),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  loc.mergeVaultsSelectedCount(
-                    _selectedSourceVaults.length,
-                    candidateSources.length,
-                  ),
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: KeyNestTokens.textSecondaryFor(isDark),
-                  ),
-                ),
+          child: KeyNestTitleLine(
+            title: Text(
+              loc.mergeVaultsSelectedCount(
+                _selectedSourceVaults.length,
+                candidateSources.length,
               ),
-              TextButton(
-                onPressed: () {
-                  setState(() {
-                    if (areAllSelected) {
-                      _selectedSourceVaults.clear();
-                    } else {
-                      _selectedSourceVaults.clear();
-                      _selectedSourceVaults.addAll(candidateSources);
-                    }
-                  });
-                },
-                child: Text(
-                  areAllSelected ? loc.commonDeselectAll : loc.commonSelectAll,
-                ),
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: KeyNestTokens.textSecondaryFor(isDark),
               ),
-            ],
+            ),
+            action: TextButton(
+              onPressed: () {
+                setState(() {
+                  _selectedSourceVaults.clear();
+                  if (!areAllSelected) {
+                    _selectedSourceVaults.addAll(candidateSources);
+                  }
+                });
+              },
+              child: Text(
+                areAllSelected ? loc.commonDeselectAll : loc.commonSelectAll,
+              ),
+            ),
           ),
         ),
         for (final sourceVault in candidateSources)

@@ -50,7 +50,7 @@ AppBar keyNestDetailAppBar({
     actions: [
       // Larger text would push the buttons out of a narrow toolbar.
       for (final action in actions)
-        MediaQuery.withClampedTextScaling(maxScaleFactor: 1.6, child: action),
+        MediaQuery.withClampedTextScaling(maxScaleFactor: 1.25, child: action),
       const SizedBox(width: 8),
     ],
   );

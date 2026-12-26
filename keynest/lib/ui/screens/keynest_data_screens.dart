@@ -1352,6 +1352,9 @@ class _DataRow extends StatelessWidget {
     final secondary = KeyNestTokens.textSecondaryFor(
       theme.brightness == Brightness.dark,
     );
+    // Large text needs the whole line for itself.
+    final actionsBelow =
+        actions.isNotEmpty && MediaQuery.textScalerOf(context).scale(10) > 14;
     return InkWell(
       onTap: onTap,
       child: Padding(
@@ -1387,10 +1390,11 @@ class _DataRow extends StatelessWidget {
                         color: secondary,
                       ),
                     ),
+                  if (actionsBelow) Wrap(children: actions),
                 ],
               ),
             ),
-            ...actions,
+            if (!actionsBelow) ...actions,
           ],
         ),
       ),

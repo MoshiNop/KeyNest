@@ -432,27 +432,23 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
               const Divider(height: 1),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 4, 8, 0),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        loc.vaultManagerFolders,
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          color: KeyNestTokens.textSecondaryFor(isDark),
-                        ),
-                      ),
+                child: KeyNestTitleLine(
+                  title: Text(
+                    loc.vaultManagerFolders,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      color: KeyNestTokens.textSecondaryFor(isDark),
                     ),
-                    TextButton.icon(
-                      icon: const Icon(KeyNestSymbols.add, size: 18),
-                      label: Text(loc.vaultManagerNewFolderButton),
-                      onPressed: () => _promptCreateSubfolder(
-                        context,
-                        kdbxFile,
-                        rootGroup,
-                        kdbxBloc,
-                      ),
+                  ),
+                  action: TextButton.icon(
+                    icon: const Icon(KeyNestSymbols.add, size: 18),
+                    label: Text(loc.vaultManagerNewFolderButton),
+                    onPressed: () => _promptCreateSubfolder(
+                      context,
+                      kdbxFile,
+                      rootGroup,
+                      kdbxBloc,
                     ),
-                  ],
+                  ),
                 ),
               ),
               if (rootGroup.groups.isEmpty)

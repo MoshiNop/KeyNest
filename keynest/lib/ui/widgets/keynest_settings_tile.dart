@@ -54,23 +54,39 @@ class KeyNestGroupTitle extends StatelessWidget {
     final theme = Theme.of(context);
     return Padding(
       padding: EdgeInsets.fromLTRB(4, 0, 0, trailing == null ? 8 : 4),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              text,
-              style: theme.textTheme.titleSmall?.copyWith(
-                color: KeyNestTokens.textSecondaryFor(
-                  theme.brightness == Brightness.dark,
-                ),
-              ),
+      child: KeyNestTitleLine(
+        title: Text(
+          text,
+          style: theme.textTheme.titleSmall?.copyWith(
+            color: KeyNestTokens.textSecondaryFor(
+              theme.brightness == Brightness.dark,
             ),
           ),
-          ?trailing,
-        ],
+        ),
+        action: trailing,
       ),
     );
   }
+}
+
+/// A title with a button at the end of the line. The button moves below the
+/// title when large text leaves no room for both.
+class KeyNestTitleLine extends StatelessWidget {
+  const KeyNestTitleLine({super.key, required this.title, this.action});
+
+  final Widget title;
+  final Widget? action;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: double.infinity,
+    child: Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: 8,
+      children: [title, ?action],
+    ),
+  );
 }
 
 class KeyNestSettingsGroup extends StatelessWidget {
