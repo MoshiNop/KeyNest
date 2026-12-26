@@ -267,6 +267,8 @@ class KeyNestCategories {
       builder: (ctx) => _CategoryEditorDialog(
         existing: existing,
         takenNames: {
+          // The filter uses this name for "no category chosen".
+          'all',
           for (final name in takenNames)
             if (name.toLowerCase() != existing?.name.toLowerCase())
               name.toLowerCase(),
