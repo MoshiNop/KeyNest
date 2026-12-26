@@ -223,10 +223,11 @@ class _AboutScreenState extends State<AboutScreen> {
             style: secondary,
           ),
           const SizedBox(height: 4),
-          TextButton.icon(
-            onPressed: () => _safeLaunchUrl('https://github.com/MoshiNop'),
-            icon: const FaIcon(FontAwesomeIcons.github, size: 14),
-            label: const Text('Moshiur Rahman'),
+          IconButton(
+            tooltip: context.loc.aboutRepositoryTitle,
+            onPressed: () =>
+                _safeLaunchUrl(KeyNestSupportService.repositoryUrl),
+            icon: const FaIcon(FontAwesomeIcons.github, size: 22),
           ),
         ],
       ),

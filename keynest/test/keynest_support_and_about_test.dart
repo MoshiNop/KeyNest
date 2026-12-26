@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keynest/bloc/analytics.dart';
 import 'package:keynest/bloc/deps.dart';
@@ -253,8 +254,20 @@ void main() {
         findsOneWidget,
       );
 
-      // Verify Moshiur Rahman credit under header
-      expect(find.text('Moshiur Rahman'), findsOneWidget);
+      // The icon under the header opens the repository.
+      final opened = <Object?>[];
+      const launcher = MethodChannel('plugins.flutter.io/url_launcher');
+      final messenger = tester.binding.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(launcher, (call) async {
+        if (call.method == 'launch') {
+          opened.add((call.arguments as Map)['url']);
+        }
+        return true;
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(launcher, null));
+      await tester.tap(find.byTooltip('GitHub Repository'));
+      await tester.pump();
+      expect(opened, ['https://github.com/MoshiNop/KeyNest']);
 
       // Verify Project Information Section
       expect(find.text('Project Information'), findsOneWidget);
