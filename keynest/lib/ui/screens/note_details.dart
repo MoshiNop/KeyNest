@@ -202,9 +202,7 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
       return;
     }
     HapticFeedback.lightImpact();
-    final isSensitive =
-        sensitive || KeyNestItemTypeHelper.isSensitiveFieldKey(label);
-    if (isSensitive) {
+    if (sensitive) {
       SecurityService.copySensitive(context, value, label: label);
     } else {
       SecurityService.copyNonSensitive(context, value, label: label);

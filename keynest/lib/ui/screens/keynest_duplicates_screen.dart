@@ -627,7 +627,9 @@ class _KeyNestDuplicatesScreenState extends State<KeyNestDuplicatesScreen> {
                       ),
                     ),
                     Text(
-                      loc.duplicatesGroupItemCount(cluster.duplicates.length + 1),
+                      loc.duplicatesGroupItemCount(
+                        cluster.duplicates.length + 1,
+                      ),
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: secondary,
                       ),

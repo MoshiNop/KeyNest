@@ -1314,9 +1314,7 @@ class _KeyNestCloudVaultBrowserScreenState
                     loc.cloudBrowserSize(vault.formattedSize),
                     if (vault.modifiedTime case final modified?)
                       loc.cloudBrowserModified(
-                        DateFormat(
-                          'MMM d, yyyy h:mm a',
-                        ).format(modified.toLocal()),
+                        context.formatDateTime(modified),
                       ),
                   ].join(KeyNestPlatform.isDesktopOrWeb ? ' • ' : '\n'),
                   style: theme.textTheme.bodySmall?.copyWith(

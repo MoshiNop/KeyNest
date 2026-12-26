@@ -44,6 +44,7 @@ import 'package:keynest/ui/widgets/keynest_cloud_connect_modal.dart';
 import 'package:keynest/ui/widgets/keynest_lock.dart';
 import 'package:keynest/ui/widgets/keynest_popup_menu.dart';
 import 'package:keynest/ui/widgets/keynest_settings_tile.dart';
+import 'package:keynest/utils/app_languages.dart';
 import 'package:keynest/utils/dialog_utils.dart';
 import 'package:keynest/utils/loc.dart';
 import 'package:keynest/utils/platform.dart';
@@ -665,6 +666,17 @@ class _PreferencesBodyState extends State<PreferencesBody>
                 );
               },
             ),
+            Builder(
+              builder: (tileCtx) => KeyNestSettingsTile(
+                title: loc.preferenceLanguage,
+                subtitle: _languageLabel(loc, _languageOf(appData)),
+                icon: KeyNestSymbols.language,
+                trailing: const KeyNestTileChevron(
+                  icon: KeyNestSymbols.unfoldMore,
+                ),
+                onTap: () => _showLanguagePicker(tileCtx, _languageOf(appData)),
+              ),
+            ),
             KeyNestSettingsTile(
               title: loc.preferencesWebsiteIconsTitle,
               subtitle: loc.preferencesWebsiteIconsSubtitle(
@@ -755,6 +767,30 @@ class _PreferencesBodyState extends State<PreferencesBody>
     );
   }
 
+  /// Code of the chosen language, or null while the app follows the system.
+  static String? _languageOf(AppData appData) =>
+      localeFromSetting(appData.localeOverride)?.languageCode;
+
+  static String _languageLabel(AppLocalizations loc, String? code) =>
+      appLanguageNames[code] ?? loc.preferenceSystemDefault;
+
+  void _showLanguagePicker(BuildContext context, String? current) {
+    final loc = context.loc;
+    _showChoice<String?>(
+      context,
+      title: loc.preferenceLanguage,
+      message: loc.preferencesLanguageMessage,
+      icon: KeyNestSymbols.language,
+      options: {
+        null: loc.preferenceSystemDefault,
+        for (final locale in AppLocalizations.supportedLocales)
+          locale.languageCode: _languageLabel(loc, locale.languageCode),
+      },
+      current: current,
+      onSelected: _appDataBloc.updateLanguage,
+    );
+  }
+
   void _showClipboardClearPicker(BuildContext context) {
     final loc = context.loc;
     final current = SecuritySettingsStore.instance.clipboardClearSeconds;
@@ -779,14 +815,14 @@ class _PreferencesBodyState extends State<PreferencesBody>
 
   /// Lets the user pick one of [options]: in a popover over the row on a
   /// desktop, in a sheet on a phone.
-  void _showChoice(
+  void _showChoice<T>(
     BuildContext context, {
     required String title,
     required String message,
     required IconData icon,
-    required Map<int, String> options,
-    required int current,
-    required Future<void> Function(int value) onSelected,
+    required Map<T, String> options,
+    required T current,
+    required Future<void> Function(T value) onSelected,
   }) {
     Widget buildContent(BuildContext routeContext) => Column(
       mainAxisSize: MainAxisSize.min,

@@ -343,7 +343,10 @@ class _AuthenticatorTabState extends State<AuthenticatorTab>
     final scope = KeyNestVaultScope.instance;
 
     // Find all entries in open vault/folder that have TOTP configured
-    final currentFolder = scope.getCurrentFolder(kdbxBloc, KeyNestTab.twoFactor);
+    final currentFolder = scope.getCurrentFolder(
+      kdbxBloc,
+      KeyNestTab.twoFactor,
+    );
     final viewingTrash = KeyNestItemTypeHelper.isTrashOrRecycleBin(
       currentFolder,
     );
@@ -450,7 +453,10 @@ class _AuthenticatorTabState extends State<AuthenticatorTab>
             ),
 
           Expanded(
-            child: allEntries.isEmpty && effectiveQuery.isEmpty && !scope.favoritesOnly
+            child:
+                allEntries.isEmpty &&
+                    effectiveQuery.isEmpty &&
+                    !scope.favoritesOnly
                 ? KeyNestEmptyState(
                     type: EmptyStateType.twoFactor,
                     actionLabel: loc.authenticatorAddAccount,
@@ -458,44 +464,44 @@ class _AuthenticatorTabState extends State<AuthenticatorTab>
                   )
                 : displayedEntries.isEmpty
                 ? KeyNestListMessage(
-                      effectiveQuery.isNotEmpty
-                          ? loc.authenticatorNoMatch(effectiveQuery)
-                          : (scope.favoritesOnly
-                                ? loc.authenticatorNoFavorites
-                                : loc.authenticatorNoAccounts),
+                    effectiveQuery.isNotEmpty
+                        ? loc.authenticatorNoMatch(effectiveQuery)
+                        : (scope.favoritesOnly
+                              ? loc.authenticatorNoFavorites
+                              : loc.authenticatorNoAccounts),
                   )
                 : ListView.builder(
                     padding: const EdgeInsets.fromLTRB(0, 0, 0, 96),
-                        itemCount: displayedEntries.length + 1,
-                        itemBuilder: (context, index) {
-                          if (index == 0) {
-                            return KeyNestEntryCountHeader(
-                              count: displayedEntries.length,
-                              customText: loc.authenticatorCount(
-                                displayedEntries.length,
-                              ),
-                            );
-                          }
-                          final entry = displayedEntries[index - 1];
-                          return KeyNestTotpCardItem(
-                            key: ValueKey(entry.uuid.uuid),
-                            entry: entry,
-                            clockNotifier: _clockNotifier,
-                            segment: KeyNestSegment.of(
-                              index - 1,
-                              displayedEntries.length,
-                            ),
-                            searchQuery: effectiveQuery,
-                            commonFields: commonFields,
-                            isDark: isDark,
-                            theme: theme,
-                            isSelected: widget.selectedEntry == entry,
-                            onSelect: widget.onEntrySelected != null
-                                ? () => widget.onEntrySelected!(entry)
-                                : null,
-                          );
-                        },
-                      ),
+                    itemCount: displayedEntries.length + 1,
+                    itemBuilder: (context, index) {
+                      if (index == 0) {
+                        return KeyNestEntryCountHeader(
+                          count: displayedEntries.length,
+                          customText: loc.authenticatorCount(
+                            displayedEntries.length,
+                          ),
+                        );
+                      }
+                      final entry = displayedEntries[index - 1];
+                      return KeyNestTotpCardItem(
+                        key: ValueKey(entry.uuid.uuid),
+                        entry: entry,
+                        clockNotifier: _clockNotifier,
+                        segment: KeyNestSegment.of(
+                          index - 1,
+                          displayedEntries.length,
+                        ),
+                        searchQuery: effectiveQuery,
+                        commonFields: commonFields,
+                        isDark: isDark,
+                        theme: theme,
+                        isSelected: widget.selectedEntry == entry,
+                        onSelect: widget.onEntrySelected != null
+                            ? () => widget.onEntrySelected!(entry)
+                            : null,
+                      );
+                    },
+                  ),
           ),
         ],
       ),

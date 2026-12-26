@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:intl/intl.dart';
 import 'package:kdbx/kdbx.dart';
 import 'package:keynest/bloc/kdbx_bloc.dart';
 import 'package:keynest/services/keynest_preferences_service.dart';
@@ -181,9 +180,7 @@ class _KeyNestPasswordHistorySheetState
                     Text.rich(
                       TextSpan(
                         text: changed != null
-                            ? DateFormat(
-                                'MMM d, yyyy • HH:mm',
-                              ).format(changed.toLocal())
+                            ? context.formatDateTime(changed)
                             : loc.passwordHistoryUnknownDate,
                         children: [
                           TextSpan(

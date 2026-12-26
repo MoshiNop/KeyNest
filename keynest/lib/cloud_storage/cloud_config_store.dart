@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:keynest/bloc/analytics.dart';
 import 'package:keynest/cloud_storage/cloud_storage_helper.dart';
 import 'package:keynest/env/_base.dart';
+import 'package:keynest/utils/loc.dart';
 import 'package:keynest/utils/path_utils.dart';
 import 'package:logging/logging.dart';
 import 'package:meta/meta.dart';
@@ -52,8 +53,7 @@ class CloudConfigStore {
   CloudConfigStore._();
   static final CloudConfigStore instance = CloudConfigStore._();
 
-  static const String _desktopSecretCredentialKey =
-      'GoogleDesktopClientSecret';
+  static const String _desktopSecretCredentialKey = 'GoogleDesktopClientSecret';
 
   String? _dropboxAppKey;
   String? _googleWebClientId;
@@ -454,17 +454,17 @@ class CloudConfigStore {
     }
     final trimmed = value.trim();
     if (trimmed.contains('@')) {
-      return 'This is an email address, not an OAuth Client ID. Enter the Client ID ending with .apps.googleusercontent.com';
+      return appLoc.cloudConfigEmailNotClientId;
     }
     if (trimmed.startsWith('GOCSPX-')) {
-      return 'This is a Client Secret, not a Client ID. Enter the Client ID ending with .apps.googleusercontent.com';
+      return appLoc.cloudConfigSecretNotClientId;
     }
     if (!trimmed.endsWith('.apps.googleusercontent.com')) {
-      return 'Client ID must end with ".apps.googleusercontent.com".';
+      return appLoc.cloudConfigClientIdEnding;
     }
     final hyphenIdx = trimmed.indexOf('-');
     if (hyphenIdx < 8) {
-      return 'Invalid Client ID format (must begin with project number e.g. 123456789-abcdef.apps.googleusercontent.com).';
+      return appLoc.cloudConfigClientIdFormat;
     }
     return null;
   }

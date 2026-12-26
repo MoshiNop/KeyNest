@@ -450,8 +450,7 @@ class KeyNestItemTypeHelper {
   /// Computed directly (a short parent walk): a cache keyed on the direct
   /// parent went stale when an *ancestor* folder was moved to Trash, which
   /// made the first permanent delete only move the entry to Trash again.
-  static bool isEntryInTrash(KdbxEntry entry) =>
-      _computeIsEntryInTrash(entry);
+  static bool isEntryInTrash(KdbxEntry entry) => _computeIsEntryInTrash(entry);
 
   static bool _computeIsEntryInTrash(KdbxEntry entry) {
     if (entry.parent == null) {
@@ -872,4 +871,3 @@ class _CachedItemClassification {
   final DateTime? modTime;
   final int stringCount;
 }
-

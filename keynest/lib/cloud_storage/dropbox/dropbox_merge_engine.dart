@@ -9,6 +9,7 @@ import 'package:kdbx/src/kdbx_group.dart';
 import 'package:kdbx/src/kdbx_object.dart';
 import 'package:keynest/utils/item_type_helper.dart';
 import 'package:keynest/utils/kdbx_history.dart';
+import 'package:keynest/utils/loc.dart';
 
 /// Thrown when databases cannot be decrypted with current credentials (master password changed on another device).
 class DropboxMergeCredentialMismatchException implements Exception {
@@ -43,7 +44,7 @@ class DropboxMergeResult {
   int totalChanges() => addedCount + updatedCount + deletedCount;
 
   String get summary =>
-      'Merged: $addedCount added, $updatedCount updated, $deletedCount deleted.';
+      appLoc.syncMerged(addedCount, updatedCount, deletedCount);
 
   @override
   String toString() => summary;
@@ -642,12 +643,15 @@ class DropboxVaultMergeEngine {
       final baseExpires = baseEntry.times.expires.get() ?? false;
       final localExpires = localEntry.times.expires.get() ?? false;
       final remoteExpires = remoteEntry.times.expires.get() ?? false;
-      final baseExpMs =
-          baseEntry.times.expiryTime.get()?.millisecondsSinceEpoch;
-      final localExpMs =
-          localEntry.times.expiryTime.get()?.millisecondsSinceEpoch;
-      final remoteExpMs =
-          remoteEntry.times.expiryTime.get()?.millisecondsSinceEpoch;
+      final baseExpMs = baseEntry.times.expiryTime
+          .get()
+          ?.millisecondsSinceEpoch;
+      final localExpMs = localEntry.times.expiryTime
+          .get()
+          ?.millisecondsSinceEpoch;
+      final remoteExpMs = remoteEntry.times.expiryTime
+          .get()
+          ?.millisecondsSinceEpoch;
 
       final localExpChanged =
           localExpires != baseExpires || localExpMs != baseExpMs;
@@ -696,8 +700,9 @@ class DropboxVaultMergeEngine {
       if (localEntry.parent != null) {
         keepCurrentRevision(localEntry);
       }
-      final remoteStringKeys =
-          remoteEntry.stringEntries.map((e) => e.key).toSet();
+      final remoteStringKeys = remoteEntry.stringEntries
+          .map((e) => e.key)
+          .toSet();
       for (final existing in localEntry.stringEntries.toList()) {
         if (!remoteStringKeys.contains(existing.key)) {
           localEntry.removeString(existing.key);
@@ -707,8 +712,7 @@ class DropboxVaultMergeEngine {
         localEntry.setString(s.key, s.value);
       }
 
-      final remoteBinKeys =
-          remoteEntry.binaryEntries.map((e) => e.key).toSet();
+      final remoteBinKeys = remoteEntry.binaryEntries.map((e) => e.key).toSet();
       for (final existingBin in localEntry.binaryEntries.toList()) {
         if (!remoteBinKeys.contains(existingBin.key)) {
           localEntry.removeBinary(existingBin.key);

@@ -23,6 +23,7 @@ import 'package:keynest/cloud_storage/google_drive/sync/gdrive_sync_engine.dart'
 import 'package:keynest/cloud_storage/google_drive/sync/gdrive_sync_state.dart';
 import 'package:keynest/cloud_storage/onedrive/onedrive_provider.dart';
 import 'package:keynest/cloud_storage/webdav/webdav_provider.dart';
+import 'package:keynest/utils/loc.dart';
 import 'package:keynest/utils/path_utils.dart';
 import 'package:logging/logging.dart';
 import 'package:path/path.dart' as p;
@@ -186,7 +187,9 @@ class KeyNestCloudSyncManager extends ChangeNotifier {
               _syncInfo[pEntry.key] = vaultMap.map((k, v) {
                 final infoMap = v as Map<String, dynamic>? ?? {};
                 final timeStr = infoMap['time'] as String?;
-                final time = timeStr != null ? DateTime.tryParse(timeStr) : null;
+                final time = timeStr != null
+                    ? DateTime.tryParse(timeStr)
+                    : null;
                 final successTimeStr = infoMap['successTime'] as String?;
                 final successTime = successTimeStr != null
                     ? DateTime.tryParse(successTimeStr)
@@ -490,7 +493,8 @@ class KeyNestCloudSyncManager extends ChangeNotifier {
       while (true) {
         final targetGen = _localGenerations[vaultId] ?? 0;
         final syncedGen = _syncedGenerations[vaultId] ?? 0;
-        if (syncedGen >= targetGen && !_pendingPostSaveVaults.contains(vaultId)) {
+        if (syncedGen >= targetGen &&
+            !_pendingPostSaveVaults.contains(vaultId)) {
           break;
         }
 
@@ -503,8 +507,9 @@ class KeyNestCloudSyncManager extends ChangeNotifier {
           break;
         }
 
-        final openedEntry = kdbxBloc.openedFiles.entries
-            .firstWhereOrNull((e) => e.key.uuid == vaultId);
+        final openedEntry = kdbxBloc.openedFiles.entries.firstWhereOrNull(
+          (e) => e.key.uuid == vaultId,
+        );
         if (openedEntry == null) {
           _pendingPostSaveVaults.remove(vaultId);
           break;
@@ -654,7 +659,9 @@ class KeyNestCloudSyncManager extends ChangeNotifier {
               vaultId: vaultId,
               vaultName: remoteFilename,
               status: status,
-              message: syncRes.message ?? 'Synchronized with Google Drive.',
+              message:
+                  syncRes.message ??
+                  appLoc.syncSynchronizedWith('Google Drive'),
               timestamp: DateTime.now(),
             );
             _updateSyncInfo(provider.id, vaultId, status, res.message);
@@ -704,7 +711,8 @@ class KeyNestCloudSyncManager extends ChangeNotifier {
               vaultId: vaultId,
               vaultName: remoteFilename,
               status: status,
-              message: syncRes.message ?? 'Synchronized with Dropbox.',
+              message:
+                  syncRes.message ?? appLoc.syncSynchronizedWith('Dropbox'),
               timestamp: DateTime.now(),
             );
             _updateSyncInfo(provider.id, vaultId, status, res.message);
@@ -721,9 +729,7 @@ class KeyNestCloudSyncManager extends ChangeNotifier {
                 vaultId: vaultId,
                 vaultName: remoteFilename,
                 status: KeyNestSyncStatus.error,
-                message:
-                    'Nothing to upload: no local working copy of this vault '
-                    'was found. Save the vault and sync again.',
+                message: appLoc.syncNothingToUpload,
                 timestamp: DateTime.now(),
               );
               _updateSyncInfo(
@@ -782,7 +788,7 @@ class KeyNestCloudSyncManager extends ChangeNotifier {
             vaultId: vaultId,
             vaultName: remoteFilename,
             status: KeyNestSyncStatus.success,
-            message: 'Vault synchronized with ${provider.displayName}.',
+            message: appLoc.syncVaultSynchronizedWith(provider.displayName),
             timestamp: DateTime.now(),
           );
           _updateSyncInfo(
@@ -857,7 +863,8 @@ class KeyNestCloudSyncManager extends ChangeNotifier {
             vaultId: vaultId,
             vaultName: remoteFilename,
             status: status,
-            message: syncRes.message ?? 'Synchronized with Google Drive.',
+            message:
+                syncRes.message ?? appLoc.syncSynchronizedWith('Google Drive'),
             timestamp: DateTime.now(),
           );
           _updateSyncInfo(
@@ -891,7 +898,7 @@ class KeyNestCloudSyncManager extends ChangeNotifier {
             vaultId: vaultId,
             vaultName: remoteFilename,
             status: status,
-            message: syncRes.message ?? 'Synchronized with Dropbox.',
+            message: syncRes.message ?? appLoc.syncSynchronizedWith('Dropbox'),
             timestamp: DateTime.now(),
           );
           _updateSyncInfo(
@@ -924,7 +931,7 @@ class KeyNestCloudSyncManager extends ChangeNotifier {
           vaultId: vaultId,
           vaultName: remoteFilename,
           status: KeyNestSyncStatus.error,
-          message: 'Unsupported provider: ${provider.displayName}',
+          message: appLoc.syncUnsupportedProvider(provider.displayName),
           timestamp: DateTime.now(),
         );
         _updateSyncInfo(
@@ -940,7 +947,7 @@ class KeyNestCloudSyncManager extends ChangeNotifier {
           vaultId: vaultId,
           vaultName: remoteFilename,
           status: KeyNestSyncStatus.error,
-          message: 'Sync error: $e',
+          message: appLoc.syncError(e),
           timestamp: DateTime.now(),
         );
         _updateSyncInfo(
@@ -998,7 +1005,7 @@ class KeyNestCloudSyncManager extends ChangeNotifier {
         vaultId: vaultId,
         vaultName: remoteFilename,
         status: KeyNestSyncStatus.success,
-        message: 'Uploaded vault to ${provider.displayName}.',
+        message: appLoc.syncUploadedTo(provider.displayName),
         timestamp: DateTime.now(),
       );
     }
@@ -1013,7 +1020,7 @@ class KeyNestCloudSyncManager extends ChangeNotifier {
           vaultId: vaultId,
           vaultName: remoteFilename,
           status: KeyNestSyncStatus.success,
-          message: 'Vault is up to date on ${provider.displayName}.',
+          message: appLoc.syncUpToDateOn(provider.displayName),
           timestamp: DateTime.now(),
         );
       }
@@ -1030,8 +1037,7 @@ class KeyNestCloudSyncManager extends ChangeNotifier {
           vaultId: vaultId,
           vaultName: remoteFilename,
           status: KeyNestSyncStatus.conflict,
-          message:
-              'Remote vault on ${provider.displayName} uses different master credentials.',
+          message: appLoc.syncOtherCredentials(provider.displayName),
           timestamp: DateTime.now(),
         );
       }
@@ -1074,7 +1080,7 @@ class KeyNestCloudSyncManager extends ChangeNotifier {
           vaultId: vaultId,
           vaultName: remoteFilename,
           status: KeyNestSyncStatus.success,
-          message: 'Synchronized with ${provider.displayName}.',
+          message: appLoc.syncSynchronizedWith(provider.displayName),
           timestamp: DateTime.now(),
         );
       } on StorageConflictException {
@@ -1083,8 +1089,10 @@ class KeyNestCloudSyncManager extends ChangeNotifier {
             vaultId: vaultId,
             vaultName: remoteFilename,
             status: KeyNestSyncStatus.conflict,
-            message:
-                'Concurrent modifications persisted on ${provider.displayName} after $maxAttempts attempts.',
+            message: appLoc.syncConcurrentChanges(
+              provider.displayName,
+              maxAttempts,
+            ),
             timestamp: DateTime.now(),
           );
         }
@@ -1095,7 +1103,7 @@ class KeyNestCloudSyncManager extends ChangeNotifier {
       vaultId: vaultId,
       vaultName: remoteFilename,
       status: KeyNestSyncStatus.error,
-      message: 'Failed to synchronize with ${provider.displayName}.',
+      message: appLoc.syncFailedWith(provider.displayName),
       timestamp: DateTime.now(),
     );
   }

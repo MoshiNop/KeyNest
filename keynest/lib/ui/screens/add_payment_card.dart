@@ -15,6 +15,7 @@ import 'package:keynest/utils/item_type_helper.dart';
 import 'package:keynest/utils/kdbx_history.dart';
 import 'package:keynest/utils/loc.dart';
 import 'package:keynest/utils/platform.dart';
+import 'package:keynest/utils/stored_names.dart';
 import 'package:provider/provider.dart';
 
 class AddPaymentCardScreen extends StatefulWidget {
@@ -1112,7 +1113,7 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
                             children: [
                               for (final net in cardNetworks)
                                 KeyNestFilterChip(
-                                  label: net,
+                                  label: storedNameLabel(loc, net),
                                   selected: _selectedNetwork == net,
                                   onClick: () =>
                                       _change(() => _selectedNetwork = net),
@@ -1133,7 +1134,7 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
                               if (_cardType.isNotEmpty) _cardType,
                             })
                               KeyNestFilterChip(
-                                label: type,
+                                label: storedNameLabel(loc, type),
                                 selected: _cardType == type,
                                 onClick: () => _change(
                                   () =>

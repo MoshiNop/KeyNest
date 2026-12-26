@@ -31,6 +31,7 @@ import 'package:keynest/utils/entry_totp_helper.dart';
 import 'package:keynest/utils/item_type_helper.dart';
 import 'package:keynest/utils/loc.dart';
 import 'package:keynest/utils/platform.dart';
+import 'package:keynest/utils/stored_names.dart';
 import 'package:logging/logging.dart';
 import 'package:provider/provider.dart';
 
@@ -342,7 +343,8 @@ class _MainAppTabletScaffoldState extends State<MainAppTabletScaffold> {
   Future<void> _handleAddNewItem() async {
     final kdbxBloc = context.read<KdbxBloc>();
     final scope = KeyNestVaultScope.instance;
-    final activeVault = scope.getSelectedVault(kdbxBloc) ??
+    final activeVault =
+        scope.getSelectedVault(kdbxBloc) ??
         kdbxBloc.openedFilesKdbx.firstOrNull;
     final activeFolder = (activeVault != null)
         ? KeyNestItemTypeHelper.folderForNewItem(
@@ -647,13 +649,15 @@ class _MainAppTabletScaffoldState extends State<MainAppTabletScaffold> {
       _history.add(entry);
       _historyIndex = _history.length - 1;
       setState(() => _select(entry));
-      Navigator.of(context).push(
-        _routeForEntry(entry, type == EntrySelectionType.newEntry),
-      ).then((_) {
-        if (mounted) {
-          setState(() => _selectedEntry = null);
-        }
-      });
+      Navigator.of(context)
+          .push(
+            _routeForEntry(entry, type == EntrySelectionType.newEntry),
+          )
+          .then((_) {
+            if (mounted) {
+              setState(() => _selectedEntry = null);
+            }
+          });
       return;
     }
 
@@ -762,8 +766,7 @@ class _MainAppTabletScaffoldState extends State<MainAppTabletScaffold> {
                   _overflowItem(
                     KeyNestSymbols.settings,
                     loc.preferenceTitle,
-                    () =>
-                        Navigator.of(context).push(PreferencesScreen.route()),
+                    () => Navigator.of(context).push(PreferencesScreen.route()),
                   ),
                   _overflowItem(
                     KeyNestSymbols.lock,
@@ -877,7 +880,9 @@ class _MainAppTabletScaffoldState extends State<MainAppTabletScaffold> {
             if (currentTab == 0)
               Builder(
                 builder: (chipCtx) => _ToolbarTextButton(
-                  label: category ?? loc.commonCategory,
+                  label: category == null
+                      ? loc.commonCategory
+                      : storedNameLabel(loc, category),
                   tooltip: loc.mainFilterByCategory,
                   isActive: category != null,
                   onTap: () async {
@@ -1087,33 +1092,69 @@ class _MainAppTabletScaffoldState extends State<MainAppTabletScaffold> {
 
           return CallbackShortcuts(
             bindings: <ShortcutActivator, VoidCallback>{
-              const SingleActivator(LogicalKeyboardKey.digit1, control: true):
-                  () => switchToTab(0),
-              const SingleActivator(LogicalKeyboardKey.digit1, meta: true):
-                  () => switchToTab(0),
-              const SingleActivator(LogicalKeyboardKey.digit2, control: true):
-                  () => switchToTab(1),
-              const SingleActivator(LogicalKeyboardKey.digit2, meta: true):
-                  () => switchToTab(1),
-              const SingleActivator(LogicalKeyboardKey.digit3, control: true):
-                  () => switchToTab(2),
-              const SingleActivator(LogicalKeyboardKey.digit3, meta: true):
-                  () => switchToTab(2),
-              const SingleActivator(LogicalKeyboardKey.digit4, control: true):
-                  () => switchToTab(3),
-              const SingleActivator(LogicalKeyboardKey.digit4, meta: true):
-                  () => switchToTab(3),
-              const SingleActivator(LogicalKeyboardKey.digit5, control: true):
-                  () => switchToTab(4),
-              const SingleActivator(LogicalKeyboardKey.digit5, meta: true):
-                  () => switchToTab(4),
-              const SingleActivator(LogicalKeyboardKey.keyF, control: true): () {
+              const SingleActivator(
+                LogicalKeyboardKey.digit1,
+                control: true,
+              ): () =>
+                  switchToTab(0),
+              const SingleActivator(
+                LogicalKeyboardKey.digit1,
+                meta: true,
+              ): () =>
+                  switchToTab(0),
+              const SingleActivator(
+                LogicalKeyboardKey.digit2,
+                control: true,
+              ): () =>
+                  switchToTab(1),
+              const SingleActivator(
+                LogicalKeyboardKey.digit2,
+                meta: true,
+              ): () =>
+                  switchToTab(1),
+              const SingleActivator(
+                LogicalKeyboardKey.digit3,
+                control: true,
+              ): () =>
+                  switchToTab(2),
+              const SingleActivator(
+                LogicalKeyboardKey.digit3,
+                meta: true,
+              ): () =>
+                  switchToTab(2),
+              const SingleActivator(
+                LogicalKeyboardKey.digit4,
+                control: true,
+              ): () =>
+                  switchToTab(3),
+              const SingleActivator(
+                LogicalKeyboardKey.digit4,
+                meta: true,
+              ): () =>
+                  switchToTab(3),
+              const SingleActivator(
+                LogicalKeyboardKey.digit5,
+                control: true,
+              ): () =>
+                  switchToTab(4),
+              const SingleActivator(
+                LogicalKeyboardKey.digit5,
+                meta: true,
+              ): () =>
+                  switchToTab(4),
+              const SingleActivator(
+                LogicalKeyboardKey.keyF,
+                control: true,
+              ): () {
                 _searchFocusNode.requestFocus();
               },
               const SingleActivator(LogicalKeyboardKey.keyF, meta: true): () {
                 _searchFocusNode.requestFocus();
               },
-              const SingleActivator(LogicalKeyboardKey.keyN, control: true): () {
+              const SingleActivator(
+                LogicalKeyboardKey.keyN,
+                control: true,
+              ): () {
                 _handleAddNewItem();
               },
               const SingleActivator(LogicalKeyboardKey.keyN, meta: true): () {
@@ -1234,20 +1275,20 @@ class _MainAppTabletScaffoldState extends State<MainAppTabletScaffold> {
                 }
               },
               child: Navigator(
-              key: _masterNavigatorKey,
-              onGenerateRoute: (settings) {
-                assert(settings.name == Navigator.defaultRouteName);
-                return MaterialPageRoute<void>(
-                  settings: settings,
-                  builder: (context) => KeyNestHomeShell(
-                    selectedEntry: _selectedEntry,
-                    isDesktopMaster: false,
-                    onEntrySelected: _onEntrySelected,
-                    onAddNewItem: _handleAddNewItem,
-                  ),
-                );
-              },
-            ),
+                key: _masterNavigatorKey,
+                onGenerateRoute: (settings) {
+                  assert(settings.name == Navigator.defaultRouteName);
+                  return MaterialPageRoute<void>(
+                    settings: settings,
+                    builder: (context) => KeyNestHomeShell(
+                      selectedEntry: _selectedEntry,
+                      isDesktopMaster: false,
+                      onEntrySelected: _onEntrySelected,
+                      onAddNewItem: _handleAddNewItem,
+                    ),
+                  );
+                },
+              ),
             ),
           ),
           Expanded(
@@ -1260,19 +1301,19 @@ class _MainAppTabletScaffoldState extends State<MainAppTabletScaffold> {
                 }
               },
               child: Navigator(
-              key: _navigatorKey,
-              observers: [_detailPaneObserver],
-              requestFocus: false,
-              onGenerateRoute: (settings) {
-                assert(settings.name == Navigator.defaultRouteName);
-                return MaterialPageRoute<void>(
-                  settings: settings,
-                  builder: (context) => EmptyStateInitialRoute(
-                    onAddNewItem: _handleAddNewItem,
-                  ),
-                );
-              },
-            ),
+                key: _navigatorKey,
+                observers: [_detailPaneObserver],
+                requestFocus: false,
+                onGenerateRoute: (settings) {
+                  assert(settings.name == Navigator.defaultRouteName);
+                  return MaterialPageRoute<void>(
+                    settings: settings,
+                    builder: (context) => EmptyStateInitialRoute(
+                      onAddNewItem: _handleAddNewItem,
+                    ),
+                  );
+                },
+              ),
             ),
           ),
         ],

@@ -11,6 +11,7 @@ import 'package:keynest/ui/widgets/keynest_search_bar.dart';
 import 'package:keynest/utils/item_type_helper.dart';
 import 'package:keynest/utils/loc.dart';
 import 'package:keynest/utils/platform.dart';
+import 'package:keynest/utils/stored_names.dart';
 import 'package:provider/provider.dart';
 
 /// Standard, unified top chip toolbar used consistently across all tabs.
@@ -339,7 +340,8 @@ class KeyNestTopChipsBar extends StatelessWidget {
                 trailingIcon: KeyNestSymbols.keyboardArrowDown,
                 isSelected: selectedVault != null,
                 showCheckmark: false,
-                onTap: () => showVaultSelectionSheet(chipCtx, kdbxBloc, tab: tab),
+                onTap: () =>
+                    showVaultSelectionSheet(chipCtx, kdbxBloc, tab: tab),
               ),
             ),
             const SizedBox(width: 8),
@@ -356,7 +358,10 @@ class KeyNestTopChipsBar extends StatelessWidget {
               const SizedBox(width: 8),
               Builder(
                 builder: (chipCtx) => KeyNestChip(
-                  label: scope.selectedCategory ?? loc.commonCategory,
+                  label: switch (scope.selectedCategory) {
+                    final category? => storedNameLabel(loc, category),
+                    null => loc.commonCategory,
+                  },
                   trailingIcon: KeyNestSymbols.keyboardArrowDown,
                   isSelected: scope.selectedCategory != null,
                   showCheckmark: false,

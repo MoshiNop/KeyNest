@@ -14,6 +14,7 @@ import 'package:keynest/ui/widgets/keynest_top_chips_bar.dart';
 import 'package:keynest/utils/item_type_helper.dart';
 import 'package:keynest/utils/loc.dart';
 import 'package:keynest/utils/platform.dart';
+import 'package:keynest/utils/stored_names.dart';
 import 'package:provider/provider.dart';
 
 class RecordsTab extends StatefulWidget {
@@ -171,8 +172,7 @@ class _RecordsTabState extends State<RecordsTab> with WidgetsBindingObserver {
         final query = effectiveQuery.toLowerCase();
         final title = entry.label?.toLowerCase() ?? '';
         final recordType =
-            entry.getString(KdbxKey('RecordType'))?.getText()?.toLowerCase() ??
-            '';
+            entry.getString(KdbxKey('RecordType'))?.getText() ?? '';
         final primaryVal =
             RecordTypeHelper.findPrimaryFieldValue(
               entry,
@@ -180,7 +180,11 @@ class _RecordsTabState extends State<RecordsTab> with WidgetsBindingObserver {
             )?.toLowerCase() ??
             '';
         if (!title.contains(query) &&
-            !recordType.contains(query) &&
+            !recordType.toLowerCase().contains(query) &&
+            !storedNameLabel(
+              loc,
+              recordType,
+            ).toLowerCase().contains(query) &&
             !primaryVal.contains(query)) {
           return false;
         }
@@ -219,36 +223,39 @@ class _RecordsTabState extends State<RecordsTab> with WidgetsBindingObserver {
           // Consistent Top Chip Bar Across Tabs (No Category chip)
           if (!KeyNestPlatform.isDesktopOrWeb)
             KeyNestTopChipsBar(
-            tab: KeyNestTab.records,
-            searchController: _searchController,
-            searchFocusNode: _searchFocusNode,
-            isSearchExpanded: _isSearchExpanded,
-            scrollController: _chipsScrollController,
-            searchHintText: loc.recordsTabSearchHint,
-            showCategoryChip: false,
-            onSearchExpandedChanged: (expanded) {
-              if (expanded) {
-                _searchOpenedAt = clock.now();
-                _keyboardWasVisible = false;
-              }
-              setState(() {
-                _isSearchExpanded = expanded;
-                if (!expanded) {
-                  _searchQuery = '';
-                  _searchController.clear();
-                  _searchFocusNode.unfocus();
+              tab: KeyNestTab.records,
+              searchController: _searchController,
+              searchFocusNode: _searchFocusNode,
+              isSearchExpanded: _isSearchExpanded,
+              scrollController: _chipsScrollController,
+              searchHintText: loc.recordsTabSearchHint,
+              showCategoryChip: false,
+              onSearchExpandedChanged: (expanded) {
+                if (expanded) {
+                  _searchOpenedAt = clock.now();
+                  _keyboardWasVisible = false;
                 }
-              });
-            },
-            onSearchChanged: (val) {
-              setState(() {
-                _searchQuery = val.trim();
-              });
-            },
-          ),
+                setState(() {
+                  _isSearchExpanded = expanded;
+                  if (!expanded) {
+                    _searchQuery = '';
+                    _searchController.clear();
+                    _searchFocusNode.unfocus();
+                  }
+                });
+              },
+              onSearchChanged: (val) {
+                setState(() {
+                  _searchQuery = val.trim();
+                });
+              },
+            ),
 
           Expanded(
-            child: allRecordEntries.isEmpty && effectiveQuery.isEmpty && !scope.favoritesOnly
+            child:
+                allRecordEntries.isEmpty &&
+                    effectiveQuery.isEmpty &&
+                    !scope.favoritesOnly
                 ? KeyNestEmptyState(
                     type: EmptyStateType.records,
                     actionLabel: loc.mainEmptyAddRecord,
@@ -259,7 +266,8 @@ class _RecordsTabState extends State<RecordsTab> with WidgetsBindingObserver {
                       }
                       final result = await Navigator.of(context).push<dynamic>(
                         AddRecordCatalogScreen.route(
-                          initialFile: scope.getSelectedVault(kdbxBloc) ??
+                          initialFile:
+                              scope.getSelectedVault(kdbxBloc) ??
                               kdbxBloc.openedFilesKdbx.firstOrNull,
                           initialGroup: scope.getCurrentFolder(
                             kdbxBloc,
@@ -267,7 +275,8 @@ class _RecordsTabState extends State<RecordsTab> with WidgetsBindingObserver {
                           ),
                         ),
                       );
-                      if (result is KdbxEntry && widget.onEntrySelected != null) {
+                      if (result is KdbxEntry &&
+                          widget.onEntrySelected != null) {
                         widget.onEntrySelected!(result);
                       }
                       if (mounted) {
@@ -277,103 +286,101 @@ class _RecordsTabState extends State<RecordsTab> with WidgetsBindingObserver {
                   )
                 : displayedRecordEntries.isEmpty
                 ? KeyNestListMessage(
-                      effectiveQuery.isNotEmpty
-                          ? loc.recordsTabNoMatch(effectiveQuery)
-                          : (scope.favoritesOnly
-                                ? loc.recordsTabNoFavorites
-                                : loc.recordsTabNoRecords),
+                    effectiveQuery.isNotEmpty
+                        ? loc.recordsTabNoMatch(effectiveQuery)
+                        : (scope.favoritesOnly
+                              ? loc.recordsTabNoFavorites
+                              : loc.recordsTabNoRecords),
                   )
                 : ListView.builder(
                     padding: const EdgeInsets.fromLTRB(0, 0, 0, 96),
-                        itemCount: displayedRecordEntries.length + 1,
-                        itemBuilder: (context, index) {
-                          if (index == 0) {
-                            return KeyNestEntryCountHeader(
-                              count: displayedRecordEntries.length,
-                              customText: loc.recordsTabCount(
-                                displayedRecordEntries.length,
-                              ),
+                    itemCount: displayedRecordEntries.length + 1,
+                    itemBuilder: (context, index) {
+                      if (index == 0) {
+                        return KeyNestEntryCountHeader(
+                          count: displayedRecordEntries.length,
+                          customText: loc.recordsTabCount(
+                            displayedRecordEntries.length,
+                          ),
+                        );
+                      }
+                      final entry = displayedRecordEntries[index - 1];
+                      final recordType =
+                          entry.getString(KdbxKey('RecordType'))?.getText() ??
+                          'Record';
+                      final typeLabel = storedNameLabel(loc, recordType);
+                      final rawTitle = entry.label?.trim();
+                      final primaryVal = RecordTypeHelper.findPrimaryFieldValue(
+                        entry,
+                        recordType,
+                      );
+
+                      final String title;
+                      String subtitle;
+
+                      if (rawTitle != null &&
+                          rawTitle.isNotEmpty &&
+                          rawTitle != 'Record') {
+                        title = rawTitle == recordType ? typeLabel : rawTitle;
+                        subtitle =
+                            (rawTitle == recordType &&
+                                primaryVal != null &&
+                                primaryVal.isNotEmpty)
+                            ? primaryVal
+                            : typeLabel;
+                      } else {
+                        title = primaryVal ?? typeLabel;
+                        subtitle = typeLabel;
+                      }
+
+                      if (effectiveQuery.isNotEmpty &&
+                          primaryVal != null &&
+                          primaryVal.isNotEmpty &&
+                          primaryVal.toLowerCase().contains(
+                            effectiveQuery.toLowerCase(),
+                          ) &&
+                          !subtitle.toLowerCase().contains(
+                            primaryVal.toLowerCase(),
+                          )) {
+                        subtitle = '$subtitle • $primaryVal';
+                      }
+
+                      final typeIcon = RecordTypeHelper.iconForType(
+                        recordType,
+                      );
+
+                      return KeyNestListRow(
+                        segment: KeyNestSegment.of(
+                          index - 1,
+                          displayedRecordEntries.length,
+                        ),
+                        isSelected: widget.selectedEntry == entry,
+                        leading: KeyNestItemAvatar(
+                          icon: typeIcon,
+                          hue: KeyNestHue.records,
+                        ),
+                        title: KeyNestSearchHighlight.text(
+                          text: title,
+                          query: effectiveQuery,
+                          isDark: isDark,
+                        ),
+                        subtitle: KeyNestSearchHighlight.text(
+                          text: subtitle,
+                          query: effectiveQuery,
+                          isDark: isDark,
+                        ),
+                        onTap: () {
+                          if (widget.onEntrySelected != null) {
+                            widget.onEntrySelected!(entry);
+                          } else {
+                            Navigator.of(context).push(
+                              EntryDetailsScreen.route(entry: entry),
                             );
                           }
-                          final entry = displayedRecordEntries[index - 1];
-                          final recordType =
-                              entry
-                                  .getString(KdbxKey('RecordType'))
-                                  ?.getText() ??
-                              'Record';
-                          final rawTitle = entry.label?.trim();
-                          final primaryVal =
-                              RecordTypeHelper.findPrimaryFieldValue(
-                                entry,
-                                recordType,
-                              );
-
-                          final String title;
-                          String subtitle;
-
-                          if (rawTitle != null &&
-                              rawTitle.isNotEmpty &&
-                              rawTitle != 'Record') {
-                            title = rawTitle;
-                            subtitle =
-                                (rawTitle == recordType &&
-                                    primaryVal != null &&
-                                    primaryVal.isNotEmpty)
-                                ? primaryVal
-                                : recordType;
-                          } else {
-                            title = primaryVal ?? recordType;
-                            subtitle = recordType;
-                          }
-
-                          if (effectiveQuery.isNotEmpty &&
-                              primaryVal != null &&
-                              primaryVal.isNotEmpty &&
-                              primaryVal.toLowerCase().contains(
-                                effectiveQuery.toLowerCase(),
-                              ) &&
-                              !subtitle.toLowerCase().contains(
-                                primaryVal.toLowerCase(),
-                              )) {
-                            subtitle = '$subtitle • $primaryVal';
-                          }
-
-                          final typeIcon = RecordTypeHelper.iconForType(
-                            recordType,
-                          );
-
-                          return KeyNestListRow(
-                            segment: KeyNestSegment.of(
-                              index - 1,
-                              displayedRecordEntries.length,
-                            ),
-                            isSelected: widget.selectedEntry == entry,
-                            leading: KeyNestItemAvatar(
-                              icon: typeIcon,
-                              hue: KeyNestHue.records,
-                            ),
-                            title: KeyNestSearchHighlight.text(
-                              text: title,
-                              query: effectiveQuery,
-                              isDark: isDark,
-                            ),
-                            subtitle: KeyNestSearchHighlight.text(
-                              text: subtitle,
-                              query: effectiveQuery,
-                              isDark: isDark,
-                            ),
-                            onTap: () {
-                              if (widget.onEntrySelected != null) {
-                                widget.onEntrySelected!(entry);
-                              } else {
-                                Navigator.of(context).push(
-                                  EntryDetailsScreen.route(entry: entry),
-                                );
-                              }
-                            },
-                          );
                         },
-                      ),
+                      );
+                    },
+                  ),
           ),
         ],
       ),

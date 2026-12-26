@@ -4,6 +4,7 @@ import 'package:keynest/bloc/kdbx/file_source.dart';
 import 'package:keynest/bloc/kdbx/file_source_cloud_storage.dart';
 import 'package:keynest/bloc/kdbx/file_source_local.dart';
 import 'package:keynest/utils/constants.dart';
+import 'package:keynest/utils/loc.dart';
 import 'package:path/path.dart' as p;
 
 /// Helper to format raw storage paths and Android content:// URIs into clean,
@@ -69,34 +70,42 @@ class KeyNestStorageLocationHelper {
         if (docId != null && docId.isNotEmpty) {
           docId = Uri.decodeComponent(docId);
           final colonIdx = docId.indexOf(':');
-          final rootId = colonIdx >= 0 ? docId.substring(0, colonIdx) : 'primary';
+          final rootId = colonIdx >= 0
+              ? docId.substring(0, colonIdx)
+              : 'primary';
           final subPath = colonIdx >= 0 ? docId.substring(colonIdx + 1) : docId;
 
           // Strip filename if present at end
           var folderPath = subPath;
           if (folderPath.toLowerCase().endsWith(AppConstants.kdbxExtension)) {
             final lastSlash = folderPath.lastIndexOf('/');
-            folderPath = lastSlash >= 0 ? folderPath.substring(0, lastSlash) : '';
+            folderPath = lastSlash >= 0
+                ? folderPath.substring(0, lastSlash)
+                : '';
           } else if (fileName != null && folderPath.endsWith(fileName)) {
-            final trimmed = folderPath.substring(0, folderPath.length - fileName.length);
+            final trimmed = folderPath.substring(
+              0,
+              folderPath.length - fileName.length,
+            );
             folderPath = trimmed.replaceAll(RegExp(r'/+$'), '');
           }
 
           if (rootId.toLowerCase() == 'primary') {
             if (folderPath.isEmpty) {
-              return 'Internal storage';
+              return appLoc.locationInternalStorage;
             }
             // Friendly prefix mapping
-            if (folderPath.startsWith('Download') || folderPath.startsWith('Documents')) {
+            if (folderPath.startsWith('Download') ||
+                folderPath.startsWith('Documents')) {
               return folderPath;
             }
-            return 'Internal storage/$folderPath';
+            return '${appLoc.locationInternalStorage}/$folderPath';
           } else {
             // Secondary storage / SD Card
             if (folderPath.isEmpty) {
-              return 'SD card';
+              return appLoc.locationSdCard;
             }
-            return 'SD card/$folderPath';
+            return '${appLoc.locationSdCard}/$folderPath';
           }
         }
       }
@@ -130,24 +139,27 @@ class KeyNestStorageLocationHelper {
       }
 
       // Generic document providers: attempt to extract clean folder name
-      final lastSegment = pathSegments.isNotEmpty ? Uri.decodeComponent(pathSegments.last) : '';
+      final lastSegment = pathSegments.isNotEmpty
+          ? Uri.decodeComponent(pathSegments.last)
+          : '';
       if (lastSegment.contains(':')) {
         final afterColon = lastSegment.substring(lastSegment.indexOf(':') + 1);
-        if (afterColon.isNotEmpty && !afterColon.toLowerCase().endsWith(AppConstants.kdbxExtension)) {
-          return 'Selected storage location/$afterColon';
+        if (afterColon.isNotEmpty &&
+            !afterColon.toLowerCase().endsWith(AppConstants.kdbxExtension)) {
+          return '${appLoc.locationSelected}/$afterColon';
         }
       }
 
-      return 'Custom storage location';
+      return appLoc.locationCustom;
     } catch (_) {
-      return 'Custom storage location';
+      return appLoc.locationCustom;
     }
   }
 
   /// Formats native filesystem paths on Windows, Linux, and macOS.
   static String _formatFilesystemPath(String fullPath) {
     if (fullPath.isEmpty) {
-      return 'Local storage';
+      return appLoc.locationLocal;
     }
 
     final normalized = fullPath.replaceAll(r'\', '/');
@@ -155,7 +167,7 @@ class KeyNestStorageLocationHelper {
 
     // If dirPath is current directory or root
     if (dirPath == '.' || dirPath.isEmpty) {
-      return 'Local storage';
+      return appLoc.locationLocal;
     }
 
     // Handle common user directories (Documents, Downloads)
@@ -180,12 +192,15 @@ class KeyNestStorageLocationHelper {
 
     // Replace user home directory if known
     try {
-      final home = io.Platform.environment['USERPROFILE'] ??
+      final home =
+          io.Platform.environment['USERPROFILE'] ??
           io.Platform.environment['HOME'];
       if (home != null && home.isNotEmpty) {
         final normHome = home.replaceAll(r'\', '/');
         if (dirPath.startsWith(normHome)) {
-          final sub = dirPath.substring(normHome.length).replaceAll(RegExp(r'^/+'), '');
+          final sub = dirPath
+              .substring(normHome.length)
+              .replaceAll(RegExp(r'^/+'), '');
           return sub.isNotEmpty ? '~/$sub' : '~';
         }
       }

@@ -1,6 +1,7 @@
 // ignore_for_file: always_put_control_body_on_new_line
 import 'package:kdbx/kdbx.dart';
 import 'package:keynest/utils/item_type_helper.dart';
+import 'package:keynest/utils/loc.dart';
 import 'package:keynest/utils/totp_parser.dart';
 
 enum DuplicateMatchType {
@@ -446,7 +447,7 @@ class KeyNestDuplicateDetector {
           DuplicateCluster(
             primaryEntry: a,
             duplicates: dupes,
-            reason: 'Identical entry (all fields match)',
+            reason: appLoc.duplicateReasonIdentical,
           ),
         );
       }
@@ -648,9 +649,10 @@ class KeyNestCredentialIndex {
     required String url,
     String? password,
   }) {
-    final candidates = _byCleanTitle[KeyNestDuplicateDetector.cleanTitle(
-      title,
-    )];
+    final candidates =
+        _byCleanTitle[KeyNestDuplicateDetector.cleanTitle(
+          title,
+        )];
     if (candidates == null) return const [];
     return KeyNestDuplicateDetector._matchCandidates(
       candidates,

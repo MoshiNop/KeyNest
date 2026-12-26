@@ -26,61 +26,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fieldTotp => 'One Time Password (Time Based)';
 
   @override
-  String get english => 'English';
-
-  @override
-  String get german => 'German';
-
-  @override
-  String get russian => 'Russian';
-
-  @override
-  String get ukrainian => 'Ukrainian';
-
-  @override
-  String get lithuanian => 'Lithuanian';
-
-  @override
-  String get french => 'French';
-
-  @override
-  String get spanish => 'Spanish';
-
-  @override
-  String get indonesian => 'Indonesian';
-
-  @override
-  String get turkish => 'Turkish';
-
-  @override
-  String get hebrew => 'Hebrew';
-
-  @override
-  String get italian => 'italian';
-
-  @override
-  String get chineseSimplified => 'Chinese Simplified';
-
-  @override
-  String get chineseTraditional => 'Chinese Traditional';
-
-  @override
-  String get portugueseBrazilian => 'Portuguese, Brazilian';
-
-  @override
-  String get slovak => 'Slovak';
-
-  @override
-  String get dutch => 'Dutch';
-
-  @override
   String get selectItem => 'Select';
 
   @override
   String get selectKeepassFile => 'Open a vault';
-
-  @override
-  String get selectKeepassFileLabel => 'Please select a KeePass (.kdbx) file.';
 
   @override
   String get createNewFile => 'Create New File';
@@ -92,9 +41,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get openFile => 'Open File';
 
   @override
-  String get loadFromDropdownMenu => 'Load from …';
-
-  @override
   String get quickUnlockingFiles => 'Quick unlocking files …';
 
   @override
@@ -103,25 +49,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String loadFrom(String cloudStorageName) {
-    return 'Load from $cloudStorageName';
-  }
-
-  @override
-  String get loadFromRemoteUrl => 'Open kdbx from URL';
-
-  @override
-  String get createNewKeepass =>
-      'New to KeePass?\nCreate New Password Database';
-
-  @override
-  String get labelLastOpenFiles => 'Last opened files:';
-
-  @override
   String get noFilesHaveBeenOpenYet => 'No files have been opened yet.';
-
-  @override
-  String get preferenceSelectLanguage => 'Select Language';
 
   @override
   String get preferenceLanguage => 'Language';
@@ -173,42 +101,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Registers ctrl+alt+f as system wide shortcut to open search.';
 
   @override
-  String get preferencesSearchFields => 'Customize Search fields';
-
-  @override
-  String get preferencesSearchFieldPromptTitle => 'Search fields';
-
-  @override
-  String get preferencesSearchFieldPromptLabel =>
-      'Comma separated list of fields to use in the password list search.';
-
-  @override
-  String preferencesSearchFieldPromptHelp(
-    Object wildCardCharacter,
-    Object defaultSearchFields,
-  ) {
-    return 'Use $wildCardCharacter for all, leave empty for default ($defaultSearchFields)';
-  }
-
-  @override
   String get aboutAppName => 'KeyNest';
-
-  @override
-  String get aboutLinkFeedback => 'We welcome any kind of feedback!';
-
-  @override
-  String get aboutLinkVisitWebsite => 'Also make sure to visit our website';
-
-  @override
-  String get aboutLinkGitHub => 'And Open Source Project';
-
-  @override
-  String aboutLogFile(String logFilePath) {
-    return 'Log File: $logFilePath';
-  }
-
-  @override
-  String get aboutLinkContributors => 'Show Contributors';
 
   @override
   String get unableToLaunchUrlTitle => 'Unable to open Url';
@@ -236,13 +129,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get menuItemOpenAnotherFile => 'Open another File';
 
   @override
-  String get menuItemCheckForUpdates => 'Check for updates';
-
-  @override
   String get menuItemSupport => 'Send logs';
-
-  @override
-  String get menuItemSupportSubtitle => 'Send logs by email';
 
   @override
   String get menuItemForum => 'Support Forum';
@@ -258,9 +145,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get menuItemAbout => 'About';
-
-  @override
-  String get actionOpenUrl => 'Open URL';
 
   @override
   String get passwordPlainText => 'Reveal password';
@@ -321,9 +205,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get manageGroups => 'Manage Groups';
-
-  @override
   String get lockFiles => 'Lock Files';
 
   @override
@@ -331,9 +212,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get searchButtonLabel => 'Search';
-
-  @override
-  String get filterButtonLabel => 'Filter by group';
 
   @override
   String get clear => 'Clear';
@@ -357,9 +235,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noUsername => '(no username)';
 
   @override
-  String get filterCustomize => 'Customize …';
-
-  @override
   String get swipeCopyPassword => 'Copy Password';
 
   @override
@@ -372,30 +247,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get copyPasswordNotExists => 'Entry has no password defined.';
 
   @override
-  String get doneCopiedPassword => 'Copied password to clipboard.';
-
-  @override
-  String get doneCopiedUsername => 'Copied username to clipboard.';
-
-  @override
   String get doneCopiedField => 'Copied.';
-
-  @override
-  String copiedFieldToClipboard(Object fieldName) {
-    return '$fieldName copied.';
-  }
 
   @override
   String copiedFieldEmpty(Object fieldName) {
     return '$fieldName is empty.';
   }
-
-  @override
-  String get emptyPasswordVaultPlaceholder =>
-      'You do not have any password in your database yet.';
-
-  @override
-  String get emptyPasswordVaultButtonLabel => 'Create your first Password';
 
   @override
   String get loading => 'Loading';
@@ -419,13 +276,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get credentialsAppBarTitle => 'Credentials';
 
   @override
-  String get credentialLabel => 'Enter the password for:';
-
-  @override
   String get masterPasswordInputLabel => 'Password';
-
-  @override
-  String get masterPasswordEmptyValidator => 'Please enter your password.';
 
   @override
   String get masterPasswordIncorrectValidator => 'Invalid password';
@@ -441,27 +292,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get close => 'Close';
 
   @override
-  String get addNewPassword => 'Add New Password';
-
-  @override
   String get errorOpenFileInvalidFileStructureTitle =>
       'Tried to open invalid file type';
 
   @override
   String errorOpenFileInvalidFileStructureBody(Object fileName) {
     return 'The file ($fileName) does not appear to be a valid KDBX file. Please either choose a valid KDBX file or create a new password database.';
-  }
-
-  @override
-  String get errorOpenFileAlreadyOpenTitle => 'File already open';
-
-  @override
-  String errorOpenFileAlreadyOpenBody(
-    Object databaseName,
-    Object openFileSource,
-    Object newFileSource,
-  ) {
-    return 'The selected database $databaseName is already open from $openFileSource (Tried to open from $newFileSource)';
   }
 
   @override
@@ -526,36 +362,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editAction => 'Edit';
 
   @override
-  String get mailboxEnableLabel => '(re)enable';
-
-  @override
-  String get mailboxEnableHint => 'Continue receiving emails';
-
-  @override
-  String get mailboxDisableLabel => 'Disable';
-
-  @override
-  String get mailboxDisableHint => 'Receive no more emails';
-
-  @override
-  String get mailListNoMail => 'You do not have any emails yet.';
-
-  @override
-  String mailboxLabelPrefixForEntry(Object entryLabel) {
-    return 'Entry: $entryLabel';
-  }
-
-  @override
-  String mailboxLabelPrefixUnknownEntry(Object entryUuid) {
-    return 'Unknown Entry: $entryUuid';
-  }
-
-  @override
-  String mailboxLabelPrefixCreatedAt(Object dateTime) {
-    return 'Created at: $dateTime';
-  }
-
-  @override
   String get masterPasswordDescription =>
       'The master password is used to securely encrypt your password database. Make sure to remember it, it can not be restored.';
 
@@ -571,9 +377,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deletePermanentlyAction => 'Delete Permanently';
-
-  @override
-  String get restoreFromRecycleBinAction => 'Restore';
 
   @override
   String get deleteAction => 'Delete';
@@ -621,38 +424,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String forDetailsVisitUrl(Object url) {
-    return 'For details visit $url';
-  }
-
-  @override
-  String get keyNestCloudAuthEmailInputLabel =>
-      'Enter email address to register or sign in.';
-
-  @override
-  String get keyNestCloudAuthEmailInvalid =>
-      'Please enter a valid email address.';
-
-  @override
-  String get keyNestCloudAuthConfirmEmailButtonLabel => 'Confirm Address';
-
-  @override
-  String get keyNestCloudAuthConfirmEmail =>
-      'Please check your emails to confirm your email address.';
-
-  @override
-  String get keyNestCloudAuthConfirmEmailExplain =>
-      'Keep this screen open until you visited the link you received by email.';
-
-  @override
-  String get keyNestCloudAuthResendExplain =>
-      'If you have not received an email, please check your spam folder. Otherwise you can try to request a new confirmation link.';
-
-  @override
-  String get keyNestCloudAuthResendButtonLabel =>
-      'Request a new confirmation link';
-
-  @override
   String permanentlyDeleteEntryConfirm(Object title) {
     return 'This will permanently delete the password entry $title. This can not be undone. Do you want to continue?';
   }
@@ -690,18 +461,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get unlock => 'Unlock Files';
 
   @override
-  String get closePasswordFiles => 'close password files';
-
-  @override
   String get clearQuickUnlockSuccess =>
       'Removed saved master passwords from biometric storage.';
 
   @override
   String get diacOptIn => 'Opt in to In-App News, Surveys.';
-
-  @override
-  String get diacOptInSubtitle =>
-      'Will occasionally send a network request to fetch news.';
 
   @override
   String browserAutofillThirdPartyModeTitle(String browserName) {
@@ -731,10 +495,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Please enter a name for your new database.';
 
   @override
-  String get masterPasswordHelpText =>
-      'Select a secure master Password. Make sure to remember it.';
-
-  @override
   String get inputMasterPasswordText => 'Master Password';
 
   @override
@@ -756,36 +516,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get databaseCreateDefaultName => 'PersonalPasswords';
 
   @override
-  String get preferenceDynamicLoadIcons => 'Dynamically load Icons';
-
-  @override
-  String preferenceDynamicLoadIconsSubtitle(Object urlFieldName) {
-    return 'Will make http requests with the value in $urlFieldName field to load website icons.';
-  }
-
-  @override
   String passwordScore(Object score) {
     return 'Strength: $score of 4';
   }
 
   @override
-  String get entryInfoFile => 'File:';
-
-  @override
   String get entryInfoGroup => 'Group:';
-
-  @override
-  String get entryInfoLastModified => 'Last Modified:';
-
-  @override
-  String movedEntryToGroup(Object groupName) {
-    return 'Moved entry into $groupName';
-  }
-
-  @override
-  String sizeBytesStoredKeyNestCloud(Object count) {
-    return '$count bytes, stored on KeyNest Cloud';
-  }
 
   @override
   String sizeBytes(Object count) {
@@ -810,22 +546,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get entryAddField => 'Add Field';
 
   @override
-  String get entryCustomField => 'Custom Field';
-
-  @override
-  String get entryCustomFieldTitle => 'Adding new custom Field';
-
-  @override
-  String get entryCustomFieldInputLabel => 'Enter a name for the field';
-
-  @override
   String get swipeCopyField => 'Copy Field';
 
   @override
   String get fieldRename => 'Rename';
-
-  @override
-  String get fieldGeneratePassword => 'Generate Password …';
 
   @override
   String get fieldProtect => 'Protect Value';
@@ -835,28 +559,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fieldPresent => 'Present';
-
-  @override
-  String get fieldGenerateEmail => 'Generate Email';
-
-  @override
-  String get onboardingBackToOnboarding => 'Tour';
-
-  @override
-  String get onboardingBackToOnboardingSubtitle =>
-      'Relive the first run experience 😅️';
-
-  @override
-  String get onboardingHeadline => 'Let\'s make your Passwords Secure!';
-
-  @override
-  String get onboardingQuestion => 'Have you used a password manager before?';
-
-  @override
-  String get onboardingYesOpenPasswords => 'Yes, open my passwords';
-
-  @override
-  String get onboardingNoCreate => 'I\'m all new! Get me started.';
 
   @override
   String get backupButton => 'Save to cloud';
@@ -925,50 +627,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get mailSubject => 'Subject';
-
-  @override
-  String get mailFrom => 'From';
-
-  @override
-  String get mailDate => 'Date';
-
-  @override
-  String get mailMailbox => 'Mailbox';
-
-  @override
-  String get mailNoData => 'No Data';
-
-  @override
-  String get mailMailboxesTitle => 'Mailboxes';
-
-  @override
-  String get mailboxCreateButtonLabel => 'Create';
-
-  @override
-  String get mailboxNameInputDialogTitle => 'Optionally label for new mailbox';
-
-  @override
-  String get mailboxNameInputLabel => '(Internal) Label';
-
-  @override
-  String get mailScreenTitle => 'KeyNest Mail';
-
-  @override
-  String get mailTabBarTitleMailbox => 'Mailbox';
-
-  @override
-  String get mailTabBarTitleMail => 'Mail';
-
-  @override
-  String get mailMailboxListEmpty => 'You do not have any mailboxes yet.';
-
-  @override
-  String mailMailboxAddressCopied(Object mailboxAddress) {
-    return 'Copied mailbox address to clipboard: $mailboxAddress';
-  }
-
-  @override
   String get errorWhileSavingTitle => 'Error while saving';
 
   @override
@@ -1011,9 +669,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get otpEntryLabel => 'One Time Token';
-
-  @override
-  String get entryFieldProtected => 'Protected field. Click to reveal.';
 
   @override
   String get entryFieldActionRevealField => 'Show protected field';
@@ -1072,35 +727,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get selectIconDialogAction => 'Select icon';
 
   @override
-  String get retryDialogActionLabel => 'RETRY';
-
-  @override
-  String errorDuringNetworkCall(Object errorMessage) {
-    return 'Error during api call. $errorMessage';
-  }
-
-  @override
   String get passwordFilterHideDeleted => 'Hide Deleted Entries';
 
   @override
   String get passwordFilterOnlyDeleted => 'Deleted Entries';
-
-  @override
-  String passwordFilterPrefixForOneGroup(Object groupName) {
-    return 'Group: $groupName';
-  }
-
-  @override
-  String passwordFilterPrefixForMultipleGroups(Object groupCount) {
-    return 'Custom Filter ($groupCount Groups)';
-  }
-
-  @override
-  String get menuItemKeyNestCloudAuthenticate =>
-      'Authenticate with KeyNest Cloud';
-
-  @override
-  String get menuItemKeyNestCloudMailboxes => 'KeyNest Mailboxes';
 
   @override
   String changesWithoutSaving(Object fileName) {
@@ -1109,9 +739,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get changesSaveLocally => 'Save locally';
-
-  @override
-  String get clearColor => 'Clear Color';
 
   @override
   String get databaseRenameInputLabel => 'Enter database name';
@@ -1174,20 +801,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get closeAndLockFile => 'Close/Lock';
 
   @override
-  String get keyNestHomeScreenTagline =>
-      'password manager, open source, available on all platforms.';
-
-  @override
   String get addNewPasswordButtonLabel => 'Add new Password';
 
   @override
-  String get unnamedEntryPlaceholder => '(Unnamed)';
-
-  @override
   String get unnamedGroupPlaceholder => '(Unnamed)';
-
-  @override
-  String get unnamedFilePlaceholder => '(Unnamed)';
 
   @override
   String get editGroupScreenTitle => 'Edit Group';
@@ -1214,140 +831,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get logoutTooltip => 'Logout';
 
   @override
-  String get successfullyDeletedFileCloudStorage =>
-      'Successfully deleted file.';
-
-  @override
-  String shareDialogTitle(Object fileName) {
-    return 'Sharing Options for $fileName';
-  }
-
-  @override
-  String get shareFileActionLabel => 'Share …';
-
-  @override
-  String get shareTokenListEmptyScreenPlaceholder => 'File not shared yet.';
-
-  @override
-  String get shareTokenNoLabel => 'No Label/Description';
-
-  @override
-  String get shareTokenReadWrite => 'Read/Write';
-
-  @override
-  String get shareTokenReadOnly => 'Read only';
-
-  @override
-  String get shareCreateTokenDialogTitle => 'Share file';
-
-  @override
-  String get shareCreateTokenReadOnly => 'Read only';
-
-  @override
-  String get shareCreateTokenReadOnlyHelpText =>
-      'Do not allow saving of changes';
-
-  @override
-  String get shareCreateTokenLabelText => 'Description';
-
-  @override
-  String get shareCreateTokenLabelHint => 'Share for my friend';
-
-  @override
-  String get shareCreateTokenLabelHelp =>
-      'Optional label to differentiate share code.';
-
-  @override
-  String get shareCreateTokenSuccess => 'Successfully created share code.';
-
-  @override
-  String get sharePresentDialogTitle => 'Share file with secret share code';
-
-  @override
-  String get sharePresentDialogHelp =>
-      'Using the following share code users can access the password file. They will need the password and/or key file to open it.';
-
-  @override
-  String get sharePresentToken => 'Share Code';
-
-  @override
-  String get sharePresentCopied => 'Copied share code to clipboard.';
-
-  @override
-  String get keyNestCloudOpenWithShareCodeTooltip => 'Open with Share Code';
-
-  @override
-  String get keyNestCloudShareFileActionLabel => 'Share';
-
-  @override
-  String get preferenceKeyNestCloudAttachmentTitle =>
-      'Use KeyNest Cloud Attachments';
-
-  @override
-  String get preferenceKeyNestCloudAttachmentSubtitle =>
-      'Store Attachments encrypted on KeyNest Cloud separately.';
-
-  @override
-  String get shareCodeInputDialogTitle => 'Input Secret Share Code';
-
-  @override
   String get shareCodeInputDialogScan => 'Scan QR Code';
-
-  @override
-  String get shareCodeInputLabel => 'Secret Share Code';
-
-  @override
-  String get shareCodeInputHelperText =>
-      'If you have received a share code, please paste it above.';
-
-  @override
-  String get shareCodeOpen => 'Received a Share Code for KeyNest Cloud?';
-
-  @override
-  String get shareCodeOpenScreenTitle => 'Loading file with share code';
-
-  @override
-  String get shareCodeLoadingProgress => 'Loading file …';
-
-  @override
-  String get shareCodeOpenFileButtonLabel => 'OPEN';
-
-  @override
-  String get shareCodeOpenInstallAppCaption =>
-      'Want to open this file with one of our native Apps instead?';
-
-  @override
-  String get shareCodeOpenAnotherAppCaption =>
-      'Want to open this file on another device?';
-
-  @override
-  String get shareCodeOpenInstallAppButtonLabel => 'Install App';
-
-  @override
-  String get shareCodeOpenShowCodeButtonLabel => 'Show Share Code';
 
   @override
   String get changeMasterPasswordActionLabel => 'Change Master Password';
 
   @override
-  String get changeMasterPasswordFormSubmit => 'Save with new password';
-
-  @override
-  String get changeMasterPasswordSuccess =>
-      'Successfully saved master password.';
-
-  @override
   String get changeMasterPasswordScreenTitle => 'Change Master Password';
-
-  @override
-  String get keyNestCloudAuthClickedLink => 'I received email and visited link';
-
-  @override
-  String get keyNestCloudAuthNotConfirmed =>
-      'Email address was not yet confirmed. Make sure to click the link in the email you received and solve the captcha to confirm your email address.';
-
-  @override
-  String get getHelpButton => 'Get help in the forum';
 
   @override
   String get shortcutCopyUsername => 'Copy Username';
@@ -1386,13 +876,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String unexpectedError(String error) {
     return 'Unexpected Error: $error';
   }
-
-  @override
-  String get googleDriveMorePermissionsRequired =>
-      'Additional permissions needed to access Google Drive.';
-
-  @override
-  String get googleDriveRequestPermissionButtonLabel => 'Request Permissions';
 
   @override
   String get scanQrCodeTitle => 'Scan QR Code.';
@@ -1447,12 +930,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonExport => 'Export';
 
   @override
-  String get commonShare => 'Share';
-
-  @override
-  String get commonOpen => 'Open';
-
-  @override
   String get commonRename => 'Rename';
 
   @override
@@ -1460,15 +937,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commonRestore => 'Restore';
-
-  @override
-  String get commonDownload => 'Download';
-
-  @override
-  String get commonLater => 'Later';
-
-  @override
-  String get commonNotNow => 'Not Now';
 
   @override
   String get commonUsername => 'Username';
@@ -1487,12 +955,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commonFolder => 'Folder';
-
-  @override
-  String get commonRequired => 'Required';
-
-  @override
-  String get commonOptional => 'Optional';
 
   @override
   String get vaultManagerBadgeLocal => 'LOCAL';
@@ -7111,4 +6573,470 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get iconSelectorAddImage => 'Use your own image';
+
+  @override
+  String get importExportNoCredential =>
+      'A master password or key file for the exported KDBX database is required.';
+
+  @override
+  String get importExportNothingSelected =>
+      'No eligible entries selected for export.';
+
+  @override
+  String get importExportCancelled => 'Export cancelled.';
+
+  @override
+  String importExportKdbxExportDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Successfully exported $count credentials to encrypted KDBX.',
+      one: 'Successfully exported 1 credential to encrypted KDBX.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importExportFileExported(int count, String format) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Exported $count credentials to $format.',
+      one: 'Exported 1 credential to $format.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importExportExportError(String format, Object error) {
+    return 'Failed to export $format: $error';
+  }
+
+  @override
+  String importExportFormatImportError(String format, Object error) {
+    return 'Failed to import $format: $error';
+  }
+
+  @override
+  String importExportKdbxNotOpened(Object error) {
+    return 'Import failed: Incorrect password or invalid KDBX file ($error)';
+  }
+
+  @override
+  String importExportKdbxNotChanged(Object error) {
+    return 'Import failed. Your vault was not changed: $error';
+  }
+
+  @override
+  String importExportReplicaMerged(int added, int updated, int deleted) {
+    return 'Merged replica vault: $added added, $updated updated, $deleted deleted.';
+  }
+
+  @override
+  String importExportKdbxMerged(int added, int updated) {
+    return 'Successfully merged KDBX: $added new entries added, $updated entries updated.';
+  }
+
+  @override
+  String get importExportJsonEncrypted =>
+      'Encrypted JSON exports cannot be imported directly without their encryption key.';
+
+  @override
+  String get importExportJsonEmpty =>
+      'No valid credential items found in JSON.';
+
+  @override
+  String importExportComplete(String format, String details) {
+    return '$format Import complete: $details.';
+  }
+
+  @override
+  String importExportCountAdded(int count) {
+    return '$count added';
+  }
+
+  @override
+  String importExportCountUpdated(int count) {
+    return '$count updated';
+  }
+
+  @override
+  String importExportCountSkipped(int count) {
+    return '$count duplicates skipped';
+  }
+
+  @override
+  String syncSynchronizedWith(String provider) {
+    return 'Synchronized with $provider.';
+  }
+
+  @override
+  String get syncNothingToUpload =>
+      'Nothing to upload: no local working copy of this vault was found. Save the vault and sync again.';
+
+  @override
+  String syncVaultSynchronizedWith(String provider) {
+    return 'Vault synchronized with $provider.';
+  }
+
+  @override
+  String syncUnsupportedProvider(String provider) {
+    return 'Unsupported provider: $provider';
+  }
+
+  @override
+  String syncError(Object error) {
+    return 'Sync error: $error';
+  }
+
+  @override
+  String syncUploadedTo(String provider) {
+    return 'Uploaded vault to $provider.';
+  }
+
+  @override
+  String syncDownloadedFrom(String provider) {
+    return 'Downloaded latest vault from $provider.';
+  }
+
+  @override
+  String syncUpToDateOn(String provider) {
+    return 'Vault is up to date on $provider.';
+  }
+
+  @override
+  String syncOtherCredentials(String provider) {
+    return 'Remote vault on $provider uses different master credentials.';
+  }
+
+  @override
+  String syncConcurrentChanges(String provider, int count) {
+    return 'Concurrent modifications persisted on $provider after $count attempts.';
+  }
+
+  @override
+  String syncFailedWith(String provider) {
+    return 'Failed to synchronize with $provider.';
+  }
+
+  @override
+  String get syncUpToDate => 'Vault is up to date.';
+
+  @override
+  String get syncUploaded => 'Vault uploaded successfully.';
+
+  @override
+  String get syncDownloaded => 'Vault downloaded and updated locally.';
+
+  @override
+  String get syncDriveUpToDate => 'Google Drive vault is up to date.';
+
+  @override
+  String get syncDriveMigrated =>
+      'Migrated vault to visible KeyNest folder on Google Drive.';
+
+  @override
+  String syncMerged(int added, int updated, int deleted) {
+    return 'Merged: $added added, $updated updated, $deleted deleted.';
+  }
+
+  @override
+  String copiedLabelToClipboard(String label) {
+    return '$label copied to clipboard.';
+  }
+
+  @override
+  String copiedAutoClear(String label, int seconds) {
+    return '$label copied. Auto-clearing in ${seconds}s.';
+  }
+
+  @override
+  String get biometricEnableTitle => 'Enable Biometrics';
+
+  @override
+  String get biometricEnableSubtitle =>
+      'Authenticate to enable biometric unlock for your vault';
+
+  @override
+  String get biometricEnableReason => 'Enable biometric unlock for your vault';
+
+  @override
+  String get biometricUpdateTitle => 'Update Biometric Credentials';
+
+  @override
+  String get biometricUpdateSubtitle =>
+      'Authenticate to update biometric credentials';
+
+  @override
+  String get biometricUpdateReason =>
+      'Update biometric credentials for your vault';
+
+  @override
+  String get biometricUnlockTitle => 'Unlock KeyNest';
+
+  @override
+  String get biometricUnlockSubtitle =>
+      'Verify biometrics to unlock your vault';
+
+  @override
+  String get biometricUnlockReason => 'Unlock KeyNest with biometrics';
+
+  @override
+  String get vaultChangedOutside =>
+      'Vault file was modified outside of KeyNest since it was last read.';
+
+  @override
+  String get backupWrongPassword =>
+      'The backup could not be opened with the current master password.';
+
+  @override
+  String get backupOtherVault => 'The backup belongs to a different vault.';
+
+  @override
+  String get vaultWriteNotVerified =>
+      'The vault was written, but could not be read back to verify it. Please save again.';
+
+  @override
+  String vaultWriteIncomplete(int actual, int expected) {
+    return 'The vault was not saved completely ($actual of $expected bytes verified). Your changes are still open in the app - please save again. The previous version was kept as an internal backup.';
+  }
+
+  @override
+  String get duplicateReasonIdentical => 'Identical entry (all fields match)';
+
+  @override
+  String get locationInternalStorage => 'Internal storage';
+
+  @override
+  String get locationSdCard => 'SD card';
+
+  @override
+  String get locationSelected => 'Selected storage location';
+
+  @override
+  String get locationCustom => 'Custom storage location';
+
+  @override
+  String get locationLocal => 'Local storage';
+
+  @override
+  String get cloudConfigEmailNotClientId =>
+      'This is an email address, not an OAuth Client ID. Enter the Client ID ending with .apps.googleusercontent.com';
+
+  @override
+  String get cloudConfigSecretNotClientId =>
+      'This is a Client Secret, not a Client ID. Enter the Client ID ending with .apps.googleusercontent.com';
+
+  @override
+  String get cloudConfigClientIdEnding =>
+      'Client ID must end with \".apps.googleusercontent.com\".';
+
+  @override
+  String get cloudConfigClientIdFormat =>
+      'Invalid Client ID format (must begin with project number e.g. 123456789-abcdef.apps.googleusercontent.com).';
+
+  @override
+  String get categoryGeneral => 'General';
+
+  @override
+  String get categorySocialMedia => 'Social Media';
+
+  @override
+  String get categoryEmail => 'Email';
+
+  @override
+  String get categoryBanking => 'Banking';
+
+  @override
+  String get categoryMobileBanking => 'Mobile Banking';
+
+  @override
+  String get categoryShopping => 'Shopping';
+
+  @override
+  String get categoryEntertainment => 'Entertainment';
+
+  @override
+  String get categoryWork => 'Work';
+
+  @override
+  String get categoryGaming => 'Gaming';
+
+  @override
+  String get categoryCrypto => 'Crypto';
+
+  @override
+  String get categoryPersonal => 'Personal';
+
+  @override
+  String get categoryOther => 'Other';
+
+  @override
+  String get typePaymentCard => 'Payment Card';
+
+  @override
+  String get typeSecureNote => 'Secure Note';
+
+  @override
+  String get typeTwoFactor => '2FA Authenticator';
+
+  @override
+  String get typeRecord => 'Record';
+
+  @override
+  String get recordWifiPassword => 'Wi-Fi Password';
+
+  @override
+  String get recordSshKey => 'SSH Key';
+
+  @override
+  String get recordSoftwareLicense => 'Software License';
+
+  @override
+  String get recordApiCredential => 'API Credential';
+
+  @override
+  String get recordCombinationLock => 'Combination Lock';
+
+  @override
+  String get recordIdCard => 'ID Card';
+
+  @override
+  String get recordPassport => 'Passport';
+
+  @override
+  String get recordSocialSecurityNumber => 'Social Security Number';
+
+  @override
+  String get recordNationalInsuranceNumber => 'National Insurance No';
+
+  @override
+  String get recordTaxNumber => 'Tax Number';
+
+  @override
+  String get recordBirthCertificate => 'Birth Certificate';
+
+  @override
+  String get recordMarriageCertificate => 'Marriage Certificate';
+
+  @override
+  String get recordDatabase => 'Database';
+
+  @override
+  String get recordServer => 'Server';
+
+  @override
+  String get recordFtpInfo => 'FTP Info';
+
+  @override
+  String get recordInternetProvider => 'Internet Provider';
+
+  @override
+  String get recordWebHosting => 'Web Hosting';
+
+  @override
+  String get recordWirelessRouter => 'Wireless Router';
+
+  @override
+  String get recordRewardProgram => 'Reward Program';
+
+  @override
+  String get recordMembership => 'Membership';
+
+  @override
+  String get recordVehicle => 'Vehicle';
+
+  @override
+  String get preferencesLanguageMessage =>
+      'Technical terms and the names stored in your vault stay in English.';
+
+  @override
+  String get recordDriversLicence => 'Driver\'s Licence';
+
+  @override
+  String get cardTypeCredit => 'Credit';
+
+  @override
+  String get cardTypeDebit => 'Debit';
+
+  @override
+  String get cardNetworkAuto => 'Auto';
+
+  @override
+  String get commonEmail => 'Email';
+
+  @override
+  String get vaultManagerTrash => 'Trash';
+
+  @override
+  String get csvFieldTotp => 'TOTP / 2FA Secret';
+
+  @override
+  String get csvFieldCategory => 'Folder / Category';
+
+  @override
+  String get csvFieldExpiry => 'Expiration Date';
+
+  @override
+  String get csvFieldCvv => 'CVC / CVV';
+
+  @override
+  String csvErrorMultipleColumns(String columns, String field) {
+    return 'Multiple columns ($columns) are mapped to \'$field\'. Please assign each standard field to only one column.';
+  }
+
+  @override
+  String csvErrorEmptyName(String column) {
+    return 'Custom field name cannot be empty for column \'$column\'.';
+  }
+
+  @override
+  String csvErrorDuplicateName(String name) {
+    return 'Duplicate custom field name \'$name\'. Please give each custom field a distinct name to avoid overwriting data.';
+  }
+
+  @override
+  String csvErrorNoTitle(String field) {
+    return 'Please map at least one column to \'$field\'.';
+  }
+
+  @override
+  String csvColumnNumber(int number) {
+    return 'Column $number';
+  }
+
+  @override
+  String get csvWarningNoUsername =>
+      'No column is mapped to Username or Email. At least one of Username or Email is recommended for login entries.';
+
+  @override
+  String get csvIssueEmptyRow => 'Row is empty across all mapped columns.';
+
+  @override
+  String get csvIssueNoTitle => 'Title is missing or empty.';
+
+  @override
+  String get csvIssueNoLogin => 'Missing Username, Email, and Password.';
+
+  @override
+  String csvUntitledRow(int number) {
+    return 'Untitled (Row $number)';
+  }
+
+  @override
+  String get keyFileErrorEmpty =>
+      'Key file is empty (0 bytes). A valid key file must contain key material.';
+
+  @override
+  String get keyFileErrorTooLarge =>
+      'Key file exceeds maximum allowed size of 32 MB.';
+
+  @override
+  String get keyFileErrorHash =>
+      'Corrupted XML key file: Verification hash does not match key data. The key file may be damaged.';
+
+  @override
+  String csvImportCustomDestination(String name) {
+    return 'Custom: $name';
+  }
 }

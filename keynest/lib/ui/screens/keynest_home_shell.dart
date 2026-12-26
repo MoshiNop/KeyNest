@@ -647,7 +647,8 @@ class _KeyNestHomeShellState extends State<KeyNestHomeShell>
           ],
         ),
         floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
-        floatingActionButton: (widget.isDesktopMaster ||
+        floatingActionButton:
+            (widget.isDesktopMaster ||
                 (_currentTabIndex == 0 && _isSelectionMode))
             ? null
             : FloatingActionButton(

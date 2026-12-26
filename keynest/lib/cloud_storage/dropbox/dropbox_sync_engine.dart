@@ -7,6 +7,7 @@ import 'package:keynest/cloud_storage/dropbox/dropbox_client.dart';
 import 'package:keynest/cloud_storage/dropbox/dropbox_merge_engine.dart';
 import 'package:keynest/cloud_storage/dropbox/dropbox_sync_state.dart';
 import 'package:keynest/utils/kdbx_snapshot.dart';
+import 'package:keynest/utils/loc.dart';
 import 'package:logging/logging.dart';
 import 'package:path/path.dart' as p;
 import 'package:synchronized/synchronized.dart';
@@ -39,19 +40,19 @@ class DropboxSyncResult {
 
   static DropboxSyncResult upToDate(String? rev) => DropboxSyncResult(
     status: SyncStatus.upToDate,
-    message: 'Vault is up to date.',
+    message: appLoc.syncUpToDate,
     rev: rev,
   );
 
   static DropboxSyncResult uploaded(String rev) => DropboxSyncResult(
     status: SyncStatus.uploaded,
-    message: 'Vault uploaded successfully.',
+    message: appLoc.syncUploaded,
     rev: rev,
   );
 
   static DropboxSyncResult downloaded(String rev) => DropboxSyncResult(
     status: SyncStatus.downloaded,
-    message: 'Vault downloaded and updated locally.',
+    message: appLoc.syncDownloaded,
     rev: rev,
   );
 
@@ -145,7 +146,10 @@ class DropboxSyncEngine {
       );
       return p.posix.join(dir, base);
     }
-    return p.posix.join(keyNestFolder, ensureKdbxExtension(withoutLeadingSlash));
+    return p.posix.join(
+      keyNestFolder,
+      ensureKdbxExtension(withoutLeadingSlash),
+    );
   }
 
   static String _disambiguateDropboxPath(String canonicalPath, String vaultId) {
@@ -253,7 +257,9 @@ class DropboxSyncEngine {
                     : migratedTarget;
                 await stateStore.setRemotePath(vaultId, targetRemotePath);
               } catch (e) {
-                _logger.fine('Keeping legacy root Dropbox path for $vaultId: $e');
+                _logger.fine(
+                  'Keeping legacy root Dropbox path for $vaultId: $e',
+                );
               }
             }
           }

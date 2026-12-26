@@ -18,6 +18,7 @@ import 'package:keynest/ui/widgets/keynest_settings_tile.dart';
 import 'package:keynest/utils/item_type_helper.dart';
 import 'package:keynest/utils/loc.dart';
 import 'package:keynest/utils/platform.dart';
+import 'package:keynest/utils/stored_names.dart';
 import 'package:keynest/utils/totp_parser.dart';
 import 'package:provider/provider.dart';
 
@@ -112,7 +113,9 @@ class _KeyNestManageCategoriesScreenState
       if (!mounted) {
         return;
       }
-      _showMessage(loc.manageCategoriesUpdated(updated.name));
+      _showMessage(
+        loc.manageCategoriesUpdated(storedNameLabel(loc, updated.name)),
+      );
       setState(() {});
     }
   }
@@ -127,10 +130,12 @@ class _KeyNestManageCategoriesScreenState
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(loc.manageCategoriesDeleteTitle(category.name)),
+        title: Text(
+          loc.manageCategoriesDeleteTitle(storedNameLabel(loc, category.name)),
+        ),
         content: count > 0
             ? Text(
-                loc.manageCategoriesDeleteWithItems(count, 'General'),
+                loc.manageCategoriesDeleteWithItems(count, loc.categoryGeneral),
               )
             : Text(loc.manageCategoriesDeleteEmpty),
         actions: [
@@ -162,11 +167,11 @@ class _KeyNestManageCategoriesScreenState
       _showMessage(
         count > 0
             ? loc.manageCategoriesDeletedAndMoved(
-                category.name,
+                storedNameLabel(loc, category.name),
                 count,
-                'General',
+                loc.categoryGeneral,
               )
-            : loc.manageCategoriesDeleted(category.name),
+            : loc.manageCategoriesDeleted(storedNameLabel(loc, category.name)),
       );
       setState(() {});
     }
@@ -211,7 +216,11 @@ class _KeyNestManageCategoriesScreenState
     // Filter categories
     final filtered = categories.where((c) {
       if (_searchQuery.isNotEmpty &&
-          !c.name.toLowerCase().contains(_searchQuery.toLowerCase())) {
+          !c.name.toLowerCase().contains(_searchQuery.toLowerCase()) &&
+          !storedNameLabel(
+            context.loc,
+            c.name,
+          ).toLowerCase().contains(_searchQuery.toLowerCase())) {
         return false;
       }
       if (_selectedFilter == 'Custom') return c.isCustom;
@@ -359,7 +368,7 @@ class _KeyNestManageCategoriesScreenState
                   _DataRow(
                     icon: cat.icon,
                     iconColor: cat.color,
-                    title: cat.name,
+                    title: storedNameLabel(loc, cat.name),
                     subtitle: cat.isCustom
                         ? loc.manageCategoriesItemCountCustom(
                             counts[cat.name] ?? 0,
@@ -489,7 +498,9 @@ class _KeyNestCategoryDetailScreenState
         return;
       }
       setState(() => _category = updated);
-      _showMessage(loc.manageCategoriesUpdated(updated.name));
+      _showMessage(
+        loc.manageCategoriesUpdated(storedNameLabel(loc, updated.name)),
+      );
     }
   }
 
@@ -523,7 +534,7 @@ class _KeyNestCategoryDetailScreenState
     if (!mounted) {
       return;
     }
-    _showMessage(loc.categoryDetailMovedItem('General'));
+    _showMessage(loc.categoryDetailMovedItem(loc.categoryGeneral));
     setState(() {});
   }
 
@@ -543,7 +554,7 @@ class _KeyNestCategoryDetailScreenState
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(_category.name),
+        title: Text(storedNameLabel(loc, _category.name)),
         actions: [
           if (!KeyNestCategoryService.isTypeCategory(_category.name))
             IconButton(
@@ -589,7 +600,9 @@ class _KeyNestCategoryDetailScreenState
                 hue: KeyNestHue.teal,
                 shape: KeyNestShape.arch,
                 title: loc.categoryDetailEmptyTitle,
-                message: loc.categoryDetailEmptyMessage(_category.name),
+                message: loc.categoryDetailEmptyMessage(
+                  storedNameLabel(loc, _category.name),
+                ),
                 action: FilledButton.tonalIcon(
                   style: keyNestTonalButton(context),
                   onPressed: _addNewItem,
@@ -929,7 +942,9 @@ class _KeyNestRecentlyDeletedScreenState
                                     content: Text(
                                       loc.recentlyDeletedItemDeleted,
                                     ),
-                                    duration: const Duration(milliseconds: 1800),
+                                    duration: const Duration(
+                                      milliseconds: 1800,
+                                    ),
                                   ),
                                 );
                             }

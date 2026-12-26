@@ -17,6 +17,7 @@ import 'package:keynest/utils/file_export_helper.dart';
 import 'package:keynest/utils/item_type_helper.dart';
 import 'package:keynest/utils/kdbx_history.dart';
 import 'package:keynest/utils/key_file_handler.dart';
+import 'package:keynest/utils/loc.dart';
 import 'package:logging/logging.dart';
 
 final _logger = Logger('KeyNestImportExportService');
@@ -223,18 +224,17 @@ class KeyNestImportExportService {
           newMasterPassword != null && newMasterPassword.trim().isNotEmpty;
       final hasKeyFile = newKeyFileBytes != null && newKeyFileBytes.isNotEmpty;
       if (!hasPassword && !hasKeyFile) {
-        return const KeyNestImportExportResult(
+        return KeyNestImportExportResult(
           success: false,
-          message:
-              'A master password or key file for the exported KDBX database is required.',
+          message: appLoc.importExportNoCredential,
         );
       }
 
       final entries = resolveExportEntries(file: file, selection: selection);
       if (entries.isEmpty) {
-        return const KeyNestImportExportResult(
+        return KeyNestImportExportResult(
           success: false,
-          message: 'No eligible entries selected for export.',
+          message: appLoc.importExportNothingSelected,
         );
       }
 
@@ -344,25 +344,24 @@ class KeyNestImportExportService {
       );
 
       if (path == null) {
-        return const KeyNestImportExportResult(
+        return KeyNestImportExportResult(
           success: false,
           isCancelled: true,
-          message: 'Export cancelled.',
+          message: appLoc.importExportCancelled,
         );
       }
 
       return KeyNestImportExportResult(
         success: true,
         count: entries.length,
-        message:
-            'Successfully exported ${entries.length} credentials to encrypted KDBX.',
+        message: appLoc.importExportKdbxExportDone(entries.length),
         filePath: path,
       );
     } catch (e, st) {
       _logger.severe('Failed to export KDBX', e, st);
       return KeyNestImportExportResult(
         success: false,
-        message: 'Failed to export KDBX: $e',
+        message: appLoc.importExportExportError('KDBX', e),
       );
     }
   }
@@ -378,9 +377,9 @@ class KeyNestImportExportService {
     try {
       final entries = resolveExportEntries(file: file, selection: selection);
       if (entries.isEmpty) {
-        return const KeyNestImportExportResult(
+        return KeyNestImportExportResult(
           success: false,
-          message: 'No eligible entries selected for export.',
+          message: appLoc.importExportNothingSelected,
         );
       }
 
@@ -517,24 +516,24 @@ class KeyNestImportExportService {
       );
 
       if (path == null) {
-        return const KeyNestImportExportResult(
+        return KeyNestImportExportResult(
           success: false,
           isCancelled: true,
-          message: 'Export cancelled.',
+          message: appLoc.importExportCancelled,
         );
       }
 
       return KeyNestImportExportResult(
         success: true,
         count: entries.length,
-        message: 'Exported ${entries.length} credentials to CSV.',
+        message: appLoc.importExportFileExported(entries.length, 'CSV'),
         filePath: path,
       );
     } catch (e, st) {
       _logger.severe('Failed to export CSV', e, st);
       return KeyNestImportExportResult(
         success: false,
-        message: 'Failed to export CSV: $e',
+        message: appLoc.importExportExportError('CSV', e),
       );
     }
   }
@@ -550,9 +549,9 @@ class KeyNestImportExportService {
     try {
       final entries = resolveExportEntries(file: file, selection: selection);
       if (entries.isEmpty) {
-        return const KeyNestImportExportResult(
+        return KeyNestImportExportResult(
           success: false,
-          message: 'No eligible entries selected for export.',
+          message: appLoc.importExportNothingSelected,
         );
       }
 
@@ -643,24 +642,24 @@ class KeyNestImportExportService {
       );
 
       if (path == null) {
-        return const KeyNestImportExportResult(
+        return KeyNestImportExportResult(
           success: false,
           isCancelled: true,
-          message: 'Export cancelled.',
+          message: appLoc.importExportCancelled,
         );
       }
 
       return KeyNestImportExportResult(
         success: true,
         count: entries.length,
-        message: 'Exported ${entries.length} credentials to JSON.',
+        message: appLoc.importExportFileExported(entries.length, 'JSON'),
         filePath: path,
       );
     } catch (e, st) {
       _logger.severe('Failed to export JSON', e, st);
       return KeyNestImportExportResult(
         success: false,
-        message: 'Failed to export JSON: $e',
+        message: appLoc.importExportExportError('JSON', e),
       );
     }
   }
@@ -693,7 +692,7 @@ class KeyNestImportExportService {
       _logger.severe('Failed to open KDBX file for import', e, st);
       return KeyNestImportExportResult(
         success: false,
-        message: 'Import failed: Incorrect password or invalid KDBX file ($e)',
+        message: appLoc.importExportKdbxNotOpened(e),
       );
     }
 
@@ -712,7 +711,7 @@ class KeyNestImportExportService {
       _logger.severe('Failed to import KDBX bytes', e, st);
       return KeyNestImportExportResult(
         success: false,
-        message: 'Import failed. Your vault was not changed: $e',
+        message: appLoc.importExportKdbxNotChanged(e),
       );
     } finally {
       sourceFile.dispose();
@@ -733,8 +732,11 @@ class KeyNestImportExportService {
       return KeyNestImportExportResult(
         success: true,
         count: mergeResult.addedCount + mergeResult.updatedCount,
-        message:
-            'Merged replica vault: ${mergeResult.addedCount} added, ${mergeResult.updatedCount} updated, ${mergeResult.deletedCount} deleted.',
+        message: appLoc.importExportReplicaMerged(
+          mergeResult.addedCount,
+          mergeResult.updatedCount,
+          mergeResult.deletedCount,
+        ),
       );
     }
 
@@ -934,8 +936,7 @@ class KeyNestImportExportService {
     return KeyNestImportExportResult(
       success: true,
       count: addedCount + updatedCount,
-      message:
-          'Successfully merged KDBX: $addedCount new entries added, $updatedCount entries updated.',
+      message: appLoc.importExportKdbxMerged(addedCount, updatedCount),
     );
   }
 
@@ -1127,9 +1128,9 @@ class KeyNestImportExportService {
     final updatedSnapshots = <_EntrySnapshot>[];
     try {
       if (rows.length < 2) {
-        return const KeyNestImportExportResult(
+        return KeyNestImportExportResult(
           success: false,
-          message: 'CSV file is empty or does not have headers.',
+          message: appLoc.importExportCsvEmpty,
         );
       }
 
@@ -1171,10 +1172,10 @@ class KeyNestImportExportService {
       );
       final colCategory = categoryMapping?.sourceColumnIndex;
       final categorySourceLower =
-          categoryMapping?.sourceColumnName
-              .trim()
-              .toLowerCase()
-              .replaceAll(RegExp(r'[\s_\-]+'), '') ??
+          categoryMapping?.sourceColumnName.trim().toLowerCase().replaceAll(
+            RegExp(r'[\s_\-]+'),
+            '',
+          ) ??
           '';
       final isCategoryActuallyFolder =
           categorySourceLower == 'folder' ||
@@ -1564,9 +1565,15 @@ class KeyNestImportExportService {
 
       final totalProcessed = addedCount + updatedCount;
       final msgParts = <String>[];
-      if (addedCount > 0) msgParts.add('$addedCount added');
-      if (updatedCount > 0) msgParts.add('$updatedCount updated');
-      if (skippedCount > 0) msgParts.add('$skippedCount duplicates skipped');
+      if (addedCount > 0) {
+        msgParts.add(appLoc.importExportCountAdded(addedCount));
+      }
+      if (updatedCount > 0) {
+        msgParts.add(appLoc.importExportCountUpdated(updatedCount));
+      }
+      if (skippedCount > 0) {
+        msgParts.add(appLoc.importExportCountSkipped(skippedCount));
+      }
 
       return KeyNestImportExportResult(
         success: true,
@@ -1574,14 +1581,14 @@ class KeyNestImportExportService {
         addedCount: addedCount,
         updatedCount: updatedCount,
         skippedCount: skippedCount,
-        message: 'CSV Import complete: ${msgParts.join(', ')}.',
+        message: appLoc.importExportComplete('CSV', msgParts.join(', ')),
       );
     } catch (e, st) {
       _logger.severe('Failed to parse or save CSV', e, st);
       _rollbackImport(targetFile, newlyCreatedEntries, updatedSnapshots);
       return KeyNestImportExportResult(
         success: false,
-        message: 'Failed to import CSV: $e',
+        message: appLoc.importExportFormatImportError('CSV', e),
       );
     }
   }
@@ -1602,13 +1609,13 @@ class KeyNestImportExportService {
     } on FormatException catch (e) {
       return KeyNestImportExportResult(
         success: false,
-        message: 'Failed to import CSV: ${e.message}',
+        message: appLoc.importExportFormatImportError('CSV', e.message),
       );
     }
     if (rows.length < 2) {
-      return const KeyNestImportExportResult(
+      return KeyNestImportExportResult(
         success: false,
-        message: 'CSV file is empty or does not have headers.',
+        message: appLoc.importExportCsvEmpty,
       );
     }
     final mappings = KeyNestCsvMappingHelper.autoDetectMappings(rows.first);
@@ -1644,18 +1651,17 @@ class KeyNestImportExportService {
         if (decoded['items'] is List) {
           itemsList = decoded['items'] as List;
         } else if (decoded['encrypted'] == true) {
-          return const KeyNestImportExportResult(
+          return KeyNestImportExportResult(
             success: false,
-            message:
-                'Encrypted JSON exports cannot be imported directly without their encryption key.',
+            message: appLoc.importExportJsonEncrypted,
           );
         }
       }
 
       if (itemsList.isEmpty) {
-        return const KeyNestImportExportResult(
+        return KeyNestImportExportResult(
           success: false,
-          message: 'No valid credential items found in JSON.',
+          message: appLoc.importExportJsonEmpty,
         );
       }
 
@@ -1744,7 +1750,8 @@ class KeyNestImportExportService {
           }
           if (raw['card'] is Map) {
             final card = raw['card'] as Map;
-            cardholder = card['cardholderName']?.toString().trim() ?? cardholder;
+            cardholder =
+                card['cardholderName']?.toString().trim() ?? cardholder;
             cardNumber = card['number']?.toString().trim() ?? cardNumber;
             final expMonth = card['expMonth']?.toString().trim() ?? '';
             final expYear = card['expYear']?.toString().trim() ?? '';
@@ -1951,9 +1958,15 @@ class KeyNestImportExportService {
 
       final totalProcessed = addedCount + updatedCount;
       final msgParts = <String>[];
-      if (addedCount > 0) msgParts.add('$addedCount added');
-      if (updatedCount > 0) msgParts.add('$updatedCount updated');
-      if (skippedCount > 0) msgParts.add('$skippedCount duplicates skipped');
+      if (addedCount > 0) {
+        msgParts.add(appLoc.importExportCountAdded(addedCount));
+      }
+      if (updatedCount > 0) {
+        msgParts.add(appLoc.importExportCountUpdated(updatedCount));
+      }
+      if (skippedCount > 0) {
+        msgParts.add(appLoc.importExportCountSkipped(skippedCount));
+      }
 
       return KeyNestImportExportResult(
         success: true,
@@ -1961,14 +1974,14 @@ class KeyNestImportExportService {
         addedCount: addedCount,
         updatedCount: updatedCount,
         skippedCount: skippedCount,
-        message: 'JSON Import complete: ${msgParts.join(', ')}.',
+        message: appLoc.importExportComplete('JSON', msgParts.join(', ')),
       );
     } catch (e, st) {
       _logger.severe('Failed to parse or save JSON', e, st);
       _rollbackImport(targetFile, newlyCreatedEntries, updatedSnapshots);
       return KeyNestImportExportResult(
         success: false,
-        message: 'Failed to import JSON: $e',
+        message: appLoc.importExportFormatImportError('JSON', e),
       );
     }
   }

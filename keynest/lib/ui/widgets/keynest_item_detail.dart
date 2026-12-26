@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:intl/intl.dart';
 import 'package:kdbx/kdbx.dart';
 import 'package:keynest/bloc/kdbx_bloc.dart';
 import 'package:keynest/services/keynest_preferences_service.dart';
@@ -341,6 +340,7 @@ class KeyNestDetailField extends StatelessWidget {
     super.key,
     required this.label,
     required this.value,
+    this.fieldKey,
     this.icon,
     this.displayValue,
     this.isMasked = false,
@@ -357,7 +357,12 @@ class KeyNestDetailField extends StatelessWidget {
   final String label;
   final String value;
 
-  /// Chosen by [label] if not set.
+  /// Name the value is stored under. Decides whether a copy is sensitive: the
+  /// [label] is translated and says nothing about that. Same as [label] for
+  /// fields named by the user.
+  final String? fieldKey;
+
+  /// Chosen by [fieldKey] if not set.
   final IconData? icon;
 
   /// Shown instead of [value], for example with digits grouped.
@@ -380,7 +385,7 @@ class KeyNestDetailField extends StatelessWidget {
     HapticFeedback.lightImpact();
     if (isMasked ||
         onToggleMask != null ||
-        KeyNestItemTypeHelper.isSensitiveFieldKey(label)) {
+        KeyNestItemTypeHelper.isSensitiveFieldKey(fieldKey ?? label)) {
       SecurityService.copySensitive(context, value, label: label);
     } else {
       SecurityService.copyNonSensitive(context, value, label: label);
@@ -422,7 +427,7 @@ class KeyNestDetailField extends StatelessWidget {
     }
     return KeyNestFieldRow(
       label: label,
-      icon: icon ?? keyNestFieldIcon(label),
+      icon: icon ?? keyNestFieldIcon(fieldKey ?? label),
       value: content,
       isTall: maxLines == null,
       onTap: !canCopy || value.isEmpty
@@ -637,9 +642,8 @@ class KeyNestDetailFooter extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final loc = context.loc;
-    final format = DateFormat('MMM d, y, h:mm a');
-    final modified = entry.times.lastModificationTime.get()?.toLocal();
-    final created = entry.times.creationTime.get()?.toLocal();
+    final modified = entry.times.lastModificationTime.get();
+    final created = entry.times.creationTime.get();
     final style = theme.textTheme.bodySmall?.copyWith(
       color: KeyNestTokens.textTertiaryFor(isDark),
       height: 1.6,
@@ -655,12 +659,14 @@ class KeyNestDetailFooter extends StatelessWidget {
               children: [
                 if (modified != null)
                   Text(
-                    loc.itemDetailLastModified(format.format(modified)),
+                    loc.itemDetailLastModified(
+                      context.formatDateTime(modified),
+                    ),
                     style: style,
                   ),
                 if (created != null)
                   Text(
-                    loc.itemDetailCreated(format.format(created)),
+                    loc.itemDetailCreated(context.formatDateTime(created)),
                     style: style,
                   ),
               ],

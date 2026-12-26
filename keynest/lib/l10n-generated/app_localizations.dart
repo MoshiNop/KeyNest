@@ -125,102 +125,6 @@ abstract class AppLocalizations {
   /// **'One Time Password (Time Based)'**
   String get fieldTotp;
 
-  /// language switcher subtitle
-  ///
-  /// In en, this message translates to:
-  /// **'English'**
-  String get english;
-
-  /// language switcher subtitle
-  ///
-  /// In en, this message translates to:
-  /// **'German'**
-  String get german;
-
-  /// language switcher subtitle
-  ///
-  /// In en, this message translates to:
-  /// **'Russian'**
-  String get russian;
-
-  /// language switcher subtitle
-  ///
-  /// In en, this message translates to:
-  /// **'Ukrainian'**
-  String get ukrainian;
-
-  /// language switcher subtitle
-  ///
-  /// In en, this message translates to:
-  /// **'Lithuanian'**
-  String get lithuanian;
-
-  /// language switcher subtitle
-  ///
-  /// In en, this message translates to:
-  /// **'French'**
-  String get french;
-
-  /// language switcher subtitle
-  ///
-  /// In en, this message translates to:
-  /// **'Spanish'**
-  String get spanish;
-
-  /// language switcher subtitle
-  ///
-  /// In en, this message translates to:
-  /// **'Indonesian'**
-  String get indonesian;
-
-  /// Language switcher subtitle
-  ///
-  /// In en, this message translates to:
-  /// **'Turkish'**
-  String get turkish;
-
-  /// Language switcher subtitle
-  ///
-  /// In en, this message translates to:
-  /// **'Hebrew'**
-  String get hebrew;
-
-  /// Language switcher subtitle
-  ///
-  /// In en, this message translates to:
-  /// **'italian'**
-  String get italian;
-
-  /// Language switcher subtitle
-  ///
-  /// In en, this message translates to:
-  /// **'Chinese Simplified'**
-  String get chineseSimplified;
-
-  /// Language switcher subtitle
-  ///
-  /// In en, this message translates to:
-  /// **'Chinese Traditional'**
-  String get chineseTraditional;
-
-  /// Language switcher subtitle
-  ///
-  /// In en, this message translates to:
-  /// **'Portuguese, Brazilian'**
-  String get portugueseBrazilian;
-
-  /// Language switcher subtitle
-  ///
-  /// In en, this message translates to:
-  /// **'Slovak'**
-  String get slovak;
-
-  /// Language switcher subtitle
-  ///
-  /// In en, this message translates to:
-  /// **'Dutch'**
-  String get dutch;
-
   /// semantic label for checkboxes to select item.
   ///
   /// In en, this message translates to:
@@ -232,12 +136,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open a vault'**
   String get selectKeepassFile;
-
-  /// No description provided for @selectKeepassFileLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Please select a KeePass (.kdbx) file.'**
-  String get selectKeepassFileLabel;
 
   /// button on select file screen to create a new password database.
   ///
@@ -257,12 +155,6 @@ abstract class AppLocalizations {
   /// **'Open File'**
   String get openFile;
 
-  /// label for dropdown menu which shows more cloud storage options.
-  ///
-  /// In en, this message translates to:
-  /// **'Load from …'**
-  String get loadFromDropdownMenu;
-
   /// Status shown while we are loading files and trying to unlock them.
   ///
   /// In en, this message translates to:
@@ -275,41 +167,11 @@ abstract class AppLocalizations {
   /// **'Opening {fileName} … ({current} / {totalCount})'**
   String openFileProgress(Object fileName, Object current, Object totalCount);
 
-  /// No description provided for @loadFrom.
-  ///
-  /// In en, this message translates to:
-  /// **'Load from {cloudStorageName}'**
-  String loadFrom(String cloudStorageName);
-
-  /// Overflow menu option to load KeePass file from URL.
-  ///
-  /// In en, this message translates to:
-  /// **'Open kdbx from URL'**
-  String get loadFromRemoteUrl;
-
-  /// deprecated
-  ///
-  /// In en, this message translates to:
-  /// **'New to KeePass?\nCreate New Password Database'**
-  String get createNewKeepass;
-
-  /// No description provided for @labelLastOpenFiles.
-  ///
-  /// In en, this message translates to:
-  /// **'Last opened files:'**
-  String get labelLastOpenFiles;
-
   /// No description provided for @noFilesHaveBeenOpenYet.
   ///
   /// In en, this message translates to:
   /// **'No files have been opened yet.'**
   String get noFilesHaveBeenOpenYet;
-
-  /// No description provided for @preferenceSelectLanguage.
-  ///
-  /// In en, this message translates to:
-  /// **'Select Language'**
-  String get preferenceSelectLanguage;
 
   /// No description provided for @preferenceLanguage.
   ///
@@ -401,68 +263,11 @@ abstract class AppLocalizations {
   /// **'Registers ctrl+alt+f as system wide shortcut to open search.'**
   String get preferenceEnableSystemWideShortcutsHelp;
 
-  ///
-  ///
-  /// In en, this message translates to:
-  /// **'Customize Search fields'**
-  String get preferencesSearchFields;
-
-  ///
-  ///
-  /// In en, this message translates to:
-  /// **'Search fields'**
-  String get preferencesSearchFieldPromptTitle;
-
-  ///
-  ///
-  /// In en, this message translates to:
-  /// **'Comma separated list of fields to use in the password list search.'**
-  String get preferencesSearchFieldPromptLabel;
-
-  ///
-  ///
-  /// In en, this message translates to:
-  /// **'Use {wildCardCharacter} for all, leave empty for default ({defaultSearchFields})'**
-  String preferencesSearchFieldPromptHelp(
-    Object wildCardCharacter,
-    Object defaultSearchFields,
-  );
-
   /// No description provided for @aboutAppName.
   ///
   /// In en, this message translates to:
   /// **'KeyNest'**
   String get aboutAppName;
-
-  /// No description provided for @aboutLinkFeedback.
-  ///
-  /// In en, this message translates to:
-  /// **'We welcome any kind of feedback!'**
-  String get aboutLinkFeedback;
-
-  /// No description provided for @aboutLinkVisitWebsite.
-  ///
-  /// In en, this message translates to:
-  /// **'Also make sure to visit our website'**
-  String get aboutLinkVisitWebsite;
-
-  /// No description provided for @aboutLinkGitHub.
-  ///
-  /// In en, this message translates to:
-  /// **'And Open Source Project'**
-  String get aboutLinkGitHub;
-
-  /// No description provided for @aboutLogFile.
-  ///
-  /// In en, this message translates to:
-  /// **'Log File: {logFilePath}'**
-  String aboutLogFile(String logFilePath);
-
-  /// No description provided for @aboutLinkContributors.
-  ///
-  /// In en, this message translates to:
-  /// **'Show Contributors'**
-  String get aboutLinkContributors;
 
   ///
   ///
@@ -506,23 +311,11 @@ abstract class AppLocalizations {
   /// **'Open another File'**
   String get menuItemOpenAnotherFile;
 
-  /// No description provided for @menuItemCheckForUpdates.
-  ///
-  /// In en, this message translates to:
-  /// **'Check for updates'**
-  String get menuItemCheckForUpdates;
-
   /// No description provided for @menuItemSupport.
   ///
   /// In en, this message translates to:
   /// **'Send logs'**
   String get menuItemSupport;
-
-  /// No description provided for @menuItemSupportSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Send logs by email'**
-  String get menuItemSupportSubtitle;
 
   /// No description provided for @menuItemForum.
   ///
@@ -553,12 +346,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'About'**
   String get menuItemAbout;
-
-  /// tooltip for button to open URL/Website of an entry.
-  ///
-  /// In en, this message translates to:
-  /// **'Open URL'**
-  String get actionOpenUrl;
 
   /// Master password input: show password as plain text during input. (shown as tooltip)
   ///
@@ -644,12 +431,6 @@ abstract class AppLocalizations {
   /// **'{numFiles, plural, =1 {One file saved: {files}} other {{numFiles} files saved: {files}}}'**
   String savedFiles(int numFiles, Object files);
 
-  ///
-  ///
-  /// In en, this message translates to:
-  /// **'Manage Groups'**
-  String get manageGroups;
-
   /// Close all files and return to start screen.
   ///
   /// In en, this message translates to:
@@ -667,12 +448,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Search'**
   String get searchButtonLabel;
-
-  /// tooltip/semantic label for filter app bar icon.
-  ///
-  /// In en, this message translates to:
-  /// **'Filter by group'**
-  String get filterButtonLabel;
 
   /// Remove existing group filter from password list
   ///
@@ -716,12 +491,6 @@ abstract class AppLocalizations {
   /// **'(no username)'**
   String get noUsername;
 
-  /// Customize filter in password list
-  ///
-  /// In en, this message translates to:
-  /// **'Customize …'**
-  String get filterCustomize;
-
   /// swipe action in password list to copy password
   ///
   /// In en, this message translates to:
@@ -746,47 +515,17 @@ abstract class AppLocalizations {
   /// **'Entry has no password defined.'**
   String get copyPasswordNotExists;
 
-  /// snackbar confirmation that password was copied.
-  ///
-  /// In en, this message translates to:
-  /// **'Copied password to clipboard.'**
-  String get doneCopiedPassword;
-
-  /// snackbar confirmation that username was copied.
-  ///
-  /// In en, this message translates to:
-  /// **'Copied username to clipboard.'**
-  String get doneCopiedUsername;
-
   ///
   ///
   /// In en, this message translates to:
   /// **'Copied.'**
   String get doneCopiedField;
 
-  ///
-  ///
-  /// In en, this message translates to:
-  /// **'{fieldName} copied.'**
-  String copiedFieldToClipboard(Object fieldName);
-
   /// Displayed when user wants to copy a field which is empty or not defined.
   ///
   /// In en, this message translates to:
   /// **'{fieldName} is empty.'**
   String copiedFieldEmpty(Object fieldName);
-
-  /// Placeholder text shown when a user opens an empty password file.
-  ///
-  /// In en, this message translates to:
-  /// **'You do not have any password in your database yet.'**
-  String get emptyPasswordVaultPlaceholder;
-
-  /// Button shown under placeholder text when password database is empty
-  ///
-  /// In en, this message translates to:
-  /// **'Create your first Password'**
-  String get emptyPasswordVaultButtonLabel;
 
   /// generic loading indicator displayed during network request (e.g. when loading file list from cloud storage)
   ///
@@ -830,23 +569,11 @@ abstract class AppLocalizations {
   /// **'Credentials'**
   String get credentialsAppBarTitle;
 
-  /// Label for the file/database being opened
-  ///
-  /// In en, this message translates to:
-  /// **'Enter the password for:'**
-  String get credentialLabel;
-
   ///
   ///
   /// In en, this message translates to:
   /// **'Password'**
   String get masterPasswordInputLabel;
-
-  ///
-  ///
-  /// In en, this message translates to:
-  /// **'Please enter your password.'**
-  String get masterPasswordEmptyValidator;
 
   ///
   ///
@@ -872,12 +599,6 @@ abstract class AppLocalizations {
   /// **'Close'**
   String get close;
 
-  /// Tooltip for adding new password button (floating action button)
-  ///
-  /// In en, this message translates to:
-  /// **'Add New Password'**
-  String get addNewPassword;
-
   /// Title of error dialog when trying to open an invalid/unsupported file type
   ///
   /// In en, this message translates to:
@@ -889,22 +610,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The file ({fileName}) does not appear to be a valid KDBX file. Please either choose a valid KDBX file or create a new password database.'**
   String errorOpenFileInvalidFileStructureBody(Object fileName);
-
-  /// Trying to open a database from a second file source which is already open.
-  ///
-  /// In en, this message translates to:
-  /// **'File already open'**
-  String get errorOpenFileAlreadyOpenTitle;
-
-  /// Trying to open a database from a second file source which is already open.
-  ///
-  /// In en, this message translates to:
-  /// **'The selected database {databaseName} is already open from {openFileSource} (Tried to open from {newFileSource})'**
-  String errorOpenFileAlreadyOpenBody(
-    Object databaseName,
-    Object openFileSource,
-    Object newFileSource,
-  );
 
   ///
   ///
@@ -1017,54 +722,6 @@ abstract class AppLocalizations {
   ///
   ///
   /// In en, this message translates to:
-  /// **'(re)enable'**
-  String get mailboxEnableLabel;
-
-  ///
-  ///
-  /// In en, this message translates to:
-  /// **'Continue receiving emails'**
-  String get mailboxEnableHint;
-
-  ///
-  ///
-  /// In en, this message translates to:
-  /// **'Disable'**
-  String get mailboxDisableLabel;
-
-  ///
-  ///
-  /// In en, this message translates to:
-  /// **'Receive no more emails'**
-  String get mailboxDisableHint;
-
-  ///
-  ///
-  /// In en, this message translates to:
-  /// **'You do not have any emails yet.'**
-  String get mailListNoMail;
-
-  /// when a mailbox was created for a (password) entry.
-  ///
-  /// In en, this message translates to:
-  /// **'Entry: {entryLabel}'**
-  String mailboxLabelPrefixForEntry(Object entryLabel);
-
-  /// when a mailbox was created for password entry which has been deleted or is otherwise not in the currently opened password files.
-  ///
-  /// In en, this message translates to:
-  /// **'Unknown Entry: {entryUuid}'**
-  String mailboxLabelPrefixUnknownEntry(Object entryUuid);
-
-  /// When a mailbox was not created for an entry and has no label, the creation date is shown.
-  ///
-  /// In en, this message translates to:
-  /// **'Created at: {dateTime}'**
-  String mailboxLabelPrefixCreatedAt(Object dateTime);
-
-  ///
-  ///
-  /// In en, this message translates to:
   /// **'The master password is used to securely encrypt your password database. Make sure to remember it, it can not be restored.'**
   String get masterPasswordDescription;
 
@@ -1091,12 +748,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete Permanently'**
   String get deletePermanentlyAction;
-
-  /// menu action: restore an entry/group which was moved into the recycle bin.
-  ///
-  /// In en, this message translates to:
-  /// **'Restore'**
-  String get restoreFromRecycleBinAction;
 
   /// menu action: delete item (e.g. delete a group)
   ///
@@ -1182,54 +833,6 @@ abstract class AppLocalizations {
   /// **'Conflict detected while saving {fileName}, it was merged successfully with the remote file: \n\n{mergeSummary}'**
   String mergeSuccessDialogMessage(Object fileName, Object mergeSummary);
 
-  ///
-  ///
-  /// In en, this message translates to:
-  /// **'For details visit {url}'**
-  String forDetailsVisitUrl(Object url);
-
-  ///
-  ///
-  /// In en, this message translates to:
-  /// **'Enter email address to register or sign in.'**
-  String get keyNestCloudAuthEmailInputLabel;
-
-  ///
-  ///
-  /// In en, this message translates to:
-  /// **'Please enter a valid email address.'**
-  String get keyNestCloudAuthEmailInvalid;
-
-  ///
-  ///
-  /// In en, this message translates to:
-  /// **'Confirm Address'**
-  String get keyNestCloudAuthConfirmEmailButtonLabel;
-
-  ///
-  ///
-  /// In en, this message translates to:
-  /// **'Please check your emails to confirm your email address.'**
-  String get keyNestCloudAuthConfirmEmail;
-
-  ///
-  ///
-  /// In en, this message translates to:
-  /// **'Keep this screen open until you visited the link you received by email.'**
-  String get keyNestCloudAuthConfirmEmailExplain;
-
-  ///
-  ///
-  /// In en, this message translates to:
-  /// **'If you have not received an email, please check your spam folder. Otherwise you can try to request a new confirmation link.'**
-  String get keyNestCloudAuthResendExplain;
-
-  ///
-  ///
-  /// In en, this message translates to:
-  /// **'Request a new confirmation link'**
-  String get keyNestCloudAuthResendButtonLabel;
-
   /// shown to force user to acknowledge delete before a entry will be permanently deleted.
   ///
   /// In en, this message translates to:
@@ -1296,12 +899,6 @@ abstract class AppLocalizations {
   /// **'Unlock Files'**
   String get unlock;
 
-  /// delete quick unlock (passwords stored in biometric storage)
-  ///
-  /// In en, this message translates to:
-  /// **'close password files'**
-  String get closePasswordFiles;
-
   ///
   ///
   /// In en, this message translates to:
@@ -1313,12 +910,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Opt in to In-App News, Surveys.'**
   String get diacOptIn;
-
-  /// No description provided for @diacOptInSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Will occasionally send a network request to fetch news.'**
-  String get diacOptInSubtitle;
 
   /// Preference which opens the settings of a browser, where the user has to allow third party autofill services.
   ///
@@ -1362,12 +953,6 @@ abstract class AppLocalizations {
   /// **'Please enter a name for your new database.'**
   String get validatorNameMissing;
 
-  /// DEPRECATED FOR NOW help text for master password when creating new password database
-  ///
-  /// In en, this message translates to:
-  /// **'Select a secure master Password. Make sure to remember it.'**
-  String get masterPasswordHelpText;
-
   /// Creating new file: input field for master password
   ///
   /// In en, this message translates to:
@@ -1404,18 +989,6 @@ abstract class AppLocalizations {
   /// **'PersonalPasswords'**
   String get databaseCreateDefaultName;
 
-  /// preferences: dynamically load website icons
-  ///
-  /// In en, this message translates to:
-  /// **'Dynamically load Icons'**
-  String get preferenceDynamicLoadIcons;
-
-  /// preferences: dynamically load website icons help text.
-  ///
-  /// In en, this message translates to:
-  /// **'Will make http requests with the value in {urlFieldName} field to load website icons.'**
-  String preferenceDynamicLoadIconsSubtitle(Object urlFieldName);
-
   /// choosing a master password - calculated password strength.
   ///
   /// In en, this message translates to:
@@ -1425,32 +998,8 @@ abstract class AppLocalizations {
   ///
   ///
   /// In en, this message translates to:
-  /// **'File:'**
-  String get entryInfoFile;
-
-  ///
-  ///
-  /// In en, this message translates to:
   /// **'Group:'**
   String get entryInfoGroup;
-
-  ///
-  ///
-  /// In en, this message translates to:
-  /// **'Last Modified:'**
-  String get entryInfoLastModified;
-
-  ///
-  ///
-  /// In en, this message translates to:
-  /// **'Moved entry into {groupName}'**
-  String movedEntryToGroup(Object groupName);
-
-  ///
-  ///
-  /// In en, this message translates to:
-  /// **'{count} bytes, stored on KeyNest Cloud'**
-  String sizeBytesStoredKeyNestCloud(Object count);
 
   ///
   ///
@@ -1491,24 +1040,6 @@ abstract class AppLocalizations {
   ///
   ///
   /// In en, this message translates to:
-  /// **'Custom Field'**
-  String get entryCustomField;
-
-  ///
-  ///
-  /// In en, this message translates to:
-  /// **'Adding new custom Field'**
-  String get entryCustomFieldTitle;
-
-  ///
-  ///
-  /// In en, this message translates to:
-  /// **'Enter a name for the field'**
-  String get entryCustomFieldInputLabel;
-
-  ///
-  ///
-  /// In en, this message translates to:
   /// **'Copy Field'**
   String get swipeCopyField;
 
@@ -1517,12 +1048,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Rename'**
   String get fieldRename;
-
-  ///
-  ///
-  /// In en, this message translates to:
-  /// **'Generate Password …'**
-  String get fieldGeneratePassword;
 
   ///
   ///
@@ -1541,48 +1066,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Present'**
   String get fieldPresent;
-
-  ///
-  ///
-  /// In en, this message translates to:
-  /// **'Generate Email'**
-  String get fieldGenerateEmail;
-
-  /// Context menu entry which reverts to onboarding
-  ///
-  /// In en, this message translates to:
-  /// **'Tour'**
-  String get onboardingBackToOnboarding;
-
-  /// Context menu entry which reverts to onboarding
-  ///
-  /// In en, this message translates to:
-  /// **'Relive the first run experience 😅️'**
-  String get onboardingBackToOnboardingSubtitle;
-
-  ///
-  ///
-  /// In en, this message translates to:
-  /// **'Let\'s make your Passwords Secure!'**
-  String get onboardingHeadline;
-
-  ///
-  ///
-  /// In en, this message translates to:
-  /// **'Have you used a password manager before?'**
-  String get onboardingQuestion;
-
-  ///
-  ///
-  /// In en, this message translates to:
-  /// **'Yes, open my passwords'**
-  String get onboardingYesOpenPasswords;
-
-  ///
-  ///
-  /// In en, this message translates to:
-  /// **'I\'m all new! Get me started.'**
-  String get onboardingNoCreate;
 
   /// Button that is displayed in backup warnings
   ///
@@ -1683,90 +1166,6 @@ abstract class AppLocalizations {
   /// **'{itemCount} items in this folder.'**
   String cloudStorageItemsInFolder(Object itemCount);
 
-  ///
-  ///
-  /// In en, this message translates to:
-  /// **'Subject'**
-  String get mailSubject;
-
-  ///
-  ///
-  /// In en, this message translates to:
-  /// **'From'**
-  String get mailFrom;
-
-  ///
-  ///
-  /// In en, this message translates to:
-  /// **'Date'**
-  String get mailDate;
-
-  ///
-  ///
-  /// In en, this message translates to:
-  /// **'Mailbox'**
-  String get mailMailbox;
-
-  /// Message shown when email text body is empty (or can't be decoded)
-  ///
-  /// In en, this message translates to:
-  /// **'No Data'**
-  String get mailNoData;
-
-  /// Title of the screen showing all available mailboxes.
-  ///
-  /// In en, this message translates to:
-  /// **'Mailboxes'**
-  String get mailMailboxesTitle;
-
-  /// FAB label to create a new mailbox.
-  ///
-  /// In en, this message translates to:
-  /// **'Create'**
-  String get mailboxCreateButtonLabel;
-
-  /// title of the dialog asking for a mailbox label/name
-  ///
-  /// In en, this message translates to:
-  /// **'Optionally label for new mailbox'**
-  String get mailboxNameInputDialogTitle;
-
-  /// Label for the text field asking for a label for a mailbox, while creating it.
-  ///
-  /// In en, this message translates to:
-  /// **'(Internal) Label'**
-  String get mailboxNameInputLabel;
-
-  /// title for the screen showing available emails
-  ///
-  /// In en, this message translates to:
-  /// **'KeyNest Mail'**
-  String get mailScreenTitle;
-
-  /// title for the tab showing list of mailboxes.
-  ///
-  /// In en, this message translates to:
-  /// **'Mailbox'**
-  String get mailTabBarTitleMailbox;
-
-  /// title for the tab showing list of mails.
-  ///
-  /// In en, this message translates to:
-  /// **'Mail'**
-  String get mailTabBarTitleMail;
-
-  ///
-  ///
-  /// In en, this message translates to:
-  /// **'You do not have any mailboxes yet.'**
-  String get mailMailboxListEmpty;
-
-  /// Success message when mailbox email address was copied to clipboard.
-  ///
-  /// In en, this message translates to:
-  /// **'Copied mailbox address to clipboard: {mailboxAddress}'**
-  String mailMailboxAddressCopied(Object mailboxAddress);
-
   /// title for error dialog shown when an error occurs while saving
   ///
   /// In en, this message translates to:
@@ -1838,12 +1237,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'One Time Token'**
   String get otpEntryLabel;
-
-  ///
-  ///
-  /// In en, this message translates to:
-  /// **'Protected field. Click to reveal.'**
-  String get entryFieldProtected;
 
   ///
   ///
@@ -1947,18 +1340,6 @@ abstract class AppLocalizations {
   /// **'Select icon'**
   String get selectIconDialogAction;
 
-  ///
-  ///
-  /// In en, this message translates to:
-  /// **'RETRY'**
-  String get retryDialogActionLabel;
-
-  ///
-  ///
-  /// In en, this message translates to:
-  /// **'Error during api call. {errorMessage}'**
-  String errorDuringNetworkCall(Object errorMessage);
-
   /// filter name to show only password entries which are not deleted
   ///
   /// In en, this message translates to:
@@ -1971,30 +1352,6 @@ abstract class AppLocalizations {
   /// **'Deleted Entries'**
   String get passwordFilterOnlyDeleted;
 
-  /// The label for a password filter for one specific group
-  ///
-  /// In en, this message translates to:
-  /// **'Group: {groupName}'**
-  String passwordFilterPrefixForOneGroup(Object groupName);
-
-  /// The label for a password filter for multiple groups
-  ///
-  /// In en, this message translates to:
-  /// **'Custom Filter ({groupCount} Groups)'**
-  String passwordFilterPrefixForMultipleGroups(Object groupCount);
-
-  /// menu entry in password list to allow users to authenticate with KeyNest Cloud
-  ///
-  /// In en, this message translates to:
-  /// **'Authenticate with KeyNest Cloud'**
-  String get menuItemKeyNestCloudAuthenticate;
-
-  ///
-  ///
-  /// In en, this message translates to:
-  /// **'KeyNest Mailboxes'**
-  String get menuItemKeyNestCloudMailboxes;
-
   ///
   ///
   /// In en, this message translates to:
@@ -2006,12 +1363,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save locally'**
   String get changesSaveLocally;
-
-  /// Action to remove a selected color and reset to default.
-  ///
-  /// In en, this message translates to:
-  /// **'Clear Color'**
-  String get clearColor;
 
   ///
   ///
@@ -2112,32 +1463,14 @@ abstract class AppLocalizations {
   ///
   ///
   /// In en, this message translates to:
-  /// **'password manager, open source, available on all platforms.'**
-  String get keyNestHomeScreenTagline;
-
-  ///
-  ///
-  /// In en, this message translates to:
   /// **'Add new Password'**
   String get addNewPasswordButtonLabel;
-
-  /// displayed instead of entry label, if entry has no name or it is blank.
-  ///
-  /// In en, this message translates to:
-  /// **'(Unnamed)'**
-  String get unnamedEntryPlaceholder;
 
   /// displayed instead of a groups name, it is unnamed or it's name is empty
   ///
   /// In en, this message translates to:
   /// **'(Unnamed)'**
   String get unnamedGroupPlaceholder;
-
-  ///
-  ///
-  /// In en, this message translates to:
-  /// **'(Unnamed)'**
-  String get unnamedFilePlaceholder;
 
   ///
   ///
@@ -2187,209 +1520,11 @@ abstract class AppLocalizations {
   /// **'Logout'**
   String get logoutTooltip;
 
-  /// deleted file from cloud storage.
-  ///
-  /// In en, this message translates to:
-  /// **'Successfully deleted file.'**
-  String get successfullyDeletedFileCloudStorage;
-
-  ///
-  ///
-  /// In en, this message translates to:
-  /// **'Sharing Options for {fileName}'**
-  String shareDialogTitle(Object fileName);
-
-  ///
-  ///
-  /// In en, this message translates to:
-  /// **'Share …'**
-  String get shareFileActionLabel;
-
-  ///
-  ///
-  /// In en, this message translates to:
-  /// **'File not shared yet.'**
-  String get shareTokenListEmptyScreenPlaceholder;
-
-  /// User did not specify a description for a given share code.
-  ///
-  /// In en, this message translates to:
-  /// **'No Label/Description'**
-  String get shareTokenNoLabel;
-
-  /// Share Code allows reading and writing
-  ///
-  /// In en, this message translates to:
-  /// **'Read/Write'**
-  String get shareTokenReadWrite;
-
-  /// Share code only allows reading.
-  ///
-  /// In en, this message translates to:
-  /// **'Read only'**
-  String get shareTokenReadOnly;
-
-  ///
-  ///
-  /// In en, this message translates to:
-  /// **'Share file'**
-  String get shareCreateTokenDialogTitle;
-
-  /// switch between read only and read/write
-  ///
-  /// In en, this message translates to:
-  /// **'Read only'**
-  String get shareCreateTokenReadOnly;
-
-  /// help text for the switch between read only and read/write
-  ///
-  /// In en, this message translates to:
-  /// **'Do not allow saving of changes'**
-  String get shareCreateTokenReadOnlyHelpText;
-
-  /// Allows users to add a description/label to a share code.
-  ///
-  /// In en, this message translates to:
-  /// **'Description'**
-  String get shareCreateTokenLabelText;
-
-  /// the placeholder/hint text displayed when the user has not yet entered a label
-  ///
-  /// In en, this message translates to:
-  /// **'Share for my friend'**
-  String get shareCreateTokenLabelHint;
-
-  ///
-  ///
-  /// In en, this message translates to:
-  /// **'Optional label to differentiate share code.'**
-  String get shareCreateTokenLabelHelp;
-
-  /// snackbar when share code was created successfully.
-  ///
-  /// In en, this message translates to:
-  /// **'Successfully created share code.'**
-  String get shareCreateTokenSuccess;
-
-  ///
-  ///
-  /// In en, this message translates to:
-  /// **'Share file with secret share code'**
-  String get sharePresentDialogTitle;
-
-  ///
-  ///
-  /// In en, this message translates to:
-  /// **'Using the following share code users can access the password file. They will need the password and/or key file to open it.'**
-  String get sharePresentDialogHelp;
-
-  ///
-  ///
-  /// In en, this message translates to:
-  /// **'Share Code'**
-  String get sharePresentToken;
-
-  ///
-  ///
-  /// In en, this message translates to:
-  /// **'Copied share code to clipboard.'**
-  String get sharePresentCopied;
-
-  /// Allows users to open cloud files using a share code/token.
-  ///
-  /// In en, this message translates to:
-  /// **'Open with Share Code'**
-  String get keyNestCloudOpenWithShareCodeTooltip;
-
-  ///
-  ///
-  /// In en, this message translates to:
-  /// **'Share'**
-  String get keyNestCloudShareFileActionLabel;
-
-  ///
-  ///
-  /// In en, this message translates to:
-  /// **'Use KeyNest Cloud Attachments'**
-  String get preferenceKeyNestCloudAttachmentTitle;
-
-  ///
-  ///
-  /// In en, this message translates to:
-  /// **'Store Attachments encrypted on KeyNest Cloud separately.'**
-  String get preferenceKeyNestCloudAttachmentSubtitle;
-
-  /// input dialog for inputting secret share code to access password file in KeyNest Cloud
-  ///
-  /// In en, this message translates to:
-  /// **'Input Secret Share Code'**
-  String get shareCodeInputDialogTitle;
-
   /// button label for triggering QR code scanner
   ///
   /// In en, this message translates to:
   /// **'Scan QR Code'**
   String get shareCodeInputDialogScan;
-
-  ///
-  ///
-  /// In en, this message translates to:
-  /// **'Secret Share Code'**
-  String get shareCodeInputLabel;
-
-  ///
-  ///
-  /// In en, this message translates to:
-  /// **'If you have received a share code, please paste it above.'**
-  String get shareCodeInputHelperText;
-
-  ///
-  ///
-  /// In en, this message translates to:
-  /// **'Received a Share Code for KeyNest Cloud?'**
-  String get shareCodeOpen;
-
-  ///
-  ///
-  /// In en, this message translates to:
-  /// **'Loading file with share code'**
-  String get shareCodeOpenScreenTitle;
-
-  ///
-  ///
-  /// In en, this message translates to:
-  /// **'Loading file …'**
-  String get shareCodeLoadingProgress;
-
-  ///
-  ///
-  /// In en, this message translates to:
-  /// **'OPEN'**
-  String get shareCodeOpenFileButtonLabel;
-
-  ///
-  ///
-  /// In en, this message translates to:
-  /// **'Want to open this file with one of our native Apps instead?'**
-  String get shareCodeOpenInstallAppCaption;
-
-  ///
-  ///
-  /// In en, this message translates to:
-  /// **'Want to open this file on another device?'**
-  String get shareCodeOpenAnotherAppCaption;
-
-  ///
-  ///
-  /// In en, this message translates to:
-  /// **'Install App'**
-  String get shareCodeOpenInstallAppButtonLabel;
-
-  ///
-  ///
-  /// In en, this message translates to:
-  /// **'Show Share Code'**
-  String get shareCodeOpenShowCodeButtonLabel;
 
   /// label for the button to show the dialog for changing master password.
   ///
@@ -2397,41 +1532,11 @@ abstract class AppLocalizations {
   /// **'Change Master Password'**
   String get changeMasterPasswordActionLabel;
 
-  ///
-  ///
-  /// In en, this message translates to:
-  /// **'Save with new password'**
-  String get changeMasterPasswordFormSubmit;
-
-  ///
-  ///
-  /// In en, this message translates to:
-  /// **'Successfully saved master password.'**
-  String get changeMasterPasswordSuccess;
-
   /// app bar title for change password screen.
   ///
   /// In en, this message translates to:
   /// **'Change Master Password'**
   String get changeMasterPasswordScreenTitle;
-
-  ///
-  ///
-  /// In en, this message translates to:
-  /// **'I received email and visited link'**
-  String get keyNestCloudAuthClickedLink;
-
-  ///
-  ///
-  /// In en, this message translates to:
-  /// **'Email address was not yet confirmed. Make sure to click the link in the email you received and solve the captcha to confirm your email address.'**
-  String get keyNestCloudAuthNotConfirmed;
-
-  ///
-  ///
-  /// In en, this message translates to:
-  /// **'Get help in the forum'**
-  String get getHelpButton;
 
   ///
   ///
@@ -2504,18 +1609,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unexpected Error: {error}'**
   String unexpectedError(String error);
-
-  /// No description provided for @googleDriveMorePermissionsRequired.
-  ///
-  /// In en, this message translates to:
-  /// **'Additional permissions needed to access Google Drive.'**
-  String get googleDriveMorePermissionsRequired;
-
-  /// No description provided for @googleDriveRequestPermissionButtonLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Request Permissions'**
-  String get googleDriveRequestPermissionButtonLabel;
 
   /// No description provided for @scanQrCodeTitle.
   ///
@@ -2613,18 +1706,6 @@ abstract class AppLocalizations {
   /// **'Export'**
   String get commonExport;
 
-  /// No description provided for @commonShare.
-  ///
-  /// In en, this message translates to:
-  /// **'Share'**
-  String get commonShare;
-
-  /// No description provided for @commonOpen.
-  ///
-  /// In en, this message translates to:
-  /// **'Open'**
-  String get commonOpen;
-
   /// No description provided for @commonRename.
   ///
   /// In en, this message translates to:
@@ -2642,24 +1723,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Restore'**
   String get commonRestore;
-
-  /// No description provided for @commonDownload.
-  ///
-  /// In en, this message translates to:
-  /// **'Download'**
-  String get commonDownload;
-
-  /// No description provided for @commonLater.
-  ///
-  /// In en, this message translates to:
-  /// **'Later'**
-  String get commonLater;
-
-  /// No description provided for @commonNotNow.
-  ///
-  /// In en, this message translates to:
-  /// **'Not Now'**
-  String get commonNotNow;
 
   /// No description provided for @commonUsername.
   ///
@@ -2696,18 +1759,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Folder'**
   String get commonFolder;
-
-  /// No description provided for @commonRequired.
-  ///
-  /// In en, this message translates to:
-  /// **'Required'**
-  String get commonRequired;
-
-  /// No description provided for @commonOptional.
-  ///
-  /// In en, this message translates to:
-  /// **'Optional'**
-  String get commonOptional;
 
   /// No description provided for @vaultManagerBadgeLocal.
   ///
@@ -11217,6 +10268,738 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Use your own image'**
   String get iconSelectorAddImage;
+
+  /// No description provided for @importExportNoCredential.
+  ///
+  /// In en, this message translates to:
+  /// **'A master password or key file for the exported KDBX database is required.'**
+  String get importExportNoCredential;
+
+  /// No description provided for @importExportNothingSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'No eligible entries selected for export.'**
+  String get importExportNothingSelected;
+
+  /// No description provided for @importExportCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Export cancelled.'**
+  String get importExportCancelled;
+
+  /// No description provided for @importExportKdbxExportDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Successfully exported 1 credential to encrypted KDBX.} other{Successfully exported {count} credentials to encrypted KDBX.}}'**
+  String importExportKdbxExportDone(int count);
+
+  /// format is CSV or JSON
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Exported 1 credential to {format}.} other{Exported {count} credentials to {format}.}}'**
+  String importExportFileExported(int count, String format);
+
+  /// format is KDBX, CSV or JSON
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to export {format}: {error}'**
+  String importExportExportError(String format, Object error);
+
+  /// format is CSV or JSON
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to import {format}: {error}'**
+  String importExportFormatImportError(String format, Object error);
+
+  /// No description provided for @importExportKdbxNotOpened.
+  ///
+  /// In en, this message translates to:
+  /// **'Import failed: Incorrect password or invalid KDBX file ({error})'**
+  String importExportKdbxNotOpened(Object error);
+
+  /// No description provided for @importExportKdbxNotChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Import failed. Your vault was not changed: {error}'**
+  String importExportKdbxNotChanged(Object error);
+
+  /// No description provided for @importExportReplicaMerged.
+  ///
+  /// In en, this message translates to:
+  /// **'Merged replica vault: {added} added, {updated} updated, {deleted} deleted.'**
+  String importExportReplicaMerged(int added, int updated, int deleted);
+
+  /// No description provided for @importExportKdbxMerged.
+  ///
+  /// In en, this message translates to:
+  /// **'Successfully merged KDBX: {added} new entries added, {updated} entries updated.'**
+  String importExportKdbxMerged(int added, int updated);
+
+  /// No description provided for @importExportJsonEncrypted.
+  ///
+  /// In en, this message translates to:
+  /// **'Encrypted JSON exports cannot be imported directly without their encryption key.'**
+  String get importExportJsonEncrypted;
+
+  /// No description provided for @importExportJsonEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No valid credential items found in JSON.'**
+  String get importExportJsonEmpty;
+
+  /// format is CSV or JSON, details is a list such as "3 added, 1 updated"
+  ///
+  /// In en, this message translates to:
+  /// **'{format} Import complete: {details}.'**
+  String importExportComplete(String format, String details);
+
+  /// No description provided for @importExportCountAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} added'**
+  String importExportCountAdded(int count);
+
+  /// No description provided for @importExportCountUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} updated'**
+  String importExportCountUpdated(int count);
+
+  /// No description provided for @importExportCountSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} duplicates skipped'**
+  String importExportCountSkipped(int count);
+
+  /// No description provided for @syncSynchronizedWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Synchronized with {provider}.'**
+  String syncSynchronizedWith(String provider);
+
+  /// No description provided for @syncNothingToUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to upload: no local working copy of this vault was found. Save the vault and sync again.'**
+  String get syncNothingToUpload;
+
+  /// No description provided for @syncVaultSynchronizedWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Vault synchronized with {provider}.'**
+  String syncVaultSynchronizedWith(String provider);
+
+  /// No description provided for @syncUnsupportedProvider.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsupported provider: {provider}'**
+  String syncUnsupportedProvider(String provider);
+
+  /// No description provided for @syncError.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync error: {error}'**
+  String syncError(Object error);
+
+  /// No description provided for @syncUploadedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploaded vault to {provider}.'**
+  String syncUploadedTo(String provider);
+
+  /// No description provided for @syncDownloadedFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloaded latest vault from {provider}.'**
+  String syncDownloadedFrom(String provider);
+
+  /// No description provided for @syncUpToDateOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Vault is up to date on {provider}.'**
+  String syncUpToDateOn(String provider);
+
+  /// No description provided for @syncOtherCredentials.
+  ///
+  /// In en, this message translates to:
+  /// **'Remote vault on {provider} uses different master credentials.'**
+  String syncOtherCredentials(String provider);
+
+  /// No description provided for @syncConcurrentChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Concurrent modifications persisted on {provider} after {count} attempts.'**
+  String syncConcurrentChanges(String provider, int count);
+
+  /// No description provided for @syncFailedWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to synchronize with {provider}.'**
+  String syncFailedWith(String provider);
+
+  /// No description provided for @syncUpToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Vault is up to date.'**
+  String get syncUpToDate;
+
+  /// No description provided for @syncUploaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Vault uploaded successfully.'**
+  String get syncUploaded;
+
+  /// No description provided for @syncDownloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Vault downloaded and updated locally.'**
+  String get syncDownloaded;
+
+  /// No description provided for @syncDriveUpToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Drive vault is up to date.'**
+  String get syncDriveUpToDate;
+
+  /// No description provided for @syncDriveMigrated.
+  ///
+  /// In en, this message translates to:
+  /// **'Migrated vault to visible KeyNest folder on Google Drive.'**
+  String get syncDriveMigrated;
+
+  /// No description provided for @syncMerged.
+  ///
+  /// In en, this message translates to:
+  /// **'Merged: {added} added, {updated} updated, {deleted} deleted.'**
+  String syncMerged(int added, int updated, int deleted);
+
+  /// No description provided for @copiedLabelToClipboard.
+  ///
+  /// In en, this message translates to:
+  /// **'{label} copied to clipboard.'**
+  String copiedLabelToClipboard(String label);
+
+  /// No description provided for @copiedAutoClear.
+  ///
+  /// In en, this message translates to:
+  /// **'{label} copied. Auto-clearing in {seconds}s.'**
+  String copiedAutoClear(String label, int seconds);
+
+  /// No description provided for @biometricEnableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable Biometrics'**
+  String get biometricEnableTitle;
+
+  /// No description provided for @biometricEnableSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Authenticate to enable biometric unlock for your vault'**
+  String get biometricEnableSubtitle;
+
+  /// No description provided for @biometricEnableReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable biometric unlock for your vault'**
+  String get biometricEnableReason;
+
+  /// No description provided for @biometricUpdateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update Biometric Credentials'**
+  String get biometricUpdateTitle;
+
+  /// No description provided for @biometricUpdateSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Authenticate to update biometric credentials'**
+  String get biometricUpdateSubtitle;
+
+  /// No description provided for @biometricUpdateReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Update biometric credentials for your vault'**
+  String get biometricUpdateReason;
+
+  /// No description provided for @biometricUnlockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock KeyNest'**
+  String get biometricUnlockTitle;
+
+  /// No description provided for @biometricUnlockSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify biometrics to unlock your vault'**
+  String get biometricUnlockSubtitle;
+
+  /// No description provided for @biometricUnlockReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock KeyNest with biometrics'**
+  String get biometricUnlockReason;
+
+  /// No description provided for @vaultChangedOutside.
+  ///
+  /// In en, this message translates to:
+  /// **'Vault file was modified outside of KeyNest since it was last read.'**
+  String get vaultChangedOutside;
+
+  /// No description provided for @backupWrongPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup could not be opened with the current master password.'**
+  String get backupWrongPassword;
+
+  /// No description provided for @backupOtherVault.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup belongs to a different vault.'**
+  String get backupOtherVault;
+
+  /// No description provided for @vaultWriteNotVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'The vault was written, but could not be read back to verify it. Please save again.'**
+  String get vaultWriteNotVerified;
+
+  /// No description provided for @vaultWriteIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'The vault was not saved completely ({actual} of {expected} bytes verified). Your changes are still open in the app - please save again. The previous version was kept as an internal backup.'**
+  String vaultWriteIncomplete(int actual, int expected);
+
+  /// No description provided for @duplicateReasonIdentical.
+  ///
+  /// In en, this message translates to:
+  /// **'Identical entry (all fields match)'**
+  String get duplicateReasonIdentical;
+
+  /// No description provided for @locationInternalStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'Internal storage'**
+  String get locationInternalStorage;
+
+  /// No description provided for @locationSdCard.
+  ///
+  /// In en, this message translates to:
+  /// **'SD card'**
+  String get locationSdCard;
+
+  /// No description provided for @locationSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected storage location'**
+  String get locationSelected;
+
+  /// No description provided for @locationCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom storage location'**
+  String get locationCustom;
+
+  /// No description provided for @locationLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Local storage'**
+  String get locationLocal;
+
+  /// No description provided for @cloudConfigEmailNotClientId.
+  ///
+  /// In en, this message translates to:
+  /// **'This is an email address, not an OAuth Client ID. Enter the Client ID ending with .apps.googleusercontent.com'**
+  String get cloudConfigEmailNotClientId;
+
+  /// No description provided for @cloudConfigSecretNotClientId.
+  ///
+  /// In en, this message translates to:
+  /// **'This is a Client Secret, not a Client ID. Enter the Client ID ending with .apps.googleusercontent.com'**
+  String get cloudConfigSecretNotClientId;
+
+  /// No description provided for @cloudConfigClientIdEnding.
+  ///
+  /// In en, this message translates to:
+  /// **'Client ID must end with \".apps.googleusercontent.com\".'**
+  String get cloudConfigClientIdEnding;
+
+  /// No description provided for @cloudConfigClientIdFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid Client ID format (must begin with project number e.g. 123456789-abcdef.apps.googleusercontent.com).'**
+  String get cloudConfigClientIdFormat;
+
+  /// No description provided for @categoryGeneral.
+  ///
+  /// In en, this message translates to:
+  /// **'General'**
+  String get categoryGeneral;
+
+  /// No description provided for @categorySocialMedia.
+  ///
+  /// In en, this message translates to:
+  /// **'Social Media'**
+  String get categorySocialMedia;
+
+  /// No description provided for @categoryEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get categoryEmail;
+
+  /// No description provided for @categoryBanking.
+  ///
+  /// In en, this message translates to:
+  /// **'Banking'**
+  String get categoryBanking;
+
+  /// No description provided for @categoryMobileBanking.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile Banking'**
+  String get categoryMobileBanking;
+
+  /// No description provided for @categoryShopping.
+  ///
+  /// In en, this message translates to:
+  /// **'Shopping'**
+  String get categoryShopping;
+
+  /// No description provided for @categoryEntertainment.
+  ///
+  /// In en, this message translates to:
+  /// **'Entertainment'**
+  String get categoryEntertainment;
+
+  /// No description provided for @categoryWork.
+  ///
+  /// In en, this message translates to:
+  /// **'Work'**
+  String get categoryWork;
+
+  /// No description provided for @categoryGaming.
+  ///
+  /// In en, this message translates to:
+  /// **'Gaming'**
+  String get categoryGaming;
+
+  /// No description provided for @categoryCrypto.
+  ///
+  /// In en, this message translates to:
+  /// **'Crypto'**
+  String get categoryCrypto;
+
+  /// No description provided for @categoryPersonal.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal'**
+  String get categoryPersonal;
+
+  /// No description provided for @categoryOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get categoryOther;
+
+  /// No description provided for @typePaymentCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment Card'**
+  String get typePaymentCard;
+
+  /// No description provided for @typeSecureNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Secure Note'**
+  String get typeSecureNote;
+
+  /// No description provided for @typeTwoFactor.
+  ///
+  /// In en, this message translates to:
+  /// **'2FA Authenticator'**
+  String get typeTwoFactor;
+
+  /// No description provided for @typeRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Record'**
+  String get typeRecord;
+
+  /// No description provided for @recordWifiPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Wi-Fi Password'**
+  String get recordWifiPassword;
+
+  /// No description provided for @recordSshKey.
+  ///
+  /// In en, this message translates to:
+  /// **'SSH Key'**
+  String get recordSshKey;
+
+  /// No description provided for @recordSoftwareLicense.
+  ///
+  /// In en, this message translates to:
+  /// **'Software License'**
+  String get recordSoftwareLicense;
+
+  /// No description provided for @recordApiCredential.
+  ///
+  /// In en, this message translates to:
+  /// **'API Credential'**
+  String get recordApiCredential;
+
+  /// No description provided for @recordCombinationLock.
+  ///
+  /// In en, this message translates to:
+  /// **'Combination Lock'**
+  String get recordCombinationLock;
+
+  /// No description provided for @recordIdCard.
+  ///
+  /// In en, this message translates to:
+  /// **'ID Card'**
+  String get recordIdCard;
+
+  /// No description provided for @recordPassport.
+  ///
+  /// In en, this message translates to:
+  /// **'Passport'**
+  String get recordPassport;
+
+  /// No description provided for @recordSocialSecurityNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Social Security Number'**
+  String get recordSocialSecurityNumber;
+
+  /// No description provided for @recordNationalInsuranceNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'National Insurance No'**
+  String get recordNationalInsuranceNumber;
+
+  /// No description provided for @recordTaxNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Tax Number'**
+  String get recordTaxNumber;
+
+  /// No description provided for @recordBirthCertificate.
+  ///
+  /// In en, this message translates to:
+  /// **'Birth Certificate'**
+  String get recordBirthCertificate;
+
+  /// No description provided for @recordMarriageCertificate.
+  ///
+  /// In en, this message translates to:
+  /// **'Marriage Certificate'**
+  String get recordMarriageCertificate;
+
+  /// No description provided for @recordDatabase.
+  ///
+  /// In en, this message translates to:
+  /// **'Database'**
+  String get recordDatabase;
+
+  /// No description provided for @recordServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Server'**
+  String get recordServer;
+
+  /// No description provided for @recordFtpInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'FTP Info'**
+  String get recordFtpInfo;
+
+  /// No description provided for @recordInternetProvider.
+  ///
+  /// In en, this message translates to:
+  /// **'Internet Provider'**
+  String get recordInternetProvider;
+
+  /// No description provided for @recordWebHosting.
+  ///
+  /// In en, this message translates to:
+  /// **'Web Hosting'**
+  String get recordWebHosting;
+
+  /// No description provided for @recordWirelessRouter.
+  ///
+  /// In en, this message translates to:
+  /// **'Wireless Router'**
+  String get recordWirelessRouter;
+
+  /// No description provided for @recordRewardProgram.
+  ///
+  /// In en, this message translates to:
+  /// **'Reward Program'**
+  String get recordRewardProgram;
+
+  /// No description provided for @recordMembership.
+  ///
+  /// In en, this message translates to:
+  /// **'Membership'**
+  String get recordMembership;
+
+  /// No description provided for @recordVehicle.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle'**
+  String get recordVehicle;
+
+  /// No description provided for @preferencesLanguageMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Technical terms and the names stored in your vault stay in English.'**
+  String get preferencesLanguageMessage;
+
+  /// No description provided for @recordDriversLicence.
+  ///
+  /// In en, this message translates to:
+  /// **'Driver\'s Licence'**
+  String get recordDriversLicence;
+
+  /// No description provided for @cardTypeCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit'**
+  String get cardTypeCredit;
+
+  /// No description provided for @cardTypeDebit.
+  ///
+  /// In en, this message translates to:
+  /// **'Debit'**
+  String get cardTypeDebit;
+
+  /// Card network is detected automatically
+  ///
+  /// In en, this message translates to:
+  /// **'Auto'**
+  String get cardNetworkAuto;
+
+  /// No description provided for @commonEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get commonEmail;
+
+  /// No description provided for @vaultManagerTrash.
+  ///
+  /// In en, this message translates to:
+  /// **'Trash'**
+  String get vaultManagerTrash;
+
+  /// No description provided for @csvFieldTotp.
+  ///
+  /// In en, this message translates to:
+  /// **'TOTP / 2FA Secret'**
+  String get csvFieldTotp;
+
+  /// No description provided for @csvFieldCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder / Category'**
+  String get csvFieldCategory;
+
+  /// No description provided for @csvFieldExpiry.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiration Date'**
+  String get csvFieldExpiry;
+
+  /// No description provided for @csvFieldCvv.
+  ///
+  /// In en, this message translates to:
+  /// **'CVC / CVV'**
+  String get csvFieldCvv;
+
+  /// No description provided for @csvErrorMultipleColumns.
+  ///
+  /// In en, this message translates to:
+  /// **'Multiple columns ({columns}) are mapped to \'{field}\'. Please assign each standard field to only one column.'**
+  String csvErrorMultipleColumns(String columns, String field);
+
+  /// No description provided for @csvErrorEmptyName.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom field name cannot be empty for column \'{column}\'.'**
+  String csvErrorEmptyName(String column);
+
+  /// No description provided for @csvErrorDuplicateName.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate custom field name \'{name}\'. Please give each custom field a distinct name to avoid overwriting data.'**
+  String csvErrorDuplicateName(String name);
+
+  /// No description provided for @csvErrorNoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Please map at least one column to \'{field}\'.'**
+  String csvErrorNoTitle(String field);
+
+  /// No description provided for @csvColumnNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Column {number}'**
+  String csvColumnNumber(int number);
+
+  /// No description provided for @csvWarningNoUsername.
+  ///
+  /// In en, this message translates to:
+  /// **'No column is mapped to Username or Email. At least one of Username or Email is recommended for login entries.'**
+  String get csvWarningNoUsername;
+
+  /// No description provided for @csvIssueEmptyRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Row is empty across all mapped columns.'**
+  String get csvIssueEmptyRow;
+
+  /// No description provided for @csvIssueNoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title is missing or empty.'**
+  String get csvIssueNoTitle;
+
+  /// No description provided for @csvIssueNoLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing Username, Email, and Password.'**
+  String get csvIssueNoLogin;
+
+  /// No description provided for @csvUntitledRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Untitled (Row {number})'**
+  String csvUntitledRow(int number);
+
+  /// No description provided for @keyFileErrorEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Key file is empty (0 bytes). A valid key file must contain key material.'**
+  String get keyFileErrorEmpty;
+
+  /// No description provided for @keyFileErrorTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Key file exceeds maximum allowed size of 32 MB.'**
+  String get keyFileErrorTooLarge;
+
+  /// No description provided for @keyFileErrorHash.
+  ///
+  /// In en, this message translates to:
+  /// **'Corrupted XML key file: Verification hash does not match key data. The key file may be damaged.'**
+  String get keyFileErrorHash;
+
+  /// No description provided for @csvImportCustomDestination.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom: {name}'**
+  String csvImportCustomDestination(String name);
 }
 
 class _AppLocalizationsDelegate

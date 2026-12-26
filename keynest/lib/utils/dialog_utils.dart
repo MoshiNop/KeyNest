@@ -62,7 +62,8 @@ class KeyNestDialogTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final resolvedIconColor = iconColor ??
+    final resolvedIconColor =
+        iconColor ??
         (isDark ? KeyNestTokens.darkPrimary : KeyNestTokens.lightPrimary);
     final defaultStyle =
         theme.dialogTheme.titleTextStyle ?? theme.textTheme.titleLarge;
@@ -329,11 +330,10 @@ class DialogUtils {
   static Future<void> sendLogs(
     BuildContext context, {
     @NonNls String errorDescription = '',
-  }) =>
-      KeyNestSupportService.sendLogs(
-        context,
-        errorDescription: errorDescription,
-      );
+  }) => KeyNestSupportService.sendLogs(
+    context,
+    errorDescription: errorDescription,
+  );
 }
 
 class LogViewerDialog extends StatelessWidget {

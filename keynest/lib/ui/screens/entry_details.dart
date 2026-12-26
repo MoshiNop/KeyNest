@@ -54,6 +54,7 @@ import 'package:keynest/utils/otpauth.dart';
 import 'package:keynest/utils/password_generator.dart';
 import 'package:keynest/utils/path_utils.dart';
 import 'package:keynest/utils/platform.dart';
+import 'package:keynest/utils/stored_names.dart';
 import 'package:keynest/utils/totp_parser.dart';
 import 'package:logging/logging.dart';
 import 'package:mime/mime.dart';
@@ -1916,7 +1917,7 @@ class _CategoryRow extends StatelessWidget {
     return KeyNestFieldRow(
       label: context.loc.commonCategory,
       icon: KeyNestSymbols.category,
-      value: Text(category),
+      value: Text(storedNameLabel(context.loc, category)),
       showCopyHint: false,
       onTap: onTap,
       actions: [
@@ -3762,8 +3763,10 @@ class _EntryViewModeState extends State<_EntryViewMode> {
       KeyNestItemType.login =>
         category == 'General' || category == 'Login'
             ? loc.entryDetailsKindLogin
-            : loc.entryDetailsKindLoginCategory(category),
-      _ => category,
+            : loc.entryDetailsKindLoginCategory(
+                storedNameLabel(loc, category),
+              ),
+      _ => storedNameLabel(loc, category),
     };
   }
 
@@ -3782,7 +3785,7 @@ class _EntryViewModeState extends State<_EntryViewMode> {
     final isMaskable = isPassword || stored is ProtectedValue;
     return KeyNestDetailField(
       label: label,
-      icon: keyNestFieldIcon(key.key),
+      fieldKey: key.key,
       value: value,
       isSecret: isPassword,
       isMasked: isMaskable && !_isFieldRevealed(key.key),

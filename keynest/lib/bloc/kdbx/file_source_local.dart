@@ -8,6 +8,7 @@ import 'package:file_picker_writable/file_picker_writable.dart';
 import 'package:keynest/bloc/kdbx/file_content.dart';
 import 'package:keynest/bloc/kdbx/file_source.dart';
 import 'package:keynest/utils/constants.dart';
+import 'package:keynest/utils/loc.dart';
 import 'package:keynest/utils/path_utils.dart';
 import 'package:keynest/utils/platform.dart';
 import 'package:keynest/utils/uuid_util.dart';
@@ -380,8 +381,7 @@ class FileSourceLocal extends FileSource {
     } catch (e, stackTrace) {
       _logger.severe('Unable to read back vault after saving.', e, stackTrace);
       throw FileSystemException(
-        'The vault was written, but could not be read back to verify it. '
-        'Please save again.',
+        appLoc.vaultWriteNotVerified,
         displayPath,
       );
     }
@@ -395,10 +395,7 @@ class FileSourceLocal extends FileSource {
         '(${actual.length} bytes stored, ${expected.length} expected).',
       );
       throw FileSystemException(
-        'The vault was not saved completely '
-        '(${actual.length} of ${expected.length} bytes verified). '
-        'Your changes are still open in the app - please save again. '
-        'The previous version was kept as an internal backup.',
+        appLoc.vaultWriteIncomplete(actual.length, expected.length),
         displayPath,
       );
     }

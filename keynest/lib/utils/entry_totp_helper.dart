@@ -162,7 +162,9 @@ class EntryTotpHelper {
     final modTime = entry.times.lastModificationTime.get();
     final sig = _computeEntryTotpSignature(entry);
     final cached = _hasTotpCache[entry];
-    if (cached != null && cached.modTime == modTime && cached.signature == sig) {
+    if (cached != null &&
+        cached.modTime == modTime &&
+        cached.signature == sig) {
       return cached.hasTotp;
     }
     final result = hasPotentialTotp(entry) && getOtpAuth(entry) != null;

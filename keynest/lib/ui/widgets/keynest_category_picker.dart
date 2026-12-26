@@ -10,6 +10,7 @@ import 'package:keynest/utils/dialog_utils.dart';
 import 'package:keynest/utils/item_type_helper.dart';
 import 'package:keynest/utils/loc.dart';
 import 'package:keynest/utils/platform.dart';
+import 'package:keynest/utils/stored_names.dart';
 import 'package:provider/provider.dart';
 
 /// Representation of a category in KeyNest.
@@ -565,7 +566,7 @@ class _CategoryBottomSheetState extends State<_CategoryBottomSheet> {
               category.color ?? theme.colorScheme.primary,
               isDark,
             ),
-            title: category.name,
+            title: storedNameLabel(loc, category.name),
             isSelected: widget.selectedCategory == category.name,
             onTap: () => Navigator.pop(context, category.name),
           ),

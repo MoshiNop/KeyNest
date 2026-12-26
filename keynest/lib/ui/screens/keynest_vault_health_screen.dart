@@ -578,7 +578,9 @@ class _KeyNestVaultHealthScreenState extends State<KeyNestVaultHealthScreen> {
                       entry.getString(KdbxKeyCommon.USER_NAME)?.getText() ?? '';
                   return _buildEntryRow(
                     title: title,
-                    subtitle: user.isNotEmpty ? user : loc.vaultHealthNoUsername,
+                    subtitle: user.isNotEmpty
+                        ? user
+                        : loc.vaultHealthNoUsername,
                     trailingBadge: loc.vaultHealthReusedBadge(cluster.count),
                     badgeColor: KeyNestPalette.warningColorFor(isDark),
                     onTap: () async {

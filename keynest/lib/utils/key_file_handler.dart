@@ -4,6 +4,7 @@ import 'package:convert/convert.dart' as convert;
 import 'package:crypto/crypto.dart' as crypto;
 import 'package:flutter/foundation.dart';
 import 'package:kdbx/kdbx.dart';
+import 'package:keynest/utils/loc.dart';
 import 'package:xml/xml.dart' as xml;
 
 /// Formats of KeePass key files supported by KeyNest.
@@ -66,14 +67,14 @@ class KeyNestKeyFile {
   /// Throws [KeyFileValidationException] if the file is invalid or corrupted.
   static KeyNestKeyFileResult parse(Uint8List fileBytes, {String? fileName}) {
     if (fileBytes.isEmpty) {
-      throw const KeyFileValidationException(
-        'Key file is empty (0 bytes). A valid key file must contain key material.',
+      throw KeyFileValidationException(
+        appLoc.keyFileErrorEmpty,
       );
     }
 
     if (fileBytes.length > maxKeyFileSize) {
-      throw const KeyFileValidationException(
-        'Key file exceeds maximum allowed size of 32 MB.',
+      throw KeyFileValidationException(
+        appLoc.keyFileErrorTooLarge,
       );
     }
 
@@ -120,8 +121,7 @@ class KeyNestKeyFile {
     // exactly 64 bytes long; a hex string followed by a line break (65+ bytes)
     // is hashed like any other file. Decoding it here instead derived a
     // different key than KeePass does for the same file.
-    if (fileBytes.length == 64 &&
-        RegExp(r'^[0-9a-fA-F]{64}$').hasMatch(text)) {
+    if (fileBytes.length == 64 && RegExp(r'^[0-9a-fA-F]{64}$').hasMatch(text)) {
       final hexCharsOnly = text;
       try {
         final decoded = convert.hex.decode(hexCharsOnly);
@@ -247,8 +247,8 @@ class KeyNestKeyFile {
 
         if (!matches) {
           keyBytes.fillRange(0, keyBytes.length, 0);
-          throw const KeyFileValidationException(
-            'Corrupted XML key file: Verification hash does not match key data. The key file may be damaged.',
+          throw KeyFileValidationException(
+            appLoc.keyFileErrorHash,
           );
         }
       }

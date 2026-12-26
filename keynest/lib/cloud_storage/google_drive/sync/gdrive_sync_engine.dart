@@ -7,6 +7,7 @@ import 'package:keynest/cloud_storage/dropbox/dropbox_merge_engine.dart';
 import 'package:keynest/cloud_storage/google_drive/sync/gdrive_client.dart';
 import 'package:keynest/cloud_storage/google_drive/sync/gdrive_sync_state.dart';
 import 'package:keynest/utils/kdbx_snapshot.dart';
+import 'package:keynest/utils/loc.dart';
 import 'package:logging/logging.dart';
 import 'package:synchronized/synchronized.dart';
 
@@ -36,7 +37,7 @@ class GoogleDriveSyncResult {
   factory GoogleDriveSyncResult.upToDate(String? fileId, String? md5) =>
       GoogleDriveSyncResult(
         status: GoogleDriveSyncStatus.upToDate,
-        message: 'Google Drive vault is up to date.',
+        message: appLoc.syncDriveUpToDate,
         fileId: fileId,
         md5Checksum: md5,
       );
@@ -47,7 +48,7 @@ class GoogleDriveSyncResult {
     int? version,
   ) => GoogleDriveSyncResult(
     status: GoogleDriveSyncStatus.uploaded,
-    message: 'Uploaded vault to Google Drive.',
+    message: appLoc.syncUploadedTo('Google Drive'),
     fileId: fileId,
     md5Checksum: md5,
     version: version,
@@ -59,7 +60,7 @@ class GoogleDriveSyncResult {
     int? version,
   ) => GoogleDriveSyncResult(
     status: GoogleDriveSyncStatus.downloaded,
-    message: 'Downloaded latest vault from Google Drive.',
+    message: appLoc.syncDownloadedFrom('Google Drive'),
     fileId: fileId,
     md5Checksum: md5,
     version: version,
@@ -72,7 +73,7 @@ class GoogleDriveSyncResult {
     required int? version,
   }) => GoogleDriveSyncResult(
     status: GoogleDriveSyncStatus.merged,
-    message: 'Merged: ${mergeResult.summary}',
+    message: mergeResult.summary,
     fileId: fileId,
     md5Checksum: md5,
     version: version,
@@ -86,8 +87,7 @@ class GoogleDriveSyncResult {
     String? message,
   }) => GoogleDriveSyncResult(
     status: GoogleDriveSyncStatus.migrated,
-    message:
-        message ?? 'Migrated vault to visible KeyNest folder on Google Drive.',
+    message: message ?? appLoc.syncDriveMigrated,
     fileId: fileId,
     md5Checksum: md5,
     version: version,
@@ -241,7 +241,9 @@ class GoogleDriveSyncEngine {
                   'Renamed remote vault file ${remoteMeta.id} to $effectiveFilename',
                 );
               } catch (e) {
-                _logger.warning('Failed to rename remote vault file to include .kdbx: $e');
+                _logger.warning(
+                  'Failed to rename remote vault file to include .kdbx: $e',
+                );
               }
             }
           }
@@ -256,7 +258,8 @@ class GoogleDriveSyncEngine {
             final availableFiles = <GoogleDriveFileMetadata>[];
             for (final f in foundFiles) {
               final owner = await stateStore.findVaultIdByDriveFileId(f.id);
-              if (owner == null || owner == stateStore.sanitizeVaultId(vaultId)) {
+              if (owner == null ||
+                  owner == stateStore.sanitizeVaultId(vaultId)) {
                 availableFiles.add(f);
               } else {
                 hadSameNameOwnedByOtherVault = true;
@@ -276,8 +279,11 @@ class GoogleDriveSyncEngine {
                 bareName,
               );
               for (final legacyFile in legacyFiles) {
-                final owner = await stateStore.findVaultIdByDriveFileId(legacyFile.id);
-                if (owner == null || owner == stateStore.sanitizeVaultId(vaultId)) {
+                final owner = await stateStore.findVaultIdByDriveFileId(
+                  legacyFile.id,
+                );
+                if (owner == null ||
+                    owner == stateStore.sanitizeVaultId(vaultId)) {
                   try {
                     final renamed = await client.renameFile(
                       fileId: legacyFile.id,
@@ -336,8 +342,11 @@ class GoogleDriveSyncEngine {
               bareName,
             );
             for (final legacyFile in legacyFiles) {
-              final owner = await stateStore.findVaultIdByDriveFileId(legacyFile.id);
-              if (owner == null || owner == stateStore.sanitizeVaultId(vaultId)) {
+              final owner = await stateStore.findVaultIdByDriveFileId(
+                legacyFile.id,
+              );
+              if (owner == null ||
+                  owner == stateStore.sanitizeVaultId(vaultId)) {
                 try {
                   final renamed = await client.renameFile(
                     fileId: legacyFile.id,
@@ -377,9 +386,10 @@ class GoogleDriveSyncEngine {
                     0,
                     effectiveFilename.length - 5,
                   );
-                  final bareAppDataFiles = await client.findFilesInAppDataFolder(
-                    bareName,
-                  );
+                  final bareAppDataFiles = await client
+                      .findFilesInAppDataFolder(
+                        bareName,
+                      );
                   if (bareAppDataFiles.isNotEmpty) {
                     legacyMeta = bareAppDataFiles.first;
                   }
@@ -505,7 +515,8 @@ class GoogleDriveSyncEngine {
       final neverSynced = lastSyncedMd5 == null && baseCopy == null;
       final unsyncedLocalDiffers =
           neverSynced && remoteMeta.md5Checksum != localCalculatedMd5;
-      final effectiveLocalDirty = localDirty ||
+      final effectiveLocalDirty =
+          localDirty ||
           hasLocalBytesChangedFromBase ||
           md5DiffersFromLastSync ||
           unsyncedLocalDiffers;

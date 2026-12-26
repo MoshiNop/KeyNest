@@ -1518,8 +1518,8 @@ class _CredentialsScreenState extends State<CredentialsScreen> {
                                           setState(() {
                                             _keyFile = null;
                                             if (ref != null) {
-                                              _keyFileMissingNotice = (loc) =>
-                                                  loc.credentialsKeyFileConfigured(
+                                              _keyFileMissingNotice = (loc) => loc
+                                                  .credentialsKeyFileConfigured(
                                                     ref.displayName,
                                                   );
                                             } else {

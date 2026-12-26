@@ -1,6 +1,5 @@
 // ignore_for_file: use_build_context_synchronously
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:keynest/bloc/kdbx/file_source.dart';
 import 'package:keynest/bloc/kdbx/file_source_cloud_storage.dart';
 import 'package:keynest/bloc/kdbx/file_source_ui.dart';
@@ -384,7 +383,7 @@ class _KeyNestCloudManagementScreenState
       KeyNestSyncStatus.success => KeyNestStatusLine(
         syncInfo.lastSyncTime != null
             ? loc.cloudManagementSyncedAt(
-                DateFormat('MMM d, h:mm a').format(syncInfo.lastSyncTime!),
+                context.formatDateTime(syncInfo.lastSyncTime!, withYear: false),
               )
             : loc.cloudManagementSyncedStatus,
         icon: KeyNestSymbols.checkCircleFilled,

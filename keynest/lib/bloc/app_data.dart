@@ -478,6 +478,11 @@ class AppDataBloc {
     return completer.future;
   }
 
+  /// Shows the app in the language with this code, or in that of the system.
+  Future<void> updateLanguage(String? languageCode) => update(
+    (builder, data) => builder.localeOverride = languageCode,
+  );
+
   Future<AppDataTheme?> updateNextTheme() async {
     final updated = await update((builder, data) {
       final nextTheme = data.theme == null

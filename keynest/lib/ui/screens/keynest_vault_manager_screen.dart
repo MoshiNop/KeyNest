@@ -498,7 +498,11 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
     final isRecycleBin = kdbxFile.recycleBin == group;
     final isInsideTrash =
         !isRecycleBin && KeyNestItemTypeHelper.isTrashOrRecycleBin(group);
-    final groupName = group.name.get() ?? loc.commonFolder;
+    final storedName = group.name.get();
+    // The kdbx package gives the folder this name.
+    final groupName = isRecycleBin && storedName == 'Trash'
+        ? loc.vaultManagerTrash
+        : storedName ?? loc.commonFolder;
     final entriesCount = group.entries.length;
 
     return Column(

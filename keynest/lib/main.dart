@@ -32,12 +32,14 @@ import 'package:keynest/ui/screens/main_app_scaffold.dart';
 import 'package:keynest/ui/screens/onboarding/onboarding.dart';
 import 'package:keynest/ui/screens/select_file_screen.dart';
 import 'package:keynest/ui/widgets/platform_menu_bar.dart';
+import 'package:keynest/utils/app_languages.dart';
 import 'package:keynest/utils/cache_manager.dart';
 import 'package:keynest/utils/constants.dart';
 import 'package:keynest/utils/dialog_utils.dart';
 import 'package:keynest/utils/extension_methods.dart';
 import 'package:keynest/utils/file_picker_writable_noop.dart';
 import 'package:keynest/utils/format_utils.dart';
+import 'package:keynest/utils/loc.dart';
 import 'package:keynest/utils/logging_utils.dart';
 import 'package:keynest/utils/path_utils.dart';
 import 'package:keynest/utils/platform.dart';
@@ -152,6 +154,13 @@ Future<void> startApp(Env env) async {
   deps.kdbxBloc.delegate = KdbxBlocDelegateHandler(navigatorKey);
 
   final appData = await deps.appDataBloc.store.load();
+  // The unlock below can show the fingerprint prompt before the app is built.
+  appLoc = lookupAppLocalizations(
+    resolveAppLocale(
+      appData.localeOverride,
+      WidgetsBinding.instance.platformDispatcher.locales,
+    ),
+  );
   final hasCompletedOnboarding =
       await KeyNestPreferencesService.hasCompletedOnboarding();
   final hasAvailable = await KdbxBloc.hasAvailableVault(
@@ -519,7 +528,7 @@ class _KeyNestAppState extends State<KeyNestApp> with StreamSubscriberMixin {
         theme: keyNestLightTheme,
         darkTheme: keyNestDarkTheme,
         themeMode: _toThemeMode(_appData?.theme),
-        locale: _parseLocale(_appData?.localeOverride),
+        locale: localeFromSetting(_appData?.localeOverride),
         //        themeMode: ThemeMode.light,
         builder: (context, child) {
           final mq = MediaQuery.of(context);
@@ -540,6 +549,7 @@ class _KeyNestAppState extends State<KeyNestApp> with StreamSubscriberMixin {
           if (_cachedLocalizations != localizations ||
               _cachedCommonFields == null) {
             _cachedLocalizations = localizations;
+            appLoc = localizations;
             _cachedCommonFields = CommonFields(localizations);
           }
           return MultiProvider(
@@ -632,18 +642,6 @@ class _KeyNestAppState extends State<KeyNestApp> with StreamSubscriberMixin {
         },
       ),
     );
-  }
-
-  // TODO maybe support more than language code?
-  Locale? _parseLocale(String? localeString) {
-    if (localeString == null) {
-      return null;
-    }
-    final parts = localeString.split(CharConstants.underScore);
-    if (parts.length == 1) {
-      return Locale(parts[0]);
-    }
-    return Locale(parts[0], parts[1]);
   }
 }
 

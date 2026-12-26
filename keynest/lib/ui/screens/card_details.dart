@@ -15,6 +15,7 @@ import 'package:keynest/ui/widgets/keynest_popup_menu.dart';
 import 'package:keynest/utils/dialog_utils.dart';
 import 'package:keynest/utils/item_type_helper.dart';
 import 'package:keynest/utils/loc.dart';
+import 'package:keynest/utils/stored_names.dart';
 import 'package:provider/provider.dart';
 
 class CardDetailsScreen extends StatefulWidget {
@@ -451,7 +452,7 @@ class _CardDetailsScreenState extends State<CardDetailsScreen> {
                 KeyNestDetailField(
                   label: loc.paymentCardType,
                   icon: KeyNestSymbols.creditCard,
-                  value: type,
+                  value: storedNameLabel(loc, type),
                 ),
               if (network != 'Auto')
                 KeyNestDetailField(

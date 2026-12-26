@@ -353,7 +353,8 @@ class _BarcodeScanScreenState extends State<BarcodeScanScreen>
                   children: [
                     if (!isPermissionDenied)
                       TextSpan(
-                        text: '(${_errorMessage ?? loc.barcodeScanUnknownError})',
+                        text:
+                            '(${_errorMessage ?? loc.barcodeScanUnknownError})',
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: KeyNestTokens.textSecondaryFor(isDark),
                         ),

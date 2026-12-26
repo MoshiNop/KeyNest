@@ -12,6 +12,7 @@ import 'package:keynest/cloud_storage/keynest_cloud_sync_manager.dart';
 import 'package:keynest/services/keynest_pending_login_memory.dart';
 import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/ui/screens/locked_screen.dart';
+import 'package:keynest/utils/loc.dart';
 import 'package:keynest/utils/path_utils.dart';
 import 'package:keynest/utils/platform.dart';
 import 'package:logging/logging.dart';
@@ -155,8 +156,8 @@ class KeyNestClipboard {
               Expanded(
                 child: Text(
                   clearSec > 0
-                      ? '$label copied. Auto-clearing in ${clearSec}s.'
-                      : '$label copied to clipboard.',
+                      ? appLoc.copiedAutoClear(label, clearSec)
+                      : appLoc.copiedLabelToClipboard(label),
                   style: const TextStyle(fontWeight: FontWeight.w500),
                 ),
               ),
@@ -239,7 +240,7 @@ class KeyNestClipboard {
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  '$label copied to clipboard.',
+                  appLoc.copiedLabelToClipboard(label),
                   style: const TextStyle(fontWeight: FontWeight.w500),
                 ),
               ),
@@ -454,7 +455,8 @@ class SecurityLifecycleManager with WidgetsBindingObserver {
     final paused = pausedAt;
     if (paused != null) {
       DateTime effectivePaused = paused;
-      if (nativeActiveTime != null && nativeActiveTime.isAfter(effectivePaused)) {
+      if (nativeActiveTime != null &&
+          nativeActiveTime.isAfter(effectivePaused)) {
         effectivePaused = nativeActiveTime;
       }
       final timeout = SecuritySettingsStore.instance.autoLockSeconds;
@@ -479,7 +481,8 @@ class SecurityLifecycleManager with WidgetsBindingObserver {
     final paused = pausedAt;
     if (paused != null) {
       DateTime effectivePaused = paused;
-      if (nativeActiveTime != null && nativeActiveTime.isAfter(effectivePaused)) {
+      if (nativeActiveTime != null &&
+          nativeActiveTime.isAfter(effectivePaused)) {
         effectivePaused = nativeActiveTime;
       }
       final timeout = SecuritySettingsStore.instance.autoLockSeconds;
@@ -536,7 +539,9 @@ class SecurityLifecycleManager with WidgetsBindingObserver {
       if (pausedAt == null) {
         pausedAt = DateTime.now();
         if (_kdbxBloc != null) {
-          unawaited(KeyNestCloudSyncManager.instance.flushPendingSync(_kdbxBloc!));
+          unawaited(
+            KeyNestCloudSyncManager.instance.flushPendingSync(_kdbxBloc!),
+          );
         }
         final timeout = SecuritySettingsStore.instance.autoLockSeconds;
         _backgroundLockTimer?.cancel();

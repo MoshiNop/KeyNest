@@ -10,6 +10,7 @@ import 'package:keynest/ui/widgets/keynest_settings_tile.dart';
 import 'package:keynest/utils/item_type_helper.dart';
 import 'package:keynest/utils/loc.dart';
 import 'package:keynest/utils/platform.dart';
+import 'package:keynest/utils/stored_names.dart';
 import 'package:provider/provider.dart';
 
 class RecordTypeItem {
@@ -408,6 +409,10 @@ class _AddRecordCatalogScreenState extends State<AddRecordCatalogScreen> {
               .where(
                 (r) =>
                     r.name.toLowerCase().contains(query) ||
+                    storedNameLabel(
+                      loc,
+                      r.name,
+                    ).toLowerCase().contains(query) ||
                     _categoryLabel(
                       loc,
                       r.category,
@@ -475,7 +480,7 @@ class _AddRecordCatalogScreenState extends State<AddRecordCatalogScreen> {
                   margin: const EdgeInsets.fromLTRB(16, 0, 16, 24),
                   children: entry.value.map((type) {
                     return KeyNestSettingsTile(
-                      title: type.name,
+                      title: storedNameLabel(loc, type.name),
                       icon: type.icon,
                       onTap: () => _onSelectRecordType(type),
                     );

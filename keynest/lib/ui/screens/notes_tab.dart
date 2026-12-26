@@ -207,37 +207,40 @@ class _NotesTabState extends State<NotesTab> with WidgetsBindingObserver {
           // Consistent Top Chip Bar Across Tabs (No Category chip)
           if (!KeyNestPlatform.isDesktopOrWeb)
             KeyNestTopChipsBar(
-            tab: KeyNestTab.notes,
-            searchController: _searchController,
-            searchFocusNode: _searchFocusNode,
-            isSearchExpanded: _isSearchExpanded,
-            scrollController: _chipsScrollController,
-            searchHintText: loc.notesTabSearchHint,
-            showCategoryChip: false,
-            onSearchExpandedChanged: (expanded) {
-              if (expanded) {
-                _searchOpenedAt = clock.now();
-                _keyboardWasVisible = false;
-              }
-              setState(() {
-                _isSearchExpanded = expanded;
-                if (!expanded) {
-                  _searchQuery = '';
-                  _searchController.clear();
-                  _searchFocusNode.unfocus();
+              tab: KeyNestTab.notes,
+              searchController: _searchController,
+              searchFocusNode: _searchFocusNode,
+              isSearchExpanded: _isSearchExpanded,
+              scrollController: _chipsScrollController,
+              searchHintText: loc.notesTabSearchHint,
+              showCategoryChip: false,
+              onSearchExpandedChanged: (expanded) {
+                if (expanded) {
+                  _searchOpenedAt = clock.now();
+                  _keyboardWasVisible = false;
                 }
-              });
-            },
-            onSearchChanged: (val) {
-              setState(() {
-                _searchQuery = val.trim();
-              });
-            },
-          ),
+                setState(() {
+                  _isSearchExpanded = expanded;
+                  if (!expanded) {
+                    _searchQuery = '';
+                    _searchController.clear();
+                    _searchFocusNode.unfocus();
+                  }
+                });
+              },
+              onSearchChanged: (val) {
+                setState(() {
+                  _searchQuery = val.trim();
+                });
+              },
+            ),
 
           // List of Notes or Empty State
           Expanded(
-            child: allNoteEntries.isEmpty && effectiveQuery.isEmpty && !scope.favoritesOnly
+            child:
+                allNoteEntries.isEmpty &&
+                    effectiveQuery.isEmpty &&
+                    !scope.favoritesOnly
                 ? KeyNestEmptyState(
                     type: EmptyStateType.notes,
                     actionLabel: loc.mainEmptyAddNote,
@@ -265,82 +268,82 @@ class _NotesTabState extends State<NotesTab> with WidgetsBindingObserver {
                   )
                 : displayedNoteEntries.isEmpty
                 ? KeyNestListMessage(
-                      effectiveQuery.isNotEmpty
-                          ? loc.notesTabNoMatch(effectiveQuery)
-                          : (scope.favoritesOnly
-                                ? loc.notesTabNoFavorites
-                                : loc.notesTabNoNotes),
+                    effectiveQuery.isNotEmpty
+                        ? loc.notesTabNoMatch(effectiveQuery)
+                        : (scope.favoritesOnly
+                              ? loc.notesTabNoFavorites
+                              : loc.notesTabNoNotes),
                   )
                 : ListView.builder(
                     padding: const EdgeInsets.fromLTRB(0, 0, 0, 96),
-                        itemCount: displayedNoteEntries.length + 1,
-                        itemBuilder: (context, index) {
-                          if (index == 0) {
-                            return KeyNestEntryCountHeader(
-                              count: displayedNoteEntries.length,
-                              customText: loc.notesTabCount(
-                                displayedNoteEntries.length,
-                              ),
+                    itemCount: displayedNoteEntries.length + 1,
+                    itemBuilder: (context, index) {
+                      if (index == 0) {
+                        return KeyNestEntryCountHeader(
+                          count: displayedNoteEntries.length,
+                          customText: loc.notesTabCount(
+                            displayedNoteEntries.length,
+                          ),
+                        );
+                      }
+                      final entry = displayedNoteEntries[index - 1];
+                      final title = entry.label?.trim().isNotEmpty == true
+                          ? entry.label!
+                          : loc.notesTabUntitled;
+                      final body =
+                          entry
+                              .getString(KdbxKey('Notes'))
+                              ?.getText()
+                              ?.trim() ??
+                          '';
+                      String snippet = loc.notesTabNoContent;
+                      if (body.isNotEmpty) {
+                        if (effectiveQuery.isNotEmpty) {
+                          final lines = body.split('\n');
+                          final matchingLine = lines.firstWhere(
+                            (l) => l.toLowerCase().contains(
+                              effectiveQuery.toLowerCase(),
+                            ),
+                            orElse: () => lines.first,
+                          );
+                          snippet = matchingLine.trim();
+                        } else {
+                          snippet = body.split('\n').first.trim();
+                        }
+                      }
+
+                      return KeyNestListRow(
+                        segment: KeyNestSegment.of(
+                          index - 1,
+                          displayedNoteEntries.length,
+                        ),
+                        isSelected: widget.selectedEntry == entry,
+                        leading: const KeyNestItemAvatar(
+                          icon: KeyNestSymbols.stickyNote2,
+                          hue: KeyNestHue.notes,
+                        ),
+                        title: KeyNestSearchHighlight.text(
+                          text: title,
+                          query: effectiveQuery,
+                          isDark: isDark,
+                        ),
+                        subtitle: KeyNestSearchHighlight.text(
+                          text: snippet,
+                          query: effectiveQuery,
+                          isDark: isDark,
+                        ),
+                        onTap: () {
+                          if (widget.onEntrySelected != null) {
+                            widget.onEntrySelected!(entry);
+                          } else {
+                            Navigator.of(context).push(
+                              NoteDetailsScreen.route(entry: entry),
                             );
                           }
-                          final entry = displayedNoteEntries[index - 1];
-                          final title = entry.label?.trim().isNotEmpty == true
-                              ? entry.label!
-                              : loc.notesTabUntitled;
-                          final body =
-                              entry
-                                  .getString(KdbxKey('Notes'))
-                                  ?.getText()
-                                  ?.trim() ??
-                              '';
-                          String snippet = loc.notesTabNoContent;
-                          if (body.isNotEmpty) {
-                            if (effectiveQuery.isNotEmpty) {
-                              final lines = body.split('\n');
-                              final matchingLine = lines.firstWhere(
-                                (l) => l.toLowerCase().contains(
-                                  effectiveQuery.toLowerCase(),
-                                ),
-                                orElse: () => lines.first,
-                              );
-                              snippet = matchingLine.trim();
-                            } else {
-                              snippet = body.split('\n').first.trim();
-                            }
-                          }
-
-                          return KeyNestListRow(
-                            segment: KeyNestSegment.of(
-                              index - 1,
-                              displayedNoteEntries.length,
-                            ),
-                            isSelected: widget.selectedEntry == entry,
-                            leading: const KeyNestItemAvatar(
-                              icon: KeyNestSymbols.stickyNote2,
-                              hue: KeyNestHue.notes,
-                            ),
-                            title: KeyNestSearchHighlight.text(
-                              text: title,
-                              query: effectiveQuery,
-                              isDark: isDark,
-                            ),
-                            subtitle: KeyNestSearchHighlight.text(
-                              text: snippet,
-                              query: effectiveQuery,
-                              isDark: isDark,
-                            ),
-                            onTap: () {
-                              if (widget.onEntrySelected != null) {
-                                widget.onEntrySelected!(entry);
-                              } else {
-                                Navigator.of(context).push(
-                                  NoteDetailsScreen.route(entry: entry),
-                                );
-                              }
-                            },
-                          );
                         },
-                      ),
+                      );
+                    },
+                  ),
           ),
         ],
       ),

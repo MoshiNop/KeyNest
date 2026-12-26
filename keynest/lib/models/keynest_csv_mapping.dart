@@ -1,6 +1,8 @@
 // ignore_for_file: always_put_control_body_on_new_line
 import 'package:collection/collection.dart';
 import 'package:kdbx/kdbx.dart';
+import 'package:keynest/l10n-generated/app_localizations.dart';
+import 'package:keynest/utils/loc.dart';
 
 /// Predefined standard fields supported in KeyNest entries.
 enum KeyNestStandardField {
@@ -21,6 +23,25 @@ enum KeyNestStandardField {
 }
 
 extension KeyNestStandardFieldExt on KeyNestStandardField {
+  /// The [label] in the language of the app.
+  String localizedLabel(AppLocalizations loc) => switch (this) {
+    KeyNestStandardField.title => loc.fieldTitle,
+    KeyNestStandardField.username => loc.commonUsername,
+    KeyNestStandardField.email => loc.commonEmail,
+    KeyNestStandardField.password => loc.commonPassword,
+    KeyNestStandardField.website => loc.fieldWebsite,
+    KeyNestStandardField.notes => loc.commonNotes,
+    KeyNestStandardField.totp => loc.csvFieldTotp,
+    KeyNestStandardField.category => loc.csvFieldCategory,
+    KeyNestStandardField.cardholder => loc.addPaymentCardHolder,
+    KeyNestStandardField.cardNumber => loc.paymentCardNumber,
+    KeyNestStandardField.expiry => loc.csvFieldExpiry,
+    KeyNestStandardField.cvv => loc.csvFieldCvv,
+    KeyNestStandardField.pin => loc.cardDetailsPin,
+    KeyNestStandardField.tags => loc.itemDetailTags,
+  };
+
+  /// Identifies the field in a preview. Not translated.
   String get label {
     switch (this) {
       case KeyNestStandardField.title:
@@ -133,18 +154,17 @@ class KeyNestColumnMapping {
 
   bool get isSkipped => destinationType == KeyNestMappingDestinationType.skip;
 
-  String get effectiveDestinationLabel {
-    switch (destinationType) {
-      case KeyNestMappingDestinationType.standard:
-        return standardField?.label ?? 'Standard Field';
-      case KeyNestMappingDestinationType.customField:
-        final name = customFieldName?.trim();
-        return (name != null && name.isNotEmpty)
-            ? 'Custom: $name'
-            : 'Custom Field';
-      case KeyNestMappingDestinationType.skip:
-        return 'Skip (Do not import)';
-    }
+  String destinationLabel(AppLocalizations loc) {
+    final name = customFieldName?.trim() ?? '';
+    return switch (destinationType) {
+      KeyNestMappingDestinationType.standard =>
+        standardField?.localizedLabel(loc) ?? '',
+      KeyNestMappingDestinationType.customField =>
+        name.isEmpty
+            ? loc.csvImportCustomFieldName
+            : loc.csvImportCustomDestination(name),
+      KeyNestMappingDestinationType.skip => loc.csvImportMapToSkip,
+    };
   }
 
   KeyNestColumnMapping copyWith({
@@ -296,7 +316,7 @@ class KeyNestCsvMappingHelper {
         mappings.add(
           KeyNestColumnMapping(
             sourceColumnIndex: i,
-            sourceColumnName: 'Column ${i + 1}',
+            sourceColumnName: appLoc.csvColumnNumber(i + 1),
             destinationType: KeyNestMappingDestinationType.skip,
           ),
         );
@@ -327,7 +347,10 @@ class KeyNestCsvMappingHelper {
     for (final entry in standardCounts.entries) {
       if (entry.value.length > 1) {
         errors.add(
-          "Multiple columns (${entry.value.map((s) => "'$s'").join(', ')}) are mapped to '${entry.key.label}'. Please assign each standard field to only one column.",
+          appLoc.csvErrorMultipleColumns(
+            entry.value.map((s) => "'$s'").join(', '),
+            entry.key.localizedLabel(appLoc),
+          ),
         );
       }
     }
@@ -339,7 +362,7 @@ class KeyNestCsvMappingHelper {
         final name = m.customFieldName?.trim() ?? '';
         if (name.isEmpty) {
           errors.add(
-            "Custom field name cannot be empty for column '${m.sourceColumnName}'.",
+            appLoc.csvErrorEmptyName(m.sourceColumnName),
           );
         } else {
           customFieldCounts.putIfAbsent(name.toLowerCase(), () => []).add(name);
@@ -350,7 +373,7 @@ class KeyNestCsvMappingHelper {
     for (final entry in customFieldCounts.entries) {
       if (entry.value.length > 1) {
         errors.add(
-          "Duplicate custom field name '${entry.value.first}'. Please give each custom field a distinct name to avoid overwriting data.",
+          appLoc.csvErrorDuplicateName(entry.value.first),
         );
       }
     }
@@ -362,7 +385,7 @@ class KeyNestCsvMappingHelper {
           m.standardField == KeyNestStandardField.title,
     );
     if (!hasTitle) {
-      errors.add("Please map at least one column to 'Title'.");
+      errors.add(appLoc.csvErrorNoTitle(appLoc.fieldTitle));
     }
 
     // 4. Advisory warning for identity fields (Username / Email)
@@ -374,7 +397,7 @@ class KeyNestCsvMappingHelper {
     );
     if (!hasIdentity) {
       warnings.add(
-        'No column is mapped to Username or Email. At least one of Username or Email is recommended for login entries.',
+        appLoc.csvWarningNoUsername,
       );
     }
 
@@ -451,15 +474,15 @@ class KeyNestCsvMappingHelper {
 
       if (isAllEmpty) {
         isValid = false;
-        issue = 'Row is empty across all mapped columns.';
+        issue = appLoc.csvIssueEmptyRow;
       } else if (effectiveTitle.isEmpty) {
         isValid = false;
-        issue = 'Title is missing or empty.';
+        issue = appLoc.csvIssueNoTitle;
       } else if (user.isEmpty &&
           email.isEmpty &&
           mappedValues['Password']?.isEmpty == true) {
         // Advisory note for rows with empty credentials
-        issue = 'Missing Username, Email, and Password.';
+        issue = appLoc.csvIssueNoLogin;
       }
 
       previews.add(
@@ -468,7 +491,7 @@ class KeyNestCsvMappingHelper {
           isValid: isValid,
           title: effectiveTitle.isNotEmpty
               ? effectiveTitle
-              : 'Untitled (Row ${r + 1})',
+              : appLoc.csvUntitledRow(r + 1),
           mappedValues: mappedValues,
           issueReason: issue,
         ),

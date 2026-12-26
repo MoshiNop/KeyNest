@@ -474,7 +474,7 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
                     const SizedBox(width: 16),
                     Expanded(
                       child: Text(
-                        m.effectiveDestinationLabel,
+                        m.destinationLabel(loc),
                         style: theme.textTheme.titleSmall?.copyWith(
                           color: m.isSkipped
                               ? KeyNestTokens.textSecondaryFor(isDark)
@@ -683,7 +683,7 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
       items.add(
         DropdownMenuItem(
           value: 'std_${field.name}',
-          child: Text(field.label),
+          child: Text(field.localizedLabel(loc)),
         ),
       );
     }
@@ -914,10 +914,11 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
             spacing: 16,
             runSpacing: 4,
             children: preview.mappedValues.entries.map((e) {
+              final field = KeyNestStandardField.values
+                  .where((f) => f.label == e.key)
+                  .firstOrNull;
               final isSensitive =
-                  KeyNestStandardField.values.any(
-                    (f) => f.isSensitive && f.label == e.key,
-                  ) ||
+                  (field?.isSensitive ?? false) ||
                   KeyNestItemTypeHelper.isSensitiveFieldKey(
                     e.key.startsWith('[Custom] ')
                         ? e.key.substring('[Custom] '.length)
@@ -932,7 +933,7 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
                   style: theme.textTheme.bodySmall,
                   children: [
                     TextSpan(
-                      text: '${e.key}: ',
+                      text: '${field?.localizedLabel(loc) ?? e.key}: ',
                       style: TextStyle(color: secondary),
                     ),
                     TextSpan(

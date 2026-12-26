@@ -64,7 +64,7 @@ class CommonFields {
         ),
         CommonField(
           key: KdbxKey('Email'),
-          displayName: 'Email',
+          displayName: loc.commonEmail,
           includeInSearch: true,
           keyboardType: TextInputType.emailAddress,
           icon: KeyNestSymbols.alternateEmail,
@@ -85,7 +85,7 @@ class CommonFields {
         ),
         CommonField(
           key: KdbxKey('Notes'),
-          displayName: 'Notes',
+          displayName: loc.commonNotes,
           includeInSearch: true,
           keyboardType: TextInputType.multiline,
           icon: KeyNestSymbols.notes,
@@ -103,7 +103,7 @@ class CommonFields {
         ),
         CommonField(
           key: KdbxKey('Tags'),
-          displayName: 'Tags',
+          displayName: loc.itemDetailTags,
           includeInSearch: true,
           icon: KeyNestSymbols.tag,
           autocorrect: false,

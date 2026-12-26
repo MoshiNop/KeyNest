@@ -47,6 +47,7 @@ import 'package:keynest/utils/constants.dart';
 import 'package:keynest/utils/entry_totp_helper.dart';
 import 'package:keynest/utils/kdbx_snapshot.dart';
 import 'package:keynest/utils/key_file_handler.dart';
+import 'package:keynest/utils/loc.dart';
 import 'package:keynest/utils/otpauth.dart';
 import 'package:keynest/utils/path_utils.dart';
 import 'package:keynest/utils/platform.dart';
@@ -127,20 +128,21 @@ class QuickUnlockStorage {
 
   static final StorageFileInitOptions _quickUnlockStorageOptions =
       StorageFileInitOptions(
-    authenticationRequired: true,
-    androidBiometricOnly: true,
-    darwinTouchIDAuthenticationAllowableReuseDuration:
-        const Duration(seconds: 30),
-  );
+        authenticationRequired: true,
+        androidBiometricOnly: true,
+        darwinTouchIDAuthenticationAllowableReuseDuration: const Duration(
+          seconds: 30,
+        ),
+      );
 
   Future<BiometricStorageFile>? _storageFileCached;
 
   @NonNls
-  Future<BiometricStorageFile> _storageFile() => _storageFileCached ??=
-      BiometricStorage().getStorage(
-    '${env.storageNamespace ?? ''}QuickUnlock',
-    options: _quickUnlockStorageOptions,
-  );
+  Future<BiometricStorageFile> _storageFile() =>
+      _storageFileCached ??= BiometricStorage().getStorage(
+        '${env.storageNamespace ?? ''}QuickUnlock',
+        options: _quickUnlockStorageOptions,
+      );
 
   static Map<FileSource, Credentials>? _inMemorySessionCredentials;
   static DateTime? _lastActiveSessionTimestamp;
@@ -287,14 +289,14 @@ class QuickUnlockStorage {
     try {
       await storage.write(
         json.encode(_knownVaultHashes),
-        promptInfo: const PromptInfo(
+        promptInfo: PromptInfo(
           androidPromptInfo: AndroidPromptInfo(
-            title: 'Enable Biometrics',
-            subtitle: 'Authenticate to enable biometric unlock for your vault',
+            title: appLoc.biometricEnableTitle,
+            subtitle: appLoc.biometricEnableSubtitle,
             confirmationRequired: false,
           ),
           iosPromptInfo: IosPromptInfo(
-            saveTitle: 'Enable biometric unlock for your vault',
+            saveTitle: appLoc.biometricEnableReason,
           ),
         ),
       );
@@ -366,14 +368,14 @@ class QuickUnlockStorage {
       } else {
         await storage.write(
           json.encode(_knownVaultHashes),
-          promptInfo: const PromptInfo(
+          promptInfo: PromptInfo(
             androidPromptInfo: AndroidPromptInfo(
-              title: 'Update Biometric Credentials',
-              subtitle: 'Authenticate to update biometric credentials',
+              title: appLoc.biometricUpdateTitle,
+              subtitle: appLoc.biometricUpdateSubtitle,
               confirmationRequired: false,
             ),
             iosPromptInfo: IosPromptInfo(
-              saveTitle: 'Update biometric credentials for your vault',
+              saveTitle: appLoc.biometricUpdateReason,
             ),
           ),
         );
@@ -412,8 +414,9 @@ class QuickUnlockStorage {
       return {};
     }
     // Only attempt native biometric read if there is at least one enrolled vault in previousFiles
-    final hasEnrolled =
-        appData.previousFiles.any((f) => f.biometricStoreName != null);
+    final hasEnrolled = appData.previousFiles.any(
+      (f) => f.biometricStoreName != null,
+    );
     if (!hasEnrolled) {
       _logger.fine('No previous files have biometric quick unlock enrolled.');
       return {};
@@ -425,14 +428,14 @@ class QuickUnlockStorage {
       'biometric_prompt_invoked',
     );
     final jsonContent = await storage.read(
-      promptInfo: const PromptInfo(
+      promptInfo: PromptInfo(
         androidPromptInfo: AndroidPromptInfo(
-          title: 'Unlock KeyNest',
-          subtitle: 'Verify biometrics to unlock your vault',
+          title: appLoc.biometricUnlockTitle,
+          subtitle: appLoc.biometricUnlockSubtitle,
           confirmationRequired: false,
         ),
         iosPromptInfo: IosPromptInfo(
-          accessTitle: 'Unlock KeyNest with biometrics',
+          accessTitle: appLoc.biometricUnlockReason,
         ),
       ),
     );
@@ -585,6 +588,7 @@ class KdbxBloc {
     appGroupIdentifier: env.autofillAppGroupIdentifier,
   );
   late final autofillIdentities = AutofillIdentities();
+
   /// Replaceable so tests can run without the native Argon2 library.
   late KdbxFormat kdbxFormat = KdbxFormat(FlutterArgon2());
   KdbxBlocDelegate? delegate;
@@ -826,7 +830,11 @@ class KdbxBloc {
           )
           .catchError((Object e, StackTrace st) {
             _openedFilesQuickUnlock.remove(file);
-            _logger.warning('Failed to persist quick unlock credentials', e, st);
+            _logger.warning(
+              'Failed to persist quick unlock credentials',
+              e,
+              st,
+            );
           });
     }
 
@@ -912,8 +920,9 @@ class KdbxBloc {
       file,
       name: resolvedVaultName,
       defaultColor: _defaultNextColor(),
-      biometricStoreName:
-          (addToQuickUnlock && biometricEnrolled) ? file.uuid : null,
+      biometricStoreName: (addToQuickUnlock && biometricEnrolled)
+          ? file.uuid
+          : null,
     );
     final kdbxOpenedFile = KdbxOpenedFile(
       fileSource: file,
@@ -969,7 +978,11 @@ class KdbxBloc {
           )
           .catchError((Object e, StackTrace st) {
             _openedFilesQuickUnlock.remove(fileSource);
-            _logger.warning('Failed to persist quick unlock credentials', e, st);
+            _logger.warning(
+              'Failed to persist quick unlock credentials',
+              e,
+              st,
+            );
           });
     }
 
@@ -1034,8 +1047,9 @@ class KdbxBloc {
       fileSource,
       name: resolvedVaultName,
       defaultColor: _defaultNextColor(),
-      biometricStoreName:
-          (addToQuickUnlock && biometricEnrolled) ? fileSource.uuid : null,
+      biometricStoreName: (addToQuickUnlock && biometricEnrolled)
+          ? fileSource.uuid
+          : null,
     );
     final kdbxOpenedFile = KdbxOpenedFile(
       fileSource: fileSource,
@@ -1774,7 +1788,10 @@ class KdbxBloc {
     try {
       kdbxFormat = KdbxFormat(FlutterArgon2());
     } catch (e) {
-      _logger.warning('Argon2 FFI unavailable, falling back to standard KdbxFormat', e);
+      _logger.warning(
+        'Argon2 FFI unavailable, falling back to standard KdbxFormat',
+        e,
+      );
       kdbxFormat = KdbxFormat();
     }
     return readKdbxFile(kdbxFormat, readArgs);
@@ -1851,7 +1868,11 @@ class KdbxBloc {
           .saveVaultCredential(preResolvedFileSource, credentials)
           .catchError((Object e, StackTrace st) {
             _openedFilesQuickUnlock.remove(preResolvedFileSource);
-            _logger.warning('Failed to persist quick unlock credentials', e, st);
+            _logger.warning(
+              'Failed to persist quick unlock credentials',
+              e,
+              st,
+            );
           });
     }
 
@@ -2292,7 +2313,8 @@ class KdbxBloc {
 
         // Run merge on an isolated working copy first so [file] is not left
         // half-mutated if contentWrite fails again.
-        final snapshotBytes = initialAttemptBytes ?? await takeKdbxSnapshot(file);
+        final snapshotBytes =
+            initialAttemptBytes ?? await takeKdbxSnapshot(file);
         final workingLocal = await kdbxFormat.read(
           snapshotBytes,
           file.credentials,
@@ -2411,10 +2433,9 @@ class KdbxBloc {
     }
     final Uint8List onDisk;
     try {
-      onDisk = (await fileSource
-              .content(updateCache: false, forceReload: true)
-              .last)
-          .content;
+      onDisk =
+          (await fileSource.content(updateCache: false, forceReload: true).last)
+              .content;
     } catch (e) {
       // Missing or unreadable file: there is nothing to merge with, and the
       // write below reports any real problem.
@@ -2426,7 +2447,7 @@ class KdbxBloc {
         ByteUtils.eq(onDisk, lastRead);
     if (!matchesKnownState) {
       throw StorageConflictException(
-        'Vault file was modified outside of KeyNest since it was last read.',
+        appLoc.vaultChangedOutside,
       );
     }
   }
@@ -2710,7 +2731,8 @@ class KdbxBloc {
     try {
       KeyNestVaultScope.instance.notifyScopeChanged();
     } catch (_) {}
-    if (needsResave && _openedFiles.value.containsKey(currentOpened.fileSource)) {
+    if (needsResave &&
+        _openedFiles.value.containsKey(currentOpened.fileSource)) {
       unawaited(
         saveFile(liveKdbxFile).then<void>(
           (_) {},
@@ -2840,11 +2862,11 @@ class KdbxBloc {
     final restored = read.file;
     if (restored == null) {
       throw StateError(
-        'The backup could not be opened with the current master password.',
+        appLoc.backupWrongPassword,
       );
     }
     if (restored.body.rootGroup.uuid != opened.kdbxFile.body.rootGroup.uuid) {
-      throw StateError('The backup belongs to a different vault.');
+      throw StateError(appLoc.backupOtherVault);
     }
     final content = await opened.fileSource.contentWrite(
       backup,

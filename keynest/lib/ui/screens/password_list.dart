@@ -54,6 +54,7 @@ import 'package:keynest/utils/item_type_helper.dart';
 import 'package:keynest/utils/loc.dart';
 import 'package:keynest/utils/platform.dart';
 import 'package:keynest/utils/predefined_icons.dart';
+import 'package:keynest/utils/stored_names.dart';
 import 'package:logging/logging.dart';
 import 'package:provider/provider.dart';
 import 'package:rxdart/rxdart.dart';
@@ -114,8 +115,7 @@ class EntryViewModel implements Comparable<EntryViewModel> {
   }
 
   static final Map<KdbxFile, Color?> _fileColorCache = <KdbxFile, Color?>{};
-  static final Expando<List<String>> _groupNamesCache =
-      Expando<List<String>>();
+  static final Expando<List<String>> _groupNamesCache = Expando<List<String>>();
 
   static Color? _resolveFileColor(KdbxBloc kdbxBloc, KdbxEntry entry) {
     try {
@@ -638,13 +638,13 @@ class GroupFilter {
       if (showRecycleBin && showActive) {
         return f.body.rootGroup.getAllEntries();
       } else if (showRecycleBin) {
-        return f.body.rootGroup
-            .getAllEntries()
-            .where((e) => KeyNestItemTypeHelper.isEntryInTrash(e));
+        return f.body.rootGroup.getAllEntries().where(
+          (e) => KeyNestItemTypeHelper.isEntryInTrash(e),
+        );
       } else {
-        return f.body.rootGroup
-            .getAllEntries()
-            .where((e) => !KeyNestItemTypeHelper.isEntryInTrash(e));
+        return f.body.rootGroup.getAllEntries().where(
+          (e) => !KeyNestItemTypeHelper.isEntryInTrash(e),
+        );
       }
     });
   }
@@ -801,7 +801,8 @@ class _PasswordListContentState extends State<PasswordListContent>
       if (!mounted) {
         return;
       }
-      final folderName = dest.group.name.get() ?? loc.passwordListFolderFallback;
+      final folderName =
+          dest.group.name.get() ?? loc.passwordListFolderFallback;
       final vaultName = KeyNestVaultScope.cleanVaultName(
         widget.kdbxBloc,
         dest.file,
@@ -855,7 +856,8 @@ class _PasswordListContentState extends State<PasswordListContent>
       if (!mounted) {
         return;
       }
-      final folderName = dest.group.name.get() ?? loc.passwordListFolderFallback;
+      final folderName =
+          dest.group.name.get() ?? loc.passwordListFolderFallback;
       final vaultName = KeyNestVaultScope.cleanVaultName(
         widget.kdbxBloc,
         dest.file,
@@ -894,8 +896,9 @@ class _PasswordListContentState extends State<PasswordListContent>
       return;
     }
     final count = _selectedEntries.length;
-    final allInTrash =
-        _selectedEntries.every(KeyNestItemTypeHelper.isEntryInTrash);
+    final allInTrash = _selectedEntries.every(
+      KeyNestItemTypeHelper.isEntryInTrash,
+    );
 
     final confirmed = await showDialog<bool>(
       context: context,
@@ -1233,7 +1236,9 @@ class _PasswordListContentState extends State<PasswordListContent>
                         SizedBox(width: 12),
                         Text(
                           loc.recentlyDeletedEmptyTrashAction,
-                          style: TextStyle(color: Theme.of(context).colorScheme.error),
+                          style: TextStyle(
+                            color: Theme.of(context).colorScheme.error,
+                          ),
                         ),
                       ],
                     ),
@@ -1277,7 +1282,9 @@ class _PasswordListContentState extends State<PasswordListContent>
                       SizedBox(width: 12),
                       Text(
                         loc.passwordListDeleteFolder,
-                        style: TextStyle(color: Theme.of(context).colorScheme.error),
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.error,
+                        ),
                       ),
                     ],
                   ),
@@ -1944,18 +1951,17 @@ class _PasswordListContentState extends State<PasswordListContent>
     final seenEntries = <KdbxEntry>{};
     final uniqueSourceEntries = sourceEntries.where((e) => seenEntries.add(e));
 
-    final allEntries =
-        uniqueSourceEntries
-            .map<EntryViewModel>((e) {
-              final cached = _entryViewModelCache[e];
-              if (cached != null && cached.label == e.label) {
-                return cached;
-              }
-              final vm = EntryViewModel(e, widget.kdbxBloc);
-              _entryViewModelCache[e] = vm;
-              return vm;
-            })
-            .toList(growable: true);
+    final allEntries = uniqueSourceEntries
+        .map<EntryViewModel>((e) {
+          final cached = _entryViewModelCache[e];
+          if (cached != null && cached.label == e.label) {
+            return cached;
+          }
+          final vm = EntryViewModel(e, widget.kdbxBloc);
+          _entryViewModelCache[e] = vm;
+          return vm;
+        })
+        .toList(growable: true);
     _sortEntries(allEntries, KeyNestVaultScope.instance.sortMode);
     _allEntries = allEntries;
     if (_entryViewModelCache.length > allEntries.length * 2) {
@@ -2001,16 +2007,14 @@ class _PasswordListContentState extends State<PasswordListContent>
     _dirtyObjectsSubscription?.cancel();
     _dirtyObjectsSubscription =
         Rx.merge(
-              widget.openedKdbxFiles.map((file) => file.dirtyObjectsChanged),
-            )
-            .debounceTime(const Duration(milliseconds: 300))
-            .listen((_) {
-              if (!mounted) {
-                return;
-              }
-              _entryViewModelCache.clear();
-              _updateAllEntries();
-            });
+          widget.openedKdbxFiles.map((file) => file.dirtyObjectsChanged),
+        ).debounceTime(const Duration(milliseconds: 300)).listen((_) {
+          if (!mounted) {
+            return;
+          }
+          _entryViewModelCache.clear();
+          _updateAllEntries();
+        });
   }
 
   static void _sortEntries(List<EntryViewModel> list, VaultSortMode sortMode) {
@@ -2681,37 +2685,9 @@ class _PasswordListContentState extends State<PasswordListContent>
                   child: ((_allEntries?.isEmpty ?? true) && subfolders.isEmpty)
                       ? withTrash(
                           isCurrentFolderTrash
-                          ? KeyNestListMessage(loc.passwordListTrashIsEmpty)
-                          : KeyNestEmptyState.secrets(
-                          onAdd: () {
-                            final entry = kdbxBloc.createEntry(
-                              file: selectedVault,
-                              group: currentFolder,
-                            );
-                            widget.onEntrySelected(
-                              context,
-                              entry,
-                              EntrySelectionType.newEntry,
-                            );
-                          },
-                        ),
-                        )
-                      : (subfolders.isEmpty &&
-                            (entries == null || entries.isEmpty))
-                      ? withTrash(
-                          KeyNestListMessage(
-                          _filterQuery != null
-                              ? loc.passwordListNoMatch
-                              : loc.passwordListFolderIsEmpty,
-                          action: _filterQuery != null
-                              ? null
-                              : FilledButton.tonalIcon(
-                                  style: KeyNestPlaceholder.actionStyle(
-                                    context,
-                                  ),
-                                  icon: const Icon(KeyNestSymbols.add, size: 20),
-                                  label: Text(loc.passwordListAddEntry),
-                                  onPressed: () {
+                              ? KeyNestListMessage(loc.passwordListTrashIsEmpty)
+                              : KeyNestEmptyState.secrets(
+                                  onAdd: () {
                                     final entry = kdbxBloc.createEntry(
                                       file: selectedVault,
                                       group: currentFolder,
@@ -2723,7 +2699,38 @@ class _PasswordListContentState extends State<PasswordListContent>
                                     );
                                   },
                                 ),
-                        ),
+                        )
+                      : (subfolders.isEmpty &&
+                            (entries == null || entries.isEmpty))
+                      ? withTrash(
+                          KeyNestListMessage(
+                            _filterQuery != null
+                                ? loc.passwordListNoMatch
+                                : loc.passwordListFolderIsEmpty,
+                            action: _filterQuery != null
+                                ? null
+                                : FilledButton.tonalIcon(
+                                    style: KeyNestPlaceholder.actionStyle(
+                                      context,
+                                    ),
+                                    icon: const Icon(
+                                      KeyNestSymbols.add,
+                                      size: 20,
+                                    ),
+                                    label: Text(loc.passwordListAddEntry),
+                                    onPressed: () {
+                                      final entry = kdbxBloc.createEntry(
+                                        file: selectedVault,
+                                        group: currentFolder,
+                                      );
+                                      widget.onEntrySelected(
+                                        context,
+                                        entry,
+                                        EntrySelectionType.newEntry,
+                                      );
+                                    },
+                                  ),
+                          ),
                         )
                       : ListView.builder(
                           padding: EdgeInsets.only(
@@ -3090,28 +3097,26 @@ class PasswordEntryTile extends StatelessWidget {
             recordType != null &&
             recordType.isNotEmpty)) {
       final typeName = recordType ?? 'Record';
-      final primaryFieldVal =
-          RecordTypeHelper.findPrimaryFieldValue(
-            vm.entry,
-            typeName,
-          );
+      final typeLabel = storedNameLabel(loc, typeName);
+      final primaryFieldVal = RecordTypeHelper.findPrimaryFieldValue(
+        vm.entry,
+        typeName,
+      );
       if (rawLabel == null ||
           rawLabel.isEmpty ||
           rawLabel == 'Record' ||
           rawLabel == typeName) {
-        displayTitle =
-            (primaryFieldVal != null &&
-                primaryFieldVal.isNotEmpty)
+        displayTitle = (primaryFieldVal != null && primaryFieldVal.isNotEmpty)
             ? primaryFieldVal
-            : (rawLabel ?? typeName);
-        subtitleText = typeName;
+            : (rawLabel == null || rawLabel.isEmpty || rawLabel == typeName
+                  ? typeLabel
+                  : rawLabel);
+        subtitleText = typeLabel;
       } else {
         displayTitle = rawLabel;
-        subtitleText =
-            (primaryFieldVal != null &&
-                primaryFieldVal.isNotEmpty)
-            ? '$typeName · $primaryFieldVal'
-            : typeName;
+        subtitleText = (primaryFieldVal != null && primaryFieldVal.isNotEmpty)
+            ? '$typeLabel · $primaryFieldVal'
+            : typeLabel;
       }
     } else if (itemType == KeyNestItemType.card) {
       final network =
@@ -3128,9 +3133,7 @@ class PasswordEntryTile extends StatelessWidget {
           ((last4 != null && last4.length >= 4)
               ? '$network •••• ${last4.substring(last4.length - 4)}'
               : network);
-      final holder = vm.entry
-          .getString(KdbxKey('Cardholder'))
-          ?.getText();
+      final holder = vm.entry.getString(KdbxKey('Cardholder'))?.getText();
       subtitleText = (last4 != null && last4.isNotEmpty)
           ? '•••• ${last4.length >= 4 ? last4.substring(last4.length - 4) : last4}'
           : (holder?.isNotEmpty == true
@@ -3138,10 +3141,7 @@ class PasswordEntryTile extends StatelessWidget {
                 : loc.vaultHealthPaymentCardFallback);
     } else if (itemType == KeyNestItemType.note) {
       displayTitle = rawLabel ?? loc.passwordListSecureNote;
-      final noteBody = vm.entry
-          .getString(KdbxKey('Notes'))
-          ?.getText()
-          ?.trim();
+      final noteBody = vm.entry.getString(KdbxKey('Notes'))?.getText()?.trim();
       subtitleText = (noteBody != null && noteBody.isNotEmpty)
           ? (noteBody.length > 30
                 ? '${noteBody.substring(0, 30)}...'
@@ -3154,14 +3154,11 @@ class PasswordEntryTile extends StatelessWidget {
     } else {
       displayTitle = rawLabel ?? loc.noTitle;
       final accountIdentifier = vm.displayAccountIdentifier;
-      if (category != 'General' &&
-            category != 'Login' &&
-            category.isNotEmpty) {
+      if (category != 'General' && category != 'Login' && category.isNotEmpty) {
         subtitleText =
-            (accountIdentifier != null &&
-                accountIdentifier.isNotEmpty)
-            ? '$category · $accountIdentifier'
-            : category;
+            (accountIdentifier != null && accountIdentifier.isNotEmpty)
+            ? '${storedNameLabel(loc, category)} · $accountIdentifier'
+            : storedNameLabel(loc, category);
       } else {
         subtitleText = accountIdentifier ?? loc.noUsername;
       }
@@ -3502,12 +3499,12 @@ class EntryAvatar extends StatelessWidget {
         shape: extent <= KeyNestItemAvatar.defaultSize
             ? null
             : switch (KeyNestItemTypeHelper.getItemType(entry)) {
-          KeyNestItemType.record => KeyNestShape.records,
-          KeyNestItemType.card => KeyNestShape.cards,
-          KeyNestItemType.note => KeyNestShape.notes,
-          KeyNestItemType.twoFactor => KeyNestShape.twoFactor,
-          KeyNestItemType.login => null,
-        },
+                KeyNestItemType.record => KeyNestShape.records,
+                KeyNestItemType.card => KeyNestShape.cards,
+                KeyNestItemType.note => KeyNestShape.notes,
+                KeyNestItemType.twoFactor => KeyNestShape.twoFactor,
+                KeyNestItemType.login => null,
+              },
       );
     }
     final chosen = entry.icon.get();
