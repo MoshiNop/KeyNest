@@ -1,5 +1,6 @@
-# Set update schedule for GitHub Actions
-# https://docs.github.com/en/code-security/dependabot/working-with-dependabot/keeping-your-actions-up-to-date-with-dependabot
+# https://docs.github.com/en/code-security/dependabot/working-with-dependabot/dependabot-options-reference
+#
+# One pull request a month for each group, not one for each package.
 
 version: 2
 updates:
@@ -7,16 +8,31 @@ updates:
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      # Check for updates to GitHub Actions every weekday
-      interval: "daily"
+      interval: "monthly"
+    groups:
+      github-actions:
+        patterns: ["*"]
 
   - package-ecosystem: "pub"
     directory: "/keynest"
     schedule:
-      interval: "weekly"
+      interval: "monthly"
+    groups:
+      dart-packages:
+        patterns: ["*"]
 
   - package-ecosystem: "gradle"
     directory: "/keynest/android"
     schedule:
-      interval: "weekly"
-
+      interval: "monthly"
+    groups:
+      android-build-tools:
+        patterns: ["*"]
+    # Gradle 9, Android Gradle plugin 9 and Kotlin 2.5 together do not build the
+    # autofill_service plugin yet: its Java and Kotlin targets differ. Remove
+    # these rules when that is fixed.
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "org.jetbrains.kotlin*"
+        update-types: ["version-update:semver-minor"]
