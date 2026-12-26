@@ -295,7 +295,7 @@ for WebDAV and OneDrive it always reports that none were found.
 
 ## Third pass (2026-12-26, branch `production-hardening-3`)
 
-Verification: `flutter analyze` clean; `flutter test` 853 passed;
+Verification: `flutter analyze` clean; `flutter test` 854 passed;
 `autofill_shared` 64 and `autofill_module` 6 passed. Release builds for Windows
 and Android (arm64) succeed. The Windows app was started, and it kept running
 after the messages Windows sends for a locked session and for sleep. Nothing

@@ -48,7 +48,7 @@ You can export your credentials at any time:
 ### Exporting Steps
 1. Tap the three-dot menu on your vault header and select **Manage Vault** → **Export Vault**.
 2. Select your desired format.
-3. If exporting to `.kdbx`, set a master password for the new exported file.
+3. If exporting to `.kdbx`, set a master password of at least 8 characters for the new exported file. A key file can be used in addition, or instead of a password.
 4. Choose a destination folder on your device.
 
 > **Warning:** Plain CSV and XML exports are unencrypted. Anyone with access to the file can read all of your passwords. Store them only on encrypted offline media.
