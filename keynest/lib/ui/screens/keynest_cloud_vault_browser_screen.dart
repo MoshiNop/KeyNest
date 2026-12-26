@@ -172,7 +172,11 @@ class _KeyNestCloudVaultBrowserScreenState
         }
       }
     } else {
-      return 0;
+      return _detachVaultsSyncedByName(
+        vault,
+        kdbxBloc,
+        excludeVaultId: excludeVaultId,
+      );
     }
 
     var detached = 0;
@@ -196,6 +200,136 @@ class _KeyNestCloudVaultBrowserScreenState
       await clearState(vaultId);
       detached++;
     }
+    return detached;
+  }
+
+  /// OneDrive and WebDAV keep no record of which local vault belongs to which
+  /// file: synchronization finds the file by its name.
+  Future<int> _detachVaultsSyncedByName(
+    CloudVaultItem vault,
+    KdbxBloc kdbxBloc, {
+    String? excludeVaultId,
+  }) async {
+    final name = vault.name.toLowerCase();
+    if (_vaults.any((v) => v.id != vault.id && v.name.toLowerCase() == name)) {
+      // Another file with this name is still there to synchronize with.
+      return 0;
+    }
+    final manager = KeyNestCloudSyncManager.instance;
+    var detached = 0;
+    for (final entry in kdbxBloc.openedFiles.entries) {
+      final source = entry.key;
+      final isNative =
+          source is FileSourceCloudStorage &&
+          source.provider.id == widget.provider.id;
+      if (isNative ||
+          source.uuid == excludeVaultId ||
+          !manager.isVaultSyncEnabled(widget.provider.id, source.uuid) ||
+          KeyNestCloudSyncManager.resolveRemoteVaultFilename(
+                source,
+              ).toLowerCase() !=
+              name) {
+        continue;
+      }
+      await manager.setVaultSyncEnabled(
+        widget.provider.id,
+        source.uuid,
+        false,
+      );
+      detached++;
+    }
+    return detached;
+  }
+
+  Future<Uint8List> _download(CloudVaultItem vault) async {
+    final provider = widget.provider;
+    if (provider is GoogleDriveProvider) {
+      return provider.driveClient.downloadFile(vault.id);
+    }
+    if (provider is DropboxProvider) {
+      return (await provider.dropboxClient.downloadVault(vault.id)).bytes;
+    }
+    final entity = vault.rawMetadata as CloudStorageEntity;
+    return (await provider.loadEntity(entity)).content;
+  }
+
+  Future<void> _deleteRemoteFile(CloudVaultItem vault) async {
+    final provider = widget.provider;
+    if (provider is GoogleDriveProvider) {
+      await provider.driveClient.deleteFile(vault.id);
+    } else if (provider is DropboxProvider) {
+      await provider.dropboxClient.deleteFile(vault.id);
+    } else {
+      await provider.deleteEntity(vault.rawMetadata as CloudStorageEntity);
+    }
+  }
+
+  /// Whether [source] is an open vault that lives in [vault] itself. Two
+  /// files can have the same name, so the name only counts when the source
+  /// does not say which file it is.
+  bool _isOpenedFrom(FileSource source, CloudVaultItem vault) {
+    if (source is! FileSourceCloudStorage ||
+        source.provider.id != widget.provider.id) {
+      return false;
+    }
+    final info = source.fileInfo;
+    final known = widget.provider is DropboxProvider
+        ? info['path'] ?? info['id']
+        : info['id'];
+    if (known == null || known.isEmpty) {
+      return source.displayName.toLowerCase() == vault.name.toLowerCase();
+    }
+    return widget.provider is DropboxProvider
+        ? known.toLowerCase() == vault.id.toLowerCase()
+        : known == vault.id;
+  }
+
+  /// Deletes [vault] from the cloud, closes it if it is open and stops
+  /// synchronizing local copies of it. Returns the number of those.
+  Future<int> _deleteVault(CloudVaultItem vault) async {
+    final kdbxBloc = context.read<KdbxBloc>();
+    final appDataBloc = context.read<AppDataBloc>();
+    await _deleteRemoteFile(vault);
+    // The list is not loaded again before all selected vaults are deleted.
+    _vaults = _vaults.where((v) => v.id != vault.id).toList();
+
+    final openEntry = kdbxBloc.openedFiles.entries.firstWhereOrNull(
+      (entry) => _isOpenedFrom(entry.key, vault),
+    );
+    if (openEntry != null) {
+      final source = openEntry.key;
+      final scope = KeyNestVaultScope.instance;
+      if (scope.getSelectedVault(kdbxBloc) == openEntry.value.kdbxFile) {
+        scope.setSelectedVault(kdbxBloc, null);
+      }
+      scope
+        ..clearVaultFromAllTabs(source.uuid)
+        ..clearVaultFromAllTabs(source.displayPath);
+      if (widget.provider is GoogleDriveProvider) {
+        await GoogleDriveSyncStateStore().clearVaultSyncState(source.uuid);
+      } else if (widget.provider is DropboxProvider) {
+        await DropboxSyncStateStore().clearVaultSyncState(source.uuid);
+      }
+      await kdbxBloc.quickUnlockStorage.removeVaultCredential(source.uuid);
+      await KeyNestKeyFileStore.instance.removeReference(source.uuid);
+      await kdbxBloc.close(openEntry.value.kdbxFile);
+      await appDataBloc.update((builder, data) {
+        builder.previousFiles.removeWhere(
+          (f) =>
+              f.uuid == source.uuid ||
+              f.isSameFileAs(openEntry.value.openedFile),
+        );
+      });
+    }
+
+    // A local vault mirrored to this remote file must stop syncing, or its
+    // next save would upload the deleted file again.
+    final detached = await _detachMirroredLocalVaults(
+      vault,
+      kdbxBloc,
+      excludeVaultId: openEntry?.key.uuid,
+    );
+    _selectedIds.remove(vault.id);
     return detached;
   }
 
@@ -285,6 +419,24 @@ class _KeyNestCloudVaultBrowserScreenState
             ),
           );
         }
+      } else {
+        for (final entity in await widget.provider.listVaults()) {
+          items.add(
+            CloudVaultItem(
+              id: entity.id,
+              name: entity.name ?? entity.id,
+              sizeBytes: entity.sizeBytes,
+              modifiedTime: entity.modified,
+              isLinked: openedFiles.any(
+                (s) =>
+                    s is FileSourceCloudStorage &&
+                    s.provider.id == widget.provider.id &&
+                    s.fileInfo['id'] == entity.id,
+              ),
+              rawMetadata: entity,
+            ),
+          );
+        }
       }
 
       if (mounted) {
@@ -324,6 +476,12 @@ class _KeyNestCloudVaultBrowserScreenState
             'size': vault.sizeBytes?.toString(),
           },
           uuid: const Uuid().v4(),
+        );
+      } else if (vault.rawMetadata case final CloudStorageEntity entity) {
+        source = widget.provider.toFileSource(
+          entity,
+          uuid: const Uuid().v4(),
+          initialCachedContent: null,
         );
       } else {
         source = FileSourceCloudStorage(
@@ -506,74 +664,7 @@ class _KeyNestCloudVaultBrowserScreenState
     setState(() => _isActionRunning = true);
 
     try {
-      // 1. Delete file on cloud provider
-      if (widget.provider is GoogleDriveProvider) {
-        final google = widget.provider as GoogleDriveProvider;
-        await google.driveClient.deleteFile(vault.id);
-      } else if (widget.provider is DropboxProvider) {
-        final dropbox = widget.provider as DropboxProvider;
-        await dropbox.dropboxClient.deleteFile(vault.id);
-      }
-
-      // 2. If open in KeyNest, safely close active session and detach state
-      final kdbxBloc = context.read<KdbxBloc>();
-      final openEntry = kdbxBloc.openedFiles.entries.firstWhereOrNull((entry) {
-        final s = entry.key;
-        if (widget.provider is GoogleDriveProvider &&
-            s is FileSourceCloudStorage) {
-          return s.fileInfo['id'] == vault.id ||
-              s.displayName.toLowerCase() == vault.name.toLowerCase();
-        } else if (widget.provider is DropboxProvider &&
-            s is FileSourceCloudStorage) {
-          return s.fileInfo['path']?.toLowerCase() == vault.id.toLowerCase() ||
-              s.displayName.toLowerCase() == vault.name.toLowerCase();
-        }
-        return false;
-      });
-
-      if (openEntry != null) {
-        if (KeyNestVaultScope.instance.getSelectedVault(kdbxBloc) ==
-            openEntry.value.kdbxFile) {
-          KeyNestVaultScope.instance.setSelectedVault(kdbxBloc, null);
-        }
-        KeyNestVaultScope.instance.clearVaultFromAllTabs(openEntry.key.uuid);
-        KeyNestVaultScope.instance.clearVaultFromAllTabs(
-          openEntry.key.displayPath,
-        );
-
-        if (widget.provider is GoogleDriveProvider) {
-          await GoogleDriveSyncStateStore().clearVaultSyncState(
-            openEntry.key.uuid,
-          );
-        } else if (widget.provider is DropboxProvider) {
-          await DropboxSyncStateStore().clearVaultSyncState(openEntry.key.uuid);
-        }
-
-        await kdbxBloc.quickUnlockStorage.removeVaultCredential(
-          openEntry.key.uuid,
-        );
-        await KeyNestKeyFileStore.instance.removeReference(openEntry.key.uuid);
-        await kdbxBloc.close(openEntry.value.kdbxFile);
-
-        final appDataBloc = context.read<AppDataBloc>();
-        await appDataBloc.update((builder, data) {
-          builder.previousFiles.removeWhere(
-            (f) =>
-                f.uuid == openEntry.key.uuid ||
-                f.isSameFileAs(openEntry.value.openedFile),
-          );
-        });
-      }
-
-      // 3. A local vault mirrored to this remote file must stop syncing,
-      // or its next save would upload the deleted file again.
-      final detached = await _detachMirroredLocalVaults(
-        vault,
-        kdbxBloc,
-        excludeVaultId: openEntry?.key.uuid,
-      );
-
-      _selectedIds.remove(vault.id);
+      final detached = await _deleteVault(vault);
 
       if (mounted) {
         setState(() => _isActionRunning = false);
@@ -661,83 +752,11 @@ class _KeyNestCloudVaultBrowserScreenState
     setState(() => _isActionRunning = true);
 
     try {
-      final kdbxBloc = context.read<KdbxBloc>();
-      final appDataBloc = context.read<AppDataBloc>();
       int deletedCount = 0;
       int detachedCount = 0;
 
       for (final vault in selectedVaults) {
-        if (widget.provider is GoogleDriveProvider) {
-          final google = widget.provider as GoogleDriveProvider;
-          await google.driveClient.deleteFile(vault.id);
-        } else if (widget.provider is DropboxProvider) {
-          final dropbox = widget.provider as DropboxProvider;
-          await dropbox.dropboxClient.deleteFile(vault.id);
-        }
-
-        final openEntry = kdbxBloc.openedFiles.entries.firstWhereOrNull((
-          entry,
-        ) {
-          final s = entry.key;
-          if (widget.provider is GoogleDriveProvider &&
-              s is FileSourceCloudStorage) {
-            return s.fileInfo['id'] == vault.id ||
-                s.displayName.toLowerCase() == vault.name.toLowerCase();
-          } else if (widget.provider is DropboxProvider &&
-              s is FileSourceCloudStorage) {
-            return s.fileInfo['path']?.toLowerCase() ==
-                    vault.id.toLowerCase() ||
-                s.displayName.toLowerCase() == vault.name.toLowerCase();
-          }
-          return false;
-        });
-
-        if (openEntry != null) {
-          if (KeyNestVaultScope.instance.getSelectedVault(kdbxBloc) ==
-              openEntry.value.kdbxFile) {
-            KeyNestVaultScope.instance.setSelectedVault(kdbxBloc, null);
-          }
-          KeyNestVaultScope.instance.clearVaultFromAllTabs(openEntry.key.uuid);
-          KeyNestVaultScope.instance.clearVaultFromAllTabs(
-            openEntry.key.displayPath,
-          );
-
-          if (widget.provider is GoogleDriveProvider) {
-            await GoogleDriveSyncStateStore().clearVaultSyncState(
-              openEntry.key.uuid,
-            );
-          } else if (widget.provider is DropboxProvider) {
-            await DropboxSyncStateStore().clearVaultSyncState(
-              openEntry.key.uuid,
-            );
-          }
-
-          await kdbxBloc.quickUnlockStorage.removeVaultCredential(
-            openEntry.key.uuid,
-          );
-          await KeyNestKeyFileStore.instance.removeReference(
-            openEntry.key.uuid,
-          );
-          await kdbxBloc.close(openEntry.value.kdbxFile);
-
-          await appDataBloc.update((builder, data) {
-            builder.previousFiles.removeWhere(
-              (f) =>
-                  f.uuid == openEntry.key.uuid ||
-                  f.isSameFileAs(openEntry.value.openedFile),
-            );
-          });
-        }
-
-        // A local vault mirrored to this remote file must stop syncing, or
-        // its next save would upload the deleted file again.
-        detachedCount += await _detachMirroredLocalVaults(
-          vault,
-          kdbxBloc,
-          excludeVaultId: openEntry?.key.uuid,
-        );
-
-        _selectedIds.remove(vault.id);
+        detachedCount += await _deleteVault(vault);
         deletedCount++;
       }
 
@@ -910,15 +929,7 @@ class _KeyNestCloudVaultBrowserScreenState
       int importedCount = 0;
 
       for (final vault in selectedVaults) {
-        Uint8List bytes;
-        if (widget.provider is GoogleDriveProvider) {
-          final google = widget.provider as GoogleDriveProvider;
-          bytes = await google.driveClient.downloadFile(vault.id);
-        } else {
-          final dropbox = widget.provider as DropboxProvider;
-          final res = await dropbox.dropboxClient.downloadVault(vault.id);
-          bytes = res.bytes;
-        }
+        final bytes = await _download(vault);
 
         if (!KeyNestCloudVaultBrowserScreen.isValidKdbxBytes(bytes)) {
           throw FormatException(
@@ -1251,7 +1262,7 @@ class _KeyNestCloudVaultBrowserScreenState
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  'Size: ${vault.formattedSize}${vault.modifiedTime != null ? '${KeyNestPlatform.isDesktopOrWeb ? ' • ' : '\n'}Modified: ${DateFormat('MMM d, yyyy h:mm a').format(vault.modifiedTime!)}' : ''}',
+                  'Size: ${vault.formattedSize}${vault.modifiedTime != null ? '${KeyNestPlatform.isDesktopOrWeb ? ' • ' : '\n'}Modified: ${DateFormat('MMM d, yyyy h:mm a').format(vault.modifiedTime!.toLocal())}' : ''}',
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: KeyNestTokens.textSecondaryFor(isDark),
                   ),

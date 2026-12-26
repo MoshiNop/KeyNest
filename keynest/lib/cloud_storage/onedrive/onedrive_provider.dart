@@ -184,6 +184,18 @@ class OneDriveProvider extends CloudStorageProviderClientBase<oauth2.Client> {
   }
 
   @override
+  Future<void> deleteEntity(CloudStorageEntity entity) async {
+    final client = await requireAuthenticatedClient();
+    final response = await client
+        .delete(_uri(['items', entity.id]))
+        .withCloudTimeout(cloudMetadataTimeout, _service);
+    if (response.statusCode == 404) {
+      return;
+    }
+    _assertSuccessResponse(response);
+  }
+
+  @override
   Future<FileContent> loadEntity(CloudStorageEntity file) async {
     final uri = _uri(['items', file.id, 'content']);
     final Client client = await requireAuthenticatedClient();

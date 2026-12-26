@@ -32,6 +32,10 @@ OneDriveItem _$OneDriveItemFromJson(Map<String, dynamic> json) => OneDriveItem(
   file: json['file'] == null
       ? null
       : OneDriveFile.fromJson(json['file'] as Map<String, dynamic>),
+  size: (json['size'] as num?)?.toInt(),
+  lastModifiedDateTime: json['lastModifiedDateTime'] == null
+      ? null
+      : DateTime.parse(json['lastModifiedDateTime'] as String),
 );
 
 Map<String, dynamic> _$OneDriveItemToJson(OneDriveItem instance) =>
@@ -43,6 +47,8 @@ Map<String, dynamic> _$OneDriveItemToJson(OneDriveItem instance) =>
       'parentReference': instance.parentReference,
       'folder': instance.folder,
       'file': instance.file,
+      'size': instance.size,
+      'lastModifiedDateTime': instance.lastModifiedDateTime?.toIso8601String(),
     };
 
 OneDriveItemParent _$OneDriveItemParentFromJson(Map<String, dynamic> json) =>

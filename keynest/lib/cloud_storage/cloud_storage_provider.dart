@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:built_collection/built_collection.dart';
 import 'package:built_value/built_value.dart';
+import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:keynest/bloc/analytics.dart';
@@ -9,6 +10,7 @@ import 'package:keynest/bloc/kdbx/file_content.dart';
 import 'package:keynest/bloc/kdbx/file_source.dart';
 import 'package:keynest/bloc/kdbx/file_source_cloud_storage.dart';
 import 'package:keynest/env/_base.dart';
+import 'package:keynest/utils/constants.dart';
 import 'package:keynest/utils/path_util.dart';
 import 'package:logging/logging.dart';
 import 'package:string_literal_finder_annotations/string_literal_finder_annotations.dart';
@@ -62,6 +64,10 @@ abstract class CloudStorageEntity
   CloudStorageEntityType? get type;
   String? get name;
   String? get path;
+
+  /// Only known for entities from a listing, and only if the service says so.
+  int? get sizeBytes;
+  DateTime? get modified;
 
   String get pathOrBaseName => path ?? name ?? id;
 
@@ -184,6 +190,37 @@ abstract class CloudStorageProvider {
   Future<SearchResponse> search({String name = Env.KeePassExtension}) =>
       throw UnsupportedError('Search not supported');
   Future<SearchResponse> list({CloudStorageEntity? parent});
+
+  /// The folder KeyNest creates its vaults in, next to the root folder.
+  @NonNls
+  static const vaultFolderName = 'KeyNest';
+
+  /// The vaults in the root folder and in [vaultFolderName], the two places
+  /// synchronization looks at. The ones in [vaultFolderName] come first.
+  Future<List<CloudStorageEntity>> listVaults() async {
+    final root = (await list()).results.nonNulls.toList();
+    final folder = root.firstWhereOrNull(
+      (e) =>
+          e.type == CloudStorageEntityType.directory &&
+          e.name?.toLowerCase() == vaultFolderName.toLowerCase(),
+    );
+    final inFolder = folder == null
+        ? const <CloudStorageEntity>[]
+        : (await list(parent: folder)).results.nonNulls;
+    final seen = <String>{};
+    return [
+      for (final entity in [...inFolder, ...root])
+        if (entity.type == CloudStorageEntityType.file &&
+            (entity.name?.toLowerCase().endsWith(AppConstants.kdbxExtension) ??
+                false) &&
+            seen.add(entity.id))
+          entity,
+    ];
+  }
+
+  /// Deletes a file. One that is already gone counts as deleted.
+  Future<void> deleteEntity(CloudStorageEntity entity) =>
+      throw UnsupportedError('Deleting is not supported by $displayName.');
 
   @protected
   Future<void> storeCredentials(String credentials) async {

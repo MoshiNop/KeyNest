@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:http/http.dart';
 import 'package:http_auth/http_auth.dart';
+import 'package:intl/intl.dart';
 import 'package:keynest/bloc/app_data.dart';
 import 'package:keynest/bloc/kdbx/file_content.dart';
 import 'package:keynest/bloc/kdbx/file_source.dart';
@@ -12,6 +13,7 @@ import 'package:keynest/cloud_storage/cloud_storage_provider.dart';
 import 'package:keynest/cloud_storage/webdav/webdav_models.dart';
 import 'package:keynest/utils/format_utils.dart';
 import 'package:logging/logging.dart';
+import 'package:meta/meta.dart';
 import 'package:path/path.dart' as path;
 import 'package:string_literal_finder_annotations/string_literal_finder_annotations.dart';
 import 'package:xml/xml.dart' as xml;
@@ -47,6 +49,7 @@ class WebDavProvider extends CloudStorageProviderClientBase<WebDavClient> {
   static const METHOD_HEAD = 'HEAD'; // NON-NLS
   static const METHOD_PUT = 'PUT'; // NON-NLS
   static const METHOD_PROPFIND = 'PROPFIND'; // NON-NLS
+  static const METHOD_DELETE = 'DELETE'; // NON-NLS
 
   /// Enforces HTTPS for remote WebDAV servers so Basic/Digest credentials and
   /// vault payloads are never transmitted in cleartext over untrusted networks.
@@ -93,6 +96,7 @@ class WebDavProvider extends CloudStorageProviderClientBase<WebDavClient> {
               builder.element('d:getlastmodified');
               builder.element('d:getetag');
               builder.element('d:getcontenttype');
+              builder.element('d:getcontentlength');
               builder.element('d:resourcetype');
             },
           );
@@ -285,7 +289,8 @@ class WebDavProvider extends CloudStorageProviderClientBase<WebDavClient> {
             final isFolder = resourcetype
                 .findElements('collection', namespace: 'DAV:')
                 .isNotEmpty;
-            final isFile = resourcetype.children.isEmpty;
+            // Servers that indent their answer put whitespace in here.
+            final isFile = resourcetype.childElements.isEmpty;
             final type = isFolder
                 ? CloudStorageEntityType.directory
                 : isFile
@@ -295,7 +300,16 @@ class WebDavProvider extends CloudStorageProviderClientBase<WebDavClient> {
               return null;
             }
 
-            final cse = _toCloudStorageEntity(client, href, type);
+            String? property(@NonNls String name) => entity
+                .findAllElements(name, namespace: 'DAV:')
+                .firstOrNull
+                ?.innerText
+                .trim();
+            final cse = _toCloudStorageEntity(client, href, type).rebuild(
+              (b) => b
+                ..sizeBytes = int.tryParse(property('getcontentlength') ?? '')
+                ..modified = parseHttpDate(property('getlastmodified')),
+            );
             final uri = _uriForEntity(client, cse);
             if (uri == parentUri) {
               return null;
@@ -311,6 +325,18 @@ class WebDavProvider extends CloudStorageProviderClientBase<WebDavClient> {
         ..results.addAll(cloudStorageEntities)
         ..hasMore = false,
     );
+  }
+
+  /// Parses dates such as `Tue, 15 Nov 1994 08:12:31 GMT`.
+  @visibleForTesting
+  static DateTime? parseHttpDate(String? value) {
+    if (value == null || value.isEmpty) {
+      return null;
+    }
+    return DateFormat(
+      "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
+      'en_US',
+    ).tryParseUtc(value);
   }
 
   static final _removeTrailingSlash = RegExp(r'/+$');
@@ -347,6 +373,18 @@ class WebDavProvider extends CloudStorageProviderClientBase<WebDavClient> {
   Future<SearchResponse> list({CloudStorageEntity? parent}) async {
     final client = await requireAuthenticatedClient();
     return propFind(client, parent);
+  }
+
+  @override
+  Future<void> deleteEntity(CloudStorageEntity entity) async {
+    final client = await requireAuthenticatedClient();
+    final response = await client
+        .send(Request(METHOD_DELETE, _uriForEntity(client, entity)))
+        .withCloudTimeout(cloudMetadataTimeout, _service);
+    if (response.statusCode == HttpStatus.notFound) {
+      return;
+    }
+    await _expectSuccessResponse(response);
   }
 
   @override

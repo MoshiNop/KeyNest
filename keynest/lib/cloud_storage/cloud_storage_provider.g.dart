@@ -15,13 +15,23 @@ class _$CloudStorageEntity extends CloudStorageEntity {
   final String? name;
   @override
   final String? path;
+  @override
+  final int? sizeBytes;
+  @override
+  final DateTime? modified;
 
   factory _$CloudStorageEntity([
     void Function(CloudStorageEntityBuilder)? updates,
   ]) => (CloudStorageEntityBuilder()..update(updates))._build();
 
-  _$CloudStorageEntity._({required this.id, this.type, this.name, this.path})
-    : super._();
+  _$CloudStorageEntity._({
+    required this.id,
+    this.type,
+    this.name,
+    this.path,
+    this.sizeBytes,
+    this.modified,
+  }) : super._();
   @override
   CloudStorageEntity rebuild(
     void Function(CloudStorageEntityBuilder) updates,
@@ -38,7 +48,9 @@ class _$CloudStorageEntity extends CloudStorageEntity {
         id == other.id &&
         type == other.type &&
         name == other.name &&
-        path == other.path;
+        path == other.path &&
+        sizeBytes == other.sizeBytes &&
+        modified == other.modified;
   }
 
   @override
@@ -48,6 +60,8 @@ class _$CloudStorageEntity extends CloudStorageEntity {
     _$hash = $jc(_$hash, type.hashCode);
     _$hash = $jc(_$hash, name.hashCode);
     _$hash = $jc(_$hash, path.hashCode);
+    _$hash = $jc(_$hash, sizeBytes.hashCode);
+    _$hash = $jc(_$hash, modified.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
   }
@@ -58,7 +72,9 @@ class _$CloudStorageEntity extends CloudStorageEntity {
           ..add('id', id)
           ..add('type', type)
           ..add('name', name)
-          ..add('path', path))
+          ..add('path', path)
+          ..add('sizeBytes', sizeBytes)
+          ..add('modified', modified))
         .toString();
   }
 }
@@ -83,6 +99,14 @@ class CloudStorageEntityBuilder
   String? get path => _$this._path;
   set path(String? path) => _$this._path = path;
 
+  int? _sizeBytes;
+  int? get sizeBytes => _$this._sizeBytes;
+  set sizeBytes(int? sizeBytes) => _$this._sizeBytes = sizeBytes;
+
+  DateTime? _modified;
+  DateTime? get modified => _$this._modified;
+  set modified(DateTime? modified) => _$this._modified = modified;
+
   CloudStorageEntityBuilder();
 
   CloudStorageEntityBuilder get _$this {
@@ -92,6 +116,8 @@ class CloudStorageEntityBuilder
       _type = $v.type;
       _name = $v.name;
       _path = $v.path;
+      _sizeBytes = $v.sizeBytes;
+      _modified = $v.modified;
       _$v = null;
     }
     return this;
@@ -122,6 +148,8 @@ class CloudStorageEntityBuilder
           type: type,
           name: name,
           path: path,
+          sizeBytes: sizeBytes,
+          modified: modified,
         );
     replace(_$result);
     return _$result;

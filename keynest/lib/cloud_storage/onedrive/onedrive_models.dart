@@ -28,6 +28,8 @@ class OneDriveItem {
     required this.parentReference,
     this.folder,
     this.file,
+    this.size,
+    this.lastModifiedDateTime,
   });
   factory OneDriveItem.fromJson(Map<String, dynamic> json) =>
       _$OneDriveItemFromJson(json);
@@ -48,11 +50,17 @@ class OneDriveItem {
   final OneDriveFolder? folder;
   @JsonKey(nullable: true)
   final OneDriveFile? file;
+  @JsonKey(nullable: true)
+  final int? size;
+  @JsonKey(nullable: true)
+  final DateTime? lastModifiedDateTime;
 
   CloudStorageEntity toCloudStorageEntity() => CloudStorageEntity(
     (b) => b
       ..name = name
       ..id = id
+      ..sizeBytes = size
+      ..modified = lastModifiedDateTime
       ..type = (folder != null
           ? CloudStorageEntityType.directory
           : file != null
