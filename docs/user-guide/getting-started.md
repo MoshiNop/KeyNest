@@ -14,7 +14,7 @@ When you launch KeyNest for the first time, you will be greeted by the welcome s
    - **Cloud Storage:** Connect directly to Google Drive, WebDAV (Nextcloud / ownCloud), Dropbox, or OneDrive.
 3. **Name your Vault:** Enter a descriptive name (e.g. `Personal`, `Work`).
 4. **Set a Master Password:**
-   - Enter a strong, memorable passphrase.
+   - Enter a strong, memorable passphrase of at least 8 characters.
    - KeyNest includes a real-time entropy estimator (`zxcvbn`) that indicates password strength and estimated crack time.
    - **Crucial Warning:** KeyNest cannot recover or reset a forgotten master password. Store a secure offline backup of your passphrase.
 5. **(Optional) Attach a Key File:**
