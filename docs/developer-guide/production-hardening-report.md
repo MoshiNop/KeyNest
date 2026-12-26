@@ -93,7 +93,8 @@ Gradle 8.14.5.
   by a build, see above).
 - MSIX: version now follows the app version; language list reduced to the one
   locale that ships.
-- `window_manager` is pinned to a commit instead of a branch.
+- `window_manager` is pinned to a commit instead of a branch (since replaced by
+  the version on pub.dev).
 - `android/app/_proguard_usage.txt` (generated, 5 MB) is no longer tracked.
 - CI analyzes and tests `autofill_shared` and `autofill_module`, and no longer
   ignores analyzer infos; dependabot covers pub and gradle.
@@ -158,21 +159,9 @@ wall-clock benchmark (`keynest_biometric_transition_benchmark_test.dart`,
   also match.
 - CSV export writes secret columns verbatim (no leading apostrophe guard).
 - Emerald and amber payment cards now use dark text.
-- `PRIVACY.md` has two "TODO (owner)" lines (effective date, legal contact).
 
-### Still open after this pass
-- Autofill web-domain verification and the Play APK button (left by request).
-- **Localization**: not started. The UI redesign is described below.
-- Windows session lock/sleep does not lock (idle timer covers inactivity).
-- Lock screen appears only after pending saves finish.
-- `main.dart`: silent unlock runs before the first frame; unhandled-error
-  dialogs can stack.
-- Sync-engine merge fallbacks still call `KdbxFile.save()` on the live file.
-- A failed external KDBX merge has no rollback; Bitwarden JSON folders are
-  not mapped.
-- Apple team id / Google client ids in iOS/macOS projects need the owner.
-- Text scaling was checked up to 1.6x on the main screens only; nothing was
-  run on a phone.
+The items left open by this pass are covered by the third pass below, except
+for the ones listed under "Still open" at the end of this file.
 
 ## UI redesign (2026-12-23)
 
@@ -256,7 +245,8 @@ a phone.
 Verification: `dart analyze` clean; 582 tests passed. Every page, sheet and
 dialog was rendered in light and dark, and laid out from 480 to 1900 px on the
 desktop and 320 to 600 px on phones, at 100, 130 and 160 % text size. One sheet
-(`KeyNestPrivacyScoreSheet`) still overflows, but nothing in the app opens it.
+(`KeyNestPrivacyScoreSheet`) still overflowed, but nothing in the app opened
+it; it has since been removed.
 The benchmark of the cached read now warms up before it measures; it timed the
 compiler and failed at random. Its limit is unchanged.
 
@@ -303,10 +293,70 @@ and nothing was run on a phone.
 Known: the cloud vault browser lists vaults only for Google Drive and Dropbox;
 for WebDAV and OneDrive it always reports that none were found.
 
-The two sections below are the state after the first pass and are kept for
-reference; items listed there and fixed above are done.
+## Third pass (2026-12-26, branch `production-hardening-3`)
 
-## Open: needs a decision
+Verification: `flutter analyze` clean; `flutter test` 670 passed;
+`autofill_shared` 64 and `autofill_module` 6 passed. Release builds for Windows
+and Android (arm64) succeed. The Windows app was started, and it kept running
+after the messages Windows sends for a locked session and for sleep. Nothing
+was run on a phone, on macOS or Linux, or against a real cloud account.
+
+### Fixed
+- **Locking** shows the lock screen at once instead of after pending saves.
+  Changes that cannot be written are kept as an encrypted copy and merged into
+  the vault at the next unlock (`bloc/kdbx/vault_recovery_store.dart`).
+- **Windows** locks the vaults with the session, on user switch and on sleep,
+  unless auto-lock is "Never".
+- **KDBX import** is all or nothing: the merge runs on a copy
+  (`KdbxBloc.changeOnCopy`). Bitwarden JSON folders and collections are kept.
+- **Sync fallbacks** no longer mark unsaved changes of an open vault as saved
+  (`utils/kdbx_snapshot.dart`).
+- **History** gets one revision per change. The kdbx package records it itself,
+  and most editors and merges added the same one again
+  (`utils/kdbx_history.dart`).
+- **Secrets:** an unreadable one-time password secret was written to the log
+  and shown on screen. Merging duplicates wrote differing secrets into the
+  notes and dropped a differing password; both are now protected fields.
+  Copying a protected note now clears the clipboard later.
+- **OneDrive and WebDAV** vaults can be browsed, imported and deleted. WebDAV
+  servers that indent their answers no longer hide files. Deleting a remote
+  file only closes the vault opened from that very file.
+- **Startup** shows a themed loading screen while a vault is unlocked. The same
+  unexpected error is shown at most once a minute.
+- **Settings** for locking and the clipboard are written atomically.
+- **Localization:** all interface texts outside autofill come from
+  `lib/l10n/app_en.arb` (`context.loc`). English is still the only language.
+- **Text size:** `test/large_text_test.dart` opens 27 screens and sheets on a
+  small phone at twice the text size; none overflows.
+- **Dependencies:** `oauth2`, `otpauth_migration` and `window_manager` come from
+  pub.dev, `flutter_windowmanager` is gone. `file_picker_writable` 2.3 no
+  longer empties a vault file on Android before writing it. Kotlin 2.3.20.
+- **Privacy policy** names the publisher, a contact and an effective date.
+
+### Decisions
+- Only the `sideload` build links to the APK from the About screen. All store
+  builds, including the `playstore` one, hide it.
+- `argon2_ffi` stays on a pinned commit with build fixes that are newer than the
+  version on pub.dev.
+- Gradle 9 and the Android Gradle Plugin 9 wait: the current versions still
+  build, and the change needs a test on a phone. Flutter already warns that it
+  will drop the current ones.
+
+### Still open
+- **Autofill** (left by request): web domain verification, and the texts of the
+  autofill screens and settings.
+- **Owner:** the Apple team id and the Google client ids in the iOS and macOS
+  projects look like those of another project.
+- **Translations:** which languages to offer. Messages written by services
+  without a `BuildContext` (import, sync, key files) are still English in code.
+- **Not tested:** phone, macOS, Linux and real cloud accounts.
+
+## State after the first pass
+
+Kept for reference. Everything below is fixed unless "Still open" above says
+otherwise.
+
+### Needed a decision
 
 1. **Autofill trusts the web domain any app claims** (high). A malicious app
    can present a form that claims to be `paypal.com` and be offered that
@@ -330,7 +380,7 @@ reference; items listed there and fixed above are done.
 7. **Play flavor shows a direct APK download button** in About, which Play
    policy does not allow.
 
-## Open: known work
+### Known work
 
 - No timeouts on Google Drive, WebDAV, OneDrive and token requests; a stalled
   socket holds the vault sync lock until restart.
