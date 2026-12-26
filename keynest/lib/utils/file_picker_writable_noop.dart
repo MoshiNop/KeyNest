@@ -27,4 +27,16 @@ class FilePickerStateNoop implements FilePickerState {
 
   @override
   void removeUriHandler(UriHandler uriHandler) {}
+
+  @override
+  void registerDropHandler(DropHandler dropHandler) {}
+
+  @override
+  bool removeDropHandler(DropHandler dropHandler) => false;
+
+  @override
+  void registerDropHoverHandler(DropHoverHandler hoverHandler) {}
+
+  @override
+  bool removeDropHoverHandler(DropHoverHandler hoverHandler) => false;
 }

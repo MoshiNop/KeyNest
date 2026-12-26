@@ -29,10 +29,10 @@ packages:
     dependency: "direct dev"
     description:
       name: analytics_event_gen
-      sha256: "6fcaa63ffb37a49865b5e5439c749c5c8c215d86f15bf87b7a4ab43bf604ab6b"
+      sha256: d896e684d1ed1126d203a6d1b68d5cbd206c02baf632bfbb0990575d8dece7f3
       url: "https://pub.dev"
     source: hosted
-    version: "2.0.0"
+    version: "2.1.0"
   analyzer:
     dependency: transitive
     description:
@@ -340,10 +340,10 @@ packages:
     dependency: "direct main"
     description:
       name: file_picker_writable
-      sha256: bb7ad0ec8b7f0cc1df668538114319a5bcd6be506dce60a54b87ad64fbdbb6ab
+      sha256: d8fc9e20ecec40858db21f57fd3f7ca750ad88c60ff608da763afa6478204508
       url: "https://pub.dev"
     source: hosted
-    version: "2.1.0+1"
+    version: "2.3.1"
   file_selector:
     dependency: "direct main"
     description:
@@ -513,15 +513,6 @@ packages:
     description: flutter
     source: sdk
     version: "0.0.0"
-  flutter_windowmanager:
-    dependency: "direct main"
-    description:
-      path: "."
-      ref: "3b5405dd3c40a411fab41a951bc435a8dd98cf6d"
-      resolved-ref: "3b5405dd3c40a411fab41a951bc435a8dd98cf6d"
-      url: "https://github.com/authpass/flutter_windowmanager.git"
-    source: git
-    version: "0.3.0"
   font_awesome_flutter:
     dependency: "direct main"
     description:
@@ -908,6 +899,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.16.13"
+  native_toolchain_c:
+    dependency: transitive
+    description:
+      name: native_toolchain_c
+      sha256: a1c26117c48cebe5677b0cf0e33a980a79a7c5577effc86f52e5a0d309cdcb60
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.19.3"
   nested:
     dependency: transitive
     description:
@@ -919,12 +918,11 @@ packages:
   oauth2:
     dependency: "direct main"
     description:
-      path: "."
-      ref: "0ed21e7c572bff503cccab926814209a8189dd45"
-      resolved-ref: "0ed21e7c572bff503cccab926814209a8189dd45"
-      url: "https://github.com/authpass/oauth2.git"
-    source: git
-    version: "2.0.2"
+      name: oauth2
+      sha256: "890a032ba1b44fa8dcfeba500e613df0ecbe16aeace13bb0fe1d25eb42cda5b8"
+      url: "https://pub.dev"
+    source: hosted
+    version: "2.0.5"
   objective_c:
     dependency: transitive
     description:
@@ -1001,19 +999,18 @@ packages:
     dependency: "direct main"
     description:
       name: otp
-      sha256: "998e73b5cd831a13fa654cf2cbb169d027f74b4928853ff26aa9311ead66ed7c"
+      sha256: "05116569cb0a9871323200d4675aeb4e939d2340c46ccbefb873133d3171464b"
       url: "https://pub.dev"
     source: hosted
-    version: "3.2.0"
+    version: "3.2.1"
   otpauth_migration:
     dependency: "direct main"
     description:
-      path: "."
-      ref: "56e9e7d64d7fa111924dae72188145c9851b9e17"
-      resolved-ref: "56e9e7d64d7fa111924dae72188145c9851b9e17"
-      url: "https://github.com/authpass/otpauth_migration.git"
-    source: git
-    version: "0.0.7"
+      name: otpauth_migration
+      sha256: "765d258ba23a32340b52e7272323c17a48846a0244e007076ad6e788714c2177"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.0.1"
   package_config:
     dependency: transitive
     description:
@@ -1050,10 +1047,10 @@ packages:
     dependency: "direct main"
     description:
       name: path_provider
-      sha256: "50c5dd5b6e1aaf6fb3a78b33f6aa3afca52bf903a8a5298f53101fdaee55bbcd"
+      sha256: "0c96a414722bb63f2aa059adef62ff675bb019630b02d45813aedd09669fd413"
       url: "https://pub.dev"
     source: hosted
-    version: "2.1.5"
+    version: "2.1.7"
   path_provider_android:
     dependency: transitive
     description:
@@ -1162,10 +1159,10 @@ packages:
     dependency: transitive
     description:
       name: protobuf
-      sha256: "01dd9bd0fa02548bf2ceee13545d4a0ec6046459d847b6b061d8a27237108a08"
+      sha256: "13b6717366aa7ec3792dd62c19c7d33a785708224365f2db23c5ca01f1c1a0f2"
       url: "https://pub.dev"
     source: hosted
-    version: "2.1.0"
+    version: "6.1.0"
   provider:
     dependency: "direct main"
     description:
@@ -1254,6 +1251,46 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.28.0"
+  screen_retriever:
+    dependency: transitive
+    description:
+      name: screen_retriever
+      sha256: ace919117a7520c13a50a6259e60c4a0d4cbe98809468792a91b5c5adada2aa6
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.2.2"
+  screen_retriever_linux:
+    dependency: transitive
+    description:
+      name: screen_retriever_linux
+      sha256: "7b52006a5ceae1f3d5af7f77188c3290d6e7d8ded16d99809bea84967c65c257"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.2.2"
+  screen_retriever_macos:
+    dependency: transitive
+    description:
+      name: screen_retriever_macos
+      sha256: a1489b99cce597c45a54b9aae1cd94c8d4705353b7e0bb2457a6e4de44e0ad8a
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.2.2"
+  screen_retriever_platform_interface:
+    dependency: transitive
+    description:
+      name: screen_retriever_platform_interface
+      sha256: "94a5535277510a63184ca178ce12a1449bc0b38618879aa1c18bf57369c5064a"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.2.2"
+  screen_retriever_windows:
+    dependency: transitive
+    description:
+      name: screen_retriever_windows
+      sha256: dafc6922b0bfbf1d48cf3ccbf519b4fff47bdcb820da1728ea6db675fecc9324
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.2.2"
   share_plus:
     dependency: "direct main"
     description:
@@ -1507,14 +1544,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.7.12"
-  timezone:
-    dependency: transitive
-    description:
-      name: timezone
-      sha256: dd14a3b83cfd7cb19e7888f1cbc20f258b8d71b54c06f79ac585f14093a287d1
-      url: "https://pub.dev"
-    source: hosted
-    version: "0.10.1"
   tuple:
     dependency: "direct main"
     description:
@@ -1607,10 +1636,10 @@ packages:
     dependency: "direct main"
     description:
       name: uuid
-      sha256: "1fef9e8e11e2991bb773070d4656b7bd5d850967a2456cfc83cf47925ba79489"
+      sha256: "83dbef912bd344d484f1fabbde8e38e83c81b1a78d77f15d22017325e12ba013"
       url: "https://pub.dev"
     source: hosted
-    version: "4.5.3"
+    version: "4.7.0"
   vector_math:
     dependency: transitive
     description:
@@ -1686,12 +1715,11 @@ packages:
   window_manager:
     dependency: "direct main"
     description:
-      path: "."
-      ref: "88f345568ca2ffc0cbad7ec474d82874a4da2933"
-      resolved-ref: "88f345568ca2ffc0cbad7ec474d82874a4da2933"
-      url: "https://github.com/authpass/window_manager.git"
-    source: git
-    version: "0.0.3"
+      name: window_manager
+      sha256: "05c231fd7b23d2380f14c5cc10b7b93d60d4fa4a2fb4e0f032de27e44b5560e9"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.5.2"
   xdg_directories:
     dependency: "direct main"
     description:
@@ -1725,5 +1753,5 @@ packages:
     source: hosted
     version: "1.0.0"
 sdks:
-  dart: ">=3.12.0 <4.0.0"
-  flutter: ">=3.44.0"
+  dart: ">=3.13.0 <4.0.0"
+  flutter: ">=3.47.0"

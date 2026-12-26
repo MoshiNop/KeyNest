@@ -5,8 +5,8 @@ import 'package:file/local.dart';
 import 'package:file_picker_writable/file_picker_writable.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_async_utils/flutter_async_utils.dart';
-import 'package:flutter_windowmanager/flutter_windowmanager.dart';
 import 'package:kdbx/kdbx.dart';
 import 'package:keynest/bloc/analytics.dart';
 import 'package:keynest/bloc/app_data.dart';
@@ -387,16 +387,20 @@ class _KeyNestAppState extends State<KeyNestApp> with StreamSubscriberMixin {
         _deps.appDataBloc.store.onValueChangedAndLoad
             .map((event) => event.secureWindowOrDefault)
             .distinct()
-            .listen((secureWindowOrDefault) {
-              if (secureWindowOrDefault) {
-                FlutterWindowManager.addFlags(FlutterWindowManager.FLAG_SECURE);
-              } else {
-                FlutterWindowManager.clearFlags(
-                  FlutterWindowManager.FLAG_SECURE,
-                );
-              }
-            }),
+            .listen(_setSecureWindow),
       );
+    }
+  }
+
+  /// Android: whether screenshots and the preview in the list of recent apps
+  /// are blocked. MainActivity sets the stored value on its own at launch.
+  Future<void> _setSecureWindow(bool enabled) async {
+    try {
+      await const MethodChannel(
+        'app.keynest/misc',
+      ).invokeMethod<void>('setSecureWindow', {'enabled': enabled});
+    } catch (e, stackTrace) {
+      _logger.severe('Unable to change the secure window flag', e, stackTrace);
     }
   }
 

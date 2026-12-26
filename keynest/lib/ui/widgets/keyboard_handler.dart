@@ -87,13 +87,27 @@ class _KeyboardHandlerState extends State<KeyboardHandler> {
     }
   }
 
+  Future<void> _bringWindowToFront() async {
+    try {
+      // Finds the window; does nothing when called again.
+      await windowManager.ensureInitialized();
+      if (await windowManager.isMinimized()) {
+        await windowManager.restore();
+      }
+      await windowManager.show();
+      await windowManager.focus();
+    } catch (e, stackTrace) {
+      _logger.warning('Unable to show the window', e, stackTrace);
+    }
+  }
+
   void _registerSystemWideShortcuts() {
     if (KeyboardHandler.supportsSystemWideShortcuts) {
       HotKeyManager.instance.register(
         _hotKey,
         keyDownHandler: (hotKey) {
           _logger.fine('received global hotkey $hotKey');
-          WindowManager.instance.show();
+          _bringWindowToFront();
           final context = _actionsKey.currentContext;
           if (context == null) {
             _logger.warning('Unable to find context to invoke global action.');

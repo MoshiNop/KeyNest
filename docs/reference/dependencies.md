@@ -9,7 +9,7 @@ This document audits the core runtime and development dependencies utilized by K
 | Package | Version | Purpose & Architectural Justification |
 | :--- | :--- | :--- |
 | `kdbx` | `^2.5.0` | Core KeePass database reader, writer, and XML DOM parser. Supports `TransformedKeyCredentials` and `kdfFingerprint` required for lightweight autofill unlocking. |
-| `argon2_ffi` / `argon2_ffi_base` | `^1.1.1` | Native C FFI bindings for the Argon2 password hashing algorithm, providing high-performance key derivation across all supported OS targets. |
+| `argon2_ffi` / `argon2_ffi_base` | `git` (pinned commit) / `^1.1.1` | Native C FFI bindings for the Argon2 password hashing algorithm, providing high-performance key derivation across all supported OS targets. |
 | `pointycastle` | `^4.0.0` | Comprehensive Dart cryptography library used for internal crypto operations, hashes, and stream ciphers. |
 | `crypto` | `^3.0.3` | Standard Dart cryptographic hash primitives (SHA-1, SHA-256, HMAC). |
 | `zxcvbn` | `^1.0.0` | Client-side password strength estimation and entropy calculator based on realistic password-cracking patterns. |
@@ -26,7 +26,7 @@ This document audits the core runtime and development dependencies utilized by K
 | `xml` | `>=5.5.0 <7.0.0` | Parsing WebDAV `PROPFIND` multistatus XML payloads and KeePass XML export files. |
 | `googleapis` | `^15.0.0` | Official Google APIs client library for Google Drive file operations. |
 | `google_sign_in` | `^7.0.0` | Native OAuth 2.0 Google account authentication across Android, iOS, and Web. |
-| `oauth2` | `git` | RFC 6749 OAuth 2.0 PKCE authentication client for Dropbox and OneDrive integrations. |
+| `oauth2` | `^2.0.5` | RFC 6749 OAuth 2.0 PKCE authentication client for the OneDrive integration. |
 
 ---
 
@@ -36,10 +36,10 @@ This document audits the core runtime and development dependencies utilized by K
 | :--- | :--- | :--- |
 | `autofill_service` | `path: ../deps/autofill_service` | Custom plugin interfacing with Android's native `AutofillService` API. |
 | `autofill_shared` | `path: ../autofill_shared` | Shared pure Dart vault manifest index and domain matcher. |
-| `file_picker_writable` | `^2.1.0+1` | Android Storage Access Framework (SAF) integration for persistable file write permissions. |
+| `file_picker_writable` | `^2.3.0` | Android Storage Access Framework (SAF) integration for persistable file write permissions. |
 | `mobile_scanner` | `^7.0.1` | Native camera-based barcode and QR code scanner for scanning 2FA/TOTP setup codes. |
 | `otp` / `otpauth_migration` | `^3.0.0` | RFC 6238 TOTP algorithm implementation and Google Authenticator protobuf migration decoder. |
-| `flutter_windowmanager` | `git` | Sets `FLAG_SECURE` on Android to block screen captures and task-switcher snapshots. |
+| `window_manager` | `^0.5.1` | Brings the desktop window to the front when the global shortcut is pressed. |
 | `msix` | `^3.6.2` | Generates modern Windows MSIX installer packages for Windows Store and direct distribution. |
 
 ---

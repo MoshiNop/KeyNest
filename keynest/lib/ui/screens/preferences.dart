@@ -377,10 +377,6 @@ class _PreferencesBodyState extends State<PreferencesBody>
                     _appDataBloc.update(
                       (builder, data) => builder.secureWindow = secureEnabled,
                     );
-                    const MethodChannel('app.keynest/misc').invokeMethod<void>(
-                      'setSecureWindow',
-                      {'enabled': secureEnabled},
-                    );
                     _analytics.events.trackPreferences(
                       setting: 'allowScreenshots',
                       to: '$value',

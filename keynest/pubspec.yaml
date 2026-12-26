@@ -17,6 +17,8 @@ dependencies:
   # 2.5.0 for TransformedKeyCredentials + kdfFingerprint, which the autofill
   # extension needs to open a vault without argon2.
   kdbx: ^2.5.0
+  # From the author of the kdbx package, pinned to a commit with build fixes
+  # that are newer than the version on pub.dev.
   argon2_ffi:
     git:
       url: https://github.com/authpass/argon2_ffi.git
@@ -28,7 +30,8 @@ dependencies:
 
   synchronized: ^3.0.0
   base32: ^2.1.1
-  file_picker_writable: ^2.1.0+1
+  # 2.3.0 no longer empties a vault file before writing it on Android.
+  file_picker_writable: ^2.3.0
   json_annotation: ^4.9.0
   freezed_annotation: ^3.0.0
   built_value: ^8.0.6
@@ -67,10 +70,7 @@ dependencies:
   url_launcher: ^6.0.2
   font_awesome_flutter: ^11.0.0
   otp: ^3.0.0-nullsafety.0
-  otpauth_migration:
-    git:
-      url: https://github.com/authpass/otpauth_migration.git
-      ref: 56e9e7d64d7fa111924dae72188145c9851b9e17
+  otpauth_migration: ^1.0.1
   pointycastle: ^4.0.0
   crypto: ^3.0.3
   zxcvbn: ^1.0.0
@@ -102,10 +102,7 @@ dependencies:
   google_sign_in_web: ^1.0.0
 
   # dropbox
-  oauth2:
-    git:
-      url: https://github.com/authpass/oauth2.git
-      ref: 0ed21e7c572bff503cccab926814209a8189dd45
+  oauth2: ^2.0.5
 
   # FDE
   file_selector: ^1.0.0
@@ -118,10 +115,6 @@ dependencies:
   # Plugins
   mobile_scanner: ^7.0.1
   open_file: ^3.5.10
-  flutter_windowmanager:
-    git:
-      url: https://github.com/authpass/flutter_windowmanager.git
-      ref: 3b5405dd3c40a411fab41a951bc435a8dd98cf6d
 
   mime: ^2.0.0
   ffi: ^2.1.0
@@ -131,11 +124,7 @@ dependencies:
 
   hotkey_manager: ^0.2.3
   xdg_directories: ^1.0.3
-  window_manager:
-    git:
-      url: https://github.com/authpass/window_manager.git
-      # Commit of the `remove-web` branch, pinned so upgrades cannot drift.
-      ref: 88f345568ca2ffc0cbad7ec474d82874a4da2933
+  window_manager: ^0.5.1
 
   google_sign_in_platform_interface: any
   convert: any
