@@ -433,10 +433,12 @@ class _ManageFileState extends State<ManageFile> with FutureTaskStateMixin {
           ret += ', Kdf: AES, rounds: ${KdfField.rounds.read(kdf)}';
           break;
         case KdfType.Argon2:
+        case KdfType.Argon2id:
           final p = KdfField.parallelism.read(kdf);
           final m = KdfField.memory.read(kdf);
           final i = KdfField.iterations.read(kdf);
-          ret += ', Kdf: Argon2, parallelism: $p, memory: $m, iterations: $i';
+          final name = kdfType == KdfType.Argon2id ? 'Argon2id' : 'Argon2d';
+          ret += ', Kdf: $name, parallelism: $p, memory: $m, iterations: $i';
           break;
       }
     }

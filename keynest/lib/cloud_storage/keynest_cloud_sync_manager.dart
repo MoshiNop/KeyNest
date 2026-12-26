@@ -745,7 +745,8 @@ class KeyNestCloudSyncManager extends ChangeNotifier {
                 .content(updateCache: false, forceReload: true)
                 .last;
             final credentials = openedFile.kdbxFile.credentials;
-            final remoteFile = await KdbxFormat().read(
+            final kdbxFormat = openedFile.kdbxFile.kdbxFormat;
+            final remoteFile = await kdbxFormat.read(
               remoteContent.content,
               credentials,
             );
@@ -753,11 +754,11 @@ class KeyNestCloudSyncManager extends ChangeNotifier {
             try {
               final baseBytes = openedFile.kdbxFileContent.content;
               if (baseBytes.isNotEmpty) {
-                baseFile = await KdbxFormat().read(baseBytes, credentials);
+                baseFile = await kdbxFormat.read(baseBytes, credentials);
               }
             } catch (_) {}
             final localBytes = await getCloudWorkingBytes();
-            final workingLocal = await KdbxFormat().read(
+            final workingLocal = await kdbxFormat.read(
               localBytes,
               credentials,
             );
@@ -1026,9 +1027,10 @@ class KeyNestCloudSyncManager extends ChangeNotifier {
       }
 
       final credentials = openedFile.kdbxFile.credentials;
+      final kdbxFormat = openedFile.kdbxFile.kdbxFormat;
       final KdbxFile remoteFile;
       try {
-        remoteFile = await KdbxFormat().read(
+        remoteFile = await kdbxFormat.read(
           remoteContent.content,
           credentials,
         );
@@ -1042,7 +1044,7 @@ class KeyNestCloudSyncManager extends ChangeNotifier {
         );
       }
 
-      final workingLocal = await KdbxFormat().read(localBytes, credentials);
+      final workingLocal = await kdbxFormat.read(localBytes, credentials);
       try {
         DropboxVaultMergeEngine.merge(
           localFile: workingLocal,

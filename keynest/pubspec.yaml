@@ -20,9 +20,7 @@ dependencies:
   # From the author of the kdbx package, pinned to a commit with build fixes
   # that are newer than the version on pub.dev.
   argon2_ffi:
-    git:
-      url: https://github.com/authpass/argon2_ffi.git
-      ref: 45e4d63f37f4acaa4e4dc381bd3d83abc378744f
+    path: ../deps/argon2_ffi
   argon2_ffi_base: ^1.1.1
   simple_form_field_validator: ^1.0.0
   logging: ^1.2.0
@@ -128,6 +126,11 @@ dependencies:
 
   google_sign_in_platform_interface: any
   convert: any
+dependency_overrides:
+  # A copy that also supports Argon2id, see its README.
+  kdbx:
+    path: ../deps/kdbx
+
 dev_dependencies:
   integration_test:
     sdk: flutter

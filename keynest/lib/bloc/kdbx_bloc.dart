@@ -45,6 +45,7 @@ import 'package:keynest/utils/base32utils.dart';
 import 'package:keynest/utils/biometric_lifecycle_tracker.dart';
 import 'package:keynest/utils/constants.dart';
 import 'package:keynest/utils/entry_totp_helper.dart';
+import 'package:keynest/utils/kdbx_format.dart';
 import 'package:keynest/utils/kdbx_snapshot.dart';
 import 'package:keynest/utils/key_file_handler.dart';
 import 'package:keynest/utils/loc.dart';
@@ -590,7 +591,7 @@ class KdbxBloc {
   late final autofillIdentities = AutofillIdentities();
 
   /// Replaceable so tests can run without the native Argon2 library.
-  late KdbxFormat kdbxFormat = KdbxFormat(FlutterArgon2());
+  late KdbxFormat kdbxFormat = KeyNestKdbxFormat(FlutterArgon2());
   KdbxBlocDelegate? delegate;
 
   final _openedFiles = BehaviorSubject<OpenedKdbxFiles>.seeded(
@@ -1786,13 +1787,13 @@ class KdbxBloc {
     initIsolate();
     KdbxFormat kdbxFormat;
     try {
-      kdbxFormat = KdbxFormat(FlutterArgon2());
+      kdbxFormat = KeyNestKdbxFormat(FlutterArgon2());
     } catch (e) {
       _logger.warning(
         'Argon2 FFI unavailable, falling back to standard KdbxFormat',
         e,
       );
-      kdbxFormat = KdbxFormat();
+      kdbxFormat = KeyNestKdbxFormat();
     }
     return readKdbxFile(kdbxFormat, readArgs);
   }

@@ -708,7 +708,7 @@ class GoogleDriveSyncEngine {
       }
 
       // 2. Open fresh working copy of local & remote files in memory
-      final kdbxFormat = KdbxFormat();
+      final kdbxFormat = unlockedLocalFile.kdbxFormat;
       KdbxFile workingLocalFile;
       try {
         workingLocalFile = await kdbxFormat.read(

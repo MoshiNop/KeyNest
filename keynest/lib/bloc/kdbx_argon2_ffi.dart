@@ -30,6 +30,9 @@ class FlutterArgon2 extends Argon2 {
     LoggingUtils().setupLogging(fromMainIsolate: false);
     try {
       return singleton!.argon2(args);
+    } on UnsupportedError {
+      // The native library returned no key.
+      throw StateError('Argon2 failed. There may not be enough free memory.');
     } finally {
       // Scrub worker-isolate copies of key material and salt after KDF completes.
       try {

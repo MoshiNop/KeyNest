@@ -333,7 +333,7 @@ class DropboxSyncEngine {
                 sizeHintBytes: remoteMeta.size,
               );
               if (isValidKdbxBytes(probe.bytes)) {
-                final probeKdbx = await KdbxFormat().read(
+                final probeKdbx = await unlockedLocalFile.kdbxFormat.read(
                   probe.bytes,
                   effectiveCreds,
                 );
@@ -544,7 +544,7 @@ class DropboxSyncEngine {
       }
 
       // 2. Open fresh working copy of local & remote databases in memory
-      final kdbxFormat = KdbxFormat();
+      final kdbxFormat = unlockedLocalFile.kdbxFormat;
       KdbxFile workingLocalFile;
       try {
         workingLocalFile = await kdbxFormat.read(localBytes, effectiveCreds);
