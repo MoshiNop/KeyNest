@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kdbx/kdbx.dart';
 import 'package:keynest/bloc/app_data.dart';
 import 'package:keynest/bloc/kdbx_bloc.dart';
 import 'package:keynest/cloud_storage/cloud_storage_bloc.dart';
@@ -8,6 +9,7 @@ import 'package:keynest/l10n-generated/app_localizations_en.dart';
 import 'package:keynest/theme.dart';
 import 'package:keynest/ui/screens/create_file.dart';
 import 'package:keynest/ui/screens/keynest_vault_manager_screen.dart';
+import 'package:keynest/ui/widgets/keynest_export_options_sheet.dart';
 import 'package:keynest/ui/widgets/password_input_field.dart';
 import 'package:keynest/utils/constants.dart';
 import 'package:keynest/utils/platform.dart';
@@ -101,5 +103,43 @@ void main() {
     await submitWith(tester, '12345678', loc.vaultManagerCreate);
     expect(tooShort, findsNothing);
     expect(find.text(loc.vaultManagerPasswordMismatch), findsOneWidget);
+  });
+
+  testWidgets('an exported vault needs 8 characters', (tester) async {
+    final file = KdbxFormat().create(
+      Credentials(ProtectedValue.fromString('password123')),
+      'Vault',
+    );
+    final root = file.body.rootGroup;
+    root.addEntry(KdbxEntry.create(file, root));
+    final kdbxBloc = MockKdbxBloc();
+    when(kdbxBloc.openedFiles).thenReturn(OpenedKdbxFiles({}));
+    when(kdbxBloc.openedFilesKdbx).thenReturn([file]);
+    await pump(
+      tester,
+      Scaffold(
+        body: KeyNestExportOptionsSheet(
+          kdbxBloc: kdbxBloc,
+          format: KeyNestExportFormat.kdbx,
+          initialFile: file,
+        ),
+      ),
+    );
+
+    Future<void> export(String password) async {
+      // The second field stays different, so nothing is ever exported.
+      await tester.enterText(find.byType(TextFormField).first, password);
+      await tester.enterText(find.byType(TextFormField).at(1), 'different');
+      await tester.tap(
+        find.widgetWithText(FilledButton, loc.importExportExportKdbx),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    await export('1234567');
+    expect(tooShort, findsOneWidget);
+    await export('12345678');
+    expect(tooShort, findsNothing);
+    expect(find.text(loc.exportOptionsPasswordMismatch), findsOneWidget);
   });
 }

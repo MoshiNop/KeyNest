@@ -10,6 +10,7 @@ import 'package:keynest/ui/screens/master_password_change.dart';
 import 'package:keynest/ui/widgets/keynest_form_rows.dart';
 import 'package:keynest/ui/widgets/keynest_key_file_creation_section.dart';
 import 'package:keynest/ui/widgets/keynest_notice.dart';
+import 'package:keynest/utils/constants.dart';
 import 'package:keynest/utils/item_type_helper.dart';
 import 'package:keynest/utils/loc.dart';
 import 'package:keynest/utils/platform.dart';
@@ -260,6 +261,13 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
     if (widget.format == KeyNestExportFormat.kdbx) {
       newPassword = _newPasswordController.text;
       final confirmPass = _confirmPasswordController.text;
+
+      // Without a password the key file alone protects the export.
+      if (newPassword.isNotEmpty &&
+          newPassword.length < AppConstants.minMasterPasswordLength) {
+        setState(() => _errorMessage = loc.masterPasswordTooShort);
+        return;
+      }
 
       final keyFileOk = await _keyFileController.validateAndEnsureSaved(
         context: context,
