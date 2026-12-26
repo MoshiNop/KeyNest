@@ -9,6 +9,7 @@ import 'package:keynest/services/keynest_support_service.dart';
 import 'package:keynest/theme.dart';
 import 'package:keynest/ui/screens/about.dart';
 import 'package:keynest/ui/screens/app_bar_menu.dart';
+import 'package:keynest/utils/platform.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
 
@@ -124,6 +125,37 @@ void main() {
       expect(restored.contributors.first.login, equals('MoshiNop'));
       expect(restored.isFromCache, isTrue);
     });
+  });
+
+  test('only builds outside the app stores offer the APK', () {
+    addTearDown(() {
+      KeyNestPlatform.debugOverrideIsAndroid = null;
+      KeyNestPlatform.debugOverrideIsIOS = null;
+    });
+    KeyNestPlatform.debugOverrideIsAndroid = true;
+    for (final store in [
+      'playstore',
+      'playstoredev',
+      'amazon',
+      'huawei',
+      'samsungapps',
+      'fdroid',
+      null,
+    ]) {
+      expect(
+        KeyNestSupportService.offersApkDownload(flavor: store),
+        isFalse,
+        reason: '$store',
+      );
+    }
+    expect(KeyNestSupportService.offersApkDownload(flavor: 'sideload'), isTrue);
+
+    KeyNestPlatform.debugOverrideIsAndroid = false;
+    KeyNestPlatform.debugOverrideIsIOS = true;
+    expect(
+      KeyNestSupportService.offersApkDownload(flavor: 'sideload'),
+      isFalse,
+    );
   });
 
   group('AppBarMenu Initial Page Menu Tests', () {

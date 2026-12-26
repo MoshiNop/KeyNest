@@ -178,7 +178,10 @@ The canonical production release without application ID suffix (`com.moshinop.ke
   ```
 
 #### 4.1.4 Sideload / Direct Distribution (`sideload` Flavor)
-Packaged with `.sideload` package suffix for direct GitHub release or web download:
+Packaged with `.sideload` package suffix for direct GitHub release or web download.
+This is the only Android build whose About screen links to the APK of the latest
+release. App stores do not allow such a link, so every store flavor hides it.
+
 ```bash
 # Signed Universal APK
 flutter build apk --release \

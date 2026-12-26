@@ -327,7 +327,8 @@ class _AboutScreenState extends State<AboutScreen> {
                       url: release.htmlUrl,
                     ),
                   ),
-                  if (release.apkDownloadUrl case final apkUrl?) ...[
+                  if (release.apkDownloadUrl case final apkUrl?
+                      when KeyNestSupportService.offersApkDownload()) ...[
                     const SizedBox(width: 8),
                     Expanded(
                       flex: 5,

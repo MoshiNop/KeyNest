@@ -26,6 +26,17 @@ class KeyNestSupportService {
   static const String repositoryUrl =
       'https://github.com/MoshiNop/KeyNest';
   static const String supportEmail = 'moshidevs@gmail.com';
+
+  /// Whether this build may link to an APK file.
+  ///
+  /// App stores do not allow an app to offer its own installer, so on Android
+  /// only the build made for direct downloads does, and Apple builds never do.
+  static bool offersApkDownload({String? flavor = appFlavor}) {
+    if (KeyNestPlatform.isIOS || KeyNestPlatform.isMacOS) {
+      return false;
+    }
+    return !KeyNestPlatform.isAndroid || flavor == 'sideload';
+  }
   static const String supportSubject = 'KeyNest Support';
 
   static bool _isNavigatingAbout = false;
