@@ -6,7 +6,13 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
+import 'app_localizations_bn.dart';
+import 'app_localizations_de.dart';
 import 'app_localizations_en.dart';
+import 'app_localizations_es.dart';
+import 'app_localizations_fr.dart';
+import 'app_localizations_hi.dart';
+import 'app_localizations_pt.dart';
 
 // ignore_for_file: type=lint
 
@@ -93,7 +99,15 @@ abstract class AppLocalizations {
       ];
 
   /// A list of this localizations delegate's supported locales.
-  static const List<Locale> supportedLocales = <Locale>[Locale('en')];
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('bn'),
+    Locale('de'),
+    Locale('es'),
+    Locale('fr'),
+    Locale('hi'),
+    Locale('pt'),
+  ];
 
   /// No description provided for @fieldUserName.
   ///
@@ -1064,7 +1078,7 @@ abstract class AppLocalizations {
   ///
   ///
   /// In en, this message translates to:
-  /// **'Present'**
+  /// **'Show Full Screen'**
   String get fieldPresent;
 
   /// Button that is displayed in backup warnings
@@ -1181,7 +1195,7 @@ abstract class AppLocalizations {
   /// keepass files loaded through a URL can't be saved.
   ///
   /// In en, this message translates to:
-  /// **'Sorry this database does not support saving. Please open a local database file. Or use \"Save As\".'**
+  /// **'Sorry this database does not support saving. Please open a local database file. Or use \"Save In...\".'**
   String get databaseDoesNotSupportSaving;
 
   /// dialog title for an invalid key of a one time password (OTP/TOTP)
@@ -2755,7 +2769,7 @@ abstract class AppLocalizations {
   /// No description provided for @cloudBrowserInfoMessage.
   ///
   /// In en, this message translates to:
-  /// **'• Open from Cloud: Opens the vault directly from {provider}. Changes synchronize automatically.\n• Import Local Copy: Downloads an independent, encrypted .kdbx copy to your device storage.'**
+  /// **'• Open in KeyNest: Opens the vault directly from {provider}. Changes synchronize automatically.\n• Import to Local: Downloads an independent, encrypted .kdbx copy to your device storage.'**
   String cloudBrowserInfoMessage(String provider);
 
   /// No description provided for @cloudBrowserOpenInKeyNest.
@@ -7017,7 +7031,7 @@ abstract class AppLocalizations {
   /// No description provided for @duplicatesDeleteGroup.
   ///
   /// In en, this message translates to:
-  /// **'Delete Group'**
+  /// **'Delete Duplicates'**
   String get duplicatesDeleteGroup;
 
   /// No description provided for @duplicatesDeleteGroupTitle.
@@ -7593,7 +7607,7 @@ abstract class AppLocalizations {
   /// No description provided for @passwordListBulkDeleteBody.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{Are you sure you want to delete 1 selected item? They will be moved to the Recycle Bin (or permanently deleted if recycle bin is disabled).} other{Are you sure you want to delete {count} selected items? They will be moved to the Recycle Bin (or permanently deleted if recycle bin is disabled).}}'**
+  /// **'{count, plural, =1{Are you sure you want to delete 1 selected item? It will be moved to the Recycle Bin (or permanently deleted if recycle bin is disabled).} other{Are you sure you want to delete {count} selected items? They will be moved to the Recycle Bin (or permanently deleted if recycle bin is disabled).}}'**
   String passwordListBulkDeleteBody(int count);
 
   /// No description provided for @passwordListItemsDeletedPermanently.
@@ -9834,7 +9848,7 @@ abstract class AppLocalizations {
   /// No description provided for @keyFileDialogProtectionSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Protect your new vault with an encrypted key file in addition to your master password.'**
+  /// **'Protect your new vault with a key file in addition to your master password.'**
   String get keyFileDialogProtectionSubtitle;
 
   /// No description provided for @keyFileDialogGenerateNew.
@@ -10854,7 +10868,7 @@ abstract class AppLocalizations {
   /// No description provided for @preferencesLanguageMessage.
   ///
   /// In en, this message translates to:
-  /// **'Technical terms and the names stored in your vault stay in English.'**
+  /// **'Technical terms stay in English.'**
   String get preferencesLanguageMessage;
 
   /// No description provided for @recordDriversLicence.
@@ -11012,8 +11026,15 @@ class _AppLocalizationsDelegate
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['en'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>[
+    'bn',
+    'de',
+    'en',
+    'es',
+    'fr',
+    'hi',
+    'pt',
+  ].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
@@ -11022,8 +11043,20 @@ class _AppLocalizationsDelegate
 AppLocalizations lookupAppLocalizations(Locale locale) {
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
+    case 'bn':
+      return AppLocalizationsBn();
+    case 'de':
+      return AppLocalizationsDe();
     case 'en':
       return AppLocalizationsEn();
+    case 'es':
+      return AppLocalizationsEs();
+    case 'fr':
+      return AppLocalizationsFr();
+    case 'hi':
+      return AppLocalizationsHi();
+    case 'pt':
+      return AppLocalizationsPt();
   }
 
   throw FlutterError(

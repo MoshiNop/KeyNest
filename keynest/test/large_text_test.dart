@@ -12,7 +12,6 @@ import 'package:keynest/bloc/kdbx/file_source.dart';
 import 'package:keynest/bloc/kdbx_bloc.dart';
 import 'package:keynest/env/_base.dart';
 import 'package:keynest/l10n-generated/app_localizations.dart';
-import 'package:keynest/l10n-generated/app_localizations_en.dart';
 import 'package:keynest/theme.dart';
 import 'package:keynest/ui/common_fields.dart';
 import 'package:keynest/ui/screens/add_payment_card.dart';
@@ -53,8 +52,8 @@ class _FakeAnalytics extends Mock implements Analytics {
   final AnalyticsEvents events = _FakeAnalyticsEvents();
 }
 
-/// Every screen on a small phone with the text twice as large, the most
-/// Android offers. Text may wrap or be shortened, but nothing may overflow.
+/// Every screen in every language on a small phone with the text twice as large,
+/// the most Android offers. Text may wrap or be shortened, but nothing may overflow.
 void main() {
   late KdbxFile vault;
   late KdbxFile second;
@@ -225,10 +224,14 @@ void main() {
         KeyNestPasswordHistorySheet.show(c, login, kdbxBloc: bloc),
   };
 
+  // The long page also lays out what is below the fold.
+  final sizes = [
+    (const Locale('en'), 740.0),
+    for (final locale in AppLocalizations.supportedLocales) (locale, 4000.0),
+  ];
   for (final MapEntry(key: name, value: open) in screens.entries) {
-    // The long page also lays out what is below the fold.
-    for (final height in [740.0, 4000.0]) {
-      testWidgets('$name, ${height.round()} high', (tester) async {
+    for (final (locale, height) in sizes) {
+      testWidgets('$name, $locale, ${height.round()} high', (tester) async {
         tester.view
           ..devicePixelRatio = 1
           ..physicalSize = Size(360, height);
@@ -244,7 +247,7 @@ void main() {
                 value: KeyboardShortcutEvents(),
               ),
               Provider<CommonFields>.value(
-                value: CommonFields(AppLocalizationsEn()),
+                value: CommonFields(lookupAppLocalizations(locale)),
               ),
               Provider<Env>.value(value: TestEnv(EnvSecretsFake(''))),
             ],
@@ -258,6 +261,7 @@ void main() {
                 ).copyWith(textScaler: const TextScaler.linear(2)),
                 child: child!,
               ),
+              locale: locale,
               home: const Scaffold(),
             ),
           ),

@@ -700,7 +700,7 @@
   "@fieldUnprotect": {
     "description": ""
   },
-  "fieldPresent": "Present",
+  "fieldPresent": "Show Full Screen",
   "@fieldPresent": {
     "description": ""
   },
@@ -811,7 +811,7 @@
       "errorMessage": {}
     }
   },
-  "databaseDoesNotSupportSaving": "Sorry this database does not support saving. Please open a local database file. Or use \"Save As\".",
+  "databaseDoesNotSupportSaving": "Sorry this database does not support saving. Please open a local database file. Or use \"Save In...\".",
   "@databaseDoesNotSupportSaving": {
     "description": "keepass files loaded through a URL can't be saved."
   },
@@ -1741,7 +1741,7 @@
     }
   },
   "cloudBrowserInfoTitle": "Vault Storage & Portability",
-  "cloudBrowserInfoMessage": "• Open from Cloud: Opens the vault directly from {provider}. Changes synchronize automatically.\n• Import Local Copy: Downloads an independent, encrypted .kdbx copy to your device storage.",
+  "cloudBrowserInfoMessage": "• Open in KeyNest: Opens the vault directly from {provider}. Changes synchronize automatically.\n• Import to Local: Downloads an independent, encrypted .kdbx copy to your device storage.",
   "@cloudBrowserInfoMessage": {
     "placeholders": {
       "provider": {
@@ -3496,7 +3496,7 @@
       }
     }
   },
-  "duplicatesDeleteGroup": "Delete Group",
+  "duplicatesDeleteGroup": "Delete Duplicates",
   "duplicatesDeleteGroupTitle": "Delete {count, plural, =1{1 Duplicate} other{{count} Duplicates}} in Group?",
   "@duplicatesDeleteGroupTitle": {
     "placeholders": {
@@ -3799,7 +3799,7 @@
       }
     }
   },
-  "passwordListBulkDeleteBody": "{count, plural, =1{Are you sure you want to delete 1 selected item? They will be moved to the Recycle Bin (or permanently deleted if recycle bin is disabled).} other{Are you sure you want to delete {count} selected items? They will be moved to the Recycle Bin (or permanently deleted if recycle bin is disabled).}}",
+  "passwordListBulkDeleteBody": "{count, plural, =1{Are you sure you want to delete 1 selected item? It will be moved to the Recycle Bin (or permanently deleted if recycle bin is disabled).} other{Are you sure you want to delete {count} selected items? They will be moved to the Recycle Bin (or permanently deleted if recycle bin is disabled).}}",
   "@passwordListBulkDeleteBody": {
     "placeholders": {
       "count": {
@@ -4565,7 +4565,7 @@
   "keyFileDialogSubtitle": "Select the key file required to decrypt this vault.",
   "keyFileDialogNoneSelected": "No key file selected",
   "keyFileDialogProtectionTitle": "Key File Protection",
-  "keyFileDialogProtectionSubtitle": "Protect your new vault with an encrypted key file in addition to your master password.",
+  "keyFileDialogProtectionSubtitle": "Protect your new vault with a key file in addition to your master password.",
   "keyFileDialogGenerateNew": "Generate New (*.keyx)",
   "keyFileDialogUseExisting": "Use Existing Key File",
   "keyFileDialogXmlFormat": "XML v2.0 Key File",
@@ -5002,7 +5002,7 @@
   "recordRewardProgram": "Reward Program",
   "recordMembership": "Membership",
   "recordVehicle": "Vehicle",
-  "preferencesLanguageMessage": "Technical terms and the names stored in your vault stay in English.",
+  "preferencesLanguageMessage": "Technical terms stay in English.",
   "recordDriversLicence": "Driver's Licence",
   "cardTypeCredit": "Credit",
   "cardTypeDebit": "Debit",

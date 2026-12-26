@@ -1,8 +1,11 @@
 # see https://flutter.dev/go/i18n-user-guide
 # https://docs.google.com/document/d/10e0saTfAv32OZLRmONy866vnaw0I2jwL8zukykpgWBc/edit#
 #
-# WARNING: DO NOT translate app_XX.arb files directly here.
-# (only the source language, app_en.arb is edited manually here).
+# app_en.arb is the source. A new text needs a translation in every other
+# app_XX.arb; test/translations_test.dart fails if one is missing. A new language
+# also needs an entry in lib/utils/app_languages.dart, in the Android
+# locales_config.xml, in CFBundleLocalizations (iOS, macOS) and in the msix
+# languages in pubspec.yaml.
 #
 # We are now using synthetic packages, so to use `AppLocalizations` inside the code
 # you have to add the following import:

@@ -558,7 +558,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fieldUnprotect => 'Unprotect Value';
 
   @override
-  String get fieldPresent => 'Present';
+  String get fieldPresent => 'Show Full Screen';
 
   @override
   String get backupButton => 'Save to cloud';
@@ -636,7 +636,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get databaseDoesNotSupportSaving =>
-      'Sorry this database does not support saving. Please open a local database file. Or use \"Save As\".';
+      'Sorry this database does not support saving. Please open a local database file. Or use \"Save In...\".';
 
   @override
   String get otpInvalidKeyTitle => 'Invalid Key';
@@ -1657,7 +1657,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String cloudBrowserInfoMessage(String provider) {
-    return '• Open from Cloud: Opens the vault directly from $provider. Changes synchronize automatically.\n• Import Local Copy: Downloads an independent, encrypted .kdbx copy to your device storage.';
+    return '• Open in KeyNest: Opens the vault directly from $provider. Changes synchronize automatically.\n• Import to Local: Downloads an independent, encrypted .kdbx copy to your device storage.';
   }
 
   @override
@@ -4454,7 +4454,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get duplicatesDeleteGroup => 'Delete Group';
+  String get duplicatesDeleteGroup => 'Delete Duplicates';
 
   @override
   String duplicatesDeleteGroupTitle(int count) {
@@ -4907,7 +4907,7 @@ class AppLocalizationsEn extends AppLocalizations {
       other:
           'Are you sure you want to delete $count selected items? They will be moved to the Recycle Bin (or permanently deleted if recycle bin is disabled).',
       one:
-          'Are you sure you want to delete 1 selected item? They will be moved to the Recycle Bin (or permanently deleted if recycle bin is disabled).',
+          'Are you sure you want to delete 1 selected item? It will be moved to the Recycle Bin (or permanently deleted if recycle bin is disabled).',
     );
     return '$_temp0';
   }
@@ -6320,7 +6320,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get keyFileDialogProtectionSubtitle =>
-      'Protect your new vault with an encrypted key file in addition to your master password.';
+      'Protect your new vault with a key file in addition to your master password.';
 
   @override
   String get keyFileDialogGenerateNew => 'Generate New (*.keyx)';
@@ -6947,8 +6947,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recordVehicle => 'Vehicle';
 
   @override
-  String get preferencesLanguageMessage =>
-      'Technical terms and the names stored in your vault stay in English.';
+  String get preferencesLanguageMessage => 'Technical terms stay in English.';
 
   @override
   String get recordDriversLicence => 'Driver\'s Licence';

@@ -224,7 +224,7 @@ msix_config:
   capabilities: 'internetClient'
   store: true
   # Only locales that actually ship (see lib/l10n).
-  languages: 'en-us'
+  languages: 'en-us, bn-bd, de-de, es-es, fr-fr, hi-in, pt-br'
   file_extension: '.kdbx'
   build_windows: false
 
