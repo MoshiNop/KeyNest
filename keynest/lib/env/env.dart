@@ -25,15 +25,6 @@ abstract class EnvAppBase extends Env {
   @override
   EnvSecrets? get secrets;
 
-  @NonNls
-  @override
-  String? get oauthRedirectUri => null;
-  @override
-  bool get oauthRedirectUriSupported =>
-      KeyNestPlatform.isIOS ||
-      KeyNestPlatform.isAndroid ||
-      KeyNestPlatform.isMacOS;
-
   @override
   String? get storageNamespaceFromEnvironment =>
       KeyNestPlatform.environment[_ENV_STORAGE_NAMESPACE];

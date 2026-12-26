@@ -214,8 +214,8 @@ class _KeyNestCloudVaultBrowserScreenState
     return detached;
   }
 
-  /// OneDrive and WebDAV keep no record of which local vault belongs to which
-  /// file: synchronization finds the file by its name.
+  /// WebDAV keeps no record of which local vault belongs to which file:
+  /// synchronization finds the file by its name.
   Future<int> _detachVaultsSyncedByName(
     CloudVaultItem vault,
     KdbxBloc kdbxBloc, {

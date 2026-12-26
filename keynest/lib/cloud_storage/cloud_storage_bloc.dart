@@ -6,7 +6,6 @@ import 'package:keynest/cloud_storage/cloud_storage_helper.dart';
 import 'package:keynest/cloud_storage/cloud_storage_provider.dart';
 import 'package:keynest/cloud_storage/dropbox/dropbox_provider.dart';
 import 'package:keynest/cloud_storage/google_drive/google_drive_provider.dart';
-import 'package:keynest/cloud_storage/onedrive/onedrive_provider.dart';
 import 'package:keynest/cloud_storage/webdav/webdav_provider.dart';
 import 'package:keynest/env/_base.dart';
 import 'package:keynest/utils/path_util.dart';
@@ -33,7 +32,6 @@ class CloudStorageBloc extends ChangeNotifier {
             helper: _helper,
             onAuthChanged: notifyListeners,
           ),
-          OneDriveProvider(env: env, helper: _helper),
         }.where((element) => element.isSupported()),
       );
     }

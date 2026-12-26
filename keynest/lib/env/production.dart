@@ -15,7 +15,5 @@ class Production extends EnvAppBase {
     googleClientSecret: null,
     dropboxKey: null,
     dropboxSecret: null,
-    microsoftClientId: null,
-    microsoftClientSecret: null,
   );
 }

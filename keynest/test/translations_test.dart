@@ -28,7 +28,6 @@ const _unchanged = [
   'API',
   'OAuth',
   'WebDAV',
-  'OneDrive',
   'Dropbox',
   'Google Drive',
   'GitHub',

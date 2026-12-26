@@ -5,8 +5,8 @@ The main packages of the app. The complete list with versions is in [`keynest/pu
 | Package | Purpose |
 | :--- | :--- |
 | **Vault and cryptography** | |
-| `kdbx` | Reads and writes KDBX vaults |
-| `argon2_ffi` | Native Argon2. Pinned to a commit with build fixes that are not on pub.dev. |
+| `kdbx` | Reads and writes KDBX vaults. [Copy](../../deps/kdbx/README.md) with Argon2id support. |
+| `argon2_ffi` | Native Argon2. [Copy](../../deps/argon2_ffi/README.md) with Argon2id support and error handling. |
 | `pointycastle`, `crypto` | Ciphers and hashes |
 | `biometric_storage` | Android KeyStore and Apple Keychain |
 | `zxcvbn` | Password strength |
@@ -14,7 +14,6 @@ The main packages of the app. The complete list with versions is in [`keynest/pu
 | **Cloud and network** | |
 | `http`, `http_auth`, `xml` | Requests, WebDAV sign-in and responses |
 | `googleapis`, `google_sign_in` | Google Drive |
-| `oauth2` | OneDrive sign-in |
 | **Platform** | |
 | `autofill_service`, `autofill_shared` | Autofill, part of this repository |
 | `file_picker_writable`, `file_selector` | Open and save files |

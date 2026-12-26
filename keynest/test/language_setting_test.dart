@@ -92,7 +92,7 @@ void main() {
               ListenableProvider<CloudStorageBloc>.value(
                 value: _CloudStorage(),
               ),
-              Provider<Env>.value(value: TestEnv(EnvSecretsFake(''))),
+              Provider<Env>.value(value: TestEnv(EnvSecretsFake())),
               Provider<CommonFields>.value(
                 value: CommonFields(lookupAppLocalizations(locale)),
               ),

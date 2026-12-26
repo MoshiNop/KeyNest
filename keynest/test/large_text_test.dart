@@ -249,7 +249,7 @@ void main() {
               Provider<CommonFields>.value(
                 value: CommonFields(lookupAppLocalizations(locale)),
               ),
-              Provider<Env>.value(value: TestEnv(EnvSecretsFake(''))),
+              Provider<Env>.value(value: TestEnv(EnvSecretsFake())),
             ],
             child: MaterialApp(
               theme: keyNestLightTheme,

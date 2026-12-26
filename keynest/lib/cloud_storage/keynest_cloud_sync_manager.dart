@@ -21,7 +21,6 @@ import 'package:keynest/cloud_storage/dropbox/dropbox_sync_state.dart';
 import 'package:keynest/cloud_storage/google_drive/google_drive_provider.dart';
 import 'package:keynest/cloud_storage/google_drive/sync/gdrive_sync_engine.dart';
 import 'package:keynest/cloud_storage/google_drive/sync/gdrive_sync_state.dart';
-import 'package:keynest/cloud_storage/onedrive/onedrive_provider.dart';
 import 'package:keynest/cloud_storage/webdav/webdav_provider.dart';
 import 'package:keynest/utils/loc.dart';
 import 'package:keynest/utils/path_utils.dart';
@@ -719,7 +718,7 @@ class KeyNestCloudSyncManager extends ChangeNotifier {
             return res;
           }
 
-          // Native cloud-backed vault for OneDrive / WebDAV / other providers:
+          // Native cloud-backed vault for WebDAV and other providers:
           // Upload working copy, and on 409/412 conflict perform 3-way KDBX merge.
           try {
             final uploadedMeta = await source.uploadWorkingCopy();
@@ -909,7 +908,7 @@ class KeyNestCloudSyncManager extends ChangeNotifier {
             res.message,
           );
           return res;
-        } else if (provider is OneDriveProvider || provider is WebDavProvider) {
+        } else if (provider is WebDavProvider) {
           final res = await _syncGenericProviderVault(
             provider: provider,
             vaultId: vaultId,

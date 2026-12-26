@@ -34,10 +34,9 @@ Synchronisation is optional. KeyNest talks directly to the provider you connect,
 | :--- | :--- |
 | Google Drive | `drive.file` (files created or opened with KeyNest) and `drive.appdata` (the app's own hidden folder, used to find vaults stored there by earlier versions) |
 | Dropbox | `files.content.read`, `files.content.write`, `files.metadata.read` |
-| Microsoft OneDrive | `Files.ReadWrite`, `offline_access` |
 | WebDAV (for example Nextcloud) | The server address, user name and password you enter, sent to that server only |
 
-Vault files are uploaded in encrypted form. You sign in with the provider itself, so KeyNest does not see your Google, Dropbox or Microsoft password. Each provider processes these requests, including your IP address, under its own privacy policy.
+Vault files are uploaded in encrypted form. You sign in with the provider itself, so KeyNest does not see your Google or Dropbox password. Each provider processes these requests, including your IP address, under its own privacy policy.
 
 ### GitHub (About screen)
 

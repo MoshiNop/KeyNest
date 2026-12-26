@@ -7,6 +7,6 @@
 | `keynest_cloud_sync_manager.dart` | Starts and coordinates synchronisation |
 | `cloud_config_store.dart` | Client ids |
 | `cloud_storage_helper.dart` | Encrypted storage of sign-in tokens |
-| `dropbox/`, `google_drive/`, `onedrive/`, `webdav/` | Providers |
+| `dropbox/`, `google_drive/`, `webdav/` | Providers |
 
 The merge engine for all providers is `dropbox/dropbox_merge_engine.dart`. See the [developer guide](../../../docs/developer-guide/cloud-integrations.md).

@@ -4,7 +4,6 @@
 
 - Check the keyboard layout and Caps Lock.
 - Select the key file if the vault was created with one.
-- Vaults that use **Argon2id** are not supported yet. In KeePassXC, change the key derivation function to **Argon2d** in the database security settings, save, and open the vault again.
 
 ## Biometric unlock stopped working
 

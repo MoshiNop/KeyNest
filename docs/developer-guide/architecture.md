@@ -8,6 +8,7 @@
 | `autofill_shared/` | Domain matching and vault index shared by the app and the iOS extension (pure Dart) |
 | `autofill_module/` | Headless Flutter module inside the iOS extension |
 | `deps/autofill_service/` | Android autofill plugin |
+| `deps/kdbx/`, `deps/argon2_ffi/` | Changed copies of packages: KDBX format and native Argon2 |
 | `docs/` | Documentation |
 
 Inside `keynest/lib/`:

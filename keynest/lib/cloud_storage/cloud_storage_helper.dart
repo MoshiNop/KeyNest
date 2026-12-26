@@ -302,12 +302,6 @@ class CloudStorageHelper implements CloudStorageHelperBase {
           sensitiveKeysToMigrate['GoogleDriveDesktop'] = value is String
               ? value
               : json.encode(value);
-        } else if (key == 'onedrive' ||
-            key == 'onedriveRefreshToken' ||
-            key == 'onedrive_refresh_token') {
-          sensitiveKeysToMigrate['onedrive'] = value is String
-              ? value
-              : json.encode(value);
         } else {
           final lower = key.toLowerCase();
           if (lower.contains('token') ||

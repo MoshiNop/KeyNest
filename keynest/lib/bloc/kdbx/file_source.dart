@@ -16,7 +16,6 @@ enum FileSourceIcon {
   dropbox,
   googleDrive,
   webDav,
-  oneDrive,
   keyNest,
 }
 

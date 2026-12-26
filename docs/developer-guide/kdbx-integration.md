@@ -1,20 +1,20 @@
 # KDBX and Merging
 
-Vaults are read and written by the [`kdbx`](https://pub.dev/packages/kdbx) package.
+Vaults are read and written by a [copy of the `kdbx` package](../../deps/kdbx/README.md).
 
 ## Format
 
 | | KDBX 3.1 | KDBX 4 |
 | :--- | :--- | :--- |
 | Ciphers | AES-256 | AES-256, ChaCha20 |
-| Key derivation | AES-KDF | Argon2d, AES-KDF |
+| Key derivation | AES-KDF | Argon2d, Argon2id, AES-KDF |
 | Protected values | Salsa20 | ChaCha20 |
 
-New vaults use KDBX 4.0 with Argon2d and the default parameters of the package: 1 MiB memory, 2 iterations, 1 thread. Existing vaults keep their settings. Older vaults can be upgraded to KDBX 4 in the vault options.
+New vaults use KDBX 4.0 with Argon2d, 64 MiB memory, 3 iterations and 4 threads. Older vaults can be upgraded to KDBX 4 in the vault options. Twofish is not supported.
 
-Argon2id and Twofish are not supported.
+`KeyNestKdbxFormat` sets these parameters when it saves a vault that has the weak defaults of the package (1 MiB, 2 iterations), which includes vaults from earlier versions of KeyNest. All other vaults keep their settings.
 
-Argon2 runs natively through `argon2_ffi` in a separate isolate, and through WebAssembly on the web.
+Argon2 runs natively through [`argon2_ffi`](../../deps/argon2_ffi/README.md) in a separate isolate, and through WebAssembly on the web. Open vaults in the app with `KdbxBloc.kdbxFormat` or `KdbxFile.kdbxFormat`: a plain `KdbxFormat()` uses a slow implementation in Dart.
 
 ## Transformed keys
 

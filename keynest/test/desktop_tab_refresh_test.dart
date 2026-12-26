@@ -99,7 +99,7 @@ void main() {
           Provider<CommonFields>.value(
             value: CommonFields(AppLocalizationsEn()),
           ),
-          Provider<Env>.value(value: TestEnv(EnvSecretsFake(''))),
+          Provider<Env>.value(value: TestEnv(EnvSecretsFake())),
         ],
         child: MaterialApp(
           localizationsDelegates: AppLocalizations.localizationsDelegates,

@@ -1,23 +1,17 @@
-import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:http/http.dart' as http;
-import 'package:http/testing.dart';
 import 'package:keynest/bloc/app_data.dart';
 import 'package:keynest/bloc/kdbx/file_content.dart';
 import 'package:keynest/bloc/kdbx/file_source_cloud_storage.dart';
 import 'package:keynest/bloc/kdbx_bloc.dart';
 import 'package:keynest/cloud_storage/cloud_storage_provider.dart';
-import 'package:keynest/cloud_storage/onedrive/onedrive_provider.dart';
 import 'package:keynest/cloud_storage/webdav/webdav_models.dart';
 import 'package:keynest/cloud_storage/webdav/webdav_provider.dart';
-import 'package:keynest/env/_base.dart';
 import 'package:keynest/ui/screens/keynest_cloud_vault_browser_screen.dart';
 import 'package:mockito/mockito.dart';
-import 'package:oauth2/oauth2.dart' as oauth2;
 import 'package:provider/provider.dart';
 
 import 'util/test_util.dart';
@@ -156,56 +150,6 @@ void main() {
       expect(WebDavProvider.parseHttpDate('yesterday'), isNull);
       expect(WebDavProvider.parseHttpDate(null), isNull);
     });
-  });
-
-  test('OneDrive lists and deletes vaults', () async {
-    final requests = <String>[];
-    Map<String, dynamic> item(
-      String id,
-      String name, {
-      bool folder = false,
-    }) => <String, dynamic>{
-      'id': id,
-      'name': name,
-      'size': 4096,
-      'lastModifiedDateTime': '2026-05-04T03:02:01Z',
-      'parentReference': {'path': '/drive/root:'},
-      if (folder) 'folder': {'childCount': 1} else 'file': <String, dynamic>{},
-    };
-    final provider =
-        OneDriveProvider(
-            env: TestEnv(EnvSecrets.nullSecrets),
-            helper: CloudStorageHelperMock(),
-          )
-          ..client = oauth2.Client(
-            oauth2.Credentials('token'),
-            httpClient: MockClient((request) async {
-              requests.add('${request.method} ${request.url.path}');
-              if (request.method == 'DELETE') {
-                return http.Response('', 204);
-              }
-              return http.Response(
-                json.encode({
-                  'value': request.url.path.contains('folder1')
-                      ? [item('f1', 'main.kdbx')]
-                      : [
-                          item('folder1', 'KeyNest', folder: true),
-                          item('f2', 'Old.KDBX'),
-                          item('f3', 'photo.jpg'),
-                        ],
-                }),
-                200,
-              );
-            }),
-          );
-    final vaults = await provider.listVaults();
-    expect(vaults.map((v) => v.id), ['f1', 'f2']);
-    expect(vaults.first.sizeBytes, 4096);
-    expect(vaults.first.modified, DateTime.utc(2026, 5, 4, 3, 2, 1));
-
-    await provider.deleteEntity(vaults.first);
-    expect(requests.last, startsWith('DELETE '));
-    expect(requests.last, endsWith('/items/f1'));
   });
 
   testWidgets('browser deletes the chosen file, not an open one of that name', (

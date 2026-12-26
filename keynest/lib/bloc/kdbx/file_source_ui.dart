@@ -42,8 +42,6 @@ extension FileSourceIconUi on FileSourceIcon {
         return .faIconData(FontAwesomeIcons.googleDrive);
       case FileSourceIcon.webDav:
         return .faIconData(FontAwesomeIcons.cloudArrowUp);
-      case FileSourceIcon.oneDrive:
-        return .faIconData(FontAwesomeIcons.microsoft);
       case FileSourceIcon.hdd:
         return .faIconData(FontAwesomeIcons.hardDrive);
       case FileSourceIcon.externalLink:

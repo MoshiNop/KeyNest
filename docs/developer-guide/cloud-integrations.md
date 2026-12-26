@@ -9,9 +9,8 @@ The code is in [`keynest/lib/cloud_storage`](../../keynest/lib/cloud_storage/).
 | Google Drive | Drive v3, scopes `drive.file` and `drive.appdata` | Google Sign-In on mobile and web, OAuth 2.0 with PKCE on desktop |
 | Dropbox | API v2 | OAuth 2.0 with PKCE |
 | WebDAV | `PROPFIND`, `GET`, `PUT`, `DELETE` | Basic or Digest |
-| OneDrive | Microsoft Graph | OAuth 2.0 |
 
-OneDrive needs a Microsoft client id, which release builds do not contain. The `fdroid` build offers only WebDAV.
+The `fdroid` build offers only WebDAV.
 
 ## Add a provider
 

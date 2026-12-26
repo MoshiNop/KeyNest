@@ -129,13 +129,9 @@ class TestPathUtil extends PathUtil {
 }
 
 class EnvSecretsFake extends Fake implements EnvSecrets {
-  EnvSecretsFake(this.microsoftClientId, {this.dropboxKey});
+  EnvSecretsFake({this.dropboxKey});
   EnvSecretsFake.fromJson(Map<String, dynamic> map)
-    : microsoftClientId = map['microsoftClientId'] as String?,
-      dropboxKey = map['dropboxKey'] as String?;
-
-  @override
-  final String? microsoftClientId;
+    : dropboxKey = map['dropboxKey'] as String?;
 
   @override
   final String? dropboxKey;
@@ -154,12 +150,6 @@ class TestEnv extends Env {
         ..buildNumber = 1,
     );
   }
-
-  @override
-  String get oauthRedirectUri => 'https://test.keynest.app/oauth';
-
-  @override
-  bool get oauthRedirectUriSupported => true;
 
   @override
   final EnvSecrets secrets;

@@ -37,8 +37,6 @@ abstract class EnvSecrets with _$EnvSecrets {
     required String? googleClientSecret,
     required String? dropboxKey,
     required String? dropboxSecret,
-    required String? microsoftClientId,
-    required String? microsoftClientSecret,
   }) = _EnvSecrets;
 
   static const nullSecrets = EnvSecrets(
@@ -49,8 +47,6 @@ abstract class EnvSecrets with _$EnvSecrets {
     googleClientSecret: null,
     dropboxKey: null,
     dropboxSecret: null,
-    microsoftClientId: null,
-    microsoftClientSecret: null,
   );
 }
 
@@ -89,9 +85,6 @@ abstract class Env {
 
   /// whether diac is disabled by default, and only enabled through opt-in.
   bool get diacDefaultDisabled => false;
-
-  String? get oauthRedirectUri;
-  bool get oauthRedirectUriSupported;
 
   bool get isDebug => type == EnvType.development;
 

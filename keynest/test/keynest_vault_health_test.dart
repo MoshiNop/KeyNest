@@ -291,7 +291,7 @@ void main() {
         providers: [
           Provider<KdbxBloc>.value(value: mockKdbxBloc),
           Provider<Analytics>.value(value: MockAnalytics()),
-          Provider<Env>.value(value: TestEnv(EnvSecretsFake(''))),
+          Provider<Env>.value(value: TestEnv(EnvSecretsFake())),
           Provider<AppData>.value(value: AppData()),
         ],
         child: MaterialApp(

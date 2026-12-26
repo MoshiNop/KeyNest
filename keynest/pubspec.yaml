@@ -99,9 +99,6 @@ dependencies:
   google_sign_in: ^7.0.0
   google_sign_in_web: ^1.0.0
 
-  # dropbox
-  oauth2: ^2.0.5
-
   # FDE
   file_selector: ^1.0.0
 

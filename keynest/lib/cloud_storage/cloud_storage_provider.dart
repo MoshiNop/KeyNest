@@ -323,15 +323,6 @@ abstract class CloudStorageProviderClientBase<CLIENT>
     await helper.saveCredentials(id, '');
   }
 
-  @protected
-  Future<String?> oAuthTokenPrompt(PromptUserForCode prompt, String uri) async {
-    final result = await promptUser<OAuthTokenResult, OAuthTokenFlowPromptData>(
-      prompt as PromptUserForCode<OAuthTokenResult, OAuthTokenFlowPromptData>,
-      OAuthTokenFlowPromptData(uri),
-    );
-    return result?.code;
-  }
-
   Future<RESULT?> promptUser<
     RESULT extends UserAuthenticationPromptResult,
     U extends UserAuthenticationPromptData<RESULT>

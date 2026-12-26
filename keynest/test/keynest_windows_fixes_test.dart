@@ -81,7 +81,7 @@ void main() {
           Provider<Analytics>.value(value: _FakeAnalytics()),
           Provider<AppData>.value(value: AppData()),
           Provider<CommonFields>.value(value: CommonFields(AppLocalizationsEn())),
-          Provider<Env>.value(value: TestEnv(EnvSecretsFake(''))),
+          Provider<Env>.value(value: TestEnv(EnvSecretsFake())),
         ],
         child: MaterialApp(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
