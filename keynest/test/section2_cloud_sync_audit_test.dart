@@ -964,7 +964,7 @@ void main() {
         srcRecycleBin.addEntry(trashedInSrc);
 
         final srcBytes = await source.save();
-        final mockBloc = MockKdbxBloc();
+        final mockBloc = DirectChangeKdbxBloc();
         when(mockBloc.kdbxFormat).thenReturn(KdbxFormat());
         when(
           mockBloc.saveFile(any),

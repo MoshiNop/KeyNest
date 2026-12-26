@@ -665,6 +665,9 @@ class KeyNestImportExportService {
   }
 
   /// Imports and merges an external KDBX file into [targetFile].
+  ///
+  /// All or nothing: the merge runs on a copy, so a failure leaves the open
+  /// vault and its file as they were.
   static Future<KeyNestImportExportResult> importKdbxBytes({
     required KdbxBloc kdbxBloc,
     required KdbxFile targetFile,
@@ -694,199 +697,140 @@ class KeyNestImportExportService {
     }
 
     try {
-      // Case 1: Same vault database (replica / sync / backup restore)
-      if (sourceFile.body.rootGroup.uuid == targetFile.body.rootGroup.uuid) {
-        final mergeResult = DropboxVaultMergeEngine.merge(
-          localFile: targetFile,
-          remoteFile: sourceFile,
-        );
-        await kdbxBloc.saveFile(targetFile);
-        return KeyNestImportExportResult(
-          success: true,
-          count: mergeResult.addedCount + mergeResult.updatedCount,
-          message:
-              'Merged replica vault: ${mergeResult.addedCount} added, ${mergeResult.updatedCount} updated, ${mergeResult.deletedCount} deleted.',
-        );
+      return await kdbxBloc.changeOnCopy(
+        targetFile,
+        (copy) async => _mergeExternalKdbx(
+          sourceFile: sourceFile,
+          targetFile: copy,
+          targetGroup: targetGroup == null
+              ? null
+              : copy.findGroupByUuid(targetGroup.uuid),
+        ),
+      );
+    } catch (e, st) {
+      _logger.severe('Failed to import KDBX bytes', e, st);
+      return KeyNestImportExportResult(
+        success: false,
+        message: 'Import failed. Your vault was not changed: $e',
+      );
+    } finally {
+      sourceFile.dispose();
+    }
+  }
+
+  static KeyNestImportExportResult _mergeExternalKdbx({
+    required KdbxFile sourceFile,
+    required KdbxFile targetFile,
+    required KdbxGroup? targetGroup,
+  }) {
+    // Case 1: Same vault database (replica / sync / backup restore)
+    if (sourceFile.body.rootGroup.uuid == targetFile.body.rootGroup.uuid) {
+      final mergeResult = DropboxVaultMergeEngine.merge(
+        localFile: targetFile,
+        remoteFile: sourceFile,
+      );
+      return KeyNestImportExportResult(
+        success: true,
+        count: mergeResult.addedCount + mergeResult.updatedCount,
+        message:
+            'Merged replica vault: ${mergeResult.addedCount} added, ${mergeResult.updatedCount} updated, ${mergeResult.deletedCount} deleted.',
+      );
+    }
+
+    // Case 2: External KDBX database import (e.g. from KeePassDX, KeePassXC)
+    //
+    // Attachments are NOT bulk-copied up front: cloning an entry registers
+    // exactly the binaries it references with the target file. Copying the
+    // whole source pool also dragged in attachments of trashed / skipped
+    // entries as unreferenced (but still persisted) blobs.
+
+    // 1. Index active (non-Recycle-Bin / non-trashed) target entries for UUID
+    // matching and duplicate reconciliation, and remember every UUID that is
+    // already taken in the target without being an active entry: entries
+    // sitting in the Recycle Bin and deletion tombstones.
+    final targetRecycleBin = targetFile.recycleBin;
+    final targetEntriesByUuid = <KdbxUuid, KdbxEntry>{};
+    final targetEntriesByFingerprint = <String, KdbxEntry>{};
+    final unavailableUuids = <KdbxUuid>{
+      // ignore: invalid_use_of_visible_for_testing_member
+      for (final deleted in targetFile.body.deletedObjects) deleted.uuid,
+    };
+    for (final entry in targetFile.body.rootGroup.getAllEntries()) {
+      if ((targetRecycleBin != null &&
+              _isDescendantOf(entry, targetRecycleBin)) ||
+          KeyNestItemTypeHelper.isEntryInTrash(entry)) {
+        unavailableUuids.add(entry.uuid);
+        continue;
+      }
+      targetEntriesByUuid[entry.uuid] = entry;
+      final fp = _entryFingerprint(entry);
+      if (fp.isNotEmpty) {
+        targetEntriesByFingerprint[fp] = entry;
+      }
+    }
+
+    final groupCache = <KdbxUuid, KdbxGroup>{};
+    final sourceRecycleBin = sourceFile.recycleBin;
+
+    int addedCount = 0;
+    int updatedCount = 0;
+
+    final sourceEntries = sourceFile.body.rootGroup.getAllEntries().toList();
+    for (final src in sourceEntries) {
+      // Skip trash entries from the source database
+      if ((sourceRecycleBin != null &&
+              _isDescendantOf(src, sourceRecycleBin)) ||
+          KeyNestItemTypeHelper.isEntryInTrash(src)) {
+        continue;
       }
 
-      // Case 2: External KDBX database import (e.g. from KeePassDX, KeePassXC)
-      //
-      // Attachments are NOT bulk-copied up front: cloning an entry registers
-      // exactly the binaries it references with the target file. Copying the
-      // whole source pool also dragged in attachments of trashed / skipped
-      // entries as unreferenced (but still persisted) blobs.
+      // Check if an entry with this UUID already exists in target
+      KdbxEntry? match = targetEntriesByUuid[src.uuid];
 
-      // 1. Index active (non-Recycle-Bin / non-trashed) target entries for UUID
-      // matching and duplicate reconciliation, and remember every UUID that is
-      // already taken in the target without being an active entry: entries
-      // sitting in the Recycle Bin and deletion tombstones.
-      final targetRecycleBin = targetFile.recycleBin;
-      final targetEntriesByUuid = <KdbxUuid, KdbxEntry>{};
-      final targetEntriesByFingerprint = <String, KdbxEntry>{};
-      final unavailableUuids = <KdbxUuid>{
-        // ignore: invalid_use_of_visible_for_testing_member
-        for (final deleted in targetFile.body.deletedObjects) deleted.uuid,
-      };
-      for (final entry in targetFile.body.rootGroup.getAllEntries()) {
-        if ((targetRecycleBin != null &&
-                _isDescendantOf(entry, targetRecycleBin)) ||
-            KeyNestItemTypeHelper.isEntryInTrash(entry)) {
-          unavailableUuids.add(entry.uuid);
-          continue;
-        }
-        targetEntriesByUuid[entry.uuid] = entry;
-        final fp = _entryFingerprint(entry);
+      // If not found by UUID, check by fingerprint (Title + Username + URL)
+      if (match == null) {
+        final fp = _entryFingerprint(src);
         if (fp.isNotEmpty) {
-          targetEntriesByFingerprint[fp] = entry;
+          match = targetEntriesByFingerprint[fp];
         }
       }
 
-      final groupCache = <KdbxUuid, KdbxGroup>{};
-      final sourceRecycleBin = sourceFile.recycleBin;
-
-      int addedCount = 0;
-      int updatedCount = 0;
-
-      final sourceEntries = sourceFile.body.rootGroup.getAllEntries().toList();
-      for (final src in sourceEntries) {
-        // Skip trash entries from the source database
-        if ((sourceRecycleBin != null &&
-                _isDescendantOf(src, sourceRecycleBin)) ||
-            KeyNestItemTypeHelper.isEntryInTrash(src)) {
+      final existing = match;
+      if (existing != null) {
+        // Reconcile and merge into existing entry
+        if (_areEntriesIdentical(existing, src)) {
           continue;
         }
 
-        // Check if an entry with this UUID already exists in target
-        KdbxEntry? match = targetEntriesByUuid[src.uuid];
+        final srcModTime =
+            src.times.lastModificationTime.get() ??
+            DateTime.fromMillisecondsSinceEpoch(0);
+        final existingModTime =
+            existing.times.lastModificationTime.get() ??
+            DateTime.fromMillisecondsSinceEpoch(0);
 
-        // If not found by UUID, check by fingerprint (Title + Username + URL)
-        if (match == null) {
-          final fp = _entryFingerprint(src);
-          if (fp.isNotEmpty) {
-            match = targetEntriesByFingerprint[fp];
-          }
-        }
-
-        final existing = match;
-        if (existing != null) {
-          // Reconcile and merge into existing entry
-          if (_areEntriesIdentical(existing, src)) {
-            continue;
-          }
-
-          final srcModTime =
-              src.times.lastModificationTime.get() ??
-              DateTime.fromMillisecondsSinceEpoch(0);
-          final existingModTime =
-              existing.times.lastModificationTime.get() ??
-              DateTime.fromMillisecondsSinceEpoch(0);
-
-          // Attachments the existing entry does not have yet.
-          // `createBinary` registers the new binary with the file itself; an
-          // additional `ctx.addBinary` stored every attachment twice.
-          void attachMissingBinaries() {
-            for (final binEntry in src.binaryEntries.toList()) {
-              if (existing.getBinary(binEntry.key) == null) {
-                existing.createBinary(
-                  isProtected: binEntry.value.isProtected,
-                  name: binEntry.key.key,
-                  bytes: binEntry.value.value,
-                );
-              }
-            }
-          }
-
-          if (srcModTime.isAfter(existingModTime)) {
-            // Source is newer: archive existing into history, then update
-            existing.history.add(
-              existing.cloneInto(
-                existing.parent ?? targetFile.body.rootGroup,
-                toHistoryEntry: true,
-              ),
-            );
-            for (final s in src.stringEntries) {
-              existing.setString(s.key, s.value);
-            }
-            existing.icon.set(src.icon.get() ?? KdbxIcon.Key);
-            if (src.customIcon != null) {
-              final custom = src.customIcon!;
-              if (!targetFile.body.meta.customIcons.containsKey(custom.uuid)) {
-                targetFile.body.meta.addCustomIcon(
-                  KdbxCustomIcon(uuid: custom.uuid, data: custom.data),
-                );
-              }
-              existing.customIcon =
-                  targetFile.body.meta.customIcons[custom.uuid] ?? custom;
-            } else {
-              existing.customIcon = null;
-            }
-            existing.times.lastModificationTime.set(srcModTime);
-            attachMissingBinaries();
-          } else {
-            // Existing is newer: push source to history so data is preserved.
-            // Attach first, so the history revision reuses the same stored
-            // binary instead of registering a second copy.
-            attachMissingBinaries();
-            existing.history.add(
-              src.cloneInto(
-                existing.parent ?? targetFile.body.rootGroup,
-                toHistoryEntry: true,
-              ),
-            );
-          }
-
-          // Merge custom data
-          for (final cd in src.customData.entries) {
-            if (!existing.customData.containsKey(cd.key)) {
-              existing.customData[cd.key] = cd.value;
-            }
-          }
-
-          // Merge history revisions
-          final existingHistoryTimes = <DateTime>{};
-          for (final h in existing.history) {
-            final t = h.times.lastModificationTime.get();
-            if (t != null) existingHistoryTimes.add(t);
-          }
-          for (final srcH in src.history) {
-            final t = srcH.times.lastModificationTime.get();
-            if (t != null && !existingHistoryTimes.contains(t)) {
-              existingHistoryTimes.add(t);
-              existing.history.add(
-                srcH.cloneInto(
-                  existing.parent ?? targetFile.body.rootGroup,
-                  toHistoryEntry: true,
-                ),
+        // Attachments the existing entry does not have yet.
+        // `createBinary` registers the new binary with the file itself; an
+        // additional `ctx.addBinary` stored every attachment twice.
+        void attachMissingBinaries() {
+          for (final binEntry in src.binaryEntries.toList()) {
+            if (existing.getBinary(binEntry.key) == null) {
+              existing.createBinary(
+                isProtected: binEntry.value.isProtected,
+                name: binEntry.key.key,
+                bytes: binEntry.value.value,
               );
             }
           }
+        }
 
-          updatedCount++;
-        } else {
-          // New entry: map folder hierarchy and clone intact
-          final resolvedBaseGroup = targetGroup ?? targetFile.body.rootGroup;
-          final targetFolder = _findOrCreateTargetGroup(
-            src.parent,
-            sourceFile,
-            targetFile,
-            groupCache,
-            baseGroup: resolvedBaseGroup,
-          );
-
-          final cloned = _cloneEntryWithHistory(src, targetFolder);
-          if (unavailableUuids.contains(src.uuid)) {
-            // The source UUID already belongs to an entry in the target's
-            // Recycle Bin or to a deletion tombstone. Keeping it would either
-            // create two entries with one UUID, or let the next sync merge
-            // apply the old tombstone and delete the freshly imported entry
-            // again. The import is a deliberate "add", so give it a new
-            // identity instead.
-            final freshUuid = KdbxUuid.random();
-            cloned.forceSetUuid(freshUuid);
-            for (final revision in cloned.history) {
-              revision.forceSetUuid(freshUuid);
-            }
+        if (srcModTime.isAfter(existingModTime)) {
+          // Source is newer: archive existing into history, then update
+          _archiveBeforeChange(existing);
+          for (final s in src.stringEntries) {
+            existing.setString(s.key, s.value);
           }
+          existing.icon.set(src.icon.get() ?? KdbxIcon.Key);
           if (src.customIcon != null) {
             final custom = src.customIcon!;
             if (!targetFile.body.meta.customIcons.containsKey(custom.uuid)) {
@@ -894,34 +838,121 @@ class KeyNestImportExportService {
                 KdbxCustomIcon(uuid: custom.uuid, data: custom.data),
               );
             }
-            cloned.customIcon =
+            existing.customIcon =
                 targetFile.body.meta.customIcons[custom.uuid] ?? custom;
+          } else {
+            existing.customIcon = null;
           }
-          targetEntriesByUuid[cloned.uuid] = cloned;
-          final fp = _entryFingerprint(cloned);
-          if (fp.isNotEmpty) {
-            targetEntriesByFingerprint[fp] = cloned;
-          }
-
-          addedCount++;
+          existing.times.lastModificationTime.set(srcModTime);
+          attachMissingBinaries();
+        } else {
+          // Existing is newer: push source to history so data is preserved.
+          // Attach first, so the history revision reuses the same stored
+          // binary instead of registering a second copy.
+          attachMissingBinaries();
+          existing.history.add(
+            src.cloneInto(
+              existing.parent ?? targetFile.body.rootGroup,
+              toHistoryEntry: true,
+            ),
+          );
         }
+
+        // Merge custom data
+        for (final cd in src.customData.entries) {
+          if (!existing.customData.containsKey(cd.key)) {
+            existing.customData[cd.key] = cd.value;
+          }
+        }
+
+        // Merge history revisions
+        final existingHistoryTimes = <DateTime>{};
+        for (final h in existing.history) {
+          final t = h.times.lastModificationTime.get();
+          if (t != null) existingHistoryTimes.add(t);
+        }
+        for (final srcH in src.history) {
+          final t = srcH.times.lastModificationTime.get();
+          if (t != null && !existingHistoryTimes.contains(t)) {
+            existingHistoryTimes.add(t);
+            existing.history.add(
+              srcH.cloneInto(
+                existing.parent ?? targetFile.body.rootGroup,
+                toHistoryEntry: true,
+              ),
+            );
+          }
+        }
+
+        updatedCount++;
+      } else {
+        // New entry: map folder hierarchy and clone intact
+        final resolvedBaseGroup = targetGroup ?? targetFile.body.rootGroup;
+        final targetFolder = _findOrCreateTargetGroup(
+          src.parent,
+          sourceFile,
+          targetFile,
+          groupCache,
+          baseGroup: resolvedBaseGroup,
+        );
+
+        final cloned = _cloneEntryWithHistory(src, targetFolder);
+        if (unavailableUuids.contains(src.uuid)) {
+          // The source UUID already belongs to an entry in the target's
+          // Recycle Bin or to a deletion tombstone. Keeping it would either
+          // create two entries with one UUID, or let the next sync merge
+          // apply the old tombstone and delete the freshly imported entry
+          // again. The import is a deliberate "add", so give it a new
+          // identity instead.
+          final freshUuid = KdbxUuid.random();
+          cloned.forceSetUuid(freshUuid);
+          for (final revision in cloned.history) {
+            revision.forceSetUuid(freshUuid);
+          }
+        }
+        if (src.customIcon != null) {
+          final custom = src.customIcon!;
+          if (!targetFile.body.meta.customIcons.containsKey(custom.uuid)) {
+            targetFile.body.meta.addCustomIcon(
+              KdbxCustomIcon(uuid: custom.uuid, data: custom.data),
+            );
+          }
+          cloned.customIcon =
+              targetFile.body.meta.customIcons[custom.uuid] ?? custom;
+        }
+        targetEntriesByUuid[cloned.uuid] = cloned;
+        final fp = _entryFingerprint(cloned);
+        if (fp.isNotEmpty) {
+          targetEntriesByFingerprint[fp] = cloned;
+        }
+
+        addedCount++;
       }
-
-      await kdbxBloc.saveFile(targetFile);
-
-      return KeyNestImportExportResult(
-        success: true,
-        count: addedCount + updatedCount,
-        message:
-            'Successfully merged KDBX: $addedCount new entries added, $updatedCount entries updated.',
-      );
-    } catch (e, st) {
-      _logger.severe('Failed to import KDBX bytes', e, st);
-      return KeyNestImportExportResult(
-        success: false,
-        message: 'Import failed while merging the KDBX file: $e',
-      );
     }
+
+    return KeyNestImportExportResult(
+      success: true,
+      count: addedCount + updatedCount,
+      message:
+          'Successfully merged KDBX: $addedCount new entries added, $updatedCount entries updated.',
+    );
+  }
+
+  /// Keeps the current state of [entry] in its history before it is changed.
+  ///
+  /// The kdbx package does that itself for the first change after a save.
+  /// Adding another copy then would store the same revision twice and push
+  /// older ones out of the limited history.
+  static void _archiveBeforeChange(KdbxEntry entry) {
+    if (!entry.isDirty) {
+      return;
+    }
+    entry.history.add(
+      entry.cloneInto(
+        entry.parent ?? entry.file.body.rootGroup,
+        toHistoryEntry: true,
+      ),
+    );
   }
 
   static bool _areEntriesIdentical(KdbxEntry a, KdbxEntry b) {
@@ -1516,12 +1547,7 @@ class KeyNestImportExportService {
               } else {
                 updatedSnapshots.add(_EntrySnapshot(existing));
                 touchedEntries.add(existing);
-                existing.history.add(
-                  existing.cloneInto(
-                    existing.parent ?? targetFile.body.rootGroup,
-                    toHistoryEntry: true,
-                  ),
-                );
+                _archiveBeforeChange(existing);
                 if (folderPathRaw.isNotEmpty &&
                     existing.parent != resolvedFolder) {
                   targetFile.move(existing, resolvedFolder);
@@ -1626,9 +1652,11 @@ class KeyNestImportExportService {
     try {
       final decoded = json.decode(jsonText);
       List<dynamic> itemsList = [];
+      final folderNames = <String, String>{};
       if (decoded is List) {
         itemsList = decoded;
       } else if (decoded is Map<String, dynamic>) {
+        folderNames.addAll(_bitwardenFolderNames(decoded));
         if (decoded['items'] is List) {
           itemsList = decoded['items'] as List;
         } else if (decoded['encrypted'] == true) {
@@ -1701,6 +1729,9 @@ class KeyNestImportExportService {
           title = raw['name']?.toString().trim() ?? '';
           notes = raw['notes']?.toString().trim() ?? '';
           rawFolder = raw['folder']?.toString().trim() ?? '';
+          if (rawFolder.isEmpty) {
+            rawFolder = _bitwardenFolderOf(raw, folderNames);
+          }
           final bwType = raw['type'];
           if (bwType is int) {
             if (bwType == 2) {
@@ -1907,12 +1938,7 @@ class KeyNestImportExportService {
                 KeyNestImportDuplicateStrategy.update) {
               final existing = matches.first.existingEntry;
               updatedSnapshots.add(_EntrySnapshot(existing));
-              existing.history.add(
-                existing.cloneInto(
-                  existing.parent ?? targetFile.body.rootGroup,
-                  toHistoryEntry: true,
-                ),
-              );
+              _archiveBeforeChange(existing);
               applyJsonFieldsToEntry(existing);
               existing.times.lastModificationTime.set(DateTime.now().toUtc());
               credentialIndex.add(existing);
@@ -1961,6 +1987,50 @@ class KeyNestImportExportService {
         message: 'Failed to import JSON: $e',
       );
     }
+  }
+
+  /// Names of the folders (personal export) and collections (organization
+  /// export) of a Bitwarden JSON file by their id. Items only carry the id.
+  static Map<String, String> _bitwardenFolderNames(
+    Map<String, dynamic> export,
+  ) {
+    final names = <String, String>{};
+    for (final list in [export['folders'], export['collections']]) {
+      if (list is! List) {
+        continue;
+      }
+      for (final folder in list) {
+        if (folder is! Map) {
+          continue;
+        }
+        final id = folder['id']?.toString() ?? '';
+        final name = folder['name']?.toString().trim() ?? '';
+        if (id.isNotEmpty && name.isNotEmpty) {
+          names[id] = name;
+        }
+      }
+    }
+    return names;
+  }
+
+  static String _bitwardenFolderOf(
+    Map<String, dynamic> item,
+    Map<String, String> names,
+  ) {
+    final collections = item['collectionIds'];
+    // An entry has one folder in KDBX. An item in several collections goes
+    // into the first one that has a name.
+    final ids = [
+      item['folderId'],
+      if (collections is List) ...collections,
+    ];
+    for (final id in ids) {
+      final name = names[id?.toString()];
+      if (name != null) {
+        return name;
+      }
+    }
+    return '';
   }
 
   static KdbxGroup _resolveOrCreateFolderPath(

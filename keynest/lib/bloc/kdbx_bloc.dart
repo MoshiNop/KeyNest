@@ -2130,6 +2130,67 @@ class KdbxBloc {
     return _openedFiles.value[opened.fileSource] ?? opened;
   }
 
+  /// Runs [change] on a copy of the open vault [file], writes the copy, and
+  /// only then takes the result over into [file].
+  ///
+  /// For changes that touch many entries, such as a merge: if [change] or the
+  /// write fails, neither the open vault nor its storage were touched. Groups
+  /// and entries that [change] needs must be looked up in the copy.
+  Future<T> changeOnCopy<T>(
+    KdbxFile file,
+    Future<T> Function(KdbxFile copy) change,
+  ) async {
+    // Brings memory and storage together first: this also merges changes
+    // another program made, and fails early when nothing can be written.
+    final base = (await saveFile(file)).content;
+    final fileSource = fileForKdbxFile(
+      file,
+      allowSingleFileFallback: false,
+    ).fileSource;
+    final read = await compute(
+      KdbxBloc.staticReadKdbxFile,
+      KdbxReadArgs(base, file.credentials),
+    );
+    final copy = read.file;
+    if (copy == null) {
+      throw StateError('Could not copy the vault: ${read.exception}');
+    }
+    try {
+      final result = await change(copy);
+      late final Uint8List changed;
+      final content = await _saveFileToBytes(copy, (bytes) async {
+        changed = bytes;
+        await _throwIfChangedOnDisk(file, fileSource);
+        return await fileSource.contentWrite(bytes, metadata: null);
+      });
+      await applySyncedBytesWithBase(
+        fileForKdbxFile(file, allowSingleFileFallback: false),
+        changed,
+        syncedContent: content,
+        baseBytes: base,
+      );
+      _scheduleCloudSync(file, fileSource);
+      return result;
+    } finally {
+      copy.dispose();
+    }
+  }
+
+  void _scheduleCloudSync(KdbxFile file, FileSource fileSource) {
+    try {
+      unawaited(
+        KeyNestCloudSyncManager.instance.markVaultDirty(
+          fileSource.uuid,
+          kdbxBloc: this,
+        ),
+      );
+      KeyNestCloudSyncManager.instance.schedulePostSaveSync(
+        kdbxFile: file,
+        kdbxBloc: this,
+      );
+    } catch (_) {}
+  }
+
   Future<FileContent> _saveFile(
     KdbxFile file, {
     FileSource? toFileSource,
@@ -2201,18 +2262,7 @@ class KdbxBloc {
         try {
           KeyNestVaultScope.instance.notifyScopeChanged();
         } catch (_) {}
-        try {
-          unawaited(
-            KeyNestCloudSyncManager.instance.markVaultDirty(
-              fileSource.uuid,
-              kdbxBloc: this,
-            ),
-          );
-          KeyNestCloudSyncManager.instance.schedulePostSaveSync(
-            kdbxFile: file,
-            kdbxBloc: this,
-          );
-        } catch (_) {}
+        _scheduleCloudSync(file, fileSource);
         return ret;
       } on StorageConflictException catch (e, stackTrace) {
         _logger.fine(
@@ -2304,18 +2354,7 @@ class KdbxBloc {
             label: 'save',
           );
           await updateQuickUnlock();
-          try {
-            unawaited(
-              KeyNestCloudSyncManager.instance.markVaultDirty(
-                fileSource.uuid,
-                kdbxBloc: this,
-              ),
-            );
-            KeyNestCloudSyncManager.instance.schedulePostSaveSync(
-              kdbxFile: file,
-              kdbxBloc: this,
-            );
-          } catch (_) {}
+          _scheduleCloudSync(file, fileSource);
           return ret;
         } catch (e) {
           analytics.events.trackSaveConflict(

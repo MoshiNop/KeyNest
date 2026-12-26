@@ -23,7 +23,7 @@ import 'util/test_util.dart';
 
 class _FakeAnalyticsEvents extends Mock implements AnalyticsEvents {}
 
-class _FakeAnalytics extends Mock implements Analytics {
+class FakeAnalytics extends Mock implements Analytics {
   @override
   final AnalyticsEvents events = _FakeAnalyticsEvents();
 }
@@ -93,7 +93,7 @@ void main() {
     VaultRecoveryStore.debugDirectoryOverride = () async =>
         io.Directory('${dir.path}${io.Platform.pathSeparator}recovery');
     final env = await TestUtil.createEnv();
-    final analytics = _FakeAnalytics();
+    final analytics = FakeAnalytics();
     delegate = _Delegate();
     kdbxBloc = KdbxBloc(
       env: env,

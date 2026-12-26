@@ -11,6 +11,7 @@ import 'package:keynest/services/keynest_import_export_service.dart';
 import 'package:keynest/utils/file_export_helper.dart';
 import 'package:mockito/mockito.dart';
 
+import 'util/test_util.dart';
 import 'util/test_util.mocks.dart';
 
 const _sourcePassword = 'SourcePass123!';
@@ -22,7 +23,7 @@ KdbxFile _createVault(String name, String password) => KdbxFormat().create(
 );
 
 MockKdbxBloc _createBloc(KdbxFile file) {
-  final bloc = MockKdbxBloc();
+  final bloc = DirectChangeKdbxBloc();
   when(bloc.kdbxFormat).thenReturn(KdbxFormat());
   when(bloc.openedFilesKdbx).thenReturn([file]);
   when(bloc.openedFiles).thenReturn(OpenedKdbxFiles({}));

@@ -12,6 +12,8 @@ import 'package:logging/logging.dart';
 import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
 
+import 'test_util.mocks.dart';
+
 final _logger = Logger('test_util');
 
 const fs = LocalFileSystem();
@@ -49,6 +51,20 @@ class TestUtil {
       Credentials(ProtectedValue.fromString('asdf')),
       'asdf',
     );
+  }
+}
+
+/// A mocked bloc without storage: changes go straight into the vault. The real
+/// thing is covered by import_atomicity_test.dart.
+class DirectChangeKdbxBloc extends MockKdbxBloc {
+  @override
+  Future<T> changeOnCopy<T>(
+    KdbxFile file,
+    Future<T> Function(KdbxFile copy) change,
+  ) async {
+    final result = await change(file);
+    await saveFile(file);
+    return result;
   }
 }
 
