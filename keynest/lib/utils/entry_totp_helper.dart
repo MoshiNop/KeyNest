@@ -422,7 +422,7 @@ class EntryTotpHelper {
         );
       }
     } catch (e) {
-      _logger.fine('Unable to parse raw OTP string: $e');
+      _logger.fine('Unable to parse raw OTP string: ${e.runtimeType}');
     }
     return null;
   }

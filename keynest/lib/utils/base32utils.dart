@@ -28,7 +28,8 @@ Uint8List base32Decode(String code) {
     return Uint8List(0);
   }
   if (!_validBase32Chars.hasMatch(clean)) {
-    throw FormatException('Invalid Base32 character sequence', code);
+    // Without the source: the message can end up in a log or on the screen.
+    throw const FormatException('Invalid Base32 character sequence');
   }
   return base32.decode(clean);
 }

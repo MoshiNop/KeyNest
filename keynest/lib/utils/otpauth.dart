@@ -52,7 +52,7 @@ class OtpAuth {
   @NonNls
   static OtpAuth? fromQueryString(String value) {
     if (value.contains('key=')) {
-      _logger.finer('value contains "key=": $value');
+      _logger.finer('value contains "key="');
       // KeeOTP format:key={base32Key}&size=12&step=33&type=Totp&counter=3
       final data = Uri.splitQueryString(value);
       try {
@@ -68,7 +68,7 @@ class OtpAuth {
           digits: (d != null && d >= 4 && d <= 10) ? d : OtpAuth.DEFAULT_DIGITS,
         );
       } on FormatException catch (e, stackTrace) {
-        _logger.fine('Error parsing $data', e, stackTrace);
+        _logger.fine('Error parsing KeeOTP data', e, stackTrace);
         rethrow;
       }
     }
