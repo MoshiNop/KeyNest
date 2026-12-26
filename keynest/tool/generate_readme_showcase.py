@@ -30,19 +30,33 @@ def browser():
     return found[0]
 
 
-template = pathlib.Path('tool/readme_showcase.html').read_text(encoding='utf8')
-os.makedirs(OUT, exist_ok=True)
-for theme, (title, line, phone) in THEMES.items():
-    # Next to the template, so that its relative paths work.
-    page = pathlib.Path(f'tool/.showcase-{theme}.html').resolve()
-    page.write_text(template.replace('class="light"', f'class="{theme}"').replace('{{title}}', title)
-                    .replace('{{line}}', line).replace('{{theme}}', theme).replace('{{phone}}', phone), encoding='utf8')
-    out = pathlib.Path(OUT, f'showcase-{theme}.png').resolve()
-    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as profile:
-        subprocess.run([browser(), '--headless=new', '--disable-gpu', '--hide-scrollbars', f'--user-data-dir={profile}',
-                        '--allow-file-access-from-files', '--virtual-time-budget=4000',
-                        f'--window-size={SIZE[0]},{SIZE[1]}', f'--screenshot={out}', page.as_uri()],
-                       check=True, capture_output=True, timeout=60)
-    page.unlink()
-    Image.open(out).convert('RGB').save(out, optimize=True)
-    print(out, out.stat().st_size)
+def render(html, out, size):
+    """Draws [html] as a picture of [size] pixels. Its paths start at `tool`."""
+    page = pathlib.Path(f'tool/.{pathlib.Path(out).stem}.html').resolve()
+    page.write_text(html, encoding='utf8')
+    out = pathlib.Path(out).resolve()
+    try:
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as profile:
+            subprocess.run([browser(), '--headless=new', '--disable-gpu', '--hide-scrollbars',
+                            f'--user-data-dir={profile}', '--allow-file-access-from-files',
+                            '--default-background-color=00000000', '--virtual-time-budget=4000',
+                            f'--window-size={size[0]},{size[1]}', f'--screenshot={out}', page.as_uri()],
+                           check=True, capture_output=True, timeout=60)
+    finally:
+        page.unlink()
+    return out
+
+
+def main():
+    template = pathlib.Path('tool/readme_showcase.html').read_text(encoding='utf8')
+    os.makedirs(OUT, exist_ok=True)
+    for theme, (title, line, phone) in THEMES.items():
+        html = (template.replace('class="light"', f'class="{theme}"').replace('{{title}}', title)
+                .replace('{{line}}', line).replace('{{theme}}', theme).replace('{{phone}}', phone))
+        out = render(html, f'{OUT}/showcase-{theme}.png', SIZE)
+        Image.open(out).convert('RGB').save(out, optimize=True)
+        print(out, out.stat().st_size)
+
+
+if __name__ == '__main__':
+    main()
