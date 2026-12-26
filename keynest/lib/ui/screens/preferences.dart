@@ -35,13 +35,13 @@ import 'package:keynest/ui/screens/keynest_import_export.dart';
 import 'package:keynest/ui/screens/keynest_merge_vaults_screen.dart';
 import 'package:keynest/ui/screens/keynest_vault_health_screen.dart';
 import 'package:keynest/ui/screens/keynest_vault_manager_screen.dart';
-import 'package:keynest/ui/screens/locked_screen.dart';
 import 'package:keynest/ui/screens/main_app_scaffold.dart';
 import 'package:keynest/ui/screens/master_password_change.dart';
 import 'package:keynest/ui/screens/password_generator.dart';
 import 'package:keynest/ui/screens/select_file_screen.dart';
 import 'package:keynest/ui/widgets/keyboard_handler.dart';
 import 'package:keynest/ui/widgets/keynest_cloud_connect_modal.dart';
+import 'package:keynest/ui/widgets/keynest_lock.dart';
 import 'package:keynest/ui/widgets/keynest_popup_menu.dart';
 import 'package:keynest/ui/widgets/keynest_settings_tile.dart';
 import 'package:keynest/utils/dialog_utils.dart';
@@ -329,13 +329,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
               onTap: () async {
                 final kdbxBloc = _kdbxBloc ?? context.read<KdbxBloc>();
                 if (kdbxBloc.openedFilesWithSources.isNotEmpty) {
-                  await kdbxBloc.closeAllFiles(clearQuickUnlock: false);
-                  if (context.mounted) {
-                    await Navigator.of(
-                      context,
-                      rootNavigator: true,
-                    ).pushAndRemoveUntil(LockedScreen.route(), (_) => false);
-                  }
+                  await keyNestLockVaults(context);
                 }
               },
             ),
@@ -1701,14 +1695,7 @@ class PreferencesOverflowMenuAction extends HookWidget {
           if (kdbxBloc.openedFilesWithSources.isNotEmpty) ...[
             PopupMenuItem(
               value: () async {
-                await kdbxBloc.closeAllFiles(clearQuickUnlock: false);
-                if (!context.mounted) {
-                  return;
-                }
-                await Navigator.of(
-                  context,
-                  rootNavigator: true,
-                ).pushAndRemoveUntil(LockedScreen.route(), (_) => false);
+                await keyNestLockVaults(context);
               },
               child: ListTile(
                 leading: const Icon(KeyNestSymbols.lock),

@@ -81,6 +81,9 @@ class SecuritySettingsStore {
 
 const MethodChannel _miscChannel = MethodChannel('app.keynest/misc');
 
+/// Session events sent by the Windows runner, see flutter_window.cpp.
+const MethodChannel _systemChannel = MethodChannel('app.keynest/system');
+
 /// Secure Clipboard helper that automatically clears sensitive secrets (passwords, TOTP, cards)
 /// after a configured timeout (defaults to 30 seconds), matching industry standards.
 class KeyNestClipboard {
@@ -352,6 +355,9 @@ class SecurityLifecycleManager with WidgetsBindingObserver {
       WidgetsBinding.instance.addObserver(this);
       _initialized = true;
       SecuritySettingsStore.instance.load();
+      if (KeyNestPlatform.isWindows) {
+        _systemChannel.setMethodCallHandler(_handleSystemCall);
+      }
     }
     _startIdleWatch();
   }
@@ -485,6 +491,31 @@ class SecurityLifecycleManager with WidgetsBindingObserver {
 
   void lockVault() => _lockVaultNow();
 
+  /// The computer was locked, is going to sleep or switched to another user.
+  ///
+  /// Someone else may sit down at it next, so this locks without waiting for
+  /// the idle time. Only "Never" keeps the vault open.
+  void handleSystemLocked() {
+    if (SecuritySettingsStore.instance.autoLockSeconds < 0) {
+      return;
+    }
+    final kdbxBloc = _kdbxBloc;
+    final hasOpenVault = kdbxBloc == null
+        ? QuickUnlockStorage.hasSessionCredentials
+        : kdbxBloc.openedFilesKdbx.isNotEmpty;
+    if (!hasOpenVault) {
+      return;
+    }
+    _logger.info('Session locked or suspended; locking vaults.');
+    _lockVaultNow();
+  }
+
+  Future<void> _handleSystemCall(MethodCall call) async {
+    if (call.method == 'systemLocked') {
+      handleSystemLocked();
+    }
+  }
+
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     _logger.finer('AppLifecycleState changed: $state');
@@ -558,7 +589,15 @@ class SecurityLifecycleManager with WidgetsBindingObserver {
     }
   }
 
-  Future<void> _lockVaultNow() async {
+  Future<void>? _locking;
+
+  /// Several triggers can fire for one event (screen lock and lost focus, for
+  /// example). They share one run, so there is one lock screen.
+  Future<void> _lockVaultNow() => _locking ??= _lockVault().whenComplete(
+    () => _locking = null,
+  );
+
+  Future<void> _lockVault() async {
     final kdbxBloc = _kdbxBloc;
     final navKey = _navigatorKey;
 
@@ -570,17 +609,10 @@ class SecurityLifecycleManager with WidgetsBindingObserver {
       unawaited(AutofillService().clearCredentials());
       unawaited(AutofillService().clearPendingSaveRequest());
     }
-    if (kdbxBloc != null) {
-      if (kdbxBloc.isSaving) {
-        _logger.info(
-          'Waiting for active vault save to complete before closing vault files.',
-        );
-        try {
-          await kdbxBloc.waitForPendingSaves();
-        } catch (_) {}
-      }
-      await kdbxBloc.closeAllFiles(clearQuickUnlock: false);
-    }
+    // Starts writing what is pending. The lock screen does not wait for that:
+    // on a slow drive the vault would stay readable. Unlocking waits instead.
+    final closing = kdbxBloc?.closeAllFiles(clearQuickUnlock: false);
+    closing?.ignore(); // Awaited below, after the lock screen is up.
     var isAutofill = false;
     if (KeyNestPlatform.isAndroid) {
       try {
@@ -591,5 +623,6 @@ class SecurityLifecycleManager with WidgetsBindingObserver {
       LockedScreen.route(isAutofill: isAutofill),
       (_) => false,
     );
+    await closing;
   }
 }

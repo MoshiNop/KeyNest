@@ -203,6 +203,40 @@ class KdbxBlocDelegateHandler extends KdbxBlocDelegate {
       routeAppend: 'merged',
     );
   }
+
+  @override
+  void unsavedChangesKept(FileSource fileSource) {
+    final context = navigatorKey.currentContext;
+    if (context == null) {
+      return;
+    }
+    final loc = AppLocalizations.of(context);
+    DialogUtils.showSimpleAlertDialog(
+      context,
+      loc.unsavedChangesKeptTitle,
+      loc.unsavedChangesKeptMessage(fileSource.displayName),
+      routeAppend: 'unsavedChangesKept',
+    );
+  }
+
+  @override
+  void unsavedChangesRecovered(FileSource fileSource) {
+    final context = navigatorKey.currentContext;
+    if (context == null) {
+      return;
+    }
+    // Not a dialog: opening a vault replaces every route right afterwards.
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+      SnackBar(
+        content: Text(
+          AppLocalizations.of(
+            context,
+          ).unsavedChangesRecovered(fileSource.displayName),
+        ),
+        duration: const Duration(seconds: 6),
+      ),
+    );
+  }
 }
 
 /// If the current platform is desktop, override the default platform to

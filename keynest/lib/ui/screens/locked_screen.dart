@@ -92,6 +92,9 @@ class _LockedScreenState extends State<LockedScreen> {
     final appData =
         kdbxBloc.appDataBloc.store.cachedValue ??
         await kdbxBloc.appDataBloc.store.load();
+    if (!mounted) {
+      return;
+    }
     if (appData.previousFiles.isEmpty) {
       _logger.info('No existing previous files. Redirecting to onboarding.');
       if (mounted) {
@@ -118,6 +121,11 @@ class _LockedScreenState extends State<LockedScreen> {
 
     var navigatedAway = false;
     try {
+      // This screen appears while the vaults are still being written. They
+      // count as open until then.
+      if (kdbxBloc.isClosingAllFiles) {
+        await kdbxBloc.waitUntilFilesClosed();
+      }
       final hasPendingAutofill =
           widget.isAutofill ||
           (KeyNestPlatform.isAndroid &&

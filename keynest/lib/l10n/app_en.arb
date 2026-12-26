@@ -1774,5 +1774,25 @@
   },
   "googleDriveMorePermissionsRequired": "Additional permissions needed to access Google Drive.",
   "googleDriveRequestPermissionButtonLabel": "Request Permissions",
-  "scanQrCodeTitle": "Scan QR Code."
+  "scanQrCodeTitle": "Scan QR Code.",
+  "unsavedChangesKeptTitle": "Changes not written yet",
+  "@unsavedChangesKeptTitle": {
+    "description": "Title of a dialog shown after locking a vault whose file could not be written."
+  },
+  "unsavedChangesKeptMessage": "KeyNest could not write your latest changes to {fileName}. They are kept encrypted on this device and will be added the next time you open it.",
+  "@unsavedChangesKeptMessage": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
+  "unsavedChangesRecovered": "Changes that could not be saved earlier were added to {fileName}.",
+  "@unsavedChangesRecovered": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
+  }
 }

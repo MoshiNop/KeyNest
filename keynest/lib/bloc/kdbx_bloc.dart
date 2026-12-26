@@ -23,6 +23,7 @@ import 'package:keynest/bloc/kdbx/file_source_web_none.dart'
     if (dart.library.html) 'package:keynest/bloc/kdbx/file_source_web.dart'
     if (dart.library.js_interop) 'package:keynest/bloc/kdbx/file_source_web.dart';
 import 'package:keynest/bloc/kdbx/storage_exception.dart';
+import 'package:keynest/bloc/kdbx/vault_recovery_store.dart';
 import 'package:keynest/bloc/kdbx_argon2_ffi.dart'
     if (dart.library.js) 'package:keynest/bloc/kdbx_argon2_web.dart'
     if (dart.library.html) 'package:keynest/bloc/kdbx_argon2_web.dart'
@@ -527,6 +528,13 @@ class OpenFileResult {
 
 abstract class KdbxBlocDelegate {
   void conflictMerged(FileSource fileSource, KdbxFile file, MergeContext merge);
+
+  /// [fileSource] was locked although its changes could not be written. They
+  /// are kept in the app and merged when the vault is opened again.
+  void unsavedChangesKept(FileSource fileSource) {}
+
+  /// Changes kept by an earlier [unsavedChangesKept] are in the vault again.
+  void unsavedChangesRecovered(FileSource fileSource) {}
 }
 
 typedef OpenedFileUpdater = void Function(OpenedFileBuilder b);
@@ -612,6 +620,40 @@ class KdbxBloc {
     final completer = Completer<void>();
     _activeSaveWaiters.add(completer);
     await completer.future;
+  }
+
+  void _beginSave() => _activeSaveCount++;
+
+  void _endSave() {
+    _activeSaveCount--;
+    if (_activeSaveCount <= 0) {
+      for (final waiter in _activeSaveWaiters) {
+        if (!waiter.isCompleted) {
+          waiter.complete();
+        }
+      }
+      _activeSaveWaiters.clear();
+    }
+  }
+
+  /// Vaults whose last save failed: their changes only exist in memory.
+  final Set<KdbxFile> _unsavedAfterFailure = Set.identity();
+
+  final VaultRecoveryStore _recoveryStore = VaultRecoveryStore();
+
+  Future<void>? _closingAllFiles;
+
+  /// Whether [closeAllFiles] is still writing or releasing vaults.
+  bool get isClosingAllFiles => _closingAllFiles != null;
+
+  /// Waits until a running [closeAllFiles] is done. The lock screen is shown
+  /// before that, so everything that opens a vault has to wait here: it would
+  /// otherwise read a file that is still being written, or find the vault
+  /// that is about to be closed.
+  Future<void> waitUntilFilesClosed() async {
+    while (_closingAllFiles != null) {
+      await _closingAllFiles!.catchError((Object _) {});
+    }
   }
 
   Future<int>? _quickUnlockCheckRunning;
@@ -702,6 +744,9 @@ class KdbxBloc {
     Credentials credentials, {
     bool addToQuickUnlock = false,
   }) async* {
+    if (isClosingAllFiles) {
+      await waitUntilFilesClosed();
+    }
     Uint8List? previous;
     late KdbxOpenedFile openedFile;
     await for (final fileContent in file.content()) {
@@ -749,6 +794,7 @@ class KdbxBloc {
         addToQuickUnlock,
       );
       addToQuickUnlock = false;
+      openedFile = await _mergeKeptChanges(openedFile);
 
       yield OpenFileResult(
         kdbxOpenedFile: openedFile,
@@ -904,6 +950,9 @@ class KdbxBloc {
     bool addToQuickUnlock = false,
     Future<void>? saveQuickUnlockFuture,
   }) async {
+    if (isClosingAllFiles) {
+      await waitUntilFilesClosed();
+    }
     final fileContent = FileContent(bytes);
     fileSource.setCachedContent(fileContent);
 
@@ -1478,6 +1527,9 @@ class KdbxBloc {
     TaskProgress? progress,
     bool silentOnly = false,
   ]) => _quickUnlockCheckRunning ??= (() async {
+    if (isClosingAllFiles) {
+      await waitUntilFilesClosed();
+    }
     try {
       final appData =
           appDataBloc.store.cachedValue ?? await appDataBloc.store.load();
@@ -1561,6 +1613,7 @@ class KdbxBloc {
         await waitForPendingSaves();
       } catch (_) {}
     }
+    await _keepUnsavedChanges(file);
     analytics.events.trackCloseFile();
     final openedFile = fileForKdbxFile(file);
     final fileSource = openedFile.fileSource;
@@ -1572,6 +1625,7 @@ class KdbxBloc {
     _openedFiles.add(
       OpenedKdbxFiles(Map.from(_openedFiles.value._files)..remove(fileSource)),
     );
+    _unsavedAfterFailure.remove(file);
     file.dispose();
     // Closing a database stops it being offered. The mirror outlives the app,
     // so nothing else would ever take it away, and a database the user closed
@@ -1643,7 +1697,27 @@ class KdbxBloc {
     } catch (_) {}
   }
 
-  Future<void> closeAllFiles({required bool clearQuickUnlock}) async {
+  /// Writes what is still pending, then closes every vault. Runs are queued,
+  /// so locking twice at once is safe. See [waitUntilFilesClosed].
+  Future<void> closeAllFiles({required bool clearQuickUnlock}) {
+    final previous = _closingAllFiles;
+    late final Future<void> closing;
+    closing = () async {
+      try {
+        if (previous != null) {
+          await previous.catchError((Object _) {});
+        }
+        await _closeAllFiles(clearQuickUnlock: clearQuickUnlock);
+      } finally {
+        if (identical(_closingAllFiles, closing)) {
+          _closingAllFiles = null;
+        }
+      }
+    }();
+    return _closingAllFiles = closing;
+  }
+
+  Future<void> _closeAllFiles({required bool clearQuickUnlock}) async {
     _logger.finer('Closing all files, clearing quick unlock.');
     // Disposing a vault in the middle of a save makes the save throw after
     // its bytes were written, skipping the autofill mirror and cloud-sync
@@ -1653,7 +1727,11 @@ class KdbxBloc {
         await waitForPendingSaves();
       } catch (_) {}
     }
+    for (final file in _unsavedAfterFailure.toList()) {
+      await _keepUnsavedChanges(file);
+    }
     final filesToClose = _openedFiles.value.values.toList();
+    _unsavedAfterFailure.clear();
     _openedFiles.add(OpenedKdbxFiles({}));
     if (!clearQuickUnlock && _pendingAutofillMirrorSyncs.isNotEmpty) {
       await flushPendingAutofillMirror();
@@ -1906,7 +1984,7 @@ class KdbxBloc {
     KdbxFile file,
     FileSaveCallback<T> saveBytes,
   ) async {
-    _activeSaveCount++;
+    _beginSave();
     try {
       final generator = file.body.meta.generator.get();
       if (generator == null || generator.isEmpty) {
@@ -1919,19 +1997,140 @@ class KdbxBloc {
       analytics.events.trackSaveCount(generator: generator, value: newCounter);
       return await file.saveTo(saveBytes);
     } finally {
-      _activeSaveCount--;
-      if (_activeSaveCount <= 0) {
-        for (final waiter in _activeSaveWaiters) {
-          if (!waiter.isCompleted) {
-            waiter.complete();
-          }
-        }
-        _activeSaveWaiters.clear();
-      }
+      _endSave();
     }
   }
 
   Future<FileContent> saveFile(
+    KdbxFile file, {
+    FileSource? toFileSource,
+    Credentials? updateCredentials,
+  }) async {
+    if (toFileSource != null) {
+      // An export or "save as": says nothing about the vault's own storage.
+      return _saveFile(
+        file,
+        toFileSource: toFileSource,
+        updateCredentials: updateCredentials,
+      );
+    }
+    try {
+      final content = await _saveFile(
+        file,
+        updateCredentials: updateCredentials,
+      );
+      if (_unsavedAfterFailure.remove(file)) {
+        await _forgetKeptChanges(file);
+      }
+      return content;
+    } catch (_) {
+      if (_openedFilesByKdbxFile.containsKey(file)) {
+        _unsavedAfterFailure.add(file);
+      }
+      rethrow;
+    }
+  }
+
+  Future<void> _forgetKeptChanges(KdbxFile file) async {
+    final opened = _openedFilesByKdbxFile[file];
+    if (opened == null || KeyNestPlatform.isWeb) {
+      return;
+    }
+    try {
+      await _recoveryStore.delete(opened.fileSource.uuid);
+    } catch (e, stackTrace) {
+      _logger.warning('Could not remove a recovery copy.', e, stackTrace);
+    }
+  }
+
+  /// Called before [file] is closed. If its last save failed it is tried once
+  /// more, and if that fails too an encrypted copy is kept in the app.
+  Future<void> _keepUnsavedChanges(KdbxFile file) async {
+    if (!_unsavedAfterFailure.contains(file)) {
+      return;
+    }
+    final opened = _openedFilesByKdbxFile[file];
+    if (opened == null) {
+      return;
+    }
+    try {
+      await saveFile(file);
+      return;
+    } catch (e, stackTrace) {
+      _logger.warning(
+        'Saving again before closing failed. Keeping a copy.',
+        e,
+        stackTrace,
+      );
+    }
+    if (KeyNestPlatform.isWeb) {
+      return;
+    }
+    try {
+      await file.saveTo(
+        (bytes) => _recoveryStore.write(
+          opened.fileSource.uuid,
+          content: bytes,
+          base: _lastSavedBytes[file] ?? opened.kdbxFileContent.content,
+        ),
+      );
+      delegate?.unsavedChangesKept(opened.fileSource);
+    } catch (e, stackTrace) {
+      _logger.severe('Could not keep unsaved changes.', e, stackTrace);
+    }
+  }
+
+  /// Merges what [_keepUnsavedChanges] kept into the vault that was just
+  /// opened, and writes it. The copy stays until a save has succeeded.
+  Future<KdbxOpenedFile> _mergeKeptChanges(KdbxOpenedFile opened) async {
+    if (KeyNestPlatform.isWeb) {
+      return opened;
+    }
+    final file = opened.kdbxFile;
+    KdbxFile? kept;
+    KdbxFile? base;
+    try {
+      final recovery = await _recoveryStore.read(opened.fileSource.uuid);
+      if (recovery == null) {
+        return opened;
+      }
+      kept = (await compute(
+        KdbxBloc.staticReadKdbxFile,
+        KdbxReadArgs(recovery.content, file.credentials),
+      )).file;
+      if (kept == null) {
+        _logger.warning(
+          'The kept changes do not open with the credentials of the vault.',
+        );
+        return opened;
+      }
+      final baseBytes = recovery.base;
+      if (baseBytes != null) {
+        base = (await compute(
+          KdbxBloc.staticReadKdbxFile,
+          KdbxReadArgs(baseBytes, file.credentials),
+        )).file;
+      }
+      DropboxVaultMergeEngine.merge(
+        localFile: file,
+        remoteFile: kept,
+        baseFile: base,
+      );
+      _entryUuidLookup = null;
+      _unsavedAfterFailure.add(file);
+      await saveFile(file);
+      delegate?.unsavedChangesRecovered(opened.fileSource);
+    } catch (e, stackTrace) {
+      // The vault itself is open. The copy is still there for the next time.
+      _logger.warning('Could not bring back kept changes.', e, stackTrace);
+    } finally {
+      kept?.dispose();
+      base?.dispose();
+    }
+    return _openedFiles.value[opened.fileSource] ?? opened;
+  }
+
+  Future<FileContent> _saveFile(
     KdbxFile file, {
     FileSource? toFileSource,
     Credentials? updateCredentials,
@@ -1960,6 +2159,17 @@ class KdbxBloc {
       }
     }
 
+    // Counted from here until the bytes are written, so that a merge after a
+    // conflict does not look like "nothing is being saved" in between.
+    _beginSave();
+    var counted = true;
+    void written() {
+      if (counted) {
+        counted = false;
+        _endSave();
+      }
+    }
+
     try {
       Uint8List? initialAttemptBytes;
       try {
@@ -1971,6 +2181,7 @@ class KdbxBloc {
           return await fileSource.contentWrite(bytes, metadata: null);
         });
         _lastSavedBytes[file] = ret.content;
+        written();
         analytics.events.trackSave(
           type: fileSource.typeDebug,
           value: ret.content.length,
@@ -2071,6 +2282,7 @@ class KdbxBloc {
             baseFile: baseFile,
           );
           _lastSavedBytes[file] = ret.content;
+          written();
           await _syncAutofillMirrorAfterSave(file, writtenBytes, ret);
           delegate?.conflictMerged(fileSource, file, mergeContext);
           analytics.events.trackSaveConflict(
@@ -2119,6 +2331,8 @@ class KdbxBloc {
         file.credentials = oldCredentials;
       }
       rethrow;
+    } finally {
+      written();
     }
   }
 

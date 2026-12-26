@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:keynest/bloc/analytics.dart';
 import 'package:keynest/bloc/kdbx_bloc.dart';
@@ -15,13 +17,9 @@ Future<void> keyNestLockVaults(BuildContext context) async {
   KeyNestClipboard.clearNow();
   QuickUnlockStorage.clearSession();
   KeyNestPendingLoginMemory.instance.clear();
-  if (kdbxBloc.isSaving) {
-    try {
-      await kdbxBloc.waitForPendingSaves();
-    } catch (_) {
-      // Reported by the save itself. Locking must go ahead.
-    }
-  }
-  await kdbxBloc.closeAllFiles(clearQuickUnlock: false);
-  await navigator.pushAndRemoveUntil(LockedScreen.route(), (_) => false);
+  // Hide the vault first: writing a pending save can take a while, and the
+  // vault must not stay readable for that long. Unlocking waits for it.
+  final closing = kdbxBloc.closeAllFiles(clearQuickUnlock: false);
+  unawaited(navigator.pushAndRemoveUntil(LockedScreen.route(), (_) => false));
+  await closing;
 }
