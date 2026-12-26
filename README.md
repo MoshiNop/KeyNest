@@ -22,11 +22,11 @@ KeyNest is a modern, zero-knowledge credential manager built with Flutter. It pu
 
 ## Screenshots
 
-<img src="docs/assets/screenshots/showcase-light.png" alt="KeyNest on Windows and Android in the light theme: the list of items, an open login with its one-time password, and the vault on a phone" width="100%" />
+<img src="docs/assets/screenshots/showcase-light.png" alt="KeyNest on desktop and Android in the light theme: the list of items, an open login with its one-time password, and the vault on a phone" width="100%" />
 
 <br/><br/>
 
-<img src="docs/assets/screenshots/showcase-dark.png" alt="KeyNest on Windows and Android in the dark theme: the list of items, an open login, and the one-time passwords on a phone" width="100%" />
+<img src="docs/assets/screenshots/showcase-dark.png" alt="KeyNest on desktop and Android in the dark theme: the list of items, an open login, and the one-time passwords on a phone" width="100%" />
 
 <sub>The vault in the pictures is made up. Names and logos of other services belong to their owners.</sub>
 
