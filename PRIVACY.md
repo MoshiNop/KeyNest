@@ -1,9 +1,8 @@
 # KeyNest Privacy Policy
 
-> **TODO (owner):** set the effective date before publishing: `Effective date: ____`.
->
-> **TODO (owner):** add the legal name and a contact address of the publisher
-> (required by Google Play and the Microsoft Store): `Publisher: ____`, `Contact: ____`.
+- **Effective date:** 26 December 2026
+- **Publisher:** Moshiur Rahman
+- **Contact:** <moshidevs@gmail.com>
 
 KeyNest is a free, open-source password manager. This policy describes what the
 application does with your data. It is written from the source code in this
@@ -135,5 +134,6 @@ history shows every revision.
 
 ## Contact
 
-Questions and reports: <https://github.com/MoshiNop/keynest/issues>.
+Questions about privacy: <moshidevs@gmail.com>.
+Bug reports: <https://github.com/MoshiNop/keynest/issues>.
 For security vulnerabilities, follow [SECURITY.md](SECURITY.md).
