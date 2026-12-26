@@ -6,7 +6,7 @@
 
 **An open-source password manager built on the KeePass (KDBX) format.**
 
-Local-first, with optional sync through Google Drive, Dropbox or WebDAV.
+Your keys. Your privacy. Your control.
 
 <a href="https://github.com/MoshiNop/KeyNest/releases/latest/download/Keynest-release-arm64-v8a.apk"><img src="docs/assets/readme/download-android.png" alt="Download for Android" height="56" /></a>
 &nbsp;
