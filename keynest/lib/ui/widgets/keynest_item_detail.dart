@@ -12,6 +12,7 @@ import 'package:keynest/ui/widgets/keynest_custom_field_sheet.dart';
 import 'package:keynest/ui/widgets/keynest_password_history_sheet.dart';
 import 'package:keynest/ui/widgets/keynest_totp_tile.dart';
 import 'package:keynest/utils/item_type_helper.dart';
+import 'package:keynest/utils/loc.dart';
 import 'package:keynest/utils/platform.dart';
 import 'package:provider/provider.dart';
 
@@ -33,7 +34,7 @@ AppBar keyNestDetailAppBar({
         ? null
         : IconButton(
             icon: const Icon(KeyNestSymbols.arrowBack),
-            tooltip: 'Back',
+            tooltip: context.loc.commonBack,
             onPressed: onBack,
           ),
     titleSpacing: inPane ? 16 : 0,
@@ -63,12 +64,13 @@ class _LocationButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final loc = context.loc;
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final folders = <String>[];
     KdbxGroup? group = entry.parent;
     while (group != null && group.parent != null) {
-      folders.insert(0, group.name.get() ?? 'Folder');
+      folders.insert(0, group.name.get() ?? loc.commonFolder);
       group = group.parent;
     }
     final vault = KeyNestVaultScope.cleanVaultName(
@@ -77,7 +79,7 @@ class _LocationButton extends StatelessWidget {
     );
     final color = KeyNestTokens.textSecondaryFor(isDark);
     return Tooltip(
-      message: 'Move to another folder',
+      message: loc.itemDetailMoveToAnotherFolder,
       child: InkWell(
         borderRadius: BorderRadius.circular(KeyNestTokens.radiusPill),
         onTap: onPressed,
@@ -116,9 +118,12 @@ class KeyNestFavoriteAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final loc = context.loc;
     final isFavorite = KeyNestItemTypeHelper.isFavorite(entry);
     return IconButton(
-      tooltip: isFavorite ? 'Remove from Favorites' : 'Add to Favorites',
+      tooltip: isFavorite
+          ? loc.itemDetailRemoveFavorite
+          : loc.itemDetailAddFavorite,
       icon: Icon(
         isFavorite ? KeyNestSymbols.starFilled : KeyNestSymbols.star,
         color: isFavorite ? KeyNestTokens.favorite : null,
@@ -384,6 +389,7 @@ class KeyNestDetailField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final loc = context.loc;
     final shown = displayValue ?? value;
     final Widget content;
     if (isMasked) {
@@ -428,7 +434,9 @@ class KeyNestDetailField extends StatelessWidget {
             icon: isMasked
                 ? KeyNestSymbols.visibility
                 : KeyNestSymbols.visibilityOff,
-            tooltip: isMasked ? 'Show value' : 'Hide value',
+            tooltip: isMasked
+                ? loc.itemDetailShowValue
+                : loc.itemDetailHideValue,
             onPressed: onToggleMask,
           ),
         ...actions,
@@ -464,11 +472,12 @@ class KeyNestCustomFieldsGroup extends StatelessWidget {
     title: title,
     children: [
       for (final field in fields)
-        if (field.key.key != 'Tags') _field(field.key.key, field.value),
+        if (field.key.key != 'Tags')
+          _field(context, field.key.key, field.value),
     ],
   );
 
-  Widget _field(String key, StringValue? stored) {
+  Widget _field(BuildContext context, String key, StringValue? stored) {
     final value = stored?.getText() ?? '';
     final isProtected = stored is ProtectedValue;
     final kind = KeyNestCustomFieldSheet.resolveFieldKind(
@@ -487,10 +496,11 @@ class KeyNestCustomFieldsGroup extends StatelessWidget {
     final toggle = isMaskable ? () => onToggle(key) : null;
 
     if (kind == CustomFieldKind.yesNo) {
+      final loc = context.loc;
       final isOn = KeyNestCustomFieldSheet.isTruthy(value);
       return KeyNestDetailField(
         label: key,
-        value: isOn ? 'Yes' : 'No',
+        value: isOn ? loc.itemDetailYes : loc.itemDetailNo,
         icon: isOn ? KeyNestSymbols.toggleOn : KeyNestSymbols.toggleOff,
       );
     }
@@ -538,7 +548,7 @@ class KeyNestTagsRow extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     return KeyNestFieldRow(
-      label: 'Tags',
+      label: context.loc.itemDetailTags,
       icon: KeyNestSymbols.sell,
       value: Padding(
         padding: const EdgeInsets.only(top: 4),
@@ -626,6 +636,7 @@ class KeyNestDetailFooter extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final loc = context.loc;
     final format = DateFormat('MMM d, y, h:mm a');
     final modified = entry.times.lastModificationTime.get()?.toLocal();
     final created = entry.times.creationTime.get()?.toLocal();
@@ -644,18 +655,21 @@ class KeyNestDetailFooter extends StatelessWidget {
               children: [
                 if (modified != null)
                   Text(
-                    'Last modified ${format.format(modified)}',
+                    loc.itemDetailLastModified(format.format(modified)),
                     style: style,
                   ),
                 if (created != null)
-                  Text('Created ${format.format(created)}', style: style),
+                  Text(
+                    loc.itemDetailCreated(format.format(created)),
+                    style: style,
+                  ),
               ],
             ),
           ),
           if (entry.history.isNotEmpty)
             TextButton(
               onPressed: () => KeyNestPasswordHistorySheet.show(context, entry),
-              child: Text('View history (${entry.history.length})'),
+              child: Text(loc.itemDetailViewHistory(entry.history.length)),
             ),
         ],
       ),

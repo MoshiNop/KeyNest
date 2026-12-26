@@ -48,6 +48,8 @@ import 'package:keynest/utils/dialog_utils.dart';
 import 'package:keynest/utils/duplicate_detector.dart';
 import 'package:keynest/utils/entry_totp_helper.dart';
 import 'package:keynest/utils/item_type_helper.dart';
+import 'package:keynest/utils/kdbx_history.dart';
+import 'package:keynest/utils/loc.dart';
 import 'package:keynest/utils/otpauth.dart';
 import 'package:keynest/utils/password_generator.dart';
 import 'package:keynest/utils/path_utils.dart';
@@ -337,9 +339,10 @@ class _EntryDetailsScreenState extends State<EntryDetailsScreen>
     if (!_entrySnapshot!.hasChangesFrom(widget.entry)) {
       return null;
     }
-    final hist = _entrySnapshot!.toHistoryEntry(widget.entry);
-    widget.entry.history.add(hist);
-    return hist;
+    return addRevision(
+      widget.entry,
+      _entrySnapshot!.toHistoryEntry(widget.entry),
+    );
   }
 
   @override
@@ -361,9 +364,9 @@ class _EntryDetailsScreenState extends State<EntryDetailsScreen>
       ScaffoldMessenger.of(context)
         ..clearSnackBars()
         ..showSnackBar(
-          const SnackBar(
-            content: Text('Changes saved'),
-            duration: Duration(milliseconds: 1500),
+          SnackBar(
+            content: Text(context.loc.entryDetailsChangesSaved),
+            duration: const Duration(milliseconds: 1500),
           ),
         );
     }
@@ -405,6 +408,7 @@ class _EntryDetailsScreenState extends State<EntryDetailsScreen>
   EntryViewModel? entryViewModel;
 
   Future<KdbxGroup?> _showMoveToGroup(KdbxEntry entry) async {
+    final loc = context.loc;
     final kdbxBloc = context.read<KdbxBloc>();
     final newGroup = (await Navigator.of(context).push(
       GroupListFlat.route(
@@ -434,7 +438,11 @@ class _EntryDetailsScreenState extends State<EntryDetailsScreen>
             ..clearSnackBars()
             ..showSnackBar(
               SnackBar(
-                content: Text('Placed in "${newGroup.name.get() ?? 'Folder'}"'),
+                content: Text(
+                  loc.itemDetailPlacedIn(
+                    newGroup.name.get() ?? loc.commonFolder,
+                  ),
+                ),
                 duration: const Duration(milliseconds: 2000),
               ),
             );
@@ -445,6 +453,7 @@ class _EntryDetailsScreenState extends State<EntryDetailsScreen>
   }
 
   Future<void> _showDuplicateToGroup(KdbxEntry entry) async {
+    final loc = context.loc;
     final kdbxBloc = context.read<KdbxBloc>();
     final targetGroup = (await Navigator.of(context).push(
       GroupListFlat.route(
@@ -463,13 +472,17 @@ class _EntryDetailsScreenState extends State<EntryDetailsScreen>
           kdbxBloc,
           targetGroup.file,
         );
-        final targetFolderName = targetGroup.name.get() ?? 'Folder';
+        final targetFolderName = targetGroup.name.get() ?? loc.commonFolder;
         ScaffoldMessenger.of(context)
           ..clearSnackBars()
           ..showSnackBar(
             SnackBar(
               content: Text(
-                'Duplicated "${cloned.label ?? 'Entry'}" into $targetVaultName » $targetFolderName',
+                loc.itemDetailDuplicatedInto(
+                  cloned.label ?? loc.entryDetailsFallbackName,
+                  targetVaultName,
+                  targetFolderName,
+                ),
               ),
               duration: const Duration(milliseconds: 2000),
             ),
@@ -534,7 +547,7 @@ class _EntryDetailsScreenState extends State<EntryDetailsScreen>
               child: Center(
                 child: KeyNestActionPillButton(
                   icon: const Icon(KeyNestSymbols.edit, size: 16),
-                  label: 'Edit',
+                  label: loc.editAction,
                   onClick: () {
                     setState(() {
                       _entrySnapshot = _EntrySnapshot.capture(widget.entry);
@@ -551,7 +564,7 @@ class _EntryDetailsScreenState extends State<EntryDetailsScreen>
                 child: Center(
                   child: KeyNestActionPillButton(
                     icon: const Icon(KeyNestSymbols.close, size: 16),
-                    label: 'Cancel',
+                    label: loc.cancel,
                     onClick: () async {
                       if (await confirmDiscardChanges() && mounted) {
                         _cancelEditing();
@@ -566,7 +579,7 @@ class _EntryDetailsScreenState extends State<EntryDetailsScreen>
                 child: Center(
                   child: KeyNestActionPillButton(
                     icon: const Icon(KeyNestSymbols.close, size: 16),
-                    label: 'Cancel',
+                    label: loc.cancel,
                     onClick: () async {
                       final navigator = Navigator.of(context);
                       if (await confirmDiscardChanges() && mounted) {
@@ -583,7 +596,7 @@ class _EntryDetailsScreenState extends State<EntryDetailsScreen>
                 child: KeyNestActionPillButton(
                   tone: KeyNestActionPillTone.primary,
                   icon: const Icon(KeyNestSymbols.check, size: 16),
-                  label: 'Save',
+                  label: loc.saveButtonLabel,
                   enabled: saveCallback != null,
                   onClick: () => saveCallback?.call(),
                 ),
@@ -606,13 +619,15 @@ class _EntryDetailsScreenState extends State<EntryDetailsScreen>
                 final confirm = await DialogUtils.showConfirmDialog(
                   context: context,
                   params: ConfirmDialogParams(
-                    title: isTrash ? 'Delete Permanently' : 'Delete Entry',
+                    title: isTrash
+                        ? loc.deletePermanentlyAction
+                        : loc.entryDetailsDeleteTitle,
                     content: isTrash
-                        ? 'Are you sure you want to permanently delete this entry? This action cannot be undone.'
-                        : 'Are you sure you want to delete this entry?',
+                        ? loc.entryDetailsDeletePermanentlyConfirm
+                        : loc.entryDetailsDeleteConfirm,
                     positiveButtonText: isTrash
-                        ? 'Delete Permanently'
-                        : 'Delete',
+                        ? loc.deletePermanentlyAction
+                        : loc.deleteAction,
                     destructive: true,
                   ),
                 );
@@ -633,7 +648,7 @@ class _EntryDetailsScreenState extends State<EntryDetailsScreen>
                       SnackBar(
                         content: Text(
                           isTrash
-                              ? 'Entry permanently deleted.'
+                              ? loc.entryDetailsDeletedPermanently
                               : loc.deletedEntry,
                         ),
                         duration: const Duration(milliseconds: 1800),
@@ -649,23 +664,23 @@ class _EntryDetailsScreenState extends State<EntryDetailsScreen>
               }
             },
             itemBuilder: (context) => [
-              const PopupMenuItem(
+              PopupMenuItem(
                 value: 'move',
                 child: Row(
                   children: [
-                    Icon(KeyNestSymbols.driveFileMove, size: 20),
-                    SizedBox(width: 12),
-                    Text('Move to Folder'),
+                    const Icon(KeyNestSymbols.driveFileMove, size: 20),
+                    const SizedBox(width: 12),
+                    Text(loc.itemDetailMoveToFolder),
                   ],
                 ),
               ),
-              const PopupMenuItem(
+              PopupMenuItem(
                 value: 'duplicate',
                 child: Row(
                   children: [
-                    Icon(KeyNestSymbols.contentCopy, size: 20),
-                    SizedBox(width: 12),
-                    Text('Duplicate'),
+                    const Icon(KeyNestSymbols.contentCopy, size: 20),
+                    const SizedBox(width: 12),
+                    Text(loc.itemDetailDuplicate),
                   ],
                 ),
               ),
@@ -680,7 +695,7 @@ class _EntryDetailsScreenState extends State<EntryDetailsScreen>
                     ),
                     SizedBox(width: 12),
                     Text(
-                      'Delete',
+                      loc.deleteAction,
                       style: TextStyle(
                         color: Theme.of(context).colorScheme.error,
                       ),
@@ -696,8 +711,8 @@ class _EntryDetailsScreenState extends State<EntryDetailsScreen>
                     const SizedBox(width: 12),
                     Text(
                       entry.history.isNotEmpty
-                          ? 'History (${entry.history.length})'
-                          : 'History',
+                          ? loc.itemDetailHistoryCount(entry.history.length)
+                          : loc.itemDetailHistory,
                     ),
                   ],
                 ),
@@ -831,9 +846,9 @@ mixin KdbxObjectSavableStateMixin<T extends StatefulWidget>
             ScaffoldMessenger.of(context)
               ..clearSnackBars()
               ..showSnackBar(
-                const SnackBar(
-                  content: Text('Title is required.'),
-                  duration: Duration(milliseconds: 2500),
+                SnackBar(
+                  content: Text(loc.entryDetailsTitleRequiredMessage),
+                  duration: const Duration(milliseconds: 2500),
                 ),
               );
             return;
@@ -843,11 +858,9 @@ mixin KdbxObjectSavableStateMixin<T extends StatefulWidget>
             ScaffoldMessenger.of(context)
               ..clearSnackBars()
               ..showSnackBar(
-                const SnackBar(
-                  content: Text(
-                    'At least one of Username or Email is required.',
-                  ),
-                  duration: Duration(milliseconds: 2500),
+                SnackBar(
+                  content: Text(loc.entryDetailsUsernameOrEmailRequired),
+                  duration: const Duration(milliseconds: 2500),
                 ),
               );
             return;
@@ -1008,7 +1021,7 @@ class _EntryDetailsState extends State<EntryDetails>
                     SecurityService.copyNonSensitive(
                       context,
                       data,
-                      label: 'Selection',
+                      label: context.loc.entryDetailsSelection,
                     );
                   }
                   return null;
@@ -1383,7 +1396,7 @@ class _EntryDetailsState extends State<EntryDetails>
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
                                 content: Text(
-                                  'Field "${key.key}" already exists.',
+                                  loc.entryDetailsFieldExists(key.key),
                                 ),
                                 behavior: SnackBarBehavior.floating,
                               ),
@@ -1535,7 +1548,7 @@ class _EntryDetailsState extends State<EntryDetails>
                     ],
                   ),
                   KeyNestFieldGroup(
-                    title: 'Attachments',
+                    title: loc.itemDetailAttachments,
                     children: [
                       for (final attachment in entry.binaryEntries)
                         KeyNestAttachmentRow(
@@ -1901,7 +1914,7 @@ class _CategoryRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return KeyNestFieldRow(
-      label: 'Category',
+      label: context.loc.commonCategory,
       icon: KeyNestSymbols.category,
       value: Text(category),
       showCopyHint: false,
@@ -1930,7 +1943,7 @@ class AddFieldButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return KeyNestAddRow(
-      label: 'Add Field',
+      label: context.loc.entryAddField,
       onPressed: () async {
         final result = await KeyNestAddFieldSheet.show(context);
         if (result != null) {
@@ -2236,7 +2249,7 @@ class _EntryFieldState extends State<EntryField>
       if (_isProtected) ...[
         const SizedBox(width: 5),
         Tooltip(
-          message: 'Protected',
+          message: context.loc.entryDetailsProtected,
           child: Icon(
             KeyNestSymbols.lock,
             size: 12,
@@ -2298,15 +2311,16 @@ class _EntryFieldState extends State<EntryField>
         });
         break;
       case EntryAction.delete:
+        final loc = context.loc;
         final fieldName =
             widget.commonField?.displayName ?? widget.fieldKey.key;
         final confirmed = await DialogUtils.showConfirmDialog(
           context: context,
           params: ConfirmDialogParams(
-            title: 'Delete Field',
-            content: 'Are you sure you want to delete "$fieldName"?',
-            positiveButtonText: 'Delete',
-            negativeButtonText: 'Cancel',
+            title: loc.entryDetailsDeleteFieldTitle,
+            content: loc.entryDetailsDeleteFieldConfirm(fieldName),
+            positiveButtonText: loc.deleteAction,
+            negativeButtonText: loc.cancel,
             destructive: true,
           ),
         );
@@ -2362,7 +2376,7 @@ class _EntryFieldState extends State<EntryField>
           value: EntryAction.passwordHistory,
           child: _MenuLabel(
             icon: KeyNestSymbols.history,
-            text: 'Password History',
+            text: loc.entryDetailsPasswordHistory,
           ),
         ),
       ],
@@ -2570,7 +2584,7 @@ class _EntryFieldState extends State<EntryField>
               child: Text(
                 currentValue.isNotEmpty
                     ? currentValue
-                    : 'Tap to pick date (YYYY-MM-DD)',
+                    : context.loc.entryDetailsPickDate,
                 style: theme.textTheme.bodyLarge?.copyWith(
                   color: currentValue.isNotEmpty
                       ? KeyNestTokens.textPrimaryFor(isDark)
@@ -2592,6 +2606,7 @@ class _EntryFieldState extends State<EntryField>
   }
 
   Widget _buildSwitchEntryFieldEditor() {
+    final loc = context.loc;
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final currentValue = _valueCurrent ?? _fieldValue?.getText() ?? '';
@@ -2606,7 +2621,9 @@ class _EntryFieldState extends State<EntryField>
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Text(
-                isTrue ? 'Enabled' : 'Disabled',
+                isTrue
+                    ? loc.entryDetailsSwitchEnabled
+                    : loc.entryDetailsSwitchDisabled,
                 style: theme.textTheme.bodyLarge?.copyWith(
                   color: KeyNestTokens.textPrimaryFor(isDark),
                 ),
@@ -2620,7 +2637,7 @@ class _EntryFieldState extends State<EntryField>
                       : theme.colorScheme.surfaceContainerHighest,
                 ),
                 child: Text(
-                  isTrue ? 'ON' : 'OFF',
+                  isTrue ? loc.entryDetailsSwitchOn : loc.entryDetailsSwitchOff,
                   style: theme.textTheme.labelSmall?.copyWith(
                     color: isTrue
                         ? KeyNestTokens.onSelection(isDark)
@@ -2775,13 +2792,14 @@ class _OtpEntryFieldState extends _EntryFieldState with WidgetsBindingObserver {
   OtpAuth _getOtpAuth() {
     final value = widget.entry.getString(widget.fieldKey)?.getText();
     if (value == null || value.isEmpty) {
-      return throw FormatException('OTP Field contains no data.', value);
+      return throw FormatException(context.loc.entryDetailsOtpNoData);
     }
     final parsed = EntryTotpHelper.parseOtpAuth(value, entry: widget.entry);
     if (parsed != null) {
       return parsed;
     }
-    throw FormatException('Unknown format for OTP', value);
+    // Without the value: this is logged and shown on the screen.
+    throw FormatException(context.loc.entryDetailsOtpUnknownFormat);
   }
 
   void _updateOtp({bool force = false}) {
@@ -2822,7 +2840,7 @@ class _OtpEntryFieldState extends _EntryFieldState with WidgetsBindingObserver {
       final loc = AppLocalizations.of(context);
       setState(() {
         _currentOtp = CharConstants.empty;
-        _errorMessage = loc.otpErrorMessageGeneration(e);
+        _errorMessage = loc.otpErrorMessageGeneration(e.message);
       });
     }
   }
@@ -2853,7 +2871,7 @@ class _OtpEntryFieldState extends _EntryFieldState with WidgetsBindingObserver {
     await SecurityService.copySensitive(
       context,
       _currentOtp,
-      label: 'OTP code',
+      label: context.loc.entryDetailsOtpCode,
     );
     return true;
   }
@@ -2873,7 +2891,7 @@ class _OtpEntryFieldState extends _EntryFieldState with WidgetsBindingObserver {
           ),
           KeyNestRowAction(
             icon: KeyNestSymbols.edit,
-            tooltip: 'Edit TOTP Settings',
+            tooltip: context.loc.entryDetailsEditTotp,
             onPressed: _showEditTotpDialog,
           ),
         ],
@@ -2891,7 +2909,7 @@ class _OtpEntryFieldState extends _EntryFieldState with WidgetsBindingObserver {
         const SizedBox(width: 6),
         KeyNestRowAction(
           icon: KeyNestSymbols.edit,
-          tooltip: 'Edit TOTP Settings',
+          tooltip: context.loc.entryDetailsEditTotp,
           onPressed: _showEditTotpDialog,
         ),
       ],
@@ -2904,7 +2922,7 @@ class _OtpEntryFieldState extends _EntryFieldState with WidgetsBindingObserver {
       await SecurityService.copySensitive(
         context,
         _valueCurrent,
-        label: 'Raw OTP Secret',
+        label: context.loc.entryDetailsRawOtpSecret,
       );
       return;
     }
@@ -2929,6 +2947,7 @@ class _OtpEntryFieldState extends _EntryFieldState with WidgetsBindingObserver {
   }
 
   Future<void> _showEditTotpDialog() async {
+    final loc = context.loc;
     String currentSecret = '';
     int currentDigits = 6;
     int currentPeriod = 30;
@@ -2973,8 +2992,8 @@ class _OtpEntryFieldState extends _EntryFieldState with WidgetsBindingObserver {
           builder: (ctx, setDialogState) {
             return AlertDialog(
               insetPadding: KeyNestDialogDefaults.insetPadding,
-              title: const KeyNestDialogTitle(
-                title: 'Edit TOTP Settings',
+              title: KeyNestDialogTitle(
+                title: loc.entryDetailsEditTotp,
                 icon: KeyNestSymbols.timer,
               ),
               content: SingleChildScrollView(
@@ -2994,16 +3013,16 @@ class _OtpEntryFieldState extends _EntryFieldState with WidgetsBindingObserver {
                           }
                         },
                         decoration: InputDecoration(
-                          labelText: 'Secret Key or otpauth:// URI',
+                          labelText: loc.entryDetailsTotpSecretLabel,
                           filled: true,
                           suffixIcon: IconButton(
                             icon: const Icon(KeyNestSymbols.qrCodeScanner),
-                            tooltip: 'Scan QR Code',
+                            tooltip: loc.shareCodeInputDialogScan,
                             onPressed: () async {
                               final barcodeResult =
                                   await BarcodeScanHelper.scanBarcode(
                                     context,
-                                    titleText: 'Scan TOTP QR Code',
+                                    titleText: loc.itemDetailScanTotpTitle,
                                     formats: const [
                                       BarcodeFormat.qrCode,
                                       BarcodeFormat.microQRCode,
@@ -3030,21 +3049,21 @@ class _OtpEntryFieldState extends _EntryFieldState with WidgetsBindingObserver {
                         validator: (val) {
                           final trimmed = val?.trim() ?? '';
                           if (trimmed.isEmpty) {
-                            return 'Please enter a secret key';
+                            return loc.itemDetailTotpSecretMissing;
                           }
                           if (trimmed.toLowerCase().startsWith('otpauth://')) {
                             final uri = Uri.tryParse(trimmed);
                             if (uri == null ||
                                 uri.scheme.toLowerCase() != 'otpauth') {
-                              return 'Invalid otpauth:// URI';
+                              return loc.entryDetailsTotpInvalidUri;
                             }
                             if (uri.host.toLowerCase() != 'totp') {
-                              return 'Only time-based TOTP URIs (otpauth://totp/...) are supported';
+                              return loc.entryDetailsTotpNotTimeBased;
                             }
                             if ((uri.queryParameters['secret'] ?? '')
                                 .trim()
                                 .isEmpty) {
-                              return 'Missing secret parameter in otpauth:// URI';
+                              return loc.entryDetailsTotpMissingSecret;
                             }
                           }
                           return null;
@@ -3057,14 +3076,14 @@ class _OtpEntryFieldState extends _EntryFieldState with WidgetsBindingObserver {
                             child: TextFormField(
                               controller: digitsController,
                               keyboardType: TextInputType.number,
-                              decoration: const InputDecoration(
-                                labelText: 'Digits',
+                              decoration: InputDecoration(
+                                labelText: loc.itemDetailTotpDigits,
                                 filled: true,
                               ),
                               validator: (val) {
                                 final n = int.tryParse(val ?? '');
                                 if (n == null || n < 4 || n > 10) {
-                                  return 'Invalid';
+                                  return loc.entryDetailsTotpInvalidNumber;
                                 }
                                 return null;
                               },
@@ -3075,14 +3094,14 @@ class _OtpEntryFieldState extends _EntryFieldState with WidgetsBindingObserver {
                             child: TextFormField(
                               controller: periodController,
                               keyboardType: TextInputType.number,
-                              decoration: const InputDecoration(
-                                labelText: 'Period (s)',
+                              decoration: InputDecoration(
+                                labelText: loc.entryDetailsTotpPeriodSeconds,
                                 filled: true,
                               ),
                               validator: (val) {
                                 final n = int.tryParse(val ?? '');
                                 if (n == null || n < 5 || n > 300) {
-                                  return 'Invalid';
+                                  return loc.entryDetailsTotpInvalidNumber;
                                 }
                                 return null;
                               },
@@ -3101,20 +3120,22 @@ class _OtpEntryFieldState extends _EntryFieldState with WidgetsBindingObserver {
                             ].contains(selectedAlgorithm)
                             ? selectedAlgorithm
                             : 'SHA1',
-                        decoration: const InputDecoration(
-                          labelText: 'Algorithm',
+                        decoration: InputDecoration(
+                          labelText: loc.itemDetailTotpAlgorithm,
                           filled: true,
                         ),
-                        items: const [
+                        items: [
                           DropdownMenuItem(
                             value: 'SHA1',
-                            child: Text('SHA1 (Default)'),
+                            child: Text(
+                              loc.itemDetailTotpAlgorithmDefault('SHA1'),
+                            ),
                           ),
-                          DropdownMenuItem(
+                          const DropdownMenuItem(
                             value: 'SHA256',
                             child: Text('SHA256'),
                           ),
-                          DropdownMenuItem(
+                          const DropdownMenuItem(
                             value: 'SHA512',
                             child: Text('SHA512'),
                           ),
@@ -3128,10 +3149,8 @@ class _OtpEntryFieldState extends _EntryFieldState with WidgetsBindingObserver {
                       const SizedBox(height: 12),
                       CheckboxListTile(
                         contentPadding: EdgeInsets.zero,
-                        title: const Text('Protect Value'),
-                        subtitle: const Text(
-                          'Keep TOTP masked with dots in view mode until revealed',
-                        ),
+                        title: Text(loc.fieldProtect),
+                        subtitle: Text(loc.entryDetailsTotpProtectHint),
                         value: isProtected,
                         onChanged: (val) {
                           setDialogState(() => isProtected = val ?? false);
@@ -3144,7 +3163,7 @@ class _OtpEntryFieldState extends _EntryFieldState with WidgetsBindingObserver {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.of(dialogCtx).pop(false),
-                  child: const Text('Cancel'),
+                  child: Text(loc.cancel),
                 ),
                 ElevatedButton(
                   onPressed: () {
@@ -3152,7 +3171,7 @@ class _OtpEntryFieldState extends _EntryFieldState with WidgetsBindingObserver {
                       Navigator.of(dialogCtx).pop(true);
                     }
                   },
-                  child: const Text('Save'),
+                  child: Text(loc.saveButtonLabel),
                 ),
               ],
             );
@@ -3232,7 +3251,7 @@ class _OtpEntryFieldState extends _EntryFieldState with WidgetsBindingObserver {
         value: EntryAction.editOtp,
         child: _MenuLabel(
           icon: KeyNestSymbols.edit,
-          text: 'Edit TOTP Settings',
+          text: loc.entryDetailsEditTotp,
         ),
       ),
       PopupMenuItem(
@@ -3378,8 +3397,9 @@ class StringEntryFieldEditor extends StatelessWidget {
                   errorBorder: InputBorder.none,
                   focusedErrorBorder: InputBorder.none,
                   contentPadding: const EdgeInsets.symmetric(vertical: 2),
-                  hintText:
-                      'Add ${(commonField?.displayName ?? fieldKey.key).toLowerCase()}',
+                  hintText: loc.entryDetailsFieldHint(
+                    (commonField?.displayName ?? fieldKey.key).toLowerCase(),
+                  ),
                   hintStyle: theme.textTheme.bodyLarge?.copyWith(
                     color: KeyNestTokens.textTertiaryFor(isDark),
                   ),
@@ -3398,7 +3418,7 @@ class StringEntryFieldEditor extends StatelessWidget {
                 validator: (val) {
                   if (fieldKey == commonFields.title.key) {
                     if (val == null || val.trim().isEmpty) {
-                      return 'Title is required';
+                      return loc.entryDetailsTitleRequired;
                     }
                   }
                   return null;
@@ -3416,7 +3436,7 @@ class StringEntryFieldEditor extends StatelessWidget {
                 : KeyNestSymbols.visibilityOff,
             tooltip: effectiveObscured
                 ? loc.entryFieldActionRevealField
-                : 'Hide field',
+                : loc.entryDetailsHideField,
             onPressed: onToggleObscured,
           ),
         ValueListenableBuilder<TextEditingValue>(
@@ -3425,7 +3445,9 @@ class StringEntryFieldEditor extends StatelessWidget {
             if (fieldKey == commonFields.password.key) {
               return KeyNestRowAction(
                 icon: KeyNestSymbols.refresh,
-                tooltip: '${loc.menuItemGeneratePassword} (cmd+g)',
+                tooltip: loc.entryDetailsGeneratePasswordTooltip(
+                  KeyNestPlatform.isMacOS ? 'Cmd+G' : 'Ctrl+G',
+                ),
                 onPressed: delegate.generatePassword,
               );
             }
@@ -3433,7 +3455,9 @@ class StringEntryFieldEditor extends StatelessWidget {
                 controller!.text.isNotEmpty) {
               return KeyNestRowAction(
                 icon: KeyNestSymbols.openInNew,
-                tooltip: '${loc.actionOpenUrl} (shift+cmd+U)',
+                tooltip: loc.entryDetailsOpenUrlTooltip(
+                  KeyNestPlatform.isMacOS ? 'Cmd+O' : 'Ctrl+O',
+                ),
                 onPressed: delegate.openUrl,
               );
             }
@@ -3587,10 +3611,11 @@ class _EntryViewModeState extends State<_EntryViewMode> {
 
   @override
   Widget build(BuildContext context) {
+    final loc = context.loc;
     final entry = widget.entry;
     final title = entry.label?.isNotEmpty == true
         ? entry.label!
-        : 'Untitled Item';
+        : loc.entryDetailsUntitled;
     final hasTotp = EntryTotpHelper.hasTotp(entry);
     final isOtpProtected = EntryTotpHelper.isTotpProtected(entry);
     final notesValue = entry.getString(KdbxKey('Notes'));
@@ -3609,9 +3634,13 @@ class _EntryViewModeState extends State<_EntryViewMode> {
         .toList();
 
     final credentials = <Widget>[
-      ?_storedField(KdbxKeyCommon.USER_NAME, 'Username'),
-      ?_storedField(KdbxKey('Email'), 'Email'),
-      ?_storedField(KdbxKeyCommon.PASSWORD, 'Password', isPassword: true),
+      ?_storedField(KdbxKeyCommon.USER_NAME, loc.commonUsername),
+      ?_storedField(KdbxKey('Email'), loc.entryDetailsEmail),
+      ?_storedField(
+        KdbxKeyCommon.PASSWORD,
+        loc.commonPassword,
+        isPassword: true,
+      ),
       if (hasTotp)
         KeyNestTotpTile(
           entry: entry,
@@ -3623,11 +3652,11 @@ class _EntryViewModeState extends State<_EntryViewMode> {
         ),
       ?_storedField(
         KdbxKeyCommon.URL,
-        'Website',
+        loc.fieldWebsite,
         actions: (url) => [
           KeyNestRowAction(
             icon: KeyNestSymbols.openInNew,
-            tooltip: 'Open website',
+            tooltip: loc.entryDetailsOpenWebsite,
             onPressed: () => DialogUtils.openUrl(url),
           ),
         ],
@@ -3639,14 +3668,14 @@ class _EntryViewModeState extends State<_EntryViewMode> {
         KeyNestDetailHeader(
           entry: entry,
           title: title,
-          kind: _kind(entry),
+          kind: _kind(loc, entry),
           actions: _quickActions(entry),
         ),
         KeyNestFieldGroup(children: credentials),
         KeyNestCustomFieldsGroup(
           entry: entry,
           // Records consist of these fields, so they need no heading there.
-          title: credentials.isEmpty ? null : 'More details',
+          title: credentials.isEmpty ? null : loc.itemDetailMoreDetails,
           fields: customFields,
           isRevealed: (key) => _isFieldRevealed('custom_$key'),
           onToggle: (key) => _toggleFieldReveal('custom_$key'),
@@ -3656,7 +3685,8 @@ class _EntryViewModeState extends State<_EntryViewMode> {
           KeyNestFieldGroup(
             children: [
               KeyNestDetailField(
-                label: 'Notes',
+                label: loc.commonNotes,
+                icon: KeyNestSymbols.notes,
                 value: notes,
                 maxLines: null,
                 isMasked: areNotesMasked,
@@ -3669,7 +3699,7 @@ class _EntryViewModeState extends State<_EntryViewMode> {
         if (tags.isNotEmpty)
           KeyNestFieldGroup(children: [KeyNestTagsRow(tags: tags)]),
         KeyNestFieldGroup(
-          title: 'Attachments',
+          title: loc.itemDetailAttachments,
           children: [
             for (final attachment in entry.binaryEntries)
               KeyNestAttachmentRow(
@@ -3690,6 +3720,7 @@ class _EntryViewModeState extends State<_EntryViewMode> {
   }
 
   List<KeyNestQuickAction> _quickActions(KdbxEntry entry) {
+    final loc = context.loc;
     String text(KdbxKey key) => entry.getString(key)?.getText()?.trim() ?? '';
     final password = entry.getString(KdbxKeyCommon.PASSWORD)?.getText() ?? '';
     final userName = text(KdbxKeyCommon.USER_NAME);
@@ -3698,40 +3729,40 @@ class _EntryViewModeState extends State<_EntryViewMode> {
       if (password.isNotEmpty)
         KeyNestQuickAction(
           icon: KeyNestSymbols.key,
-          label: 'Copy password',
+          label: loc.entryDetailsCopyPassword,
           isPrimary: true,
           onPressed: () => SecurityService.copySensitive(
             context,
             password,
-            label: 'Password',
+            label: loc.commonPassword,
           ),
         ),
       if (userName.isNotEmpty)
         KeyNestQuickAction(
           icon: KeyNestSymbols.person,
-          label: 'Copy username',
+          label: loc.entryDetailsCopyUsername,
           onPressed: () => SecurityService.copyNonSensitive(
             context,
             userName,
-            label: 'Username',
+            label: loc.commonUsername,
           ),
         ),
       if (url.isNotEmpty)
         KeyNestQuickAction(
           icon: KeyNestSymbols.arrowOutward,
-          label: 'Open website',
+          label: loc.entryDetailsOpenWebsite,
           onPressed: () => DialogUtils.openUrl(url),
         ),
     ];
   }
 
-  static String _kind(KdbxEntry entry) {
+  static String _kind(AppLocalizations loc, KdbxEntry entry) {
     final category = KeyNestItemTypeHelper.getCategory(entry);
     return switch (KeyNestItemTypeHelper.getItemType(entry)) {
       KeyNestItemType.login =>
         category == 'General' || category == 'Login'
-            ? 'Login'
-            : 'Login · $category',
+            ? loc.entryDetailsKindLogin
+            : loc.entryDetailsKindLoginCategory(category),
       _ => category,
     };
   }
@@ -3751,6 +3782,7 @@ class _EntryViewModeState extends State<_EntryViewMode> {
     final isMaskable = isPassword || stored is ProtectedValue;
     return KeyNestDetailField(
       label: label,
+      icon: keyNestFieldIcon(key.key),
       value: value,
       isSecret: isPassword,
       isMasked: isMaskable && !_isFieldRevealed(key.key),

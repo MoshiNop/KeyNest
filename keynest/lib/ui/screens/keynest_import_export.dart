@@ -18,6 +18,7 @@ import 'package:keynest/ui/widgets/password_input_field.dart';
 import 'package:keynest/utils/dialog_utils.dart';
 import 'package:keynest/utils/item_type_helper.dart';
 import 'package:keynest/utils/key_file_handler.dart';
+import 'package:keynest/utils/loc.dart';
 import 'package:keynest/utils/platform.dart';
 import 'package:provider/provider.dart';
 
@@ -49,13 +50,11 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
   String? _statusMessage;
 
   Future<KeyNestDestination?> _selectImportDestination() async {
+    final loc = context.loc;
     final kdbxBloc = context.read<KdbxBloc>();
     final openedFiles = kdbxBloc.openedFilesKdbx;
     if (openedFiles.isEmpty) {
-      _showSnack(
-        'Please unlock or open a vault before importing.',
-        isError: true,
-      );
+      _showSnack(loc.importExportNoVaultForImport, isError: true);
       return null;
     }
 
@@ -65,15 +64,12 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
     }
 
     if (!kdbxBloc.openedFilesKdbx.contains(destination.file)) {
-      _showSnack('The selected vault is no longer available.', isError: true);
+      _showSnack(loc.importExportVaultUnavailable, isError: true);
       return null;
     }
 
     if (KeyNestItemTypeHelper.isTrashOrRecycleBin(destination.group)) {
-      _showSnack(
-        'Cannot import into Trash. Please select an active folder.',
-        isError: true,
-      );
+      _showSnack(loc.importExportTrashSelected, isError: true);
       return null;
     }
 
@@ -81,10 +77,11 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
   }
 
   Future<void> _exportKdbx() async {
+    final loc = context.loc;
     final kdbxBloc = context.read<KdbxBloc>();
     final openedFiles = kdbxBloc.openedFilesKdbx;
     if (openedFiles.isEmpty) {
-      _showSnack('No active vault open to export.', isError: true);
+      _showSnack(loc.importExportNoVaultForExport, isError: true);
       return;
     }
 
@@ -99,7 +96,7 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
 
     setState(() {
       _isLoading = true;
-      _statusMessage = 'Encrypting and exporting KDBX vault...';
+      _statusMessage = loc.importExportExportingKdbx;
     });
 
     try {
@@ -117,11 +114,12 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
         return;
       }
       if (result.success) {
-        _showSnack(
-          'Encrypted KDBX backup exported successfully (${result.count} items)!',
-        );
+        _showSnack(loc.importExportKdbxExported(result.count));
       } else {
-        _showSnack(result.message ?? 'Export failed', isError: true);
+        _showSnack(
+          result.message ?? loc.importExportExportFailed,
+          isError: true,
+        );
       }
     } finally {
       if (mounted) {
@@ -131,10 +129,11 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
   }
 
   Future<void> _exportCsv() async {
+    final loc = context.loc;
     final kdbxBloc = context.read<KdbxBloc>();
     final openedFiles = kdbxBloc.openedFilesKdbx;
     if (openedFiles.isEmpty) {
-      _showSnack('No active vault open to export.', isError: true);
+      _showSnack(loc.importExportNoVaultForExport, isError: true);
       return;
     }
 
@@ -149,7 +148,7 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
 
     setState(() {
       _isLoading = true;
-      _statusMessage = 'Exporting passwords to CSV...';
+      _statusMessage = loc.importExportExportingCsv;
     });
 
     try {
@@ -165,9 +164,12 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
         return;
       }
       if (result.success) {
-        _showSnack('Exported ${result.count} credentials to CSV.');
+        _showSnack(loc.importExportCsvExported(result.count));
       } else {
-        _showSnack(result.message ?? 'Export failed', isError: true);
+        _showSnack(
+          result.message ?? loc.importExportExportFailed,
+          isError: true,
+        );
       }
     } finally {
       if (mounted) {
@@ -177,10 +179,11 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
   }
 
   Future<void> _exportJson() async {
+    final loc = context.loc;
     final kdbxBloc = context.read<KdbxBloc>();
     final openedFiles = kdbxBloc.openedFilesKdbx;
     if (openedFiles.isEmpty) {
-      _showSnack('No active vault open to export.', isError: true);
+      _showSnack(loc.importExportNoVaultForExport, isError: true);
       return;
     }
 
@@ -195,7 +198,7 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
 
     setState(() {
       _isLoading = true;
-      _statusMessage = 'Exporting passwords to JSON...';
+      _statusMessage = loc.importExportExportingJson;
     });
 
     try {
@@ -211,9 +214,12 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
         return;
       }
       if (result.success) {
-        _showSnack('Exported ${result.count} credentials to JSON.');
+        _showSnack(loc.importExportJsonExported(result.count));
       } else {
-        _showSnack(result.message ?? 'Export failed', isError: true);
+        _showSnack(
+          result.message ?? loc.importExportExportFailed,
+          isError: true,
+        );
       }
     } finally {
       if (mounted) {
@@ -223,6 +229,7 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
   }
 
   Future<void> _importKdbx() async {
+    final loc = context.loc;
     final kdbxBloc = context.read<KdbxBloc>();
     final destination = await _selectImportDestination();
     if (destination == null) {
@@ -232,7 +239,7 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
     try {
       final xFile = await openFile(
         acceptedTypeGroups: [
-          _fileType('KeePass Database', ['kdbx'], ['public.data']),
+          _fileType(loc.importExportFileTypeKdbx, ['kdbx'], ['public.data']),
         ],
       );
       if (xFile == null || !mounted) {
@@ -240,7 +247,7 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
       }
 
       final creds = await _promptImportCredentialsDialog(
-        title: 'Enter Credentials for ${xFile.name}',
+        title: loc.importExportCredentialsTitle(xFile.name),
       );
       if (creds == null || !mounted) {
         return;
@@ -248,7 +255,7 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
 
       setState(() {
         _isLoading = true;
-        _statusMessage = 'Decrypting and importing KDBX...';
+        _statusMessage = loc.importExportImportingKdbx;
       });
 
       final bytes = await xFile.readAsBytes();
@@ -267,13 +274,16 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
       if (result.success) {
         KeyNestVaultScope.instance.setSelectedVault(kdbxBloc, destination.file);
         KeyNestVaultScope.instance.notifyScopeChanged();
-        _showSnack('Successfully merged ${result.count} entries from KDBX!');
+        _showSnack(loc.importExportKdbxImported(result.count));
       } else {
-        _showSnack(result.message ?? 'Import failed', isError: true);
+        _showSnack(
+          result.message ?? loc.importExportImportFailed,
+          isError: true,
+        );
       }
     } catch (e) {
       if (mounted) {
-        _showSnack('Import error: $e', isError: true);
+        _showSnack(loc.importExportImportError('$e'), isError: true);
       }
     } finally {
       if (mounted) {
@@ -283,13 +293,11 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
   }
 
   Future<void> _startUnifiedCsvImport() async {
+    final loc = context.loc;
     final kdbxBloc = context.read<KdbxBloc>();
     final openedFiles = kdbxBloc.openedFilesKdbx;
     if (openedFiles.isEmpty) {
-      _showSnack(
-        'Please unlock or open a vault before importing.',
-        isError: true,
-      );
+      _showSnack(loc.importExportNoVaultForImport, isError: true);
       return;
     }
 
@@ -297,7 +305,7 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
       final xFile = await openFile(
         acceptedTypeGroups: [
           _fileType(
-            'CSV or Text File',
+            loc.importExportFileTypeCsv,
             ['csv', 'txt'],
             ['public.comma-separated-values-text', 'public.plain-text'],
           ),
@@ -309,7 +317,7 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
 
       setState(() {
         _isLoading = true;
-        _statusMessage = 'Reading CSV file...';
+        _statusMessage = loc.importExportReadingCsv;
       });
 
       final csvText = KeyNestImportExportService.decodeImportText(
@@ -317,10 +325,7 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
       );
       final rows = await KeyNestImportExportService.parseCsvAsync(csvText);
       if (rows.length < 2) {
-        _showSnack(
-          'CSV file is empty or does not have headers.',
-          isError: true,
-        );
+        _showSnack(loc.importExportCsvEmpty, isError: true);
         return;
       }
 
@@ -354,8 +359,7 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
         if (result.success) {
           KeyNestVaultScope.instance.notifyScopeChanged();
           _showSnack(
-            result.message ??
-                'Imported ${result.count} credentials successfully!',
+            result.message ?? loc.importExportCsvImported(result.count),
           );
         } else if (result.message != null && !result.isCancelled) {
           _showSnack(result.message!, isError: true);
@@ -363,7 +367,7 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
       }
     } catch (e) {
       if (mounted) {
-        _showSnack('Import error: $e', isError: true);
+        _showSnack(loc.importExportImportError('$e'), isError: true);
       }
     } finally {
       if (mounted && _isLoading) {
@@ -373,6 +377,7 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
   }
 
   Future<void> _importJson() async {
+    final loc = context.loc;
     final kdbxBloc = context.read<KdbxBloc>();
     final destination = await _selectImportDestination();
     if (destination == null) {
@@ -382,7 +387,7 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
     try {
       final xFile = await openFile(
         acceptedTypeGroups: [
-          _fileType('JSON Document', ['json'], ['public.json']),
+          _fileType(loc.importExportJsonDocument, ['json'], ['public.json']),
         ],
       );
       if (xFile == null || !mounted) {
@@ -391,7 +396,7 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
 
       setState(() {
         _isLoading = true;
-        _statusMessage = 'Importing credentials from JSON...';
+        _statusMessage = loc.importExportImportingJson;
       });
 
       final jsonText = KeyNestImportExportService.decodeImportText(
@@ -409,14 +414,17 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
       }
       if (result.success) {
         _showSnack(
-          result.message ?? 'Imported ${result.count} credentials from JSON!',
+          result.message ?? loc.importExportJsonImported(result.count),
         );
       } else {
-        _showSnack(result.message ?? 'Import failed', isError: true);
+        _showSnack(
+          result.message ?? loc.importExportImportFailed,
+          isError: true,
+        );
       }
     } catch (e) {
       if (mounted) {
-        _showSnack('Import error: $e', isError: true);
+        _showSnack(loc.importExportImportError('$e'), isError: true);
       }
     } finally {
       if (mounted) {
@@ -427,6 +435,7 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
 
   Future<({String password, Uint8List? keyFileBytes})?>
   _promptImportCredentialsDialog({required String title}) async {
+    final loc = context.loc;
     final controller = TextEditingController();
     Uint8List? selectedKeyBytes;
     String? selectedKeyName;
@@ -450,14 +459,12 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      const Text(
-                        'Enter master password and/or select key file:',
-                      ),
+                      Text(loc.importExportCredentialsMessage),
                       const SizedBox(height: 16),
                       PasswordInputField(
                         controller: controller,
                         autofocus: true,
-                        labelText: 'Master Password',
+                        labelText: loc.inputMasterPasswordText,
                       ),
                       const SizedBox(height: 12),
                       // Key file row
@@ -482,8 +489,9 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
                             Expanded(
                               child: Text(
                                 selectedKeyBytes == null
-                                    ? 'No Key File Selected'
-                                    : (selectedKeyName ?? 'Key File Selected'),
+                                    ? loc.importExportNoKeyFile
+                                    : (selectedKeyName ??
+                                          loc.importExportKeyFileSelected),
                                 style: Theme.of(dialogCtx).textTheme.titleSmall
                                     ?.copyWith(
                                       color: selectedKeyBytes == null
@@ -497,7 +505,7 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
                             ),
                             if (selectedKeyBytes != null)
                               IconButton(
-                                tooltip: 'Remove key file',
+                                tooltip: loc.importExportRemoveKeyFile,
                                 icon: const Icon(
                                   KeyNestSymbols.close,
                                   size: 18,
@@ -556,7 +564,7 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
                                             if (dialogCtx.mounted) {
                                               await DialogUtils.showSimpleAlertDialog(
                                                 dialogCtx,
-                                                'Invalid Key File',
+                                                loc.importExportInvalidKeyFile,
                                                 e.message,
                                                 routeAppend: 'invalidKeyFile',
                                               );
@@ -566,7 +574,7 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
                                         });
                                       } else {
                                         final typeGroup = _fileType(
-                                          'Key Files (*.key, *.keyx, *.xml)',
+                                          loc.importExportFileTypeKeyFiles,
                                           ['key', 'keyx', 'xml', 'bin', 'txt'],
                                           ['public.data'],
                                         );
@@ -591,7 +599,7 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
                                             if (dialogCtx.mounted) {
                                               await DialogUtils.showSimpleAlertDialog(
                                                 dialogCtx,
-                                                'Invalid Key File',
+                                                loc.importExportInvalidKeyFile,
                                                 e.message,
                                                 routeAppend: 'invalidKeyFile',
                                               );
@@ -601,7 +609,7 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
                                       }
                                     } catch (_) {}
                                   },
-                                  child: const Text('Browse'),
+                                  child: Text(loc.importExportBrowse),
                                 ),
                               ),
                           ],
@@ -613,7 +621,7 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
                 actions: [
                   TextButton(
                     onPressed: () => Navigator.of(dialogCtx).pop(),
-                    child: const Text('Cancel'),
+                    child: Text(loc.cancel),
                   ),
                   ElevatedButton(
                     onPressed: () {
@@ -625,7 +633,7 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
                         keyFileBytes: selectedKeyBytes,
                       ));
                     },
-                    child: const Text('Unlock & Merge'),
+                    child: Text(loc.importExportUnlockAndMerge),
                   ),
                 ],
               );
@@ -652,18 +660,19 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
     final accentColor = isDark
         ? KeyNestPalette.primaryDark
         : KeyNestPalette.primary;
+    final loc = context.loc;
 
     return Scaffold(
       backgroundColor: isDark ? KeyNestPalette.bgDark : KeyNestPalette.bgLight,
       appBar: AppBar(
-        title: const Text('Import & Export'),
+        title: Text(loc.importExportTitle),
         elevation: 0,
         backgroundColor: Colors.transparent,
         actions: [
           if (KeyNestPlatform.isDesktopOrWeb)
             IconButton(
               icon: const Icon(KeyNestSymbols.close),
-              tooltip: 'Close',
+              tooltip: loc.close,
               onPressed: () => Navigator.of(context).pop(),
             ),
         ],
@@ -675,40 +684,37 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
             children: [
               // SECTION: EXPORT
               KeyNestFieldGroup(
-                title: 'Export',
+                title: loc.commonExport,
                 margin: const EdgeInsets.only(bottom: 24),
                 children: [
                   _buildTile(
                     icon: KeyNestSymbols.shield,
                     iconColor: accentColor,
-                    title: 'Export KeePass (.kdbx)',
-                    badge: 'ENCRYPTED',
+                    title: loc.importExportExportKdbxTitle,
+                    badge: loc.importExportBadgeEncrypted,
                     badgeColor: accentColor,
-                    subtitle:
-                        'A KDBX 4.0 copy protected by a master password. The safe choice for backups.',
-                    actionLabel: 'Export KDBX',
+                    subtitle: loc.importExportExportKdbxSubtitle,
+                    actionLabel: loc.importExportExportKdbx,
                     onAction: _exportKdbx,
                   ),
                   _buildTile(
                     icon: KeyNestSymbols.tableChart,
                     iconColor: accentColor,
-                    title: 'Export CSV Spreadsheet',
-                    badge: 'UNENCRYPTED',
+                    title: loc.importExportExportCsvTitle,
+                    badge: loc.importExportBadgeUnencrypted,
                     badgeColor: KeyNestPalette.warningColorFor(isDark),
-                    subtitle:
-                        'Titles, logins, passwords, URLs and TOTP secrets as plain text.',
-                    actionLabel: 'Export CSV',
+                    subtitle: loc.importExportExportCsvSubtitle,
+                    actionLabel: loc.importExportExportCsv,
                     onAction: _exportCsv,
                   ),
                   _buildTile(
                     icon: KeyNestSymbols.code,
                     iconColor: accentColor,
-                    title: 'Export JSON Document',
-                    badge: 'UNENCRYPTED',
+                    title: loc.importExportExportJsonTitle,
+                    badge: loc.importExportBadgeUnencrypted,
                     badgeColor: KeyNestPalette.warningColorFor(isDark),
-                    subtitle:
-                        'All entry fields and custom attributes as plain text.',
-                    actionLabel: 'Export JSON',
+                    subtitle: loc.importExportExportJsonSubtitle,
+                    actionLabel: loc.importExportExportJson,
                     onAction: _exportJson,
                   ),
                 ],
@@ -716,36 +722,33 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
 
               // SECTION: IMPORT
               KeyNestFieldGroup(
-                title: 'Import',
+                title: loc.commonImport,
                 margin: EdgeInsets.zero,
                 children: [
                   _buildTile(
                     icon: KeyNestSymbols.folderZip,
                     iconColor: accentColor,
-                    title: 'KeePass Database (.kdbx)',
-                    subtitle:
-                        'Merge entries from another KeePass 3.x / 4.x vault into your current database.',
-                    actionLabel: 'Select .kdbx',
+                    title: loc.importExportImportKdbxTitle,
+                    subtitle: loc.importExportImportKdbxSubtitle,
+                    actionLabel: loc.importExportSelectKdbx,
                     onAction: _importKdbx,
                   ),
                   _buildTile(
                     icon: KeyNestSymbols.tableChart,
                     iconColor: accentColor,
-                    title: 'CSV Spreadsheet (.csv)',
-                    badge: 'UNIFIED IMPORT',
+                    title: loc.importExportImportCsvTitle,
+                    badge: loc.importExportBadgeUnified,
                     badgeColor: KeyNestPalette.successColorFor(isDark),
-                    subtitle:
-                        'Import credentials from Bitwarden, LastPass, or any CSV with Quick Import or Custom Field Mapping.',
-                    actionLabel: 'Import CSV',
+                    subtitle: loc.importExportImportCsvSubtitle,
+                    actionLabel: loc.importExportImportCsv,
                     onAction: _startUnifiedCsvImport,
                   ),
                   _buildTile(
                     icon: KeyNestSymbols.code,
                     iconColor: accentColor,
-                    title: 'JSON Document',
-                    subtitle:
-                        'Import credentials from KeyNest or Bitwarden JSON export files.',
-                    actionLabel: 'Import JSON',
+                    title: loc.importExportJsonDocument,
+                    subtitle: loc.importExportImportJsonSubtitle,
+                    actionLabel: loc.importExportImportJson,
                     onAction: _importJson,
                   ),
                 ],
@@ -766,7 +769,7 @@ class _KeyNestImportExportScreenState extends State<KeyNestImportExportScreen> {
                     const KeyNestLoader(),
                     const SizedBox(height: 20),
                     Text(
-                      _statusMessage ?? 'Processing...',
+                      _statusMessage ?? loc.importExportProcessing,
                       style: theme.textTheme.titleSmall,
                     ),
                   ],

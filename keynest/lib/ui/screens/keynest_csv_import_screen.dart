@@ -11,6 +11,7 @@ import 'package:keynest/ui/widgets/keynest_destination_picker.dart';
 import 'package:keynest/ui/widgets/keynest_form_rows.dart';
 import 'package:keynest/ui/widgets/keynest_notice.dart';
 import 'package:keynest/utils/item_type_helper.dart';
+import 'package:keynest/utils/loc.dart';
 import 'package:keynest/utils/platform.dart';
 import 'package:provider/provider.dart';
 
@@ -177,6 +178,7 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
 
   Future<void> _executeImport() async {
     if (_isImporting) return;
+    final loc = context.loc;
 
     final validation = KeyNestCsvMappingHelper.validateMappings(
       _activeMappings,
@@ -188,7 +190,7 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
 
     final kdbxBloc = context.read<KdbxBloc>();
     if (!kdbxBloc.openedFilesKdbx.contains(_destination.file)) {
-      _showSnack('Selected vault is no longer available.', isError: true);
+      _showSnack(loc.csvImportVaultUnavailable, isError: true);
       return;
     }
 
@@ -214,10 +216,12 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
         KeyNestVaultScope.instance.notifyScopeChanged();
         Navigator.of(context).pop(result);
       } else {
-        _showSnack(result.message ?? 'Import failed.', isError: true);
+        _showSnack(result.message ?? loc.csvImportFailed, isError: true);
       }
     } catch (e) {
-      if (mounted) _showSnack('Import error: $e', isError: true);
+      if (mounted) {
+        _showSnack(loc.importExportImportError('$e'), isError: true);
+      }
     } finally {
       if (mounted) setState(() => _isImporting = false);
     }
@@ -240,12 +244,14 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final kdbxBloc = context.watch<KdbxBloc>();
+    final loc = context.loc;
 
     final vaultName = KeyNestVaultScope.cleanVaultName(
       kdbxBloc,
       _destination.file,
     );
-    final folderName = _destination.group.name.get() ?? 'Root';
+    final folderName =
+        _destination.group.name.get() ?? loc.importExportRootFolder;
 
     final validation = KeyNestCsvMappingHelper.validateMappings(
       _activeMappings,
@@ -265,9 +271,9 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Import CSV Spreadsheet', style: theme.textTheme.titleLarge),
+            Text(loc.csvImportTitle, style: theme.textTheme.titleLarge),
             Text(
-              '${widget.fileName} • ${_dataRows.length} entries',
+              loc.csvImportFileSummary(widget.fileName, _dataRows.length),
               style: theme.textTheme.bodySmall?.copyWith(
                 color: KeyNestTokens.textSecondaryFor(isDark),
               ),
@@ -324,7 +330,7 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
                     const KeyNestLoader(),
                     const SizedBox(height: 20),
                     Text(
-                      'Importing and encrypting entries...',
+                      loc.csvImportImporting,
                       textAlign: TextAlign.center,
                       style: theme.textTheme.titleSmall,
                     ),
@@ -345,6 +351,7 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
     String vaultName,
     String folderName,
   ) {
+    final loc = context.loc;
     final theme = Theme.of(context);
     return KeyNestFieldGroup(
       margin: EdgeInsets.zero,
@@ -364,7 +371,7 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Destination Vault',
+                      loc.csvImportDestination,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: KeyNestTokens.textSecondaryFor(isDark),
                       ),
@@ -380,7 +387,7 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
               ),
               TextButton(
                 onPressed: _isImporting ? null : _changeDestination,
-                child: const Text('Change'),
+                child: Text(loc.csvImportChangeDestination),
               ),
             ],
           ),
@@ -390,15 +397,15 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
   }
 
   Widget _buildModeSelector() => KeyNestSegmentedControl<KeyNestCsvImportMode>(
-    options: const [
+    options: [
       (
         value: KeyNestCsvImportMode.quick,
-        label: 'Quick Import',
+        label: context.loc.csvImportModeQuick,
         icon: KeyNestSymbols.autoAwesome,
       ),
       (
         value: KeyNestCsvImportMode.custom,
-        label: 'Custom Mapping',
+        label: context.loc.csvImportModeCustom,
         icon: KeyNestSymbols.tune,
       ),
     ],
@@ -423,25 +430,24 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
     bool isDark,
     KeyNestCsvMappingValidation validation,
   ) {
+    final loc = context.loc;
     final theme = Theme.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _buildModeHint(
-          'Quick Import automatically detects headers from Bitwarden, LastPass, KeePass, and generic CSV tables.',
-        ),
+        _buildModeHint(loc.csvImportModeQuickHint),
         if (!validation.isValid) ...[
           _buildMappingErrors(isDark, validation),
           Padding(
             padding: const EdgeInsets.fromLTRB(6, 0, 6, 24),
             child: Text(
-              'Switch to Custom Mapping to choose the columns yourself.',
+              loc.csvImportSwitchToCustom,
               style: theme.textTheme.bodyMedium,
             ),
           ),
         ],
         KeyNestFieldGroup(
-          title: 'Detected columns (${_quickMappings.length})',
+          title: loc.csvImportDetectedColumns(_quickMappings.length),
           margin: EdgeInsets.zero,
           children: [
             for (final m in _quickMappings)
@@ -490,7 +496,7 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
             onPressed: () =>
                 setState(() => _mode = KeyNestCsvImportMode.custom),
             icon: const Icon(KeyNestSymbols.editNote, size: 18),
-            label: const Text('Customize column assignments →'),
+            label: Text(loc.csvImportCustomize),
           ),
         ),
       ],
@@ -501,12 +507,11 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
     bool isDark,
     KeyNestCsvMappingValidation validation,
   ) {
+    final loc = context.loc;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _buildModeHint(
-          'Manually map each column to any KeyNest field or create a custom field. Your manual selections override original column names.',
-        ),
+        _buildModeHint(loc.csvImportModeCustomHint),
         if (!validation.isValid) _buildMappingErrors(isDark, validation),
         if (validation.isValid && validation.warnings.isNotEmpty)
           Padding(
@@ -517,7 +522,7 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
             ),
           ),
         KeyNestFieldGroup(
-          title: 'Column assignments (${_customMappings.length})',
+          title: loc.csvImportColumnAssignments(_customMappings.length),
           margin: EdgeInsets.zero,
           children: [
             for (int i = 0; i < _customMappings.length; i++)
@@ -529,6 +534,7 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
   }
 
   Widget _buildColumnMappingCard(int index, bool isDark) {
+    final loc = context.loc;
     final mapping = _customMappings[index];
     final rawSample = _sampleValueForColumn(mapping.sourceColumnIndex);
     // The sample is a real value from the file: never show a password, TOTP
@@ -551,7 +557,7 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
             textBaseline: TextBaseline.alphabetic,
             children: [
               Text(
-                'Col ${index + 1}',
+                loc.csvImportColumnNumber(index + 1),
                 style: theme.textTheme.labelSmall?.copyWith(color: secondary),
               ),
               const SizedBox(width: 10),
@@ -567,7 +573,7 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
                 ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 160),
                   child: Text(
-                    'Sample: "$sampleVal"',
+                    loc.csvImportSample(sampleVal),
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: secondary,
                     ),
@@ -582,7 +588,7 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
           Row(
             children: [
               Text(
-                'Map to:',
+                loc.csvImportMapTo,
                 style: theme.textTheme.bodySmall?.copyWith(color: secondary),
               ),
               const SizedBox(width: 12),
@@ -624,9 +630,9 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
             TextFormField(
               key: ValueKey('custom_field_${mapping.sourceColumnIndex}'),
               initialValue: mapping.customFieldName ?? mapping.sourceColumnName,
-              decoration: const InputDecoration(
-                labelText: 'Custom Field Name',
-                suffixIcon: Icon(KeyNestSymbols.edit, size: 18),
+              decoration: InputDecoration(
+                labelText: loc.csvImportCustomFieldName,
+                suffixIcon: const Icon(KeyNestSymbols.edit, size: 18),
               ),
               onChanged: (val) {
                 setState(() {
@@ -669,6 +675,7 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
   }
 
   List<DropdownMenuItem<String>> _buildDestinationDropdownItems() {
+    final loc = context.loc;
     final items = <DropdownMenuItem<String>>[];
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
 
@@ -692,9 +699,9 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
               color: Theme.of(context).colorScheme.primary,
             ),
             const SizedBox(width: 8),
-            const Expanded(
+            Expanded(
               child: Text(
-                'Custom Field (User Defined)',
+                loc.csvImportMapToCustom,
                 overflow: TextOverflow.ellipsis,
               ),
             ),
@@ -712,7 +719,7 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                'Skip (Do not import)',
+                loc.csvImportMapToSkip,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(color: muted),
               ),
@@ -726,9 +733,10 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
   }
 
   Widget _buildDuplicateStrategySelector(bool isDark) {
+    final loc = context.loc;
     final theme = Theme.of(context);
     return KeyNestFieldGroup(
-      title: 'Duplicates',
+      title: loc.csvImportDuplicatesHeader,
       margin: EdgeInsets.zero,
       children: [
         Padding(
@@ -745,18 +753,18 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
               color: KeyNestTokens.textPrimaryFor(isDark),
             ),
             dropdownColor: theme.popupMenuTheme.color,
-            items: const [
+            items: [
               DropdownMenuItem(
                 value: KeyNestImportDuplicateStrategy.skip,
-                child: Text('Skip duplicate entries (Recommended)'),
+                child: Text(loc.csvImportDuplicatesSkip),
               ),
               DropdownMenuItem(
                 value: KeyNestImportDuplicateStrategy.update,
-                child: Text('Update existing entries with new values'),
+                child: Text(loc.csvImportDuplicatesUpdate),
               ),
               DropdownMenuItem(
                 value: KeyNestImportDuplicateStrategy.keepBoth,
-                child: Text('Keep both (Create duplicate records)'),
+                child: Text(loc.csvImportDuplicatesKeepBoth),
               ),
             ],
             onChanged: (val) {
@@ -774,6 +782,7 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
     int readyCount,
     int issueCount,
   ) {
+    final loc = context.loc;
     final theme = Theme.of(context);
     Widget count(String text, IconData icon, Color color) => Row(
       mainAxisSize: MainAxisSize.min,
@@ -792,9 +801,11 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         KeyNestSectionLabel(
-          'Record preview',
+          loc.csvImportPreviewHeader,
           trailing: Tooltip(
-            message: _showSensitive ? 'Hide Secrets' : 'Reveal Secrets',
+            message: _showSensitive
+                ? loc.csvImportHideSecrets
+                : loc.csvImportRevealSecrets,
             child: TextButton.icon(
               icon: Icon(
                 _showSensitive
@@ -802,7 +813,9 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
                     : KeyNestSymbols.visibility,
                 size: 18,
               ),
-              label: Text(_showSensitive ? 'Hide' : 'Reveal'),
+              label: Text(
+                _showSensitive ? loc.csvImportHide : loc.csvImportReveal,
+              ),
               onPressed: () => setState(() => _showSensitive = !_showSensitive),
             ),
           ),
@@ -820,13 +833,13 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
                 runSpacing: 6,
                 children: [
                   count(
-                    '$readyCount Valid Records (Sample)',
+                    loc.csvImportValidCount(readyCount),
                     KeyNestSymbols.checkCircle,
                     KeyNestTokens.successColorFor(isDark),
                   ),
                   if (issueCount > 0)
                     count(
-                      '$issueCount Issues Found',
+                      loc.csvImportIssueCount(issueCount),
                       KeyNestSymbols.warning,
                       KeyNestTokens.warningColorFor(isDark),
                     ),
@@ -837,7 +850,7 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
               Padding(
                 padding: const EdgeInsets.all(16),
                 child: Text(
-                  'No records found in CSV file.',
+                  loc.csvImportNoRecords,
                   style: theme.textTheme.bodyMedium,
                 ),
               ),
@@ -849,6 +862,7 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
   }
 
   Widget _buildRowPreviewCard(KeyNestCsvRowPreview preview, bool isDark) {
+    final loc = context.loc;
     final theme = Theme.of(context);
     final secondary = KeyNestTokens.textSecondaryFor(isDark);
     return Padding(
@@ -861,7 +875,7 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
             textBaseline: TextBaseline.alphabetic,
             children: [
               Text(
-                'Row #${preview.rowIndex}',
+                loc.csvImportRowNumber(preview.rowIndex),
                 style: theme.textTheme.labelSmall?.copyWith(color: secondary),
               ),
               const SizedBox(width: 10),
@@ -875,7 +889,9 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
               ),
               const SizedBox(width: 12),
               Text(
-                preview.isValid ? 'Valid' : 'Invalid',
+                preview.isValid
+                    ? loc.csvImportRowValid
+                    : loc.csvImportRowInvalid,
                 style: theme.textTheme.labelSmall?.copyWith(
                   color: preview.isValid
                       ? KeyNestTokens.successColorFor(isDark)
@@ -920,7 +936,9 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
                       style: TextStyle(color: secondary),
                     ),
                     TextSpan(
-                      text: displayVal.isNotEmpty ? displayVal : '(empty)',
+                      text: displayVal.isNotEmpty
+                          ? displayVal
+                          : loc.csvImportEmptyValue,
                       style: displayVal.isEmpty
                           ? TextStyle(color: secondary)
                           : null,
@@ -942,7 +960,7 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: KeyNestNotice(
-        title: 'Mapping Conflict / Incomplete Mapping',
+        title: context.loc.csvImportMappingErrorTitle,
         message: validation.errors.map((err) => '• $err').join('\n'),
         tone: KeyNestSemanticTone.error,
         icon: KeyNestSymbols.warning,
@@ -954,6 +972,7 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
     bool isDark,
     KeyNestCsvMappingValidation validation,
   ) {
+    final loc = context.loc;
     final canImport = validation.isValid && !_isImporting;
 
     return Container(
@@ -973,7 +992,7 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
                 onPressed: _isImporting
                     ? null
                     : () => Navigator.of(context).pop(),
-                child: const Text('Cancel'),
+                child: Text(loc.cancel),
               ),
             ),
             const SizedBox(width: 12),
@@ -986,8 +1005,8 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
                     : const Icon(KeyNestSymbols.fileDownloadDone, size: 18),
                 label: Text(
                   _isImporting
-                      ? 'Importing...'
-                      : 'Import ${_dataRows.length} Entries',
+                      ? loc.csvImportButtonBusy
+                      : loc.csvImportButton(_dataRows.length),
                 ),
               ),
             ),

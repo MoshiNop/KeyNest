@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:kdbx/kdbx.dart';
+import 'package:keynest/l10n-generated/app_localizations.dart';
 import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/ui/screens/barcodescan_screen.dart';
 import 'package:keynest/ui/widgets/keynest_dispose_scope.dart';
 import 'package:keynest/ui/widgets/keynest_sheet_frame.dart';
 import 'package:keynest/utils/dialog_utils.dart';
+import 'package:keynest/utils/loc.dart';
 import 'package:keynest/utils/platform.dart';
 import 'package:keynest/utils/totp_parser.dart';
 
@@ -49,41 +51,41 @@ class KeyNestCustomFieldSheet extends StatelessWidget {
 
   final bool isDialog;
 
-  static const List<CustomFieldTypeItem> fieldTypes = [
+  static List<CustomFieldTypeItem> fieldTypes(AppLocalizations loc) => [
     CustomFieldTypeItem(
       kind: CustomFieldKind.text,
-      title: 'Text',
-      subtitle: 'e.g. account number, IFSC, notes',
+      title: loc.customFieldTextTitle,
+      subtitle: loc.customFieldTextSubtitle,
       icon: KeyNestSymbols.textFields,
     ),
     CustomFieldTypeItem(
       kind: CustomFieldKind.hidden,
-      title: 'Hidden',
-      subtitle: 'masked like a password',
+      title: loc.customFieldHiddenTitle,
+      subtitle: loc.customFieldHiddenSubtitle,
       icon: KeyNestSymbols.lock,
     ),
     CustomFieldTypeItem(
       kind: CustomFieldKind.pin,
-      title: 'PIN',
-      subtitle: 'digits only, masked',
+      title: loc.customFieldPinTitle,
+      subtitle: loc.customFieldPinSubtitle,
       icon: KeyNestSymbols.pin,
     ),
     CustomFieldTypeItem(
       kind: CustomFieldKind.date,
-      title: 'Date',
-      subtitle: 'pick a calendar date',
+      title: loc.customFieldDateTitle,
+      subtitle: loc.customFieldDateSubtitle,
       icon: KeyNestSymbols.calendarToday,
     ),
     CustomFieldTypeItem(
       kind: CustomFieldKind.yesNo,
-      title: 'Switch / Boolean',
-      subtitle: 'an on-off switch',
+      title: loc.addFieldSwitchTitle,
+      subtitle: loc.customFieldSwitchSubtitle,
       icon: KeyNestSymbols.toggleOn,
     ),
     CustomFieldTypeItem(
       kind: CustomFieldKind.authenticator,
-      title: 'Authenticator (2FA)',
-      subtitle: 'TOTP secret key or token',
+      title: loc.customFieldAuthenticatorTitle,
+      subtitle: loc.customFieldAuthenticatorSubtitle,
       icon: KeyNestSymbols.timer,
     ),
   ];
@@ -353,7 +355,6 @@ class KeyNestCustomFieldSheet extends StatelessWidget {
     return fallback ?? KeyNestSymbols.textSnippet;
   }
 
-  /// Prompts user to select a field type (if not provided) and enters field name and value.
   /// A plain secret where the defaults apply, otherwise the full URI: digits,
   /// period and algorithm are part of the code.
   static String _storedTotp(TotpQrData? parsed, String raw) {
@@ -370,28 +371,32 @@ class KeyNestCustomFieldSheet extends StatelessWidget {
   /// Why [name] cannot be used for a field, or null when it can.
   ///
   /// KDBX field names ignore case, so "password" would replace "Password".
+  /// The reason is in English without [loc].
   static String? fieldNameProblem(
     String name, {
     String? currentName,
     Iterable<String> existingKeys = const [],
     Iterable<String> reservedKeys = const [],
+    AppLocalizations? loc,
   }) {
+    loc ??= lookupAppLocalizations(const Locale('en'));
     final key = KdbxKey(name);
     if (name.isEmpty) {
-      return 'Field name cannot be empty';
+      return loc.customFieldNameEmpty;
     }
     if (currentName != null && KdbxKey(currentName) == key) {
       return null;
     }
     if (reservedKeys.any((k) => KdbxKey(k) == key)) {
-      return '"$name" is used by the item itself. Choose another name.';
+      return loc.customFieldNameReserved(name);
     }
     if (existingKeys.any((k) => KdbxKey(k) == key)) {
-      return 'Field "$name" already exists';
+      return loc.customFieldNameTaken(name);
     }
     return null;
   }
 
+  /// Prompts user to select a field type (if not provided) and enters field name and value.
   static Future<CustomFieldModel?> promptAddField(
     BuildContext context, {
     CustomFieldKind? initialKind,
@@ -399,6 +404,7 @@ class KeyNestCustomFieldSheet extends StatelessWidget {
     Set<String>? existingKeys,
     Set<String> reservedKeys = const {},
   }) async {
+    final loc = context.loc;
     CustomFieldKind? kind = initialKind ?? existing?.kind;
     if (kind == null) {
       kind = await KeyNestCustomFieldSheet.show(context);
@@ -431,40 +437,36 @@ class KeyNestCustomFieldSheet extends StatelessWidget {
     String hintName;
     switch (kind) {
       case CustomFieldKind.text:
-        hintName = 'e.g. Account Number, Billing Cycle, IBAN';
+        hintName = loc.customFieldTextNameHint;
         break;
       case CustomFieldKind.hidden:
-        hintName = 'e.g. Security Answer, Client Secret';
+        hintName = loc.customFieldHiddenNameHint;
         break;
       case CustomFieldKind.pin:
-        hintName = 'e.g. ATM PIN, Door Code';
+        hintName = loc.customFieldPinNameHint;
         break;
       case CustomFieldKind.date:
-        hintName = 'e.g. Issue Date, Renewal Date';
+        hintName = loc.customFieldDateNameHint;
         break;
       case CustomFieldKind.yesNo:
-        hintName = 'e.g. Contactless Enabled, Auto Pay';
+        hintName = loc.customFieldSwitchNameHint;
         break;
       case CustomFieldKind.authenticator:
         hintName = 'Authenticator';
         break;
     }
 
-    final typeItem = fieldTypes.firstWhere(
+    final types = fieldTypes(loc);
+    final typeItem = types.firstWhere(
       (t) => t.kind == kind,
-      orElse: () => fieldTypes.first,
+      orElse: () => types.first,
     );
+    // `date` is a reserved word in the message format.
+    final kindName = kind == CustomFieldKind.date ? 'day' : kind.name;
 
-    final String titleText;
-    if (kind == CustomFieldKind.authenticator) {
-      titleText = existing != null
-          ? 'Edit Authenticator (2FA)'
-          : 'Add Authenticator (2FA)';
-    } else {
-      titleText = existing != null
-          ? 'Edit ${typeItem.title} Field'
-          : 'Add ${typeItem.title} Field';
-    }
+    final titleText = existing != null
+        ? loc.customFieldEditTitle(kindName)
+        : loc.customFieldAddTitle(kindName);
 
     return showDialog<CustomFieldModel>(
       context: context,
@@ -492,7 +494,7 @@ class KeyNestCustomFieldSheet extends StatelessWidget {
                           controller: nameController,
                           autofocus: existing == null,
                           decoration: InputDecoration(
-                            labelText: 'Field Name',
+                            labelText: loc.addFieldNamePrompt,
                             hintText: hintName,
                           ),
                         ),
@@ -501,8 +503,16 @@ class KeyNestCustomFieldSheet extends StatelessWidget {
                       if (kind == CustomFieldKind.yesNo) ...[
                         SwitchListTile(
                           contentPadding: EdgeInsets.zero,
-                          title: Text(isYesNoTrue ? 'State: On' : 'State: Off'),
-                          subtitle: Text(isYesNoTrue ? 'Enabled' : 'Disabled'),
+                          title: Text(
+                            isYesNoTrue
+                                ? loc.customFieldSwitchStateOn
+                                : loc.customFieldSwitchStateOff,
+                          ),
+                          subtitle: Text(
+                            isYesNoTrue
+                                ? loc.customFieldSwitchEnabled
+                                : loc.customFieldSwitchDisabled,
+                          ),
                           value: isYesNoTrue,
                           onChanged: (val) =>
                               setDialogState(() => isYesNoTrue = val),
@@ -530,9 +540,9 @@ class KeyNestCustomFieldSheet extends StatelessWidget {
                             KeyNestTokens.radiusCompact,
                           ),
                           child: InputDecorator(
-                            decoration: const InputDecoration(
-                              labelText: 'Date Value',
-                              suffixIcon: Icon(
+                            decoration: InputDecoration(
+                              labelText: loc.customFieldDateValueLabel,
+                              suffixIcon: const Icon(
                                 KeyNestSymbols.calendarToday,
                                 size: 20,
                               ),
@@ -540,7 +550,7 @@ class KeyNestCustomFieldSheet extends StatelessWidget {
                             child: Text(
                               valueController.text.isNotEmpty
                                   ? valueController.text
-                                  : 'Tap to pick date (YYYY-MM-DD)',
+                                  : loc.customFieldDateValueHint,
                               style: Theme.of(ctx).textTheme.bodyLarge
                                   ?.copyWith(
                                     color: valueController.text.isNotEmpty
@@ -565,20 +575,20 @@ class KeyNestCustomFieldSheet extends StatelessWidget {
                               : null,
                           decoration: InputDecoration(
                             labelText: isAuth
-                                ? 'Secret Key (TOTP)'
-                                : 'Field Value',
+                                ? loc.customFieldTotpValueLabel
+                                : loc.customFieldValueLabel,
                             hintText: kind == CustomFieldKind.pin
-                                ? 'Digits only'
+                                ? loc.customFieldPinValueHint
                                 : (kind == CustomFieldKind.authenticator
-                                      ? 'Base32 secret (e.g. JBSWY3DPEHPK3PXP)'
-                                      : 'Value'),
+                                      ? loc.customFieldTotpValueHint
+                                      : loc.customFieldValueHint),
                             suffixIcon:
                                 (kind == CustomFieldKind.hidden ||
                                     kind == CustomFieldKind.pin)
                                 ? IconButton(
                                     tooltip: obscureValue
-                                        ? 'Show value'
-                                        : 'Hide value',
+                                        ? loc.customFieldShowValue
+                                        : loc.customFieldHideValue,
                                     icon: Icon(
                                       obscureValue
                                           ? KeyNestSymbols.visibility
@@ -597,13 +607,13 @@ class KeyNestCustomFieldSheet extends StatelessWidget {
                                             KeyNestSymbols.qrCodeScanner,
                                             size: 20,
                                           ),
-                                          tooltip: 'Scan QR Code',
+                                          tooltip: loc.shareCodeInputDialogScan,
                                           onPressed: () async {
                                             final barcodeResult =
                                                 await BarcodeScanHelper.scanBarcode(
                                                   ctx,
                                                   titleText:
-                                                      'Scan TOTP QR Code',
+                                                      loc.customFieldScanTotpTitle,
                                                   formats: const [
                                                     BarcodeFormat.qrCode,
                                                     BarcodeFormat.microQRCode,
@@ -614,7 +624,7 @@ class KeyNestCustomFieldSheet extends StatelessWidget {
                                                           rawText.trim(),
                                                         );
                                                     if (parsed == null) {
-                                                      return 'Not a valid TOTP QR code. Align a TOTP QR code within the frame.';
+                                                      return loc.customFieldScanTotpInvalid;
                                                     }
                                                     return null;
                                                   },
@@ -644,7 +654,7 @@ class KeyNestCustomFieldSheet extends StatelessWidget {
                 actions: [
                   TextButton(
                     onPressed: () => Navigator.of(ctx).pop(null),
-                    child: const Text('Cancel'),
+                    child: Text(loc.cancel),
                   ),
                   ElevatedButton(
                     onPressed: () {
@@ -661,6 +671,7 @@ class KeyNestCustomFieldSheet extends StatelessWidget {
                         currentName: existing?.key,
                         existingKeys: existingKeys ?? const {},
                         reservedKeys: reservedKeys,
+                        loc: loc,
                       );
                       if (problem != null) {
                         ScaffoldMessenger.of(ctx).showSnackBar(
@@ -696,7 +707,11 @@ class KeyNestCustomFieldSheet extends StatelessWidget {
                         ),
                       );
                     },
-                    child: Text(existing != null ? 'Update' : 'Add'),
+                    child: Text(
+                      existing != null
+                          ? loc.customFieldUpdate
+                          : loc.commonAdd,
+                    ),
                   ),
                 ],
               );
@@ -709,10 +724,10 @@ class KeyNestCustomFieldSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => KeyNestSheetFrame(
-    title: 'Select Field Type',
+    title: context.loc.customFieldTypeSheetTitle,
     isDialog: isDialog,
     children: [
-      for (final item in fieldTypes)
+      for (final item in fieldTypes(context.loc))
         KeyNestChoiceRow(
           leading: KeyNestItemAvatar(size: 40, icon: item.icon),
           title: item.title,

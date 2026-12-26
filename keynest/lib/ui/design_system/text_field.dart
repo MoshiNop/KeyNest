@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:keynest/ui/design_system/design_tokens.dart';
 import 'package:keynest/ui/design_system/symbols.dart';
+import 'package:keynest/utils/loc.dart';
 
 /// Styled text field supporting labels, hints, prefixes, password reveal,
 /// clear buttons, and consistent outline styling.
@@ -120,6 +121,7 @@ class _KeyNestTextFieldState extends State<KeyNestTextField> {
 
   @override
   Widget build(BuildContext context) {
+    final loc = context.loc;
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
@@ -131,7 +133,9 @@ class _KeyNestTextFieldState extends State<KeyNestTextField> {
     if (widget.isPassword) {
       trailingActions.add(
         IconButton(
-          tooltip: _obscureText ? 'Show password' : 'Hide password',
+          tooltip: _obscureText
+              ? loc.textFieldShowPassword
+              : loc.textFieldHidePassword,
           icon: Icon(
             _obscureText
                 ? KeyNestSymbols.visibility
@@ -151,7 +155,7 @@ class _KeyNestTextFieldState extends State<KeyNestTextField> {
     if (widget.showClearButton && _hasText && !widget.readOnly) {
       trailingActions.add(
         IconButton(
-          tooltip: 'Clear text',
+          tooltip: loc.textFieldClear,
           icon: Icon(
             KeyNestSymbols.close,
             size: 20.0,
@@ -242,13 +246,15 @@ class KeyNestSearchTextField extends StatelessWidget {
     super.key,
     this.controller,
     this.onChanged,
-    this.hintText = 'Search...',
+    this.hintText,
     this.autofocus = false,
   });
 
   final TextEditingController? controller;
   final ValueChanged<String>? onChanged;
-  final String hintText;
+
+  /// "Search..." unless set.
+  final String? hintText;
   final bool autofocus;
 
   @override
@@ -256,7 +262,7 @@ class KeyNestSearchTextField extends StatelessWidget {
     return KeyNestTextField(
       controller: controller,
       onChanged: onChanged,
-      hintText: hintText,
+      hintText: hintText ?? context.loc.textFieldSearchHint,
       autofocus: autofocus,
       leadingIcon: const Icon(KeyNestSymbols.search),
       showClearButton: true,

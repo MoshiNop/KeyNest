@@ -45,6 +45,7 @@ import 'package:keynest/ui/widgets/keynest_lock.dart';
 import 'package:keynest/ui/widgets/keynest_popup_menu.dart';
 import 'package:keynest/ui/widgets/keynest_settings_tile.dart';
 import 'package:keynest/utils/dialog_utils.dart';
+import 'package:keynest/utils/loc.dart';
 import 'package:keynest/utils/platform.dart';
 import 'package:logging/logging.dart';
 import 'package:provider/provider.dart';
@@ -86,7 +87,7 @@ class PreferencesScreen extends StatelessWidget {
           if (KeyNestPlatform.isDesktopOrWeb)
             IconButton(
               icon: const Icon(KeyNestSymbols.close),
-              tooltip: 'Close',
+              tooltip: loc.close,
               onPressed: () => Navigator.of(context).pop(),
             ),
         ],
@@ -308,12 +309,12 @@ class _PreferencesBodyState extends State<PreferencesBody>
 
         // Security Settings
         KeyNestSettingsGroup(
-          header: 'Security',
+          header: loc.preferencesSecurityHeader,
           headerIcon: KeyNestSymbols.security,
           children: [
             KeyNestSettingsTile(
-              title: 'Change Master Password',
-              subtitle: 'Update master password for open vaults',
+              title: loc.changeMasterPasswordActionLabel,
+              subtitle: loc.preferencesChangeMasterPasswordSubtitle,
               icon: KeyNestSymbols.password,
               onTap: () {
                 Navigator.of(context).push(
@@ -323,7 +324,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
             ),
             KeyNestSettingsTile(
               title: loc.lockAllFiles,
-              subtitle: 'Instantly lock and secure all open vaults',
+              subtitle: loc.preferencesLockAllSubtitle,
               icon: KeyNestSymbols.lock,
               trailing: const SizedBox.shrink(),
               onTap: () async {
@@ -342,8 +343,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
                   context: context,
                   params: ConfirmDialogParams(
                     title: loc.clearQuickUnlock,
-                    content:
-                        'Are you sure you want to clear Quick Unlock credentials and close all open vaults?',
+                    content: loc.preferencesClearQuickUnlockConfirm,
                     destructive: true,
                   ),
                 );
@@ -368,7 +368,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
             if (KeyNestPlatform.isAndroid)
               KeyNestSettingsTile(
                 title: loc.preferenceAllowScreenshots,
-                subtitle: 'Disabled by default for security',
+                subtitle: loc.preferencesAllowScreenshotsSubtitle,
                 icon: KeyNestSymbols.cameraAlt,
                 trailing: Switch(
                   value: !appData.secureWindowOrDefault,
@@ -389,14 +389,15 @@ class _PreferencesBodyState extends State<PreferencesBody>
 
         // Vault & Storage Settings
         KeyNestSettingsGroup(
-          header: 'Vault & Storage',
+          header: loc.preferencesVaultStorageHeader,
           hue: KeyNestHue.teal,
           headerIcon: KeyNestSymbols.folderOpen,
           children: [
             KeyNestSettingsTile(
-              title: 'Manage Vaults & Folders',
-              subtitle:
-                  '${_kdbxBloc?.openedFiles.length ?? 0} active vault(s) • Organize hierarchy',
+              title: loc.preferencesManageVaultsTitle,
+              subtitle: loc.preferencesManageVaultsSubtitle(
+                _kdbxBloc?.openedFiles.length ?? 0,
+              ),
               icon: KeyNestSymbols.folderOpen,
               onTap: () {
                 Navigator.of(context).push(KeyNestVaultManagerScreen.route());
@@ -407,14 +408,13 @@ class _PreferencesBodyState extends State<PreferencesBody>
 
         // Dedicated Vault Merge Settings
         KeyNestSettingsGroup(
-          header: 'Vault Merge',
+          header: loc.preferencesVaultMergeHeader,
           hue: KeyNestHue.teal,
           headerIcon: KeyNestSymbols.mergeType,
           children: [
             KeyNestSettingsTile(
-              title: 'Merge KDBX Vaults',
-              subtitle:
-                  'Combine entries and folder hierarchies from multiple open vaults',
+              title: loc.mergeVaultsTitle,
+              subtitle: loc.preferencesMergeVaultsSubtitle,
               icon: KeyNestSymbols.mergeType,
               onTap: () {
                 Navigator.of(context).push(KeyNestMergeVaultsScreen.route());
@@ -425,7 +425,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
 
         // Cloud Storage Services
         KeyNestSettingsGroup(
-          header: 'Your Own Cloud',
+          header: loc.preferencesCloudHeader,
           hue: KeyNestHue.green,
           headerIcon: KeyNestSymbols.cloud,
           children: [
@@ -434,7 +434,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
                 (p) => p is GoogleDriveProvider,
               ),
               name: 'Google Drive',
-              subtitle: 'Sync vault databases seamlessly with Google Drive',
+              subtitle: loc.preferencesGoogleDriveSubtitle,
               icon: FontAwesomeIcons.googleDrive,
             ),
             if ((cloudStorageBloc.availableCloudStorage.firstWhereOrNull(
@@ -461,7 +461,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
                 (p) => p is DropboxProvider,
               ),
               name: 'Dropbox',
-              subtitle: 'Connect and synchronize with your Dropbox account',
+              subtitle: loc.preferencesDropboxSubtitle,
               icon: FontAwesomeIcons.dropbox,
             ),
             if ((cloudStorageBloc.availableCloudStorage.firstWhereOrNull(
@@ -488,14 +488,14 @@ class _PreferencesBodyState extends State<PreferencesBody>
                 (p) => p is WebDavProvider,
               ),
               name: 'WebDAV / Nextcloud',
-              subtitle: 'Connect Nextcloud, ownCloud, or custom WebDAV server',
+              subtitle: loc.preferencesWebDavSubtitle,
               icon: FontAwesomeIcons.server,
             ),
             KeyNestSettingsTile(
-              title: 'Sync Open Vaults Now',
+              title: loc.preferencesSyncOpenVaultsTitle,
               subtitle: _isSyncingVaults
-                  ? 'Synchronizing open vaults with storage, please wait…'
-                  : 'Force sync remote cloud storage with local cache',
+                  ? loc.preferencesSyncOpenVaultsBusy
+                  : loc.preferencesSyncOpenVaultsSubtitle,
               icon: KeyNestSymbols.sync,
               isBusy: _isSyncingVaults,
               onTap: _isSyncingVaults ? null : _syncOpenVaults,
@@ -505,15 +505,19 @@ class _PreferencesBodyState extends State<PreferencesBody>
 
         // Security & Auto-Lock Settings
         KeyNestSettingsGroup(
-          header: 'Security & Auto-Lock',
+          header: loc.preferencesAutoLockHeader,
           hue: KeyNestHue.indigo,
           headerIcon: KeyNestSymbols.lockClock,
           children: [
             Builder(
               builder: (tileCtx) => KeyNestSettingsTile(
-                title: 'Auto-Lock Vault',
-                subtitle:
-                    'Timeout: ${_autoLockLabel(SecuritySettingsStore.instance.autoLockSeconds)}',
+                title: loc.preferencesAutoLockTitle,
+                subtitle: loc.preferencesAutoLockTimeout(
+                  _autoLockLabel(
+                    loc,
+                    SecuritySettingsStore.instance.autoLockSeconds,
+                  ),
+                ),
                 icon: KeyNestSymbols.timer,
                 trailing: const KeyNestTileChevron(
                   icon: KeyNestSymbols.unfoldMore,
@@ -523,9 +527,13 @@ class _PreferencesBodyState extends State<PreferencesBody>
             ),
             Builder(
               builder: (tileCtx) => KeyNestSettingsTile(
-                title: 'Clipboard Auto-Clear',
-                subtitle:
-                    'Clear copied secrets after: ${_clipboardClearLabel(SecuritySettingsStore.instance.clipboardClearSeconds)}',
+                title: loc.preferencesClipboardClearTitle,
+                subtitle: loc.preferencesClipboardClearAfter(
+                  _clipboardClearLabel(
+                    loc,
+                    SecuritySettingsStore.instance.clipboardClearSeconds,
+                  ),
+                ),
                 icon: KeyNestSymbols.contentPasteOff,
                 trailing: const KeyNestTileChevron(
                   icon: KeyNestSymbols.unfoldMore,
@@ -538,39 +546,37 @@ class _PreferencesBodyState extends State<PreferencesBody>
 
         // Data Management
         KeyNestSettingsGroup(
-          header: 'Data',
+          header: loc.preferencesDataHeader,
           hue: KeyNestHue.amber,
           headerIcon: KeyNestSymbols.dns,
           children: [
             KeyNestSettingsTile(
-              title: 'Import & Export',
-              subtitle:
-                  'Export KDBX, CSV, JSON • Import Bitwarden, LastPass, CSV',
+              title: loc.importExportTitle,
+              subtitle: loc.preferencesImportExportSubtitle,
               icon: KeyNestSymbols.swapVert,
               onTap: () {
                 Navigator.of(context).push(KeyNestImportExportScreen.route());
               },
             ),
             KeyNestSettingsTile(
-              title: 'Vault Health Overview',
-              subtitle:
-                  'Check weak passwords, duplicates, 2FA, and card expiry',
+              title: loc.preferencesVaultHealthTitle,
+              subtitle: loc.preferencesVaultHealthSubtitle,
               icon: KeyNestSymbols.healthAndSafety,
               onTap: () {
                 Navigator.of(context).push(KeyNestVaultHealthScreen.route());
               },
             ),
             KeyNestSettingsTile(
-              title: 'Find & Clean Duplicates',
-              subtitle: 'Scan for matching logins, websites, and usernames',
+              title: loc.preferencesDuplicatesTitle,
+              subtitle: loc.preferencesDuplicatesSubtitle,
               icon: KeyNestSymbols.copyAll,
               onTap: () {
                 Navigator.of(context).push(KeyNestDuplicatesScreen.route());
               },
             ),
             KeyNestSettingsTile(
-              title: 'Manage Categories',
-              subtitle: 'Custom labels, colors, and organization',
+              title: loc.preferencesCategoriesTitle,
+              subtitle: loc.preferencesCategoriesSubtitle,
               icon: KeyNestSymbols.category,
               onTap: () {
                 Navigator.of(
@@ -579,8 +585,8 @@ class _PreferencesBodyState extends State<PreferencesBody>
               },
             ),
             KeyNestSettingsTile(
-              title: 'Recently Deleted',
-              subtitle: 'Recycle bin • Restore or purge items',
+              title: loc.preferencesRecentlyDeletedTitle,
+              subtitle: loc.preferencesRecentlyDeletedSubtitle,
               icon: KeyNestSymbols.delete,
               onTap: () {
                 Navigator.of(
@@ -593,13 +599,13 @@ class _PreferencesBodyState extends State<PreferencesBody>
 
         // Tools
         KeyNestSettingsGroup(
-          header: 'Tools',
+          header: loc.preferencesToolsHeader,
           hue: KeyNestHue.coral,
           headerIcon: KeyNestSymbols.buildCircle,
           children: [
             KeyNestSettingsTile(
               title: loc.generatePassword,
-              subtitle: 'Generate strong passwords and passphrases',
+              subtitle: loc.preferencesGeneratePasswordSubtitle,
               icon: KeyNestSymbols.shuffle,
               onTap: () {
                 Navigator.of(context).push(
@@ -632,7 +638,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
 
         // Appearance Settings
         KeyNestSettingsGroup(
-          header: 'Appearance',
+          header: loc.preferencesAppearanceHeader,
           hue: KeyNestHue.orchid,
           headerIcon: KeyNestSymbols.palette,
           children: [
@@ -660,9 +666,10 @@ class _PreferencesBodyState extends State<PreferencesBody>
               },
             ),
             KeyNestSettingsTile(
-              title: 'Fetch website icons',
-              subtitle:
-                  'When enabled, requests website icons from external services (Google, DuckDuckGo) using domain names in the ${commonFields.url.displayName} field.',
+              title: loc.preferencesWebsiteIconsTitle,
+              subtitle: loc.preferencesWebsiteIconsSubtitle(
+                commonFields.url.displayName,
+              ),
               icon: KeyNestSymbols.imageSearch,
               trailing: Switch(
                 value:
@@ -686,16 +693,16 @@ class _PreferencesBodyState extends State<PreferencesBody>
 
         // About KeyNest
         KeyNestSettingsGroup(
-          header: 'About',
+          header: loc.menuItemAbout,
           hue: KeyNestHue.neutral,
           headerIcon: KeyNestSymbols.info,
           children: [
             FutureBuilder(
               future: _appInfo,
               builder: (context, snapshot) => KeyNestSettingsTile(
-                title: 'KeyNest Password Manager',
+                title: loc.preferencesAboutTitle,
                 subtitle: [
-                  'Help, About, and Contact',
+                  loc.preferencesAboutSubtitle,
                   if (snapshot.data case final info?) 'v${info.version}',
                 ].join(' • '),
                 icon: KeyNestSymbols.shield,
@@ -708,46 +715,38 @@ class _PreferencesBodyState extends State<PreferencesBody>
     );
   }
 
-  String _autoLockLabel(int seconds) {
+  String _autoLockLabel(AppLocalizations loc, int seconds) {
     if (seconds == 0) {
-      return 'Immediate on background';
-    }
-    if (seconds == 60) {
-      return '1 minute';
-    }
-    if (seconds == 300) {
-      return '5 minutes';
-    }
-    if (seconds == 900) {
-      return '15 minutes';
+      return loc.preferencesAutoLockImmediate;
     }
     if (seconds < 0) {
-      return 'Never';
+      return loc.preferencesNever;
     }
-    return '${seconds ~/ 60} minutes';
+    return loc.preferencesMinutes(seconds ~/ 60);
   }
 
-  String _clipboardClearLabel(int seconds) {
+  String _clipboardClearLabel(AppLocalizations loc, int seconds) {
     if (seconds < 0) {
-      return 'Never';
+      return loc.preferencesNever;
     }
-    return '$seconds seconds';
+    return loc.preferencesSeconds(seconds);
   }
 
   void _showAutoLockPicker(BuildContext context) {
+    final loc = context.loc;
     final current = SecuritySettingsStore.instance.autoLockSeconds;
     final options = <int, String>{
-      0: 'Immediate on background',
-      60: '1 minute',
-      300: '5 minutes (Recommended)',
-      900: '15 minutes',
-      -1: 'Never (Not Recommended)',
+      0: loc.preferencesAutoLockImmediate,
+      60: loc.preferencesMinutes(1),
+      300: loc.preferencesMinutesRecommended(5),
+      900: loc.preferencesMinutes(15),
+      -1: loc.preferencesNeverNotRecommended,
     };
 
     _showChoice(
       context,
-      title: 'Auto-Lock Vault',
-      message: 'Lock database when KeyNest is sent to background.',
+      title: loc.preferencesAutoLockTitle,
+      message: loc.preferencesAutoLockMessage,
       icon: KeyNestSymbols.timer,
       options: options,
       current: current,
@@ -757,19 +756,19 @@ class _PreferencesBodyState extends State<PreferencesBody>
   }
 
   void _showClipboardClearPicker(BuildContext context) {
+    final loc = context.loc;
     final current = SecuritySettingsStore.instance.clipboardClearSeconds;
     final options = <int, String>{
-      30: '30 seconds (Recommended)',
-      60: '60 seconds',
-      90: '90 seconds',
-      -1: 'Never',
+      30: loc.preferencesSecondsRecommended(30),
+      60: loc.preferencesSeconds(60),
+      90: loc.preferencesSeconds(90),
+      -1: loc.preferencesNever,
     };
 
     _showChoice(
       context,
-      title: 'Clipboard Auto-Clear',
-      message:
-          'Automatically wipe sensitive credentials from the clipboard after copying.',
+      title: loc.preferencesClipboardClearTitle,
+      message: loc.preferencesClipboardClearMessage,
       icon: KeyNestSymbols.contentPasteOff,
       options: options,
       current: current,
@@ -843,6 +842,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
     if (provider == null) {
       return const SizedBox.shrink();
     }
+    final loc = context.loc;
     final isAuthed = provider.isAuthenticated;
     return KeyNestSettingsTile(
       title: name,
@@ -856,14 +856,14 @@ class _PreferencesBodyState extends State<PreferencesBody>
             style: Theme.of(context).textTheme.titleMedium,
           ),
           if (isAuthed)
-            const KeyNestStatusLine(
-              'Connected',
+            KeyNestStatusLine(
+              loc.preferencesCloudConnected,
               icon: KeyNestSymbols.checkCircleFilled,
               tone: KeyNestSemanticTone.success,
             ),
         ],
       ),
-      subtitle: isAuthed ? 'Connected and ready to sync' : subtitle,
+      subtitle: isAuthed ? loc.preferencesCloudConnectedSubtitle : subtitle,
       icon: icon,
       hasIconButtonAtEnd: isAuthed,
       action: isAuthed
@@ -871,7 +871,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
               mainAxisSize: MainAxisSize.min,
               children: [
                 KeyNestRowAction(
-                  tooltip: 'Configure $name',
+                  tooltip: loc.preferencesCloudConfigure(name),
                   size: keyNestRowActionSize,
                   icon: KeyNestSymbols.settings,
                   onPressed: () async {
@@ -883,16 +883,15 @@ class _PreferencesBodyState extends State<PreferencesBody>
                   },
                 ),
                 KeyNestRowAction(
-                  tooltip: 'Disconnect $name',
+                  tooltip: loc.preferencesCloudDisconnect(name),
                   size: keyNestRowActionSize,
                   icon: KeyNestSymbols.linkOff,
                   onPressed: () async {
                     final confirmed = await DialogUtils.showConfirmDialog(
                       context: context,
                       params: ConfirmDialogParams(
-                        title: 'Disconnect $name',
-                        content:
-                            'Are you sure you want to disconnect $name? Your local vault files will not be deleted.',
+                        title: loc.preferencesCloudDisconnect(name),
+                        content: loc.preferencesCloudDisconnectConfirm(name),
                         destructive: true,
                       ),
                     );
@@ -908,7 +907,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
                         ..showSnackBar(
                           SnackBar(
                             content: Text(
-                              'Disconnected from $name. Your local vault was not deleted.',
+                              loc.preferencesCloudDisconnected(name),
                             ),
                             duration: const Duration(milliseconds: 1800),
                           ),
@@ -932,13 +931,15 @@ class _PreferencesBodyState extends State<PreferencesBody>
                     ..clearSnackBars()
                     ..showSnackBar(
                       SnackBar(
-                        content: Text('Connected to $name successfully!'),
+                        content: Text(
+                          loc.preferencesCloudConnectSuccess(name),
+                        ),
                         duration: const Duration(milliseconds: 1800),
                       ),
                     );
                 }
               },
-              child: const Text('Connect'),
+              child: Text(loc.preferencesCloudConnect),
             ),
       onTap: () async {
         if (isAuthed) {
@@ -961,7 +962,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
               ..clearSnackBars()
               ..showSnackBar(
                 SnackBar(
-                  content: Text('Connected to $name successfully!'),
+                  content: Text(loc.preferencesCloudConnectSuccess(name)),
                   duration: const Duration(milliseconds: 1800),
                 ),
               );
@@ -972,9 +973,10 @@ class _PreferencesBodyState extends State<PreferencesBody>
   }
 
   Widget _buildGoogleDriveSyncTile(GoogleDriveProvider google) {
+    final loc = context.loc;
     return KeyNestSettingsTile(
-      title: 'Sync Vault with Google Drive',
-      subtitle: _googleDriveSyncStatus ?? 'Tap to synchronize open vault now',
+      title: loc.preferencesCloudSyncTitle('Google Drive'),
+      subtitle: _googleDriveSyncStatus ?? loc.preferencesCloudSyncHint,
       icon: KeyNestSymbols.cloudSync,
       isBusy: _isSyncingGoogleDrive,
       action: _isSyncingGoogleDrive
@@ -982,16 +984,17 @@ class _PreferencesBodyState extends State<PreferencesBody>
           : FilledButton.tonal(
               style: keyNestRowButton(context),
               onPressed: () => _syncGoogleDrive(google),
-              child: const Text('Sync Now'),
+              child: Text(loc.preferencesCloudSyncNow),
             ),
       onTap: _isSyncingGoogleDrive ? null : () => _syncGoogleDrive(google),
     );
   }
 
   Widget _buildGoogleDriveRestoreTile(GoogleDriveProvider google) {
+    final loc = context.loc;
     return KeyNestSettingsTile(
-      title: 'Restore from Google Drive Backup',
-      subtitle: 'View and restore from the last 5 automatic pre-sync backups',
+      title: loc.preferencesCloudRestoreTitle('Google Drive'),
+      subtitle: loc.preferencesCloudRestoreSubtitle,
       icon: KeyNestSymbols.history,
       onTap: () => _showGoogleDriveBackupsSheet(context, google),
     );
@@ -1001,14 +1004,15 @@ class _PreferencesBodyState extends State<PreferencesBody>
     if (_isSyncingGoogleDrive) {
       return;
     }
+    final loc = context.loc;
     final kdbxBloc = _kdbxBloc ?? context.read<KdbxBloc>();
     final openedList = kdbxBloc.openedFiles.values.toList();
     if (openedList.isEmpty) {
       if (mounted) {
         await DialogUtils.showSimpleAlertDialog(
           context,
-          'No Open Vaults',
-          'Please unlock or open your vault first before synchronizing with Google Drive.',
+          loc.preferencesNoOpenVaultsTitle,
+          loc.preferencesCloudNoOpenVaults('Google Drive'),
           routeAppend: 'gdriveNoVaults',
         );
       }
@@ -1017,7 +1021,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
 
     setState(() {
       _isSyncingGoogleDrive = true;
-      _googleDriveSyncStatus = 'Synchronizing with Google Drive...';
+      _googleDriveSyncStatus = loc.preferencesCloudSyncing('Google Drive');
     });
 
     try {
@@ -1042,7 +1046,9 @@ class _PreferencesBodyState extends State<PreferencesBody>
               SnackBar(
                 content: Text(
                   result.message ??
-                      (result.isSuccess ? 'Sync completed.' : 'Sync failed.'),
+                      (result.isSuccess
+                          ? loc.preferencesSyncCompleted
+                          : loc.preferencesSyncFailed),
                 ),
                 backgroundColor: result.isSuccess ? null : KeyNestPalette.error,
                 duration: const Duration(seconds: 3),
@@ -1053,7 +1059,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
     } catch (e) {
       if (mounted) {
         setState(() {
-          _googleDriveSyncStatus = 'Sync error: $e';
+          _googleDriveSyncStatus = loc.preferencesSyncError('$e');
         });
       }
       if (mounted) {
@@ -1061,7 +1067,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
           ..clearSnackBars()
           ..showSnackBar(
             SnackBar(
-              content: Text('Sync failed: $e'),
+              content: Text(loc.preferencesSyncFailedError('$e')),
               backgroundColor: Theme.of(context).colorScheme.error,
             ),
           );
@@ -1082,6 +1088,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
     required Future<Object?> Function(String vaultId, Uint8List bytes)
     createSnapshot,
   }) async {
+    final loc = context.loc;
     final kdbxBloc = _kdbxBloc ?? context.read<KdbxBloc>();
     final openedList = kdbxBloc.openedFiles.values.toList();
     KdbxOpenedFile? vaultOf(_VaultBackup backup) =>
@@ -1099,7 +1106,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
           children: [
             KeyNestPanelHeader(
               title: title,
-              message: 'A snapshot is saved automatically before each sync.',
+              message: loc.preferencesBackupsMessage,
               icon: KeyNestSymbols.settingsBackupRestore,
             ),
             const SizedBox(height: 16),
@@ -1115,14 +1122,14 @@ class _PreferencesBodyState extends State<PreferencesBody>
                         kdbxBloc,
                         vault.kdbxFile,
                       ),
-                      null => 'Open its vault to restore it',
+                      null => loc.preferencesBackupVaultNotOpen,
                     },
                     action: vaultOf(b) == null
                         ? null
                         : FilledButton.tonal(
                             style: keyNestRowButton(sheetContext),
                             onPressed: () => Navigator.of(sheetContext).pop(b),
-                            child: const Text('Restore'),
+                            child: Text(loc.commonRestore),
                           ),
                   ),
               ],
@@ -1139,11 +1146,9 @@ class _PreferencesBodyState extends State<PreferencesBody>
     final confirmed = await DialogUtils.showConfirmDialog(
       context: context,
       params: ConfirmDialogParams(
-        title: 'Restore Backup',
-        content:
-            'Everything in "$name" will be replaced with the contents of '
-            '${backup.name}. The current state is kept as a new backup.',
-        positiveButtonText: 'Restore',
+        title: loc.preferencesRestoreBackupTitle,
+        content: loc.preferencesRestoreBackupConfirm(name, backup.name),
+        positiveButtonText: loc.commonRestore,
       ),
     );
     if (!confirmed || !context.mounted) {
@@ -1170,7 +1175,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
       messenger
         ..clearSnackBars()
         ..showSnackBar(
-          SnackBar(content: Text('"$name" was restored from the backup')),
+          SnackBar(content: Text(loc.preferencesRestoreBackupSuccess(name))),
         );
     } catch (e, stackTrace) {
       _logger.warning('Restoring a backup failed', e, stackTrace);
@@ -1179,8 +1184,9 @@ class _PreferencesBodyState extends State<PreferencesBody>
         ..showSnackBar(
           SnackBar(
             content: Text(
-              'Nothing was changed. '
-              '${e is StateError ? e.message : 'The backup could not be restored: $e'}',
+              e is StateError
+                  ? loc.preferencesRestoreBackupNotPossible(e.message)
+                  : loc.preferencesRestoreBackupError('$e'),
             ),
             backgroundColor: KeyNestPalette.error,
           ),
@@ -1192,6 +1198,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
     BuildContext context,
     GoogleDriveProvider google,
   ) async {
+    final loc = context.loc;
     final kdbxBloc = _kdbxBloc ?? context.read<KdbxBloc>();
     final openedList = kdbxBloc.openedFiles.values.toList();
     final backups = <GoogleDriveBackupInfo>[];
@@ -1212,8 +1219,8 @@ class _PreferencesBodyState extends State<PreferencesBody>
     if (backups.isEmpty) {
       await DialogUtils.showSimpleAlertDialog(
         context,
-        'No Backups Available',
-        'No local backups have been created yet. Backups are created automatically before every Google Drive sync (keeping the last 5).',
+        loc.preferencesNoBackupsTitle,
+        loc.preferencesCloudNoBackups('Google Drive'),
         routeAppend: 'gdriveBackupsEmpty',
       );
       return;
@@ -1221,7 +1228,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
 
     await _showBackupsSheet(
       context,
-      title: 'Google Drive Backups (Last 5)',
+      title: loc.preferencesCloudBackupsTitle('Google Drive'),
       backups: [
         for (final b in backups)
           (vaultId: b.vaultId, name: b.displayName, path: b.filePath),
@@ -1234,9 +1241,10 @@ class _PreferencesBodyState extends State<PreferencesBody>
   }
 
   Widget _buildDropboxSyncTile(DropboxProvider dropbox) {
+    final loc = context.loc;
     return KeyNestSettingsTile(
-      title: 'Sync Vault with Dropbox',
-      subtitle: _dropboxSyncStatus ?? 'Tap to synchronize open vault now',
+      title: loc.preferencesCloudSyncTitle('Dropbox'),
+      subtitle: _dropboxSyncStatus ?? loc.preferencesCloudSyncHint,
       icon: KeyNestSymbols.cloudSync,
       isBusy: _isSyncingDropbox,
       action: _isSyncingDropbox
@@ -1244,16 +1252,17 @@ class _PreferencesBodyState extends State<PreferencesBody>
           : FilledButton.tonal(
               style: keyNestRowButton(context),
               onPressed: () => _syncDropbox(dropbox),
-              child: const Text('Sync Now'),
+              child: Text(loc.preferencesCloudSyncNow),
             ),
       onTap: _isSyncingDropbox ? null : () => _syncDropbox(dropbox),
     );
   }
 
   Widget _buildDropboxRestoreTile(DropboxProvider dropbox) {
+    final loc = context.loc;
     return KeyNestSettingsTile(
-      title: 'Restore from Dropbox Backup',
-      subtitle: 'View and restore from the last 5 automatic pre-sync backups',
+      title: loc.preferencesCloudRestoreTitle('Dropbox'),
+      subtitle: loc.preferencesCloudRestoreSubtitle,
       icon: KeyNestSymbols.history,
       onTap: () => _showDropboxBackupsSheet(context, dropbox),
     );
@@ -1263,14 +1272,15 @@ class _PreferencesBodyState extends State<PreferencesBody>
     if (_isSyncingDropbox) {
       return;
     }
+    final loc = context.loc;
     final kdbxBloc = _kdbxBloc ?? context.read<KdbxBloc>();
     final openedList = kdbxBloc.openedFiles.values.toList();
     if (openedList.isEmpty) {
       if (mounted) {
         await DialogUtils.showSimpleAlertDialog(
           context,
-          'No Open Vaults',
-          'Please unlock or open your vault first before synchronizing with Dropbox.',
+          loc.preferencesNoOpenVaultsTitle,
+          loc.preferencesCloudNoOpenVaults('Dropbox'),
           routeAppend: 'dropboxNoVaults',
         );
       }
@@ -1279,7 +1289,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
 
     setState(() {
       _isSyncingDropbox = true;
-      _dropboxSyncStatus = 'Synchronizing with Dropbox...';
+      _dropboxSyncStatus = loc.preferencesCloudSyncing('Dropbox');
     });
 
     try {
@@ -1304,7 +1314,9 @@ class _PreferencesBodyState extends State<PreferencesBody>
               SnackBar(
                 content: Text(
                   result.message ??
-                      (result.isSuccess ? 'Sync completed.' : 'Sync failed.'),
+                      (result.isSuccess
+                          ? loc.preferencesSyncCompleted
+                          : loc.preferencesSyncFailed),
                 ),
                 backgroundColor: result.isSuccess ? null : KeyNestPalette.error,
                 duration: const Duration(seconds: 3),
@@ -1315,7 +1327,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
     } catch (e) {
       if (mounted) {
         setState(() {
-          _dropboxSyncStatus = 'Sync error: $e';
+          _dropboxSyncStatus = loc.preferencesSyncError('$e');
         });
       }
       if (mounted) {
@@ -1323,7 +1335,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
           ..clearSnackBars()
           ..showSnackBar(
             SnackBar(
-              content: Text('Sync failed: $e'),
+              content: Text(loc.preferencesSyncFailedError('$e')),
               backgroundColor: Theme.of(context).colorScheme.error,
             ),
           );
@@ -1341,6 +1353,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
     BuildContext context,
     DropboxProvider dropbox,
   ) async {
+    final loc = context.loc;
     final kdbxBloc = _kdbxBloc ?? context.read<KdbxBloc>();
     final openedList = kdbxBloc.openedFiles.values.toList();
     final backups = <DropboxBackupInfo>[];
@@ -1361,8 +1374,8 @@ class _PreferencesBodyState extends State<PreferencesBody>
     if (backups.isEmpty) {
       await DialogUtils.showSimpleAlertDialog(
         context,
-        'No Backups Available',
-        'No local backups have been created yet. Backups are created automatically before every Dropbox sync (keeping the last 5).',
+        loc.preferencesNoBackupsTitle,
+        loc.preferencesCloudNoBackups('Dropbox'),
         routeAppend: 'dropboxBackupsEmpty',
       );
       return;
@@ -1370,7 +1383,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
 
     await _showBackupsSheet(
       context,
-      title: 'Dropbox Backups (Last 5)',
+      title: loc.preferencesCloudBackupsTitle('Dropbox'),
       backups: [
         for (final b in backups)
           (vaultId: b.vaultId, name: b.displayName, path: b.filePath),
@@ -1386,6 +1399,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
     if (_isSyncingVaults) {
       return;
     }
+    final loc = context.loc;
     final kdbxBloc = _kdbxBloc ?? context.read<KdbxBloc>();
     final openedList = kdbxBloc.openedFiles.values.toList();
 
@@ -1393,8 +1407,8 @@ class _PreferencesBodyState extends State<PreferencesBody>
       if (context.mounted) {
         await DialogUtils.showSimpleAlertDialog(
           context,
-          'No Open Vaults',
-          'There are no vaults currently unlocked or open to synchronize. Please open or unlock your database first, then use this option to sync.',
+          loc.preferencesNoOpenVaultsTitle,
+          loc.preferencesNoOpenVaultsToSync,
           routeAppend: 'syncNoVaults',
         );
       }
@@ -1420,13 +1434,13 @@ class _PreferencesBodyState extends State<PreferencesBody>
           final hasMerged = await kdbxBloc.syncWithStorage(openedFile);
           results.add(
             hasMerged
-                ? '$vaultName: Merged updates from storage'
-                : '$vaultName: Up to date',
+                ? loc.preferencesSyncVaultMerged(vaultName)
+                : loc.preferencesSyncVaultUpToDate(vaultName),
           );
           successCount++;
         } catch (e, stackTrace) {
           _logger.warning('Error syncing vault $vaultName', e, stackTrace);
-          results.add('$vaultName: Error ($e)');
+          results.add(loc.preferencesSyncVaultError(vaultName, '$e'));
           errorCount++;
         }
       }
@@ -1454,7 +1468,10 @@ class _PreferencesBodyState extends State<PreferencesBody>
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(
-                          'All open vaults ($successCount) synchronized successfully!\n${results.join('\n')}',
+                          loc.preferencesSyncAllSuccess(
+                            successCount,
+                            results.join('\n'),
+                          ),
                         ),
                       ),
                     ],
@@ -1477,7 +1494,7 @@ class _PreferencesBodyState extends State<PreferencesBody>
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(
-                          'Sync completed with issues:\n${results.join('\n')}',
+                          loc.preferencesSyncIssues(results.join('\n')),
                         ),
                       ),
                     ],
@@ -1662,10 +1679,9 @@ class PreferencesOverflowMenuAction extends HookWidget {
                 final confirmed = await DialogUtils.showConfirmDialog(
                   context: context,
                   params: ConfirmDialogParams(
-                    title: '${loc.clearQuickUnlock}?',
-                    content:
-                        'All vaults are locked, and you will need the master password to open them again.',
-                    positiveButtonText: 'Clear',
+                    title: loc.preferencesClearQuickUnlockConfirmTitle,
+                    content: loc.preferencesClearQuickUnlockLocksVaults,
+                    positiveButtonText: loc.clear,
                     destructive: true,
                   ),
                 );

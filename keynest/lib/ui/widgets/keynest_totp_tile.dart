@@ -8,6 +8,7 @@ import 'package:keynest/services/security_service.dart';
 import 'package:keynest/theme.dart';
 import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/utils/entry_totp_helper.dart';
+import 'package:keynest/utils/loc.dart';
 
 /// Interactive, live-updating TOTP authenticator tile for entry view mode across
 /// Logins, Cards, and Notes. Displays generated time-based codes, a countdown badge,
@@ -138,8 +139,9 @@ class _KeyNestTotpTileState extends State<KeyNestTotpTile>
 
   @override
   Widget build(BuildContext context) {
+    final loc = context.loc;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final displayLabel = widget.label ?? 'One-time password';
+    final displayLabel = widget.label ?? loc.totpTileLabel;
 
     final VoidCallback? copyCallback = _totpCode != null
         ? () {
@@ -201,13 +203,13 @@ class _KeyNestTotpTileState extends State<KeyNestTotpTile>
             icon: widget.isMasked
                 ? KeyNestSymbols.visibility
                 : KeyNestSymbols.visibilityOff,
-            tooltip: widget.isMasked ? 'Reveal TOTP' : 'Hide TOTP',
+            tooltip: widget.isMasked ? loc.totpTileReveal : loc.totpTileHide,
             onPressed: widget.onToggleMask,
           ),
         if (widget.onDelete != null)
           KeyNestRowAction(
             icon: KeyNestSymbols.delete,
-            tooltip: 'Delete field',
+            tooltip: loc.totpTileDeleteField,
             color: KeyNestTokens.errorColorFor(isDark),
             onPressed: widget.onDelete,
           ),

@@ -3,6 +3,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:keynest/ui/design_system/design_system.dart';
+import 'package:keynest/utils/loc.dart';
 
 /// A drop-in replacement for [PopupMenuButton] that does not block underlying scrolling.
 ///
@@ -167,6 +168,7 @@ Future<T?> showKeyNestMenu<T>({
       constraints: constraints,
       clipBehavior: clipBehavior,
       popupMenuPosition: popupMenuPosition,
+      barrierLabel: context.loc.popupMenuDismiss,
       capturedThemes: InheritedTheme.capture(
         from: context,
         to: navigator.context,
@@ -186,6 +188,7 @@ class _KeyNestPopupMenuRoute<T> extends PopupRoute<T> {
     this.constraints,
     this.clipBehavior = Clip.none,
     this.popupMenuPosition = PopupMenuPosition.over,
+    required this.barrierLabel,
     required this.capturedThemes,
   }) {
     // Initial anchor approximation based on button relative to screen bounds
@@ -227,7 +230,7 @@ class _KeyNestPopupMenuRoute<T> extends PopupRoute<T> {
   Color? get barrierColor => null;
 
   @override
-  String? get barrierLabel => 'Dismiss';
+  final String barrierLabel;
 
   @override
   Widget buildModalBarrier() {

@@ -17,7 +17,6 @@ import 'package:keynest/cloud_storage/dropbox/dropbox_sync_state.dart';
 import 'package:keynest/cloud_storage/google_drive/sync/gdrive_sync_engine.dart';
 import 'package:keynest/cloud_storage/google_drive/sync/gdrive_sync_state.dart';
 import 'package:keynest/cloud_storage/keynest_cloud_sync_manager.dart';
-import 'package:keynest/l10n-generated/app_localizations.dart';
 import 'package:keynest/services/key_file_store.dart';
 import 'package:keynest/services/keynest_preferences_service.dart';
 import 'package:keynest/ui/design_system/design_system.dart';
@@ -34,6 +33,7 @@ import 'package:keynest/utils/constants.dart';
 import 'package:keynest/utils/dialog_utils.dart';
 import 'package:keynest/utils/item_type_helper.dart';
 import 'package:keynest/utils/kdbx_snapshot.dart';
+import 'package:keynest/utils/loc.dart';
 import 'package:keynest/utils/platform.dart';
 import 'package:logging/logging.dart';
 import 'package:macos_secure_bookmarks/macos_secure_bookmarks.dart';
@@ -73,40 +73,43 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
 
   String _getStorageBadge(FileSource source) {
     if (source is FileSourceLocal) {
-      return source.filePickerIdentifier != null ? 'SAF' : 'LOCAL';
+      return source.filePickerIdentifier != null
+          ? 'SAF'
+          : context.loc.vaultManagerBadgeLocal;
     }
     if (source is FileSourceCloudStorage) {
       return source.provider.displayName.toUpperCase();
     }
-    return 'VAULT';
+    return context.loc.vaultManagerBadgeVault;
   }
 
   @override
   Widget build(BuildContext context) {
+    final loc = context.loc;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final kdbxBloc = context.watch<KdbxBloc>();
     final openedFiles = kdbxBloc.openedFiles.entries.toList();
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Vaults & Folders'),
+        title: Text(loc.vaultManagerTitle),
         actions: [
           IconButton(
             icon: const Icon(KeyNestSymbols.sync),
-            tooltip: 'Sync All Vaults',
+            tooltip: loc.vaultManagerSyncAll,
             onPressed: openedFiles.isEmpty || _isProcessing
                 ? null
                 : () => _syncAllVaults(context, kdbxBloc),
           ),
           IconButton(
             icon: const Icon(KeyNestSymbols.addBox),
-            tooltip: 'Add / Open Vault',
+            tooltip: loc.vaultManagerAddOrOpen,
             onPressed: _isProcessing ? null : () => _showAddVaultSheet(context),
           ),
           if (KeyNestPlatform.isDesktopOrWeb)
             IconButton(
               icon: const Icon(KeyNestSymbols.close),
-              tooltip: 'Close',
+              tooltip: loc.close,
               onPressed: () => Navigator.of(context).pop(),
             ),
         ],
@@ -127,8 +130,8 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                 const SizedBox(height: 20),
                 KeyNestGroupTitle(
                   openedFiles.length == 1
-                      ? 'Open vault'
-                      : 'Open vaults (${openedFiles.length})',
+                      ? loc.vaultManagerOpenVaultGroup
+                      : loc.vaultManagerOpenVaultsGroup(openedFiles.length),
                   trailing: TextButton(
                     onPressed: () {
                       KeyNestVaultScope.instance.setSelectedVault(
@@ -138,7 +141,7 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                       KeyNestVaultScope.instance.setActiveTab(0);
                       Navigator.of(context).pop(null);
                     },
-                    child: const Text('Show All Entries'),
+                    child: Text(loc.vaultManagerShowAllEntries),
                   ),
                 ),
                 ...openedFiles.map((fileEntry) {
@@ -156,13 +159,14 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
   }
 
   Widget _buildTopActionsBar(BuildContext context, KdbxBloc kdbxBloc) {
+    final loc = context.loc;
     return Row(
       children: [
         Expanded(
           child: FilledButton.icon(
             onPressed: () => _showCreateVaultDialog(context, kdbxBloc),
             icon: const Icon(KeyNestSymbols.add, size: 18),
-            label: const Text('New Vault'),
+            label: Text(loc.vaultManagerNewVault),
           ),
         ),
         const SizedBox(width: 8),
@@ -171,7 +175,7 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
             style: keyNestTonalButton(context),
             onPressed: () => _openExistingVault(context),
             icon: const Icon(KeyNestSymbols.folderOpen, size: 18),
-            label: const Text('Open Vault'),
+            label: Text(loc.vaultManagerOpenVault),
           ),
         ),
       ],
@@ -180,8 +184,8 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
 
   Widget _buildEmptyState(BuildContext context) => KeyNestPlaceholder(
     icon: KeyNestSymbols.inventory2,
-    title: 'No vault is open',
-    message: 'Open an existing .kdbx database or create a new encrypted vault.',
+    title: context.loc.vaultManagerEmptyTitle,
+    message: context.loc.vaultManagerEmptyMessage,
     action: _buildTopActionsBar(context, context.read<KdbxBloc>()),
   );
 
@@ -192,6 +196,7 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
     required KdbxBloc kdbxBloc,
     required int totalVaultsCount,
   }) {
+    final loc = context.loc;
     final theme = Theme.of(context);
     final fileSource = fileEntry.key;
     final openedFile = fileEntry.value;
@@ -259,7 +264,10 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            '$totalEntries items · $allGroups folders',
+                            loc.vaultManagerVaultContents(
+                              totalEntries,
+                              allGroups,
+                            ),
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: KeyNestTokens.textSecondaryFor(isDark),
                             ),
@@ -300,7 +308,9 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             IconButton(
-                              tooltip: isCollapsed ? 'Expand' : 'Collapse',
+                              tooltip: isCollapsed
+                                  ? loc.vaultManagerExpand
+                                  : loc.vaultManagerCollapse,
                               padding: EdgeInsets.zero,
                               constraints: BoxConstraints.tightFor(
                                 width: keyNestRowActionSize,
@@ -329,7 +339,7 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                                 size: 18,
                               ),
                               padding: EdgeInsets.zero,
-                              tooltip: 'Vault options',
+                              tooltip: loc.vaultManagerVaultOptions,
                               onSelected: (action) => _handleVaultAction(
                                 context,
                                 action,
@@ -338,50 +348,52 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                                 totalVaultsCount,
                               ),
                               itemBuilder: (context) => [
-                                const PopupMenuItem(
+                                PopupMenuItem(
                                   value: _VaultAction.addRootFolder,
                                   child: ListTile(
                                     dense: true,
-                                    leading: Icon(
+                                    leading: const Icon(
                                       KeyNestSymbols.createNewFolder,
                                     ),
-                                    title: Text('Add Root Folder'),
+                                    title: Text(loc.vaultManagerAddRootFolder),
                                   ),
                                 ),
-                                const PopupMenuItem(
+                                PopupMenuItem(
                                   value: _VaultAction.syncVault,
                                   child: ListTile(
                                     dense: true,
-                                    leading: Icon(KeyNestSymbols.sync),
-                                    title: Text('Sync Vault'),
+                                    leading: const Icon(KeyNestSymbols.sync),
+                                    title: Text(loc.vaultManagerSyncVault),
                                   ),
                                 ),
-                                const PopupMenuItem(
+                                PopupMenuItem(
                                   value: _VaultAction.filterEntries,
                                   child: ListTile(
                                     dense: true,
-                                    leading: Icon(KeyNestSymbols.filterList),
-                                    title: Text('Filter View to This Vault'),
+                                    leading: const Icon(
+                                      KeyNestSymbols.filterList,
+                                    ),
+                                    title: Text(loc.vaultManagerFilterToVault),
                                   ),
                                 ),
                                 if (fileSource is FileSourceLocal)
-                                  const PopupMenuItem(
+                                  PopupMenuItem(
                                     value: _VaultAction.moveVault,
                                     child: ListTile(
                                       dense: true,
-                                      leading: Icon(
+                                      leading: const Icon(
                                         KeyNestSymbols.driveFileMove,
                                       ),
-                                      title: Text('Move Vault'),
+                                      title: Text(loc.vaultManagerMoveVault),
                                     ),
                                   ),
                                 const PopupMenuDivider(),
-                                const PopupMenuItem(
+                                PopupMenuItem(
                                   value: _VaultAction.closeVault,
                                   child: ListTile(
                                     dense: true,
-                                    leading: Icon(KeyNestSymbols.lock),
-                                    title: Text('Close / Lock Vault'),
+                                    leading: const Icon(KeyNestSymbols.lock),
+                                    title: Text(loc.vaultManagerCloseOrLock),
                                   ),
                                 ),
                                 PopupMenuItem(
@@ -395,7 +407,7 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                                       ).colorScheme.error,
                                     ),
                                     title: Text(
-                                      'Disconnect / Remove Vault',
+                                      loc.vaultManagerDisconnectOrRemove,
                                       style: TextStyle(
                                         color: Theme.of(
                                           context,
@@ -424,7 +436,7 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                   children: [
                     Expanded(
                       child: Text(
-                        'Folders',
+                        loc.vaultManagerFolders,
                         style: theme.textTheme.titleSmall?.copyWith(
                           color: KeyNestTokens.textSecondaryFor(isDark),
                         ),
@@ -432,7 +444,7 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                     ),
                     TextButton.icon(
                       icon: const Icon(KeyNestSymbols.add, size: 18),
-                      label: const Text('New folder'),
+                      label: Text(loc.vaultManagerNewFolderButton),
                       onPressed: () => _promptCreateSubfolder(
                         context,
                         kdbxFile,
@@ -447,7 +459,7 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
                   child: Text(
-                    'No subfolders. All entries are in root.',
+                    loc.vaultManagerNoSubfolders,
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: KeyNestTokens.textSecondaryFor(isDark),
                     ),
@@ -482,6 +494,7 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
     required KdbxBloc kdbxBloc,
     required int depth,
   }) {
+    final loc = context.loc;
     final theme = Theme.of(context);
     final groupUuid = group.uuid.uuid;
     final isFolderCollapsed = _collapsedFolders.contains(groupUuid);
@@ -489,7 +502,7 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
     final isRecycleBin = kdbxFile.recycleBin == group;
     final isInsideTrash =
         !isRecycleBin && KeyNestItemTypeHelper.isTrashOrRecycleBin(group);
-    final groupName = group.name.get() ?? 'Folder';
+    final groupName = group.name.get() ?? loc.commonFolder;
     final entriesCount = group.entries.length;
 
     return Column(
@@ -577,21 +590,21 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                     kdbxBloc,
                   ),
                   itemBuilder: (context) => [
-                    const PopupMenuItem(
+                    PopupMenuItem(
                       value: _FolderAction.viewEntries,
                       child: ListTile(
                         dense: true,
-                        leading: Icon(KeyNestSymbols.filterList),
-                        title: Text('View Entries'),
+                        leading: const Icon(KeyNestSymbols.filterList),
+                        title: Text(loc.vaultManagerViewEntries),
                       ),
                     ),
                     if (isInsideTrash) ...[
-                      const PopupMenuItem(
+                      PopupMenuItem(
                         value: _FolderAction.restore,
                         child: ListTile(
                           dense: true,
-                          leading: Icon(KeyNestSymbols.restoreFromTrash),
-                          title: Text('Restore Folder'),
+                          leading: const Icon(KeyNestSymbols.restoreFromTrash),
+                          title: Text(loc.vaultManagerRestoreFolder),
                         ),
                       ),
                       const PopupMenuDivider(),
@@ -604,7 +617,7 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                             color: Theme.of(context).colorScheme.error,
                           ),
                           title: Text(
-                            'Permanently Delete',
+                            loc.vaultManagerPermanentlyDelete,
                             style: TextStyle(
                               color: Theme.of(context).colorScheme.error,
                             ),
@@ -612,28 +625,28 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                         ),
                       ),
                     ] else if (!isRecycleBin) ...[
-                      const PopupMenuItem(
+                      PopupMenuItem(
                         value: _FolderAction.addSubfolder,
                         child: ListTile(
                           dense: true,
-                          leading: Icon(KeyNestSymbols.createNewFolder),
-                          title: Text('Add Subfolder'),
+                          leading: const Icon(KeyNestSymbols.createNewFolder),
+                          title: Text(loc.vaultManagerAddSubfolder),
                         ),
                       ),
-                      const PopupMenuItem(
+                      PopupMenuItem(
                         value: _FolderAction.rename,
                         child: ListTile(
                           dense: true,
-                          leading: Icon(KeyNestSymbols.edit),
-                          title: Text('Rename'),
+                          leading: const Icon(KeyNestSymbols.edit),
+                          title: Text(loc.commonRename),
                         ),
                       ),
-                      const PopupMenuItem(
+                      PopupMenuItem(
                         value: _FolderAction.moveFolder,
                         child: ListTile(
                           dense: true,
-                          leading: Icon(KeyNestSymbols.driveFileMove),
-                          title: Text('Move Folder'),
+                          leading: const Icon(KeyNestSymbols.driveFileMove),
+                          title: Text(loc.vaultManagerMoveFolder),
                         ),
                       ),
                       const PopupMenuDivider(),
@@ -646,7 +659,7 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                             color: Theme.of(context).colorScheme.error,
                           ),
                           title: Text(
-                            'Delete Folder',
+                            loc.vaultManagerDeleteFolder,
                             style: TextStyle(
                               color: Theme.of(context).colorScheme.error,
                             ),
@@ -666,7 +679,7 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                             color: Theme.of(context).colorScheme.error,
                           ),
                           title: Text(
-                            'Empty Trash',
+                            loc.vaultManagerEmptyTrash,
                             style: TextStyle(
                               color: Theme.of(context).colorScheme.error,
                             ),
@@ -766,18 +779,19 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
     required String from,
     String? to,
   }) async {
+    final loc = context.loc;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Move Vault'),
+        title: Text(loc.vaultManagerMoveVault),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               to != null
-                  ? 'Are you sure you want to move this vault? The vault file will be relocated to the selected destination.'
-                  : 'Next, choose where the vault should be stored. KeyNest uses the new file from then on.',
+                  ? loc.vaultManagerMoveConfirm
+                  : loc.vaultManagerMoveChooseNext,
             ),
             const SizedBox(height: 16),
             KeyNestInsetPanel(
@@ -789,13 +803,13 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                 KeyNestInsetFact(
                   icon: KeyNestSymbols.folder,
                   value: from,
-                  label: 'Current Location:',
+                  label: loc.vaultManagerCurrentLocation,
                 ),
                 if (to != null)
                   KeyNestInsetFact(
                     icon: KeyNestSymbols.driveFileMove,
                     value: to,
-                    label: 'New Destination:',
+                    label: loc.vaultManagerNewDestination,
                   ),
               ],
             ),
@@ -804,11 +818,15 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancel'),
+            child: Text(loc.cancel),
           ),
           ElevatedButton(
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: Text(to != null ? 'Move Vault' : 'Choose Location'),
+            child: Text(
+              to != null
+                  ? loc.vaultManagerMoveVault
+                  : loc.vaultManagerChooseLocation,
+            ),
           ),
         ],
       ),
@@ -822,11 +840,12 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
     MapEntry<FileSource, KdbxOpenedFile> fileEntry,
     KdbxBloc kdbxBloc,
   ) async {
+    final loc = context.loc;
     final fileSource = fileEntry.key;
     if (fileSource is! FileSourceLocal) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Only local vaults can be moved to another location.'),
+        SnackBar(
+          content: Text(loc.vaultManagerMoveOnlyLocal),
         ),
       );
       return;
@@ -849,10 +868,8 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
     if (syncInfoGD.status == KeyNestSyncStatus.syncing ||
         syncInfoDB.status == KeyNestSyncStatus.syncing) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Cannot move vault while synchronization is in progress. Please wait for sync to finish.',
-          ),
+        SnackBar(
+          content: Text(loc.vaultManagerMoveWhileSyncing),
         ),
       );
       return;
@@ -900,10 +917,8 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
             (info.identifier == fileSource.filePickerIdentifier ||
                 info.uri == fileSource.filePickerInfo?.uri)) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text(
-                'The selected destination is the same as the current location.',
-              ),
+            SnackBar(
+              content: Text(loc.vaultManagerMoveSameDestination),
             ),
           );
           return;
@@ -920,14 +935,14 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
         String? chosenDir;
         try {
           chosenDir = await getDirectoryPath(
-            confirmButtonText: 'Select Destination Folder',
+            confirmButtonText: loc.vaultManagerSelectDestinationFolder,
           );
         } catch (_) {}
 
         if (chosenDir == null || chosenDir.isEmpty) {
-          const typeGroup = XTypeGroup(
-            label: 'KeePass Database (*.kdbx)',
-            extensions: ['kdbx'],
+          final typeGroup = XTypeGroup(
+            label: loc.vaultManagerFileType,
+            extensions: const ['kdbx'],
           );
           final saveFile = await getSaveLocation(
             suggestedName: defaultFileName,
@@ -945,10 +960,8 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
         if (p.canonicalize(chosenDesktopPath) ==
             p.canonicalize(fileSource.file.path)) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text(
-                'The selected destination is the same as the current location.',
-              ),
+            SnackBar(
+              content: Text(loc.vaultManagerMoveSameDestination),
             ),
           );
           return;
@@ -960,21 +973,23 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
           final confirmOverwrite = await showDialog<bool>(
             context: context,
             builder: (ctx) => AlertDialog(
-              title: const Text('File Already Exists'),
+              title: Text(loc.vaultManagerFileExistsTitle),
               content: Text(
-                'A file named "${p.basename(destIoFile.path)}" already exists at this destination. Do you want to overwrite it?',
+                loc.vaultManagerFileExistsMessage(
+                  p.basename(destIoFile.path),
+                ),
               ),
               actions: [
                 TextButton(
                   onPressed: () => Navigator.of(ctx).pop(false),
-                  child: const Text('Cancel'),
+                  child: Text(loc.cancel),
                 ),
                 TextButton(
                   style: TextButton.styleFrom(
                     foregroundColor: Theme.of(context).colorScheme.error,
                   ),
                   onPressed: () => Navigator.of(ctx).pop(true),
-                  child: const Text('Overwrite'),
+                  child: Text(loc.vaultManagerOverwrite),
                 ),
               ],
             ),
@@ -993,7 +1008,7 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
     } catch (e) {
       _logger.warning('Failed during destination selection: $e');
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Could not select destination: $e')),
+        SnackBar(content: Text(loc.vaultManagerSelectDestinationFailed(e))),
       );
       return;
     }
@@ -1039,7 +1054,7 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
             !GoogleDriveSyncEngine.isValidKdbxBytes(
               Uint8List.fromList(readBack),
             )) {
-          throw Exception('Destination file failed integrity verification.');
+          throw Exception(loc.vaultManagerMoveIntegrityFailed);
         }
 
         newSource = FileSourceLocal(
@@ -1059,11 +1074,11 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
 
         // Verify destination file before touching source
         if (!destFile.existsSync() || destFile.lengthSync() == 0) {
-          throw Exception('Destination file could not be created or is empty.');
+          throw Exception(loc.vaultManagerMoveNotCreated);
         }
         final destBytes = await destFile.readAsBytes();
         if (!GoogleDriveSyncEngine.isValidKdbxBytes(destBytes)) {
-          throw Exception('Destination file is not a valid KDBX file.');
+          throw Exception(loc.vaultManagerMoveInvalidKdbx);
         }
 
         String? macOsBookmark;
@@ -1078,7 +1093,7 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
           macOsSecureBookmark: macOsBookmark,
         );
       } else {
-        throw Exception('No destination path available.');
+        throw Exception(loc.vaultManagerMoveNoPath);
       }
 
       // Update active backing reference in KdbxBloc & AppDataBloc
@@ -1101,8 +1116,11 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
         SnackBar(
           content: Text(
             isOriginalKept
-                ? 'Vault moved to $chosenFriendlyLocation. The old file in $currentFriendly is still there and no longer used: delete it when you do not need it.'
-                : 'Vault moved successfully to $chosenFriendlyLocation',
+                ? loc.vaultManagerMovedOriginalKept(
+                    chosenFriendlyLocation,
+                    currentFriendly,
+                  )
+                : loc.vaultManagerMoved(chosenFriendlyLocation),
           ),
           duration: Duration(seconds: isOriginalKept ? 10 : 4),
         ),
@@ -1110,7 +1128,7 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
     } catch (e, stack) {
       _logger.severe('Failed to move vault: $e', e, stack);
       ScaffoldMessenger.of(context).showSnackBar(
-        keyNestStatusSnackBar('Failed to move vault: $e', isError: true),
+        keyNestStatusSnackBar(loc.vaultManagerMoveFailed(e), isError: true),
       );
     } finally {
       if (mounted) {
@@ -1149,23 +1167,23 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
     KdbxBloc kdbxBloc,
     int totalVaultsCount,
   ) async {
+    final loc = context.loc;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Close Vault?'),
+        title: Text(loc.vaultManagerCloseTitle),
         content: Text(
-          'Are you sure you want to lock and close "${fileEntry.key.displayName}"? '
-          'Any unsaved changes will be saved before closing.',
+          loc.vaultManagerCloseMessage(fileEntry.key.displayName),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancel'),
+            child: Text(loc.cancel),
           ),
           ElevatedButton(
             style: keyNestDangerButton,
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Close Vault'),
+            child: Text(loc.vaultManagerClose),
           ),
         ],
       ),
@@ -1185,7 +1203,9 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
         } else if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Closed vault ${fileEntry.key.displayName}.'),
+              content: Text(
+                loc.vaultManagerClosed(fileEntry.key.displayName),
+              ),
             ),
           );
         }
@@ -1193,8 +1213,8 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
         if (mounted) {
           DialogUtils.showErrorDialog(
             context,
-            'Error',
-            'Could not close vault: $e',
+            loc.vaultManagerErrorTitle,
+            loc.vaultManagerCloseFailed(e),
           );
         }
       } finally {
@@ -1209,37 +1229,35 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
     KdbxBloc kdbxBloc,
     int totalVaultsCount,
   ) async {
+    final loc = context.loc;
     final appDataBloc = context.read<AppDataBloc>();
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Disconnect Vault?'),
+        title: Text(loc.vaultManagerDisconnectTitle),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Are you sure you want to disconnect "${fileEntry.key.displayName}" from KeyNest?',
+              loc.vaultManagerDisconnectMessage(fileEntry.key.displayName),
             ),
             const SizedBox(height: 16),
-            const KeyNestNotice(
+            KeyNestNotice(
               isInset: true,
-              message:
-                  'Your original KDBX database file on disk will NOT be deleted or modified. '
-                  'This only disconnects and removes the vault from KeyNest so it is no longer opened or remembered in your recent vaults. '
-                  'You can reopen it at any time using "Open Existing Vault".',
+              message: loc.vaultManagerDisconnectNotice,
             ),
           ],
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancel'),
+            child: Text(loc.cancel),
           ),
           ElevatedButton(
             style: keyNestDangerButton,
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Disconnect Vault'),
+            child: Text(loc.vaultManagerDisconnect),
           ),
         ],
       ),
@@ -1292,7 +1310,7 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                'Disconnected vault "${fileEntry.key.displayName}". Original file safe on disk.',
+                loc.vaultManagerDisconnected(fileEntry.key.displayName),
               ),
             ),
           );
@@ -1301,8 +1319,8 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
         if (mounted) {
           DialogUtils.showErrorDialog(
             context,
-            'Error',
-            'Could not disconnect vault: $e',
+            loc.vaultManagerErrorTitle,
+            loc.vaultManagerDisconnectFailed(e),
           );
         }
       } finally {
@@ -1366,32 +1384,33 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
     KdbxGroup parentGroup,
     KdbxBloc kdbxBloc,
   ) async {
+    final loc = context.loc;
     final textController = TextEditingController();
     final name = await showDialog<String>(
       context: context,
       builder: (ctx) => KeyNestDisposeScope(
         disposables: [textController],
         child: AlertDialog(
-          title: const Text('New Folder'),
+          title: Text(loc.vaultManagerNewFolderTitle),
           content: TextField(
             controller: textController,
             autofocus: true,
-            decoration: const InputDecoration(
-              labelText: 'Folder Name',
-              hintText: 'e.g. Work, Banking, Social',
+            decoration: InputDecoration(
+              labelText: loc.vaultManagerFolderName,
+              hintText: loc.vaultManagerFolderNameHint,
             ),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(null),
-              child: const Text('Cancel'),
+              child: Text(loc.cancel),
             ),
             ElevatedButton(
               onPressed: () {
                 final val = textController.text.trim();
                 if (val.isNotEmpty) Navigator.of(ctx).pop(val);
               },
-              child: const Text('Create'),
+              child: Text(loc.commonCreate),
             ),
           ],
         ),
@@ -1407,8 +1426,8 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
         if (mounted) {
           DialogUtils.showErrorDialog(
             context,
-            'Error',
-            'Failed to create folder: $e',
+            loc.vaultManagerErrorTitle,
+            loc.vaultManagerCreateFolderFailed(e),
           );
         }
       } finally {
@@ -1423,6 +1442,7 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
     KdbxGroup group,
     KdbxBloc kdbxBloc,
   ) async {
+    final loc = context.loc;
     final textController = TextEditingController(
       text: group.name.get() ?? 'Folder',
     );
@@ -1431,23 +1451,25 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
       builder: (ctx) => KeyNestDisposeScope(
         disposables: [textController],
         child: AlertDialog(
-          title: const Text('Rename Folder'),
+          title: Text(loc.vaultManagerRenameFolder),
           content: TextField(
             controller: textController,
             autofocus: true,
-            decoration: const InputDecoration(labelText: 'Folder Name'),
+            decoration: InputDecoration(
+              labelText: loc.vaultManagerFolderName,
+            ),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(null),
-              child: const Text('Cancel'),
+              child: Text(loc.cancel),
             ),
             ElevatedButton(
               onPressed: () {
                 final val = textController.text.trim();
                 if (val.isNotEmpty) Navigator.of(ctx).pop(val);
               },
-              child: const Text('Rename'),
+              child: Text(loc.commonRename),
             ),
           ],
         ),
@@ -1463,8 +1485,8 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
         if (mounted) {
           DialogUtils.showErrorDialog(
             context,
-            'Error',
-            'Failed to rename folder: $e',
+            loc.vaultManagerErrorTitle,
+            loc.vaultManagerRenameFolderFailed(e),
           );
         }
       } finally {
@@ -1479,6 +1501,7 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
     KdbxGroup group,
     KdbxBloc kdbxBloc,
   ) async {
+    final loc = context.loc;
     // List candidate parent groups in the SAME vault (excluding itself and its descendants)
     final root = kdbxFile.body.rootGroup;
     final allGroups = root.getAllGroups().where((g) {
@@ -1498,12 +1521,14 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
     final selectedTarget = await showDialog<KdbxGroup>(
       context: context,
       builder: (ctx) => SimpleDialog(
-        title: const Text('Select Destination Folder'),
+        title: Text(loc.vaultManagerSelectDestinationFolder),
         children: candidates.map((target) {
           final isRoot = target == root;
           final title = isRoot
-              ? 'Root Folder (${KeyNestVaultScope.cleanVaultName(kdbxBloc, kdbxFile)})'
-              : (target.name.get() ?? 'Folder');
+              ? loc.vaultManagerRootFolder(
+                  KeyNestVaultScope.cleanVaultName(kdbxBloc, kdbxFile),
+                )
+              : (target.name.get() ?? loc.commonFolder);
           return ListTile(
             contentPadding: const EdgeInsets.symmetric(horizontal: 24),
             leading: Icon(
@@ -1526,8 +1551,8 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
         if (mounted) {
           DialogUtils.showErrorDialog(
             context,
-            'Error',
-            'Failed to move folder: $e',
+            loc.vaultManagerErrorTitle,
+            loc.vaultManagerMoveFolderFailed(e),
           );
         }
       } finally {
@@ -1542,22 +1567,25 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
     KdbxGroup group,
     KdbxBloc kdbxBloc,
   ) async {
+    final loc = context.loc;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Delete Folder?'),
+        title: Text(loc.vaultManagerDeleteFolderTitle),
         content: Text(
-          'Delete folder "${group.name.get() ?? 'Folder'}" and move its contents to Recycle Bin?',
+          loc.vaultManagerDeleteFolderMessage(
+            group.name.get() ?? loc.commonFolder,
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancel'),
+            child: Text(loc.cancel),
           ),
           ElevatedButton(
             style: keyNestDangerButton,
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Delete'),
+            child: Text(loc.deleteAction),
           ),
         ],
       ),
@@ -1579,8 +1607,8 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
         if (mounted) {
           DialogUtils.showErrorDialog(
             context,
-            'Error',
-            'Failed to delete folder: $e',
+            loc.vaultManagerErrorTitle,
+            loc.vaultManagerDeleteFolderFailed(e),
           );
         }
       } finally {
@@ -1595,41 +1623,47 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
     KdbxGroup group,
     KdbxBloc kdbxBloc,
   ) async {
-    final folderName = group.name.get() ?? 'Folder';
+    final loc = context.loc;
+    final folderName = group.name.get() ?? loc.commonFolder;
     // The folder is in the trash, and so is everything in it.
     final entryCount = group.getAllEntries().length;
     final subfolderCount = group.getAllGroups().where((g) => g != group).length;
 
-    String contentMessage =
-        'Permanently delete folder "$folderName"?\n\nThis will permanently remove this folder';
+    final String contentMessage;
     if (entryCount > 0 && subfolderCount > 0) {
-      contentMessage +=
-          ', $entryCount ${entryCount == 1 ? 'entry' : 'entries'}, and $subfolderCount ${subfolderCount == 1 ? 'subfolder' : 'subfolders'}.';
+      contentMessage = loc.vaultManagerPurgeFolderWithBoth(
+        folderName,
+        entryCount,
+        subfolderCount,
+      );
     } else if (entryCount > 0) {
-      contentMessage +=
-          ' and $entryCount ${entryCount == 1 ? 'entry' : 'entries'}.';
+      contentMessage = loc.vaultManagerPurgeFolderWithEntries(
+        folderName,
+        entryCount,
+      );
     } else if (subfolderCount > 0) {
-      contentMessage +=
-          ' and $subfolderCount ${subfolderCount == 1 ? 'subfolder' : 'subfolders'}.';
+      contentMessage = loc.vaultManagerPurgeFolderWithSubfolders(
+        folderName,
+        subfolderCount,
+      );
     } else {
-      contentMessage += '.';
+      contentMessage = loc.vaultManagerPurgeFolder(folderName);
     }
-    contentMessage += '\n\nThis action cannot be undone.';
 
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Permanently Delete Folder?'),
+        title: Text(loc.vaultManagerPurgeFolderTitle),
         content: Text(contentMessage),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancel'),
+            child: Text(loc.cancel),
           ),
           ElevatedButton(
             style: keyNestDangerButton,
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Delete Permanently'),
+            child: Text(loc.deletePermanentlyAction),
           ),
         ],
       ),
@@ -1651,15 +1685,15 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
 
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            keyNestStatusSnackBar('Permanently deleted "$folderName".'),
+            keyNestStatusSnackBar(loc.vaultManagerFolderPurged(folderName)),
           );
         }
       } catch (e) {
         if (mounted) {
           DialogUtils.showErrorDialog(
             context,
-            'Error',
-            'Failed to permanently delete folder: $e',
+            loc.vaultManagerErrorTitle,
+            loc.vaultManagerPurgeFolderFailed(e),
           );
         }
       } finally {
@@ -1674,6 +1708,7 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
     KdbxGroup group,
     KdbxBloc kdbxBloc,
   ) async {
+    final loc = context.loc;
     setState(() => _isProcessing = true);
     try {
       kdbxFile.move(group, kdbxFile.body.rootGroup);
@@ -1681,7 +1716,9 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           keyNestStatusSnackBar(
-            'Restored "${group.name.get() ?? 'Folder'}" to root.',
+            loc.vaultManagerFolderRestored(
+              group.name.get() ?? loc.commonFolder,
+            ),
           ),
         );
       }
@@ -1689,8 +1726,8 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
       if (mounted) {
         DialogUtils.showErrorDialog(
           context,
-          'Error',
-          'Failed to restore folder: $e',
+          loc.vaultManagerErrorTitle,
+          loc.vaultManagerRestoreFolderFailed(e),
         );
       }
     } finally {
@@ -1704,22 +1741,21 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
     KdbxGroup recycleBin,
     KdbxBloc kdbxBloc,
   ) async {
+    final loc = context.loc;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Empty Trash?'),
-        content: const Text(
-          'Permanently delete all folders and entries in Trash? This action cannot be undone.',
-        ),
+        title: Text(loc.vaultManagerEmptyTrashTitle),
+        content: Text(loc.vaultManagerEmptyTrashMessage),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancel'),
+            child: Text(loc.cancel),
           ),
           ElevatedButton(
             style: keyNestDangerButton,
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Empty Trash'),
+            child: Text(loc.vaultManagerEmptyTrash),
           ),
         ],
       ),
@@ -1746,15 +1782,15 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
         KeyNestVaultScope.instance.notifyScopeChanged();
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            keyNestStatusSnackBar('Trash emptied permanently.'),
+            keyNestStatusSnackBar(loc.vaultManagerTrashEmptied),
           );
         }
       } catch (e) {
         if (mounted) {
           DialogUtils.showErrorDialog(
             context,
-            'Error',
-            'Failed to empty trash: $e',
+            loc.vaultManagerErrorTitle,
+            loc.vaultManagerEmptyTrashFailed(e),
           );
         }
       } finally {
@@ -1765,14 +1801,15 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
 
   // Vault Creation and Open Dialogs
   void _showAddVaultSheet(BuildContext context) {
+    final loc = context.loc;
     KeyNestBottomSheet.show<void>(
       context: context,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const KeyNestPanelHeader(
-            title: 'Add KDBX Vault',
+          KeyNestPanelHeader(
+            title: loc.vaultManagerAddTitle,
             icon: KeyNestSymbols.inventory2,
           ),
           const SizedBox(height: 16),
@@ -1781,9 +1818,8 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
             children: [
               KeyNestSettingsTile(
                 icon: KeyNestSymbols.add,
-                title: 'Create New Vault',
-                subtitle:
-                    'Set up a new encrypted KDBX database with a master password',
+                title: loc.vaultManagerCreateNew,
+                subtitle: loc.vaultManagerCreateNewSubtitle,
                 onTap: () {
                   Navigator.of(context).pop();
                   _showCreateVaultDialog(context, context.read<KdbxBloc>());
@@ -1791,9 +1827,8 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
               ),
               KeyNestSettingsTile(
                 icon: KeyNestSymbols.folderOpen,
-                title: 'Open Existing Vault',
-                subtitle:
-                    'Choose a .kdbx file from your device and unlock with master password',
+                title: loc.vaultManagerOpenExisting,
+                subtitle: loc.vaultManagerOpenExistingSubtitle,
                 onTap: () {
                   Navigator.of(context).pop();
                   _openExistingVault(context);
@@ -1807,6 +1842,7 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
   }
 
   Future<void> _openExistingVault(BuildContext context) async {
+    final loc = context.loc;
     final kdbxBloc = context.read<KdbxBloc>();
     if (KeyNestPlatform.isIOS || KeyNestPlatform.isAndroid) {
       try {
@@ -1816,8 +1852,10 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
             if (mounted) {
               DialogUtils.showSimpleAlertDialog(
                 context,
-                'Empty File',
-                'The selected file "${fileInfo.fileName ?? 'database'}" is empty (0 bytes).',
+                loc.vaultManagerEmptyFileTitle,
+                loc.vaultManagerEmptyFileMessage(
+                  fileInfo.fileName ?? loc.vaultManagerUnnamedFile,
+                ),
                 routeAppend: 'emptyFile',
               );
             }
@@ -1827,8 +1865,10 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
             if (mounted) {
               DialogUtils.showSimpleAlertDialog(
                 context,
-                'Invalid File',
-                'The file "${fileInfo.fileName ?? 'database'}" is not a valid KeePass (.kdbx) database.',
+                loc.vaultManagerInvalidFileTitle,
+                loc.vaultManagerInvalidFileMessage(
+                  fileInfo.fileName ?? loc.vaultManagerUnnamedFile,
+                ),
                 routeAppend: 'invalidKdbx',
               );
             }
@@ -1856,7 +1896,9 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   content: Text(
-                    'Vault "${existing.fileSource.displayName}" is already open.',
+                    loc.vaultManagerAlreadyOpen(
+                      existing.fileSource.displayName,
+                    ),
                   ),
                 ),
               );
@@ -1890,9 +1932,9 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
     } else {
       // Desktop / Web
       try {
-        const typeGroup = XTypeGroup(
-          label: 'KeePass Database (*.kdbx)',
-          extensions: ['kdbx'],
+        final typeGroup = XTypeGroup(
+          label: loc.vaultManagerFileType,
+          extensions: const ['kdbx'],
         );
         final file = await openFile(acceptedTypeGroups: [typeGroup]);
         if (file == null) return;
@@ -1902,8 +1944,8 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
           if (mounted) {
             DialogUtils.showSimpleAlertDialog(
               context,
-              'Invalid File',
-              'The selected file is not a valid KeePass (.kdbx) database.',
+              loc.vaultManagerInvalidFileTitle,
+              loc.vaultManagerInvalidSelectedFile,
               routeAppend: 'invalidKdbx',
             );
           }
@@ -1920,7 +1962,7 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text(
-                  'Vault "${existing.fileSource.displayName}" is already open.',
+                  loc.vaultManagerAlreadyOpen(existing.fileSource.displayName),
                 ),
               ),
             );
@@ -1959,6 +2001,7 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
     BuildContext context,
     KdbxBloc kdbxBloc,
   ) async {
+    final loc = context.loc;
     final defaultVaultName = kdbxBloc.openedFilesKdbx.isEmpty
         ? 'Vault'
         : 'Vault${kdbxBloc.openedFilesKdbx.length + 1}';
@@ -2018,9 +2061,9 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                     });
                   }
                 } else if (!KeyNestPlatform.isWeb) {
-                  const typeGroup = XTypeGroup(
-                    label: 'KeePass Database (*.kdbx)',
-                    extensions: ['kdbx'],
+                  final typeGroup = XTypeGroup(
+                    label: loc.vaultManagerFileType,
+                    extensions: const ['kdbx'],
                   );
                   final pathFile = await getSaveLocation(
                     suggestedName: fileName,
@@ -2051,7 +2094,7 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
             }
 
             return AlertDialog(
-              title: const Text('Create KDBX Vault'),
+              title: Text(loc.vaultManagerCreateTitle),
               content: ConstrainedBox(
                 constraints: BoxConstraints(
                   maxWidth: KeyNestPlatform.isDesktopOrWeb
@@ -2067,13 +2110,13 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                       children: [
                         TextFormField(
                           controller: nameController,
-                          decoration: const InputDecoration(
-                            labelText: 'Vault Name',
+                          decoration: InputDecoration(
+                            labelText: loc.vaultManagerVaultName,
                             suffixText: '.kdbx',
                           ),
                           validator: (val) {
                             if (val == null || val.trim().isEmpty) {
-                              return 'Please enter a vault name';
+                              return loc.vaultManagerVaultNameMissing;
                             }
                             return null;
                           },
@@ -2081,13 +2124,13 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                         const SizedBox(height: 12),
                         PasswordInputField(
                           controller: passwordController,
-                          labelText: 'Master Password',
+                          labelText: loc.inputMasterPasswordText,
                           validator: (val) {
                             if (val == null || val.isEmpty) {
-                              return 'Please enter a master password';
+                              return loc.vaultManagerPasswordMissing;
                             }
                             if (val.length < 6) {
-                              return 'Password must be at least 6 characters';
+                              return loc.vaultManagerPasswordTooShort;
                             }
                             return null;
                           },
@@ -2095,10 +2138,10 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                         const SizedBox(height: 12),
                         PasswordInputField(
                           controller: confirmController,
-                          labelText: 'Confirm Master Password',
+                          labelText: loc.vaultManagerConfirmPassword,
                           validator: (val) {
                             if (val != passwordController.text) {
-                              return 'Passwords do not match';
+                              return loc.vaultManagerPasswordMismatch;
                             }
                             return null;
                           },
@@ -2117,11 +2160,8 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                             if (biometricSupported)
                               KeyNestInsetFact(
                                 icon: KeyNestSymbols.fingerprint,
-                                value: AppLocalizations.of(
-                                  ctx,
-                                ).saveMasterPasswordBiometric,
-                                detail:
-                                    'Unlock this vault quickly with biometrics',
+                                value: loc.saveMasterPasswordBiometric,
+                                detail: loc.vaultManagerBiometricDetail,
                                 trailing: Switch.adaptive(
                                   value: biometricEnabled,
                                   onChanged: (val) {
@@ -2136,11 +2176,11 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                               children: [
                                 KeyNestInsetFact(
                                   icon: KeyNestSymbols.folderSpecial,
-                                  value: 'Save Location',
+                                  value: loc.vaultManagerSaveLocation,
                                   detail:
                                       useCustomPath && customPathLabel != null
                                       ? customPathLabel!
-                                      : 'App Storage (Default)',
+                                      : loc.vaultManagerAppStorageDefault,
                                 ),
                                 Padding(
                                   padding: const EdgeInsets.fromLTRB(
@@ -2156,7 +2196,9 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                                     children: [
                                       if (useCustomPath)
                                         TextButton(
-                                          child: const Text('Reset'),
+                                          child: Text(
+                                            loc.vaultManagerResetLocation,
+                                          ),
                                           onPressed: () {
                                             setDialogState(() {
                                               useCustomPath = false;
@@ -2173,8 +2215,8 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                                         ),
                                         label: Text(
                                           useCustomPath
-                                              ? 'Change Location'
-                                              : 'Choose Custom Location',
+                                              ? loc.vaultManagerChangeLocation
+                                              : loc.vaultManagerCustomLocation,
                                         ),
                                         onPressed: pickLocation,
                                       ),
@@ -2187,7 +2229,7 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                         ),
                         const SizedBox(height: 12),
                         Text(
-                          'This creates a 100% standard KDBX file with Argon2/AES encryption, compatible with all KeePass applications.',
+                          loc.vaultManagerCreateFootnote,
                           style: Theme.of(ctx).textTheme.bodySmall?.copyWith(
                             color: Theme.of(ctx).colorScheme.onSurfaceVariant,
                           ),
@@ -2200,7 +2242,7 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.of(ctx).pop(false),
-                  child: const Text('Cancel'),
+                  child: Text(loc.cancel),
                 ),
                 ElevatedButton(
                   onPressed: () async {
@@ -2218,7 +2260,7 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
                       Navigator.of(ctx).pop(true);
                     }
                   },
-                  child: const Text('Create Vault'),
+                  child: Text(loc.vaultManagerCreate),
                 ),
               ],
             );
@@ -2248,7 +2290,7 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             keyNestStatusSnackBar(
-              'Vault "$cleanName.kdbx" created and opened!',
+              loc.vaultManagerCreated('$cleanName.kdbx'),
             ),
           );
         }
@@ -2260,10 +2302,10 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
         }
         await DialogUtils.showErrorDialog(
           this.context,
-          'Creation Failed',
+          loc.vaultManagerCreationFailedTitle,
           e is FileExistsException
-              ? 'There already is a vault with this name. Choose another name or location.'
-              : 'Failed to create vault: $e',
+              ? loc.vaultManagerNameTaken
+              : loc.vaultManagerCreationFailed(e),
         );
         return !mounted;
       } finally {

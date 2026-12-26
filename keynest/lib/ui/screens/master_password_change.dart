@@ -15,6 +15,7 @@ import 'package:keynest/ui/widgets/keynest_settings_tile.dart';
 import 'package:keynest/ui/widgets/password_strength_display.dart';
 import 'package:keynest/utils/dialog_utils.dart';
 import 'package:keynest/utils/key_file_handler.dart';
+import 'package:keynest/utils/loc.dart';
 import 'package:keynest/utils/platform.dart';
 import 'package:logging/logging.dart';
 import 'package:macos_secure_bookmarks/macos_secure_bookmarks.dart';
@@ -295,6 +296,7 @@ class _MasterPasswordChangeScreenState
   }
 
   Future<void> _pickNewKeyFile() async {
+    final loc = context.loc;
     try {
       if (KeyNestPlatform.isIOS || KeyNestPlatform.isAndroid) {
         await FilePickerWritable().openFile((fileInfo, file) async {
@@ -320,7 +322,7 @@ class _MasterPasswordChangeScreenState
             if (mounted) {
               await DialogUtils.showSimpleAlertDialog(
                 context,
-                'Invalid Key File',
+                loc.keyFileInvalidTitle,
                 e.message,
                 routeAppend: 'invalidKeyFile',
               );
@@ -329,9 +331,9 @@ class _MasterPasswordChangeScreenState
           return fileInfo;
         });
       } else {
-        const typeGroup = XTypeGroup(
-          label: 'Key Files (*.key, *.keyx, *.xml)',
-          extensions: ['key', 'keyx', 'xml', 'bin', 'txt'],
+        final typeGroup = XTypeGroup(
+          label: loc.keyFileTypeGroup,
+          extensions: const ['key', 'keyx', 'xml', 'bin', 'txt'],
         );
         final file = await openFile(acceptedTypeGroups: [typeGroup]);
         if (file != null) {
@@ -360,7 +362,7 @@ class _MasterPasswordChangeScreenState
             if (mounted) {
               await DialogUtils.showSimpleAlertDialog(
                 context,
-                'Invalid Key File',
+                loc.keyFileInvalidTitle,
                 e.message,
                 routeAppend: 'invalidKeyFile',
               );
@@ -377,6 +379,7 @@ class _MasterPasswordChangeScreenState
     required KdbxBloc kdbxBloc,
     required KdbxFile selectedFile,
   }) async {
+    final loc = context.loc;
     FocusScope.of(context).unfocus();
 
     setState(() {
@@ -399,31 +402,30 @@ class _MasterPasswordChangeScreenState
     final changesKeyFile = _removeKeyFile || _newKeyFileBytes != null;
 
     if (currentPassword.isEmpty && !hasKeyFileOnly) {
-      _currentPasswordError = 'Please enter your current master password';
+      _currentPasswordError = loc.masterPasswordChangeCurrentMissing;
       hasValidationErrors = true;
     }
 
     if (newPassword.isEmpty) {
-      _newPasswordError = 'Please enter a new master password';
+      _newPasswordError = loc.masterPasswordChangeNewMissing;
       hasValidationErrors = true;
     } else if (newPassword.length < 8) {
-      _newPasswordError = 'Password must be at least 8 characters';
+      _newPasswordError = loc.masterPasswordChangeNewTooShort;
       hasValidationErrors = true;
     }
 
     if (confirmPassword.isEmpty) {
-      _confirmPasswordError = 'Please confirm the new master password';
+      _confirmPasswordError = loc.masterPasswordChangeConfirmMissing;
       hasValidationErrors = true;
     } else if (newPassword != confirmPassword) {
-      _confirmPasswordError = 'New passwords do not match';
+      _confirmPasswordError = loc.masterPasswordChangeMismatch;
       hasValidationErrors = true;
     }
 
     if (!hasValidationErrors &&
         !changesKeyFile &&
         currentPassword == newPassword) {
-      _newPasswordError =
-          'New password must be different from current password';
+      _newPasswordError = loc.masterPasswordChangeUnchanged;
       hasValidationErrors = true;
     }
 
@@ -449,7 +451,7 @@ class _MasterPasswordChangeScreenState
         if (mounted) {
           setState(() {
             _isSaving = false;
-            _currentPasswordError = 'Current master password is incorrect';
+            _currentPasswordError = loc.masterPasswordChangeCurrentWrong;
           });
           _currentFocusNode.requestFocus();
         }
@@ -501,8 +503,8 @@ class _MasterPasswordChangeScreenState
         ..showSnackBar(
           keyNestStatusSnackBar(
             isKeyFileRemembered
-                ? 'Master password changed successfully'
-                : 'Master password changed. Select the key file again the next time you unlock.',
+                ? loc.masterPasswordChangeSuccess
+                : loc.masterPasswordChangeSuccessKeyFileForgotten,
             duration: Duration(seconds: isKeyFileRemembered ? 2 : 6),
           ),
         );
@@ -524,16 +526,16 @@ class _MasterPasswordChangeScreenState
                   color: Theme.of(ctx).colorScheme.error,
                 ),
                 const SizedBox(width: 14),
-                const Expanded(child: Text('Password Change Failed')),
+                Expanded(
+                  child: Text(loc.masterPasswordChangeFailedTitle),
+                ),
               ],
             ),
-            content: Text(
-              'Could not update master password. The vault remains unchanged with your existing credentials.\n\nError: $e',
-            ),
+            content: Text(loc.masterPasswordChangeFailedMessage(e)),
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(ctx).pop(),
-                child: const Text('OK'),
+                child: Text(loc.commonOk),
               ),
             ],
           ),
@@ -544,6 +546,7 @@ class _MasterPasswordChangeScreenState
 
   @override
   Widget build(BuildContext context) {
+    final loc = context.loc;
     final kdbxBloc = context.watch<KdbxBloc>();
     final openedFilesList = kdbxBloc.openedFilesWithSources.toList();
     final theme = Theme.of(context);
@@ -552,7 +555,7 @@ class _MasterPasswordChangeScreenState
     if (openedFilesList.isEmpty) {
       return Scaffold(
         appBar: AppBar(
-          title: const Text('Change Master Password'),
+          title: Text(loc.changeMasterPasswordScreenTitle),
         ),
         body: _buildNoVaultsView(context),
       );
@@ -573,12 +576,12 @@ class _MasterPasswordChangeScreenState
 
     final scaffold = Scaffold(
       appBar: AppBar(
-        title: const Text('Change Master Password'),
+        title: Text(loc.changeMasterPasswordScreenTitle),
         actions: [
           if (KeyNestPlatform.isDesktopOrWeb)
             IconButton(
               icon: const Icon(KeyNestSymbols.close),
-              tooltip: 'Close',
+              tooltip: loc.close,
               onPressed: _isSaving ? null : () => Navigator.of(context).pop(),
             ),
         ],
@@ -605,12 +608,12 @@ class _MasterPasswordChangeScreenState
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Update Vault Master Password',
+                            loc.masterPasswordChangeHeadline,
                             style: theme.textTheme.titleLarge,
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            'Confirm your current password, then choose a new one.',
+                            loc.masterPasswordChangeSubtitle,
                             style: theme.textTheme.bodyMedium?.copyWith(
                               color: KeyNestTokens.textSecondaryFor(isDark),
                             ),
@@ -621,7 +624,7 @@ class _MasterPasswordChangeScreenState
                     const SizedBox(height: 24),
 
                     // Vault Selector
-                    const KeyNestGroupTitle('Target vault'),
+                    KeyNestGroupTitle(loc.masterPasswordChangeVaultGroup),
                     _buildVaultSelector(
                       openedFilesList: openedFilesList,
                       selectedSource: effectiveSource,
@@ -629,7 +632,7 @@ class _MasterPasswordChangeScreenState
                     const SizedBox(height: 24),
 
                     // Current Master Password
-                    const KeyNestGroupTitle('Current password'),
+                    KeyNestGroupTitle(loc.masterPasswordChangeCurrentGroup),
                     TextFormField(
                       controller: _currentPasswordController,
                       focusNode: _currentFocusNode,
@@ -640,11 +643,11 @@ class _MasterPasswordChangeScreenState
                       textInputAction: TextInputAction.next,
                       onFieldSubmitted: (_) => _newFocusNode.requestFocus(),
                       decoration: InputDecoration(
-                        hintText: 'Enter current master password',
+                        hintText: loc.masterPasswordChangeCurrentHint,
                         suffixIcon: IconButton(
                           tooltip: _obscureCurrent
-                              ? 'Show password'
-                              : 'Hide password',
+                              ? loc.textFieldShowPassword
+                              : loc.textFieldHidePassword,
                           icon: Icon(
                             _obscureCurrent
                                 ? KeyNestSymbols.visibility
@@ -662,7 +665,7 @@ class _MasterPasswordChangeScreenState
                     const SizedBox(height: 24),
 
                     // New Master Password
-                    const KeyNestGroupTitle('New password'),
+                    KeyNestGroupTitle(loc.masterPasswordChangeNewGroup),
                     TextFormField(
                       controller: _newPasswordController,
                       focusNode: _newFocusNode,
@@ -689,11 +692,11 @@ class _MasterPasswordChangeScreenState
                         });
                       },
                       decoration: InputDecoration(
-                        hintText: 'Enter new master password',
+                        hintText: loc.masterPasswordChangeNewHint,
                         suffixIcon: IconButton(
                           tooltip: _obscureNew
-                              ? 'Show password'
-                              : 'Hide password',
+                              ? loc.textFieldShowPassword
+                              : loc.textFieldHidePassword,
                           icon: Icon(
                             _obscureNew
                                 ? KeyNestSymbols.visibility
@@ -715,7 +718,7 @@ class _MasterPasswordChangeScreenState
                     const SizedBox(height: 24),
 
                     // Confirm New Master Password
-                    const KeyNestGroupTitle('Confirm new password'),
+                    KeyNestGroupTitle(loc.masterPasswordChangeConfirmGroup),
                     TextFormField(
                       controller: _confirmPasswordController,
                       focusNode: _confirmFocusNode,
@@ -736,11 +739,11 @@ class _MasterPasswordChangeScreenState
                         }
                       },
                       decoration: InputDecoration(
-                        hintText: 'Confirm new master password',
+                        hintText: loc.masterPasswordChangeConfirmHint,
                         suffixIcon: IconButton(
                           tooltip: _obscureConfirm
-                              ? 'Show password'
-                              : 'Hide password',
+                              ? loc.textFieldShowPassword
+                              : loc.textFieldHidePassword,
                           icon: Icon(
                             _obscureConfirm
                                 ? KeyNestSymbols.visibility
@@ -757,17 +760,16 @@ class _MasterPasswordChangeScreenState
                     ),
                     const SizedBox(height: 24),
                     // Key File Configuration Section
-                    const KeyNestGroupTitle('Key file'),
+                    KeyNestGroupTitle(loc.masterPasswordChangeKeyFileGroup),
                     KeyNestFieldGroup(
                       margin: EdgeInsets.zero,
                       children: [_buildKeyFile(selectedFile)],
                     ),
                     const SizedBox(height: 16),
-                    const KeyNestNotice(
+                    KeyNestNotice(
                       icon: KeyNestSymbols.warning,
                       tone: KeyNestSemanticTone.warning,
-                      message:
-                          'Make sure to write down or memorize your new password. If you lose your master password, your vault cannot be recovered.',
+                      message: loc.masterPasswordChangeWarning,
                     ),
                     const SizedBox(height: 24),
                     FilledButton(
@@ -779,7 +781,7 @@ class _MasterPasswordChangeScreenState
                             ),
                       child: _isSaving
                           ? const KeyNestLoader(size: 26)
-                          : const Text('Update Master Password'),
+                          : Text(loc.masterPasswordChangeSubmit),
                     ),
                   ],
                 ),
@@ -795,6 +797,7 @@ class _MasterPasswordChangeScreenState
   }
 
   Widget _buildKeyFile(KdbxFile selectedFile) {
+    final loc = context.loc;
     final credentials = selectedFile.credentials;
     final hasKeyFile =
         (credentials is KeyFileComposite && credentials.keyFile != null) ||
@@ -803,19 +806,19 @@ class _MasterPasswordChangeScreenState
     if (hasKeyFile && !_removeKeyFile && _newKeyFileBytes == null) {
       return KeyNestSettingsTile(
         icon: KeyNestSymbols.key,
-        title: 'Current Key File Preserved',
+        title: loc.masterPasswordChangeKeyFileKept,
         actionWidth: 170,
         action: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             TextButton(
               onPressed: _pickNewKeyFile,
-              child: const Text('Change'),
+              child: Text(loc.keyFileChange),
             ),
             TextButton(
               onPressed: () => setState(() => _removeKeyFile = true),
               style: TextButton.styleFrom(foregroundColor: errorColor),
-              child: const Text('Remove'),
+              child: Text(loc.commonRemove),
             ),
           ],
         ),
@@ -825,22 +828,25 @@ class _MasterPasswordChangeScreenState
       return KeyNestSettingsTile(
         icon: KeyNestSymbols.doNotDisturbOn,
         iconColor: errorColor,
-        title: 'Key file will be removed (vault becomes password-only).',
+        title: loc.masterPasswordChangeKeyFileRemoved,
         actionWidth: 80,
         action: TextButton(
           onPressed: () => setState(() => _removeKeyFile = false),
-          child: const Text('Undo'),
+          child: Text(loc.undoButtonLabel),
         ),
       );
     }
     if (_newKeyFileBytes != null) {
+      final newKeyFileName = _newKeyFileName;
       return KeyNestSettingsTile(
         icon: KeyNestSymbols.key,
-        title: 'New Key File: ${_newKeyFileName ?? "selected"}',
+        title: newKeyFileName == null
+            ? loc.masterPasswordChangeKeyFileNewUnnamed
+            : loc.masterPasswordChangeKeyFileNew(newKeyFileName),
         subtitle: _newKeyFileResult?.displayName,
         hasIconButtonAtEnd: true,
         trailing: KeyNestRowAction(
-          tooltip: 'Remove key file',
+          tooltip: loc.keyFileRemoveTooltip,
           icon: KeyNestSymbols.close,
           size: keyNestRowActionSize,
           onPressed: () => setState(() {
@@ -854,13 +860,13 @@ class _MasterPasswordChangeScreenState
     }
     return KeyNestSettingsTile(
       icon: KeyNestSymbols.keyOff,
-      title: 'No key file (password only)',
+      title: loc.masterPasswordChangeKeyFileNone,
       actionWidth: 140,
       action: FilledButton.tonalIcon(
         style: keyNestRowButton(context),
         onPressed: _pickNewKeyFile,
         icon: const Icon(KeyNestSymbols.add, size: 18),
-        label: const Text('Add Key File'),
+        label: Text(loc.masterPasswordChangeKeyFileAdd),
       ),
     );
   }
@@ -869,12 +875,16 @@ class _MasterPasswordChangeScreenState
     required List<MapEntry<FileSource, KdbxFile>> openedFilesList,
     required FileSource? selectedSource,
   }) {
+    final loc = context.loc;
     final theme = Theme.of(context);
     if (openedFilesList.length <= 1) {
       final entry = openedFilesList.firstOrNull;
-      final vaultName = entry?.value.body.rootGroup.name.get() ?? 'Vault';
+      final vaultName =
+          entry?.value.body.rootGroup.name.get() ?? loc.commonVault;
       final sourceDisplay =
-          entry?.key.displayPath ?? entry?.key.displayName ?? 'Local File';
+          entry?.key.displayPath ??
+          entry?.key.displayName ??
+          loc.saveAsEntryLocalFile;
 
       return KeyNestFieldGroup(
         margin: EdgeInsets.zero,
@@ -890,8 +900,8 @@ class _MasterPasswordChangeScreenState
                 color: theme.colorScheme.onSurfaceVariant,
               ),
             ),
-            trailing: const KeyNestStatusLine(
-              'Active',
+            trailing: KeyNestStatusLine(
+              loc.masterPasswordChangeVaultActive,
               icon: KeyNestSymbols.checkCircle,
               tone: KeyNestSemanticTone.success,
             ),
@@ -931,7 +941,7 @@ class _MasterPasswordChangeScreenState
                               children: [
                                 Text(
                                   entry.value.body.rootGroup.name.get() ??
-                                      'Vault',
+                                      loc.commonVault,
                                   style: theme.textTheme.titleMedium,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
@@ -961,15 +971,15 @@ class _MasterPasswordChangeScreenState
   }
 
   Widget _buildNoVaultsView(BuildContext context) {
+    final loc = context.loc;
     return KeyNestPlaceholder(
       icon: KeyNestSymbols.lockOpen,
-      title: 'No Open Vaults',
-      message:
-          'Please open or unlock a vault first to change its master password.',
+      title: loc.masterPasswordChangeNoVaultsTitle,
+      message: loc.masterPasswordChangeNoVaultsMessage,
       action: FilledButton.icon(
         onPressed: () => SelectFileScreen.navigate(context),
         icon: const Icon(KeyNestSymbols.fileOpen, size: 20),
-        label: const Text('Open Vault'),
+        label: Text(loc.masterPasswordChangeOpenVault),
       ),
     );
   }

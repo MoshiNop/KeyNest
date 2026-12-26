@@ -9,6 +9,7 @@ import 'package:keynest/ui/screens/barcodescan_screen.dart';
 import 'package:keynest/ui/widgets/keynest_destination_picker.dart';
 import 'package:keynest/ui/widgets/keynest_item_detail.dart';
 import 'package:keynest/utils/item_type_helper.dart';
+import 'package:keynest/utils/loc.dart';
 import 'package:keynest/utils/platform.dart';
 import 'package:keynest/utils/totp_parser.dart';
 import 'package:provider/provider.dart';
@@ -136,9 +137,10 @@ class _AddTwoFactorScreenState extends State<AddTwoFactorScreen> {
   }
 
   Future<void> _onScanQrCode() async {
+    final loc = context.loc;
     final barcodeResult = await BarcodeScanHelper.scanBarcode(
       context,
-      titleText: 'Scan TOTP QR Code',
+      titleText: loc.itemDetailScanTotpTitle,
       formats: const [
         BarcodeFormat.qrCode,
         BarcodeFormat.microQRCode,
@@ -146,7 +148,7 @@ class _AddTwoFactorScreenState extends State<AddTwoFactorScreen> {
       validator: (rawText) {
         final parsed = TotpQrData.parse(rawText.trim());
         if (parsed == null) {
-          return 'Not a valid TOTP QR code. Align a TOTP QR code within the frame.';
+          return loc.addTwoFactorScanInvalid;
         }
         return null;
       },
@@ -163,15 +165,15 @@ class _AddTwoFactorScreenState extends State<AddTwoFactorScreen> {
         if (parsed != null) {
           _applyParsedData(parsed);
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('QR Code scanned and populated successfully'),
-              duration: Duration(milliseconds: 1600),
+            SnackBar(
+              content: Text(loc.addTwoFactorScanned),
+              duration: const Duration(milliseconds: 1600),
             ),
           );
         } else {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Scanned code is not a supported TOTP format'),
+              content: Text(loc.addTwoFactorScanUnsupported),
             ),
           );
         }
@@ -180,12 +182,13 @@ class _AddTwoFactorScreenState extends State<AddTwoFactorScreen> {
   }
 
   Future<void> _onPasteUri() async {
+    final loc = context.loc;
     final clip = await Clipboard.getData(Clipboard.kTextPlain);
     final text = clip?.text?.trim() ?? '';
     if (text.isEmpty) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Clipboard is empty')),
+          SnackBar(content: Text(loc.addTwoFactorClipboardEmpty)),
         );
       }
       return;
@@ -195,12 +198,12 @@ class _AddTwoFactorScreenState extends State<AddTwoFactorScreen> {
     if (parsed != null && mounted) {
       _applyParsedData(parsed);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Pasted TOTP data successfully')),
+        SnackBar(content: Text(loc.addTwoFactorPasted)),
       );
     } else if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Clipboard does not contain valid TOTP data'),
+          content: Text(loc.addTwoFactorClipboardInvalid),
         ),
       );
     }
@@ -227,6 +230,7 @@ class _AddTwoFactorScreenState extends State<AddTwoFactorScreen> {
       return;
     }
 
+    final loc = context.loc;
     final kdbxBloc = context.read<KdbxBloc>();
 
     // 1. Validate Destination
@@ -234,7 +238,7 @@ class _AddTwoFactorScreenState extends State<AddTwoFactorScreen> {
         !kdbxBloc.openedFilesKdbx.contains(_selectedFile)) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Please select a valid open destination vault'),
+          content: Text(loc.addTwoFactorNoVault),
         ),
       );
       return;
@@ -247,7 +251,7 @@ class _AddTwoFactorScreenState extends State<AddTwoFactorScreen> {
     if (cleanSecret.isEmpty || !TotpQrData.isValidBase32(cleanSecret)) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Secret key must be a valid Base32 string (A-Z, 2-7)'),
+          content: Text(loc.addTwoFactorSecretNotBase32),
         ),
       );
       return;
@@ -301,7 +305,7 @@ class _AddTwoFactorScreenState extends State<AddTwoFactorScreen> {
           ..clearSnackBars()
           ..showSnackBar(
             SnackBar(
-              content: Text('2FA Account "$title" created'),
+              content: Text(loc.addTwoFactorCreated(title)),
               duration: const Duration(milliseconds: 1800),
             ),
           );
@@ -312,7 +316,7 @@ class _AddTwoFactorScreenState extends State<AddTwoFactorScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to save 2FA entry: $e'),
+            content: Text(loc.addTwoFactorSaveFailed(e)),
           ),
         );
       }
@@ -325,6 +329,7 @@ class _AddTwoFactorScreenState extends State<AddTwoFactorScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final loc = context.loc;
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final kdbxBloc = context.watch<KdbxBloc>();
@@ -337,10 +342,10 @@ class _AddTwoFactorScreenState extends State<AddTwoFactorScreen> {
     return Scaffold(
       backgroundColor: isDark ? KeyNestPalette.bgDark : KeyNestPalette.bgLight,
       appBar: AppBar(
-        title: const Text('Add 2FA Account'),
+        title: Text(loc.addTwoFactorTitle),
         leading: KeyNestPlatform.isDesktopOrWeb
             ? IconButton(
-                tooltip: 'Close',
+                tooltip: loc.close,
                 icon: const Icon(KeyNestSymbols.close),
                 onPressed: () => Navigator.of(context).maybePop(),
               )
@@ -357,7 +362,7 @@ class _AddTwoFactorScreenState extends State<AddTwoFactorScreen> {
                   : KeyNestActionPillButton(
                       tone: KeyNestActionPillTone.primary,
                       icon: const Icon(KeyNestSymbols.check),
-                      label: 'Save',
+                      label: loc.saveButtonLabel,
                       onClick: _onSave,
                     ),
             ),
@@ -374,13 +379,13 @@ class _AddTwoFactorScreenState extends State<AddTwoFactorScreen> {
                   final buttons = [
                     FilledButton.tonalIcon(
                       icon: const Icon(KeyNestSymbols.qrCodeScanner, size: 20),
-                      label: const Text('Scan QR Code'),
+                      label: Text(loc.shareCodeInputDialogScan),
                       onPressed: _onScanQrCode,
                       style: _tonal(isDark),
                     ),
                     FilledButton.tonalIcon(
                       icon: const Icon(KeyNestSymbols.contentPaste, size: 20),
-                      label: const Text('Paste Key / URI'),
+                      label: Text(loc.addTwoFactorPaste),
                       onPressed: _onPasteUri,
                       style: _tonal(isDark),
                     ),
@@ -409,24 +414,24 @@ class _AddTwoFactorScreenState extends State<AddTwoFactorScreen> {
               KeyNestFieldGroup(
                 children: [
                   KeyNestFieldRow(
-                    label: 'Entry Title *',
+                    label: loc.addTwoFactorTitleLabel,
                     icon: KeyNestSymbols.title,
                     value: TextFormField(
                       controller: _titleController,
                       style: theme.textTheme.bodyLarge,
                       decoration: keyNestInlineInput(
-                        'e.g. GitHub (work), Google, Slack',
+                        loc.addTwoFactorTitleHint,
                       ),
                       validator: (val) {
                         if (val == null || val.trim().isEmpty) {
-                          return 'Please enter a title';
+                          return loc.addTwoFactorTitleMissing;
                         }
                         return null;
                       },
                     ),
                   ),
                   KeyNestFieldRow(
-                    label: 'Secret Key (Base32) *',
+                    label: loc.addTwoFactorSecretLabel,
                     icon: KeyNestSymbols.key,
                     value: TextFormField(
                       controller: _secretController,
@@ -441,14 +446,16 @@ class _AddTwoFactorScreenState extends State<AddTwoFactorScreen> {
                               fontFamily: KeyNestTheme.monoFontFamily,
                               fontWeight: FontWeight.w500,
                             ),
-                      decoration: keyNestInlineInput('e.g. JBSWY3DPEHPK3PXP'),
+                      decoration: keyNestInlineInput(
+                        loc.addTwoFactorSecretHint,
+                      ),
                       validator: (val) {
                         if (val == null || val.trim().isEmpty) {
-                          return 'Please enter a secret key';
+                          return loc.itemDetailTotpSecretMissing;
                         }
                         final cleaned = TotpQrData.cleanSecret(val);
                         if (!TotpQrData.isValidBase32(cleaned)) {
-                          return 'Invalid Base32 secret key';
+                          return loc.addTwoFactorSecretInvalid;
                         }
                         return null;
                       },
@@ -459,8 +466,8 @@ class _AddTwoFactorScreenState extends State<AddTwoFactorScreen> {
                             ? KeyNestSymbols.visibility
                             : KeyNestSymbols.visibilityOff,
                         tooltip: _isSecretObscured
-                            ? 'Show value'
-                            : 'Hide value',
+                            ? loc.itemDetailShowValue
+                            : loc.itemDetailHideValue,
                         onPressed: () => setState(
                           () => _isSecretObscured = !_isSecretObscured,
                         ),
@@ -468,24 +475,24 @@ class _AddTwoFactorScreenState extends State<AddTwoFactorScreen> {
                     ],
                   ),
                   KeyNestFieldRow(
-                    label: 'Account / Username (Optional)',
+                    label: loc.addTwoFactorAccountLabel,
                     icon: KeyNestSymbols.person,
                     value: TextFormField(
                       controller: _accountController,
                       style: theme.textTheme.bodyLarge,
                       decoration: keyNestInlineInput(
-                        'e.g. alice@example.com or user123',
+                        loc.addTwoFactorAccountHint,
                       ),
                     ),
                   ),
                   KeyNestFieldRow(
-                    label: 'Issuer / Service (Optional)',
+                    label: loc.addTwoFactorIssuerLabel,
                     icon: KeyNestSymbols.business,
                     value: TextFormField(
                       controller: _issuerController,
                       style: theme.textTheme.bodyLarge,
                       decoration: keyNestInlineInput(
-                        'e.g. GitHub, Google, Microsoft',
+                        loc.addTwoFactorIssuerHint,
                       ),
                     ),
                   ),
@@ -510,7 +517,7 @@ class _AddTwoFactorScreenState extends State<AddTwoFactorScreen> {
                           const KeyNestFieldGlyph(KeyNestSymbols.tune),
                           Expanded(
                             child: Text(
-                              'Advanced TOTP Settings',
+                              loc.addTwoFactorAdvanced,
                               style: theme.textTheme.bodyLarge,
                             ),
                           ),
@@ -526,16 +533,19 @@ class _AddTwoFactorScreenState extends State<AddTwoFactorScreen> {
                   ),
                   if (_showAdvanced) ...[
                     KeyNestFieldRow(
-                      label: 'Digits',
+                      label: loc.itemDetailTotpDigits,
                       icon: KeyNestSymbols.pin,
                       value: DropdownButtonFormField<int>(
                         initialValue: _digits,
                         isExpanded: true,
                         style: _choiceStyle(theme),
                         decoration: keyNestInlineInput(''),
-                        items: const [
-                          DropdownMenuItem(value: 6, child: Text('6 Digits')),
-                          DropdownMenuItem(value: 8, child: Text('8 Digits')),
+                        items: [
+                          for (final count in const [6, 8])
+                            DropdownMenuItem(
+                              value: count,
+                              child: Text(loc.addTwoFactorDigitCount(count)),
+                            ),
                         ],
                         onChanged: (val) {
                           if (val != null) {
@@ -545,22 +555,19 @@ class _AddTwoFactorScreenState extends State<AddTwoFactorScreen> {
                       ),
                     ),
                     KeyNestFieldRow(
-                      label: 'Period',
+                      label: loc.addTwoFactorPeriod,
                       icon: KeyNestSymbols.timer,
                       value: DropdownButtonFormField<int>(
                         initialValue: _period,
                         isExpanded: true,
                         style: _choiceStyle(theme),
                         decoration: keyNestInlineInput(''),
-                        items: const [
-                          DropdownMenuItem(
-                            value: 30,
-                            child: Text('30 Seconds'),
-                          ),
-                          DropdownMenuItem(
-                            value: 60,
-                            child: Text('60 Seconds'),
-                          ),
+                        items: [
+                          for (final count in const [30, 60])
+                            DropdownMenuItem(
+                              value: count,
+                              child: Text(loc.addTwoFactorSecondCount(count)),
+                            ),
                         ],
                         onChanged: (val) {
                           if (val != null) {
@@ -570,23 +577,25 @@ class _AddTwoFactorScreenState extends State<AddTwoFactorScreen> {
                       ),
                     ),
                     KeyNestFieldRow(
-                      label: 'Algorithm',
+                      label: loc.itemDetailTotpAlgorithm,
                       icon: KeyNestSymbols.tag,
                       value: DropdownButtonFormField<String>(
                         initialValue: _algorithm,
                         isExpanded: true,
                         style: _choiceStyle(theme),
                         decoration: keyNestInlineInput(''),
-                        items: const [
+                        items: [
                           DropdownMenuItem(
                             value: 'SHA1',
-                            child: Text('SHA1 (Default)'),
+                            child: Text(
+                              loc.itemDetailTotpAlgorithmDefault('SHA1'),
+                            ),
                           ),
-                          DropdownMenuItem(
+                          const DropdownMenuItem(
                             value: 'SHA256',
                             child: Text('SHA256'),
                           ),
-                          DropdownMenuItem(
+                          const DropdownMenuItem(
                             value: 'SHA512',
                             child: Text('SHA512'),
                           ),

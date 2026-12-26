@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:keynest/ui/design_system/design_tokens.dart';
 import 'package:keynest/ui/design_system/shell_scope.dart';
+import 'package:keynest/utils/loc.dart';
 
 class KeyNestEntryCountHeader extends StatelessWidget {
   const KeyNestEntryCountHeader({
     super.key,
     required this.count,
-    this.singularLabel = 'entry',
-    this.pluralLabel = 'entries',
     this.customText,
     this.padding = const EdgeInsets.fromLTRB(20, 4, 20, 8),
     this.trailing,
@@ -18,8 +17,8 @@ class KeyNestEntryCountHeader extends StatelessWidget {
   final bool followsGroup;
 
   final int count;
-  final String singularLabel;
-  final String pluralLabel;
+
+  /// By default the number of entries.
   final String? customText;
   final EdgeInsetsGeometry padding;
   final Widget? trailing;
@@ -32,8 +31,7 @@ class KeyNestEntryCountHeader extends StatelessWidget {
     }
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final text =
-        customText ?? '$count ${count == 1 ? singularLabel : pluralLabel}';
+    final text = customText ?? context.loc.entryCountEntries(count);
 
     return Padding(
       padding: padding,

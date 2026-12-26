@@ -14,6 +14,7 @@ import 'package:keynest/ui/widgets/keynest_payment_card.dart';
 import 'package:keynest/ui/widgets/keynest_popup_menu.dart';
 import 'package:keynest/utils/dialog_utils.dart';
 import 'package:keynest/utils/item_type_helper.dart';
+import 'package:keynest/utils/loc.dart';
 import 'package:provider/provider.dart';
 
 class CardDetailsScreen extends StatefulWidget {
@@ -40,6 +41,7 @@ class _CardDetailsScreenState extends State<CardDetailsScreen> {
   final Set<String> _revealedCustomFields = <String>{};
 
   Future<KdbxGroup?> _showMoveToGroup(KdbxEntry entry) async {
+    final loc = context.loc;
     final kdbxBloc = context.read<KdbxBloc>();
     final newGroup = (await Navigator.of(context).push(
       GroupListFlat.route(
@@ -67,7 +69,11 @@ class _CardDetailsScreenState extends State<CardDetailsScreen> {
             ..clearSnackBars()
             ..showSnackBar(
               SnackBar(
-                content: Text('Placed in "${newGroup.name.get() ?? 'Folder'}"'),
+                content: Text(
+                  loc.itemDetailPlacedIn(
+                    newGroup.name.get() ?? loc.commonFolder,
+                  ),
+                ),
                 duration: const Duration(milliseconds: 2000),
               ),
             );
@@ -78,6 +84,7 @@ class _CardDetailsScreenState extends State<CardDetailsScreen> {
   }
 
   Future<void> _showDuplicateToGroup(KdbxEntry entry) async {
+    final loc = context.loc;
     final kdbxBloc = context.read<KdbxBloc>();
     final targetGroup = (await Navigator.of(context).push(
       GroupListFlat.route(
@@ -96,13 +103,17 @@ class _CardDetailsScreenState extends State<CardDetailsScreen> {
           kdbxBloc,
           targetGroup.file,
         );
-        final targetFolderName = targetGroup.name.get() ?? 'Folder';
+        final targetFolderName = targetGroup.name.get() ?? loc.commonFolder;
         ScaffoldMessenger.of(context)
           ..clearSnackBars()
           ..showSnackBar(
             SnackBar(
               content: Text(
-                'Duplicated "${cloned.label ?? 'Card'}" into $targetVaultName » $targetFolderName',
+                loc.itemDetailDuplicatedInto(
+                  cloned.label ?? loc.cardDetailsFallbackName,
+                  targetVaultName,
+                  targetFolderName,
+                ),
               ),
               duration: const Duration(milliseconds: 2000),
             ),
@@ -116,27 +127,19 @@ class _CardDetailsScreenState extends State<CardDetailsScreen> {
       return;
     }
     HapticFeedback.lightImpact();
-    final isSensitive =
-        label == 'Card Number' ||
-        label == 'CVV' ||
-        label == 'PIN' ||
-        KeyNestItemTypeHelper.isSensitiveFieldKey(label);
-    if (isSensitive) {
-      SecurityService.copySensitive(context, value, label: label);
-    } else {
-      SecurityService.copyNonSensitive(context, value, label: label);
-    }
+    SecurityService.copySensitive(context, value, label: label);
   }
 
   @override
   Widget build(BuildContext context) {
+    final loc = context.loc;
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final entry = widget.entry;
 
     final title = entry.label?.isNotEmpty == true
         ? entry.label!
-        : 'Card Details';
+        : loc.cardDetailsUntitled;
     final holder = entry.getString(KdbxKey('Cardholder'))?.getText() ?? '';
     final pwNumber = entry.getString(KdbxKeyCommon.PASSWORD)?.getText() ?? '';
     final number = pwNumber.isNotEmpty
@@ -218,7 +221,7 @@ class _CardDetailsScreenState extends State<CardDetailsScreen> {
           ),
           KeyNestActionPillButton(
             icon: const Icon(KeyNestSymbols.edit, size: 16),
-            label: 'Edit',
+            label: loc.editAction,
             onClick: () async {
               final navigator = Navigator.of(context);
               final saved = await navigator.push(
@@ -254,13 +257,15 @@ class _CardDetailsScreenState extends State<CardDetailsScreen> {
                 final confirm = await DialogUtils.showConfirmDialog(
                   context: context,
                   params: ConfirmDialogParams(
-                    title: isTrash ? 'Delete Permanently' : 'Delete Card',
+                    title: isTrash
+                        ? loc.deletePermanentlyAction
+                        : loc.cardDetailsDeleteTitle,
                     content: isTrash
-                        ? 'Are you sure you want to permanently delete this card? This action cannot be undone.'
-                        : 'Are you sure you want to delete this payment card?',
+                        ? loc.cardDetailsDeletePermanentlyConfirm
+                        : loc.cardDetailsDeleteConfirm,
                     positiveButtonText: isTrash
-                        ? 'Delete Permanently'
-                        : 'Delete',
+                        ? loc.deletePermanentlyAction
+                        : loc.deleteAction,
                     destructive: true,
                   ),
                 );
@@ -280,8 +285,8 @@ class _CardDetailsScreenState extends State<CardDetailsScreen> {
                       SnackBar(
                         content: Text(
                           isTrash
-                              ? 'Card permanently deleted'
-                              : 'Card deleted successfully',
+                              ? loc.cardDetailsDeletedPermanently
+                              : loc.cardDetailsDeleted,
                         ),
                         duration: const Duration(milliseconds: 1800),
                       ),
@@ -296,23 +301,23 @@ class _CardDetailsScreenState extends State<CardDetailsScreen> {
               }
             },
             itemBuilder: (ctx) => [
-              const PopupMenuItem(
+              PopupMenuItem(
                 value: 'move',
                 child: Row(
                   children: [
-                    Icon(KeyNestSymbols.driveFileMove, size: 20),
-                    SizedBox(width: 12),
-                    Text('Move to Folder'),
+                    const Icon(KeyNestSymbols.driveFileMove, size: 20),
+                    const SizedBox(width: 12),
+                    Text(loc.itemDetailMoveToFolder),
                   ],
                 ),
               ),
-              const PopupMenuItem(
+              PopupMenuItem(
                 value: 'duplicate',
                 child: Row(
                   children: [
-                    Icon(KeyNestSymbols.contentCopy, size: 20),
-                    SizedBox(width: 12),
-                    Text('Duplicate'),
+                    const Icon(KeyNestSymbols.contentCopy, size: 20),
+                    const SizedBox(width: 12),
+                    Text(loc.itemDetailDuplicate),
                   ],
                 ),
               ),
@@ -327,7 +332,7 @@ class _CardDetailsScreenState extends State<CardDetailsScreen> {
                     ),
                     SizedBox(width: 12),
                     Text(
-                      'Delete',
+                      loc.deleteAction,
                       style: TextStyle(
                         color: Theme.of(context).colorScheme.error,
                       ),
@@ -343,8 +348,10 @@ class _CardDetailsScreenState extends State<CardDetailsScreen> {
                     const SizedBox(width: 12),
                     Text(
                       widget.entry.history.isNotEmpty
-                          ? 'History (${widget.entry.history.length})'
-                          : 'History',
+                          ? loc.itemDetailHistoryCount(
+                              widget.entry.history.length,
+                            )
+                          : loc.itemDetailHistory,
                     ),
                   ],
                 ),
@@ -355,10 +362,14 @@ class _CardDetailsScreenState extends State<CardDetailsScreen> {
       ),
       body: KeyNestDetailBody(
         children: [
-          KeyNestDetailHeader(entry: entry, title: title, kind: 'Payment card'),
+          KeyNestDetailHeader(
+            entry: entry,
+            title: title,
+            kind: loc.cardDetailsKind,
+          ),
           Center(
             child: KeyNestPaymentCardView(
-              cardholderName: holder.isNotEmpty ? holder : 'CARDHOLDER NAME',
+              cardholderName: holder,
               cardNumber: _showNumber
                   ? (formattedNumber.isNotEmpty
                         ? formattedNumber
@@ -366,7 +377,7 @@ class _CardDetailsScreenState extends State<CardDetailsScreen> {
                   : (cleanNumber.length >= 4
                         ? '•••• •••• •••• ${cleanNumber.substring(cleanNumber.length - 4)}'
                         : '•••• •••• •••• ••••'),
-              expiry: expiry.isNotEmpty ? expiry : 'MM/YY',
+              expiry: expiry,
               cardNetwork: network,
               cardColor: cardColor,
               secondaryColor: secondaryColor,
@@ -382,12 +393,16 @@ class _CardDetailsScreenState extends State<CardDetailsScreen> {
           KeyNestFieldGroup(
             children: [
               KeyNestDetailField(
-                label: 'Cardholder',
+                label: loc.cardDetailsCardholder,
+                icon: KeyNestSymbols.person,
                 value: holder,
-                displayValue: holder.isEmpty ? 'Not specified' : null,
+                displayValue: holder.isEmpty
+                    ? loc.cardDetailsNotSpecified
+                    : null,
               ),
               KeyNestDetailField(
-                label: 'Card number',
+                label: loc.cardDetailsNumber,
+                icon: KeyNestSymbols.creditCard,
                 value: cleanNumber,
                 isMonospace: true,
                 isMasked: !_showNumber,
@@ -397,40 +412,51 @@ class _CardDetailsScreenState extends State<CardDetailsScreen> {
                           ? '•••• •••• •••• ${cleanNumber.substring(cleanNumber.length - 4)}'
                           : '•••• •••• •••• ••••'),
                 onToggleMask: () => setState(() => _showNumber = !_showNumber),
-                onCopy: () => _copyToClipboard('Card Number', cleanNumber),
+                onCopy: () => _copyToClipboard(
+                  loc.paymentCardNumber,
+                  cleanNumber,
+                ),
               ),
               if (expiry.isNotEmpty)
                 KeyNestDetailField(
-                  label: 'Expires',
+                  label: loc.cardDetailsExpires,
+                  icon: KeyNestSymbols.event,
                   value: expiry,
                   isMonospace: true,
                 ),
               if (cvv.isNotEmpty)
                 KeyNestDetailField(
-                  label: 'Security code',
+                  label: loc.cardDetailsSecurityCode,
+                  icon: KeyNestSymbols.pin,
                   value: cvv,
                   isMonospace: true,
                   maskLength: cvv.length,
                   isMasked: !_showCvv,
                   onToggleMask: () => setState(() => _showCvv = !_showCvv),
-                  onCopy: () => _copyToClipboard('CVV', cvv),
+                  onCopy: () => _copyToClipboard(loc.cardDetailsCvv, cvv),
                 ),
               if (pin.isNotEmpty)
                 KeyNestDetailField(
-                  label: 'PIN',
+                  label: loc.cardDetailsPin,
+                  icon: KeyNestSymbols.pin,
                   value: pin,
                   isMonospace: true,
                   maskLength: 4,
                   isMasked: !_showPin,
                   onToggleMask: () => setState(() => _showPin = !_showPin),
-                  onCopy: () => _copyToClipboard('PIN', pin),
+                  onCopy: () => _copyToClipboard(loc.cardDetailsPin, pin),
                 ),
               if (entry.getString(KdbxKey('CardType'))?.getText()?.trim()
                   case final type? when type.isNotEmpty)
-                KeyNestDetailField(label: 'Card type', value: type),
+                KeyNestDetailField(
+                  label: loc.paymentCardType,
+                  icon: KeyNestSymbols.creditCard,
+                  value: type,
+                ),
               if (network != 'Auto')
                 KeyNestDetailField(
-                  label: 'Network',
+                  label: loc.paymentCardNetwork,
+                  icon: KeyNestSymbols.contactless,
                   value: network,
                   canCopy: false,
                 ),
@@ -438,7 +464,7 @@ class _CardDetailsScreenState extends State<CardDetailsScreen> {
           ),
           KeyNestCustomFieldsGroup(
             entry: entry,
-            title: 'More details',
+            title: loc.itemDetailMoreDetails,
             fields: entry.stringEntries.where(
               (s) =>
                   !AddPaymentCardScreen.isCardSystemKey(s.key.key) &&
@@ -455,7 +481,8 @@ class _CardDetailsScreenState extends State<CardDetailsScreen> {
             KeyNestFieldGroup(
               children: [
                 KeyNestDetailField(
-                  label: 'Notes',
+                  label: loc.commonNotes,
+                  icon: KeyNestSymbols.notes,
                   value: notes,
                   maxLines: null,
                 ),

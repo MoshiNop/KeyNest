@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:keynest/ui/design_system/design_system.dart';
+import 'package:keynest/utils/loc.dart';
 import 'package:keynest/utils/platform.dart';
 
 /// Distance of the content of a screen from its sides.
@@ -599,7 +600,7 @@ class KeyNestPanelHeader extends StatelessWidget {
         ),
         const SizedBox(width: 4),
         IconButton(
-          tooltip: 'Close',
+          tooltip: context.loc.close,
           icon: const Icon(KeyNestSymbols.close, size: 20),
           onPressed: canClose
               ? onClose ?? () => Navigator.of(context).pop()

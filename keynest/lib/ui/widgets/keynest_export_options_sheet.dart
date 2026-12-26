@@ -11,6 +11,7 @@ import 'package:keynest/ui/widgets/keynest_form_rows.dart';
 import 'package:keynest/ui/widgets/keynest_key_file_creation_section.dart';
 import 'package:keynest/ui/widgets/keynest_notice.dart';
 import 'package:keynest/utils/item_type_helper.dart';
+import 'package:keynest/utils/loc.dart';
 import 'package:keynest/utils/platform.dart';
 
 enum KeyNestExportFormat {
@@ -207,6 +208,7 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
   }
 
   Future<void> _handleSubmit() async {
+    final loc = context.loc;
     setState(() => _errorMessage = null);
 
     // Validate Scope Selection
@@ -215,9 +217,7 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
       case KeyNestExportScope.entireVault:
         final all = _getAllActiveEntries();
         if (all.isEmpty) {
-          setState(
-            () => _errorMessage = 'Vault has no eligible entries to export.',
-          );
+          setState(() => _errorMessage = loc.exportOptionsVaultEmpty);
           return;
         }
         if (_selectedFile != null) {
@@ -230,7 +230,7 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
       case KeyNestExportScope.folder:
         final folder = _effectiveFolder;
         if (folder == null) {
-          setState(() => _errorMessage = 'Please select a folder to export.');
+          setState(() => _errorMessage = loc.exportOptionsNoFolder);
           return;
         }
         final folderEntries = folder
@@ -238,10 +238,7 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
             .where((e) => !KeyNestItemTypeHelper.isEntryInTrash(e))
             .toList();
         if (folderEntries.isEmpty) {
-          setState(
-            () => _errorMessage =
-                'Selected folder has no eligible entries to export.',
-          );
+          setState(() => _errorMessage = loc.exportOptionsFolderEmpty);
           return;
         }
         selection = KeyNestExportSelection.folder(folder);
@@ -249,9 +246,7 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
 
       case KeyNestExportScope.selectedEntries:
         if (_selectedEntries.isEmpty) {
-          setState(
-            () => _errorMessage = 'Please select at least one entry to export.',
-          );
+          setState(() => _errorMessage = loc.exportOptionsNoEntries);
           return;
         }
         selection = KeyNestExportSelection.entries(
@@ -279,18 +274,12 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
       final effectiveKeyBytes = _keyFileController.effectiveKeyFileBytes;
 
       if (newPassword.isEmpty && effectiveKeyBytes == null) {
-        setState(
-          () => _errorMessage =
-              'Please set a master password or configure a key file for the exported KDBX vault.',
-        );
+        setState(() => _errorMessage = loc.exportOptionsNoCredentials);
         return;
       }
 
       if (newPassword.isNotEmpty && newPassword != confirmPass) {
-        setState(
-          () => _errorMessage =
-              'Export master password and confirmation do not match.',
-        );
+        setState(() => _errorMessage = loc.exportOptionsPasswordMismatch);
         return;
       }
     } else {
@@ -314,8 +303,8 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
         );
         setState(
           () => _errorMessage = currentPass.isEmpty
-              ? 'Please enter the master password for "$vaultName" to authorize unencrypted export.'
-              : 'Incorrect master password for "$vaultName".',
+              ? loc.exportOptionsPasswordMissing(vaultName)
+              : loc.exportOptionsPasswordIncorrect(vaultName),
         );
         return;
       }
@@ -340,6 +329,7 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final openedFiles = widget.kdbxBloc.openedFilesKdbx;
+    final loc = context.loc;
 
     final List<_FolderItem> folders;
     if (_selectedFile != null) {
@@ -409,11 +399,11 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
                   },
                   shape: KeyNestShape.squircle,
                   title: switch (widget.format) {
-                    KeyNestExportFormat.kdbx => 'Export KeePass (.kdbx)',
-                    KeyNestExportFormat.csv => 'Export CSV Spreadsheet',
-                    KeyNestExportFormat.json => 'Export JSON Document',
+                    KeyNestExportFormat.kdbx => loc.importExportExportKdbxTitle,
+                    KeyNestExportFormat.csv => loc.importExportExportCsvTitle,
+                    KeyNestExportFormat.json => loc.importExportExportJsonTitle,
                   },
-                  subtitle: 'Configure scope, items, and export security',
+                  subtitle: loc.exportOptionsSubtitle,
                   onClose: () => Navigator.of(context).pop(),
                 ),
               ),
@@ -472,17 +462,18 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
   }
 
   Widget _buildActions(bool isDesktop) {
+    final loc = context.loc;
     final cancel = TextButton(
       onPressed: () => Navigator.of(context).pop(),
-      child: const Text('Cancel'),
+      child: Text(loc.cancel),
     );
     final export = FilledButton(
       onPressed: _handleSubmit,
       child: Text(
         switch (widget.format) {
-          KeyNestExportFormat.kdbx => 'Export KDBX',
-          KeyNestExportFormat.csv => 'Export CSV',
-          KeyNestExportFormat.json => 'Export JSON',
+          KeyNestExportFormat.kdbx => loc.importExportExportKdbx,
+          KeyNestExportFormat.csv => loc.importExportExportCsv,
+          KeyNestExportFormat.json => loc.importExportExportJson,
         },
       ),
     );
@@ -497,14 +488,19 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
   }
 
   Widget _buildVaultChoice(List<KdbxFile> openedFiles) {
+    final loc = context.loc;
     return KeyNestFieldGroup(
-      title: 'Vault',
+      title: loc.commonVault,
       margin: EdgeInsets.zero,
       children: [
         KeyNestRadioRow(
           icon: KeyNestSymbols.allInclusive,
-          title:
-              'All Open Vaults (${openedFiles.length} vaults${_selectedEntries.isNotEmpty ? ' • ${_selectedEntries.length} selected' : ''})',
+          title: _selectedEntries.isEmpty
+              ? loc.exportOptionsAllOpenVaults(openedFiles.length)
+              : loc.exportOptionsAllOpenVaultsSelected(
+                  openedFiles.length,
+                  _selectedEntries.length,
+                ),
           isSelected: _selectedFile == null,
           onTap: () => _onVaultChanged(null),
         ),
@@ -516,7 +512,7 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
           return KeyNestRadioRow(
             icon: KeyNestSymbols.lock,
             title: vaultSelectedCount > 0
-                ? '$name ($vaultSelectedCount selected)'
+                ? loc.exportOptionsVaultSelected(name, vaultSelectedCount)
                 : name,
             isSelected: f == _selectedFile,
             onTap: () => _onVaultChanged(f),
@@ -527,6 +523,7 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
   }
 
   Widget _buildScopeChoice(int entryCount) {
+    final loc = context.loc;
     KeyNestRadioRow option(
       KeyNestExportScope scope,
       String title,
@@ -540,25 +537,27 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
       onTap: () => setState(() => _scope = scope),
     );
     return KeyNestFieldGroup(
-      title: 'What to export',
+      title: loc.exportOptionsScopeHeader,
       margin: EdgeInsets.zero,
       children: [
         option(
           KeyNestExportScope.entireVault,
-          _selectedFile == null ? 'All Vaults' : 'Entire Vault',
-          '$entryCount items',
+          _selectedFile == null
+              ? loc.exportOptionsScopeAllVaults
+              : loc.exportOptionsScopeEntireVault,
+          loc.exportOptionsItemCount(entryCount),
           KeyNestSymbols.allInbox,
         ),
         option(
           KeyNestExportScope.folder,
-          'Folder',
-          'Folder & subfolders',
+          loc.commonFolder,
+          loc.exportOptionsScopeFolderSubtitle,
           KeyNestSymbols.folder,
         ),
         option(
           KeyNestExportScope.selectedEntries,
-          'Selected',
-          '${_selectedEntries.length} chosen',
+          loc.exportOptionsScopeSelected,
+          loc.exportOptionsChosenCount(_selectedEntries.length),
           KeyNestSymbols.checklist,
         ),
       ],
@@ -566,9 +565,10 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
   }
 
   Widget _buildFolderChoice(List<_FolderItem> folders, bool isDark) {
+    final loc = context.loc;
     final theme = Theme.of(context);
     return KeyNestFieldGroup(
-      title: 'Folder',
+      title: loc.commonFolder,
       margin: EdgeInsets.zero,
       children: [
         Padding(
@@ -585,7 +585,7 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
               ),
               items: folders.map((folderItem) {
                 final g = folderItem.group;
-                final name = g.name.get() ?? 'Root';
+                final name = g.name.get() ?? loc.importExportRootFolder;
                 final prefix = folderItem.vaultName != null
                     ? '[${folderItem.vaultName}] '
                     : '';
@@ -607,7 +607,10 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(
-                          '$prefix$name ($count items)',
+                          loc.exportOptionsFolderItemCount(
+                            '$prefix$name',
+                            count,
+                          ),
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
@@ -633,10 +636,11 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
     required bool showsVault,
     required bool isDark,
   }) {
+    final loc = context.loc;
     final theme = Theme.of(context);
     final secondary = KeyNestTokens.textSecondaryFor(isDark);
     return KeyNestFieldGroup(
-      title: 'Entries',
+      title: loc.exportOptionsEntriesHeader,
       margin: EdgeInsets.zero,
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
@@ -649,7 +653,7 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
                 }
               });
             },
-            child: const Text('Select All'),
+            child: Text(loc.commonSelectAll),
           ),
           TextButton(
             onPressed: () {
@@ -663,7 +667,7 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
                 }
               });
             },
-            child: const Text('Clear'),
+            child: Text(loc.clear),
           ),
         ],
       ),
@@ -676,7 +680,7 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
               const SizedBox(width: 14),
               Expanded(
                 child: TextField(
-                  decoration: keyNestInlineInput('Search entries...'),
+                  decoration: keyNestInlineInput(loc.exportOptionsSearchHint),
                   onChanged: (val) => setState(() => _searchQuery = val.trim()),
                 ),
               ),
@@ -689,7 +693,7 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
               ? Padding(
                   padding: const EdgeInsets.all(20),
                   child: Text(
-                    'No entries found',
+                    loc.exportOptionsNoResults,
                     textAlign: TextAlign.center,
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: secondary,
@@ -703,7 +707,7 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
                     final entry = filteredEntries[idx];
                     final title =
                         entry.getString(KdbxKeyCommon.TITLE)?.getText() ??
-                        'Untitled';
+                        loc.exportOptionsUntitled;
                     final user =
                         entry.getString(KdbxKeyCommon.USER_NAME)?.getText() ??
                         '';
@@ -758,18 +762,19 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
   /// CSV and JSON: the warning, and the password that authorizes the export.
   List<Widget> _buildPlaintextSection() => [
     KeyNestNotice(
-      title: 'This file will not be encrypted',
+      title: context.loc.exportOptionsUnencryptedTitle,
       message: widget.format == KeyNestExportFormat.csv
-          ? 'CSV files are completely unencrypted. All usernames, passwords, and 2FA secrets will be stored in plain text readable by any application.'
-          : 'JSON exports are stored as unencrypted plain text. Keep this file strictly in secure offline storage.',
+          ? context.loc.exportOptionsUnencryptedCsv
+          : context.loc.exportOptionsUnencryptedJson,
       tone: KeyNestSemanticTone.warning,
     ),
     const SizedBox(height: 24),
-    const KeyNestSectionLabel('Confirm your master password'),
+    KeyNestSectionLabel(context.loc.exportOptionsConfirmHeader),
     _buildPasswordField(
       controller: _verifyPasswordController,
-      label:
-          'Master password of "${KeyNestVaultScope.cleanVaultName(widget.kdbxBloc, _targetVault)}"',
+      label: context.loc.exportOptionsConfirmLabel(
+        KeyNestVaultScope.cleanVaultName(widget.kdbxBloc, _targetVault),
+      ),
       icon: KeyNestSymbols.lock,
       isObscured: _obscureVerify,
       isEnabled: !_isVerifying,
@@ -779,11 +784,11 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
 
   /// KDBX: password and key file of the new vault.
   List<Widget> _buildKdbxSection(bool isDark) => [
-    const KeyNestSectionLabel('Password for the exported file'),
+    KeyNestSectionLabel(context.loc.exportOptionsNewPasswordHeader),
     Padding(
       padding: const EdgeInsets.fromLTRB(6, 0, 6, 12),
       child: Text(
-        'Create a new master password to encrypt the exported KDBX database. Never reuse credentials blindly.',
+        context.loc.exportOptionsNewPasswordHint,
         style: Theme.of(context).textTheme.bodySmall?.copyWith(
           color: KeyNestTokens.textSecondaryFor(isDark),
         ),
@@ -791,7 +796,7 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
     ),
     _buildPasswordField(
       controller: _newPasswordController,
-      label: 'New Master Password for Export',
+      label: context.loc.exportOptionsNewPasswordLabel,
       icon: KeyNestSymbols.key,
       isObscured: _obscureNew,
       onToggle: () => setState(() => _obscureNew = !_obscureNew),
@@ -799,7 +804,7 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
     const SizedBox(height: 12),
     _buildPasswordField(
       controller: _confirmPasswordController,
-      label: 'Confirm Export Master Password',
+      label: context.loc.exportOptionsConfirmPasswordLabel,
       icon: KeyNestSymbols.checkCircle,
       isObscured: _obscureConfirm,
       onToggle: () => setState(() => _obscureConfirm = !_obscureConfirm),
@@ -838,7 +843,9 @@ class _KeyNestExportOptionsSheetState extends State<KeyNestExportOptionsSheet> {
       labelText: label,
       prefixIcon: Icon(icon, size: 20),
       suffixIcon: IconButton(
-        tooltip: isObscured ? 'Show password' : 'Hide password',
+        tooltip: isObscured
+            ? context.loc.exportOptionsShowPassword
+            : context.loc.exportOptionsHidePassword,
         icon: Icon(
           isObscured ? KeyNestSymbols.visibility : KeyNestSymbols.visibilityOff,
           size: 20,

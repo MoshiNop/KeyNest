@@ -14,6 +14,7 @@ import 'package:keynest/ui/widgets/centered_icon.dart';
 import 'package:keynest/utils/constants.dart';
 import 'package:keynest/utils/dialog_utils.dart';
 import 'package:keynest/utils/extension_methods.dart';
+import 'package:keynest/utils/loc.dart';
 import 'package:keynest/utils/platform.dart';
 import 'package:keynest/utils/predefined_icons.dart';
 import 'package:logging/logging.dart';
@@ -118,7 +119,12 @@ class _IconSelectorState extends State<IconSelector> {
             isSelected: false,
             onTap: _readFile,
             builder: (color) =>
-                Icon(KeyNestSymbols.add, size: 24, color: color),
+                Icon(
+                  KeyNestSymbols.add,
+                  size: 24,
+                  color: color,
+                  semanticLabel: context.loc.iconSelectorAddImage,
+                ),
           ),
           ..._kdbxFile!.body.meta.customIcons.values.map(
             (value) => IconSelectorCustomIcon(
@@ -374,7 +380,7 @@ class IconSelectorFormField extends StatelessWidget {
                 ),
               );
         return Tooltip(
-          message: 'Change icon',
+          message: context.loc.iconSelectorChangeIcon,
           child: InkWell(
             borderRadius: BorderRadius.circular(size * 0.32),
             onTap: () async {

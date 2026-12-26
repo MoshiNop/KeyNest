@@ -311,7 +311,7 @@ class _GroupEditState extends State<GroupEdit> {
             ),
             const SizedBox(height: 8),
             Text(
-              'Folder Glyph / Icon',
+              loc.groupEditFolderIcon,
               textAlign: TextAlign.center,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
@@ -325,7 +325,7 @@ class _GroupEditState extends State<GroupEdit> {
               prefixIcon: KeyNestSymbols.folder,
               autofocus: true,
               validator: (val) => (val == null || val.trim().isEmpty)
-                  ? 'Folder name is required'
+                  ? loc.groupEditNameRequired
                   : null,
               onChanged: (value) {
                 widget.onChanged();

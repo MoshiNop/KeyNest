@@ -5,6 +5,7 @@ import 'package:kdbx/src/kdbx_entry.dart' show KdbxEntryInternal;
 import 'package:keynest/bloc/kdbx_bloc.dart';
 import 'package:keynest/services/keynest_preferences_service.dart';
 import 'package:keynest/ui/widgets/keynest_custom_field_sheet.dart';
+import 'package:keynest/utils/loc.dart';
 
 /// Archetypes supported by KeyNest.
 enum KeyNestItemType {
@@ -754,6 +755,7 @@ class KeyNestItemTypeHelper {
       return true;
     }
 
+    final loc = context.loc;
     final targetVaultName = KeyNestVaultScope.cleanVaultName(
       kdbxBloc,
       targetGroup.file,
@@ -761,23 +763,20 @@ class KeyNestItemTypeHelper {
     final choice = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Move or Copy to Vault?'),
-        content: Text(
-          'The selected folder is in "$targetVaultName".\n\n'
-          'Would you like to move or copy this item to the other vault?',
-        ),
+        title: Text(loc.moveOrCopyTitle),
+        content: Text(loc.moveOrCopyMessage(targetVaultName)),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(null),
-            child: const Text('Cancel'),
+            child: Text(loc.cancel),
           ),
           TextButton(
             onPressed: () => Navigator.of(ctx).pop('copy'),
-            child: const Text('Copy Item'),
+            child: Text(loc.moveOrCopyCopyItem),
           ),
           FilledButton(
             onPressed: () => Navigator.of(ctx).pop('move'),
-            child: const Text('Move Item'),
+            child: Text(loc.moveOrCopyMoveItem),
           ),
         ],
       ),
@@ -800,7 +799,10 @@ class KeyNestItemTypeHelper {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Item copied to "$targetVaultName" folder "${targetGroup.name.get() ?? 'Folder'}".',
+              loc.moveOrCopyCopied(
+                targetVaultName,
+                targetGroup.name.get() ?? loc.commonFolder,
+              ),
             ),
           ),
         );

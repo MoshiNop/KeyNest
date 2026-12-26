@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:kdbx/kdbx.dart';
 import 'package:keynest/bloc/kdbx_bloc.dart';
+import 'package:keynest/l10n-generated/app_localizations.dart';
 import 'package:keynest/services/keynest_preferences_service.dart';
 import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/ui/screens/entry_details.dart';
 import 'package:keynest/ui/widgets/keynest_search_bar.dart';
 import 'package:keynest/ui/widgets/keynest_settings_tile.dart';
 import 'package:keynest/utils/item_type_helper.dart';
+import 'package:keynest/utils/loc.dart';
 import 'package:keynest/utils/platform.dart';
 import 'package:provider/provider.dart';
 
@@ -341,6 +343,17 @@ class _AddRecordCatalogScreenState extends State<AddRecordCatalogScreen> {
     ),
   ];
 
+  /// Heading of a group of [allRecordTypes].
+  static String _categoryLabel(AppLocalizations loc, String category) =>
+      switch (category) {
+        'Security' => loc.addRecordCategorySecurity,
+        'Personal' => loc.addRecordCategoryPersonal,
+        'Technology' => loc.addRecordCategoryTechnology,
+        'Memberships and services' => loc.addRecordCategoryMemberships,
+        'Assets' => loc.addRecordCategoryAssets,
+        _ => category,
+      };
+
   Future<void> _onSelectRecordType(RecordTypeItem type) async {
     final kdbxBloc = context.read<KdbxBloc>();
     final entry = kdbxBloc.createEntry(
@@ -385,6 +398,7 @@ class _AddRecordCatalogScreenState extends State<AddRecordCatalogScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final loc = context.loc;
     final theme = Theme.of(context);
 
     final query = _searchQuery.trim().toLowerCase();
@@ -394,7 +408,10 @@ class _AddRecordCatalogScreenState extends State<AddRecordCatalogScreen> {
               .where(
                 (r) =>
                     r.name.toLowerCase().contains(query) ||
-                    r.category.toLowerCase().contains(query),
+                    _categoryLabel(
+                      loc,
+                      r.category,
+                    ).toLowerCase().contains(query),
               )
               .toList();
 
@@ -406,9 +423,9 @@ class _AddRecordCatalogScreenState extends State<AddRecordCatalogScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Add Record'),
+        title: Text(loc.addRecordTitle),
         leading: IconButton(
-          tooltip: KeyNestPlatform.isDesktopOrWeb ? 'Close' : 'Back',
+          tooltip: KeyNestPlatform.isDesktopOrWeb ? loc.close : loc.commonBack,
           icon: Icon(
             KeyNestPlatform.isDesktopOrWeb
                 ? KeyNestSymbols.close
@@ -428,7 +445,7 @@ class _AddRecordCatalogScreenState extends State<AddRecordCatalogScreen> {
               // Search record types input
               KeyNestSearchBar(
                 controller: _searchController,
-                hintText: 'Search record types...',
+                hintText: loc.addRecordSearchHint,
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
                 onChanged: (val) => setState(() => _searchQuery = val),
                 onClear: () => setState(() => _searchQuery = ''),
@@ -445,7 +462,7 @@ class _AddRecordCatalogScreenState extends State<AddRecordCatalogScreen> {
                       const KeyNestShapeIcon(icon: KeyNestSymbols.search),
                       const SizedBox(height: 16),
                       Text(
-                        'No record types found',
+                        loc.addRecordNothingFound,
                         textAlign: TextAlign.center,
                         style: theme.textTheme.titleLarge,
                       ),
@@ -454,7 +471,7 @@ class _AddRecordCatalogScreenState extends State<AddRecordCatalogScreen> {
                 ),
               ...grouped.entries.map(
                 (entry) => KeyNestSettingsGroup(
-                  header: entry.key,
+                  header: _categoryLabel(loc, entry.key),
                   margin: const EdgeInsets.fromLTRB(16, 0, 16, 24),
                   children: entry.value.map((type) {
                     return KeyNestSettingsTile(

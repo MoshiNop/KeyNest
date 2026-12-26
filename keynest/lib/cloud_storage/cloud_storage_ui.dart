@@ -53,7 +53,11 @@ class _CloudStorageSelectorState extends State<CloudStorageSelector> {
   @override
   void initState() {
     super.initState();
-    widget.provider.loadSavedAuth().then((val) => setState(() {}));
+    widget.provider.loadSavedAuth().then((_) {
+      if (mounted) {
+        setState(() {});
+      }
+    });
     if (widget.browserConfig is CloudStorageBrowserConfig ||
         !(widget.provider.supportSearch)) {
       _isSearch = false;
@@ -95,7 +99,9 @@ class _CloudStorageSelectorState extends State<CloudStorageSelector> {
                 ],
                 if (widget.provider.supportSearch) ...[
                   IconButton(
-                    tooltip: _isSearch ? 'Browse Folders' : 'Search Files',
+                    tooltip: _isSearch
+                        ? loc.cloudStorageBrowseFolders
+                        : loc.cloudStorageSearchFiles,
                     icon: Icon(
                       _isSearch
                           ? KeyNestSymbols.folderOpen
@@ -236,10 +242,10 @@ class _CloudStorageSearchState extends State<CloudStorageSearch>
                     child: KeyNestNotice(
                       icon: KeyNestSymbols.cloudOff,
                       tone: KeyNestSemanticTone.error,
-                      message:
-                          'Could not load files from '
-                          '${widget.provider.displayName}. Check your connection '
-                          'and try again.\n\n$_searchError',
+                      message: loc.cloudStorageLoadFailed(
+                        widget.provider.displayName,
+                        _searchError!,
+                      ),
                     ),
                   ),
                 )

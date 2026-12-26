@@ -18,6 +18,7 @@ import 'package:keynest/cloud_storage/dropbox/dropbox_sync_state.dart';
 import 'package:keynest/cloud_storage/google_drive/google_drive_provider.dart';
 import 'package:keynest/cloud_storage/google_drive/sync/gdrive_sync_state.dart';
 import 'package:keynest/cloud_storage/keynest_cloud_sync_manager.dart';
+import 'package:keynest/l10n-generated/app_localizations.dart';
 import 'package:keynest/services/key_file_store.dart';
 import 'package:keynest/services/keynest_preferences_service.dart';
 import 'package:keynest/services/keynest_saf_service.dart';
@@ -25,6 +26,7 @@ import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/ui/screens/select_file_screen.dart';
 import 'package:keynest/ui/widgets/keynest_notice.dart';
 import 'package:keynest/ui/widgets/keynest_settings_tile.dart';
+import 'package:keynest/utils/loc.dart';
 import 'package:keynest/utils/path_utils.dart';
 import 'package:keynest/utils/platform.dart';
 import 'package:logging/logging.dart';
@@ -107,22 +109,31 @@ class KeyNestCloudVaultBrowserScreen extends StatefulWidget {
 class _KeyNestCloudVaultBrowserScreenState
     extends State<KeyNestCloudVaultBrowserScreen> {
   bool _isLoading = true;
-  String? _errorMessage;
+  Object? _loadError;
   List<CloudVaultItem> _vaults = [];
   final Set<String> _selectedIds = {};
   bool _isActionRunning = false;
   KeyNestDirectoryDestination? _selectedDestination;
+  bool _isDestinationRequested = false;
 
   @override
   void initState() {
     super.initState();
-    _initDestinationDir();
     _fetchCloudVaults();
   }
 
-  Future<void> _initDestinationDir() async {
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_isDestinationRequested) {
+      _isDestinationRequested = true;
+      _initDestinationDir(context.loc);
+    }
+  }
+
+  Future<void> _initDestinationDir(AppLocalizations loc) async {
     try {
-      final dest = await _getDefaultDestination();
+      final dest = await _getDefaultDestination(loc);
       if (mounted) {
         setState(() {
           _selectedDestination = dest;
@@ -336,7 +347,7 @@ class _KeyNestCloudVaultBrowserScreenState
   Future<void> _fetchCloudVaults() async {
     setState(() {
       _isLoading = true;
-      _errorMessage = null;
+      _loadError = null;
     });
 
     final kdbxBloc = context.read<KdbxBloc>();
@@ -450,8 +461,7 @@ class _KeyNestCloudVaultBrowserScreenState
       if (mounted) {
         setState(() {
           _isLoading = false;
-          _errorMessage =
-              'Could not load vaults from ${widget.provider.displayName}: $e';
+          _loadError = e;
         });
       }
     }
@@ -501,7 +511,9 @@ class _KeyNestCloudVaultBrowserScreenState
     }
   }
 
-  Future<KeyNestDirectoryDestination> _getDefaultDestination() async {
+  Future<KeyNestDirectoryDestination> _getDefaultDestination(
+    AppLocalizations loc,
+  ) async {
     if (KeyNestPlatform.isAndroid) {
       try {
         final extDirs = await getExternalStorageDirectories(
@@ -513,7 +525,7 @@ class _KeyNestCloudVaultBrowserScreenState
               KeyNestSafService.isDirectlyWritable(dir.path)) {
             return KeyNestDirectoryDestination(
               displayPath: dir.path,
-              displayName: 'KeyNest Documents',
+              displayName: loc.cloudBrowserKeyNestDocuments,
             );
           }
         }
@@ -526,7 +538,7 @@ class _KeyNestCloudVaultBrowserScreenState
             KeyNestSafService.isDirectlyWritable(ext.path)) {
           return KeyNestDirectoryDestination(
             displayPath: ext.path,
-            displayName: 'KeyNest Storage',
+            displayName: loc.cloudBrowserKeyNestStorage,
           );
         }
       } catch (_) {}
@@ -538,7 +550,7 @@ class _KeyNestCloudVaultBrowserScreenState
         if (doc.existsSync()) {
           return KeyNestDirectoryDestination(
             displayPath: doc.path,
-            displayName: 'Documents',
+            displayName: loc.cloudBrowserDocuments,
           );
         }
       } catch (_) {}
@@ -548,13 +560,13 @@ class _KeyNestCloudVaultBrowserScreenState
       final docDir = await PathUtils().getAppDocDirectory(ensureCreated: true);
       return KeyNestDirectoryDestination(
         displayPath: docDir.path,
-        displayName: 'App Storage',
+        displayName: loc.cloudBrowserAppStorage,
       );
     } catch (_) {
       final appData = await PathUtils().getAppDataDirectory();
       return KeyNestDirectoryDestination(
         displayPath: appData.path,
-        displayName: 'App Storage',
+        displayName: loc.cloudBrowserAppStorage,
       );
     }
   }
@@ -562,9 +574,10 @@ class _KeyNestCloudVaultBrowserScreenState
   Future<KeyNestDirectoryDestination?> _pickDestinationDirectory({
     BuildContext? parentContext,
   }) async {
+    final loc = context.loc;
     try {
       final initialDest =
-          _selectedDestination ?? await _getDefaultDestination();
+          _selectedDestination ?? await _getDefaultDestination(loc);
 
       final picked = await KeyNestSafService.pickDirectory(
         initialPath: initialDest.displayPath,
@@ -581,7 +594,7 @@ class _KeyNestCloudVaultBrowserScreenState
       if (ctx != null && ctx.mounted) {
         ScaffoldMessenger.of(ctx).showSnackBar(
           keyNestStatusSnackBar(
-            'Could not select directory: $e',
+            loc.cloudBrowserSelectDirectoryFailed(e),
             isError: true,
           ),
         );
@@ -591,53 +604,54 @@ class _KeyNestCloudVaultBrowserScreenState
   }
 
   Future<void> _confirmAndDeleteCloudVault(CloudVaultItem vault) async {
+    final loc = context.loc;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Delete Cloud Vault?'),
+        title: Text(loc.cloudBrowserDeleteTitle),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Are you sure you want to permanently delete "${vault.name}" from ${widget.provider.displayName}?',
+                loc.cloudBrowserDeleteMessage(
+                  vault.name,
+                  widget.provider.displayName,
+                ),
               ),
               const SizedBox(height: 16),
               KeyNestInsetPanel(
                 children: [
                   KeyNestInsetFact(
                     icon: KeyNestSymbols.inventory2,
-                    label: 'Vault:',
+                    label: loc.cloudBrowserVaultLabel,
                     value: vault.name,
                   ),
                   KeyNestInsetFact(
                     icon: KeyNestSymbols.storage,
-                    label: 'Size:',
+                    label: loc.cloudBrowserSizeLabel,
                     value: vault.formattedSize,
                   ),
                   KeyNestInsetFact(
                     icon: KeyNestSymbols.cloud,
-                    label: 'Location:',
+                    label: loc.cloudBrowserLocationLabel,
                     value: widget.provider.displayName,
                   ),
                 ],
               ),
               const SizedBox(height: 8),
-              const KeyNestNotice(
+              KeyNestNotice(
                 isInset: true,
                 icon: KeyNestSymbols.warning,
                 tone: KeyNestSemanticTone.error,
-                message:
-                    'WARNING: This action deletes the vault file directly from your cloud storage. '
-                    'Depending on your cloud provider, this may be irreversible or unrecoverable through KeyNest.',
+                message: loc.cloudBrowserDeleteWarning,
               ),
               if (vault.isLinked) ...[
                 const SizedBox(height: 8),
-                const KeyNestNotice(
+                KeyNestNotice(
                   isInset: true,
-                  message:
-                      'Note: This vault is currently open in KeyNest. Deleting it will safely close and detach the active session.',
+                  message: loc.cloudBrowserDeleteOpenNote,
                 ),
               ],
             ],
@@ -646,12 +660,12 @@ class _KeyNestCloudVaultBrowserScreenState
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancel'),
+            child: Text(loc.cancel),
           ),
           ElevatedButton(
             style: keyNestDangerButton,
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Delete from Cloud'),
+            child: Text(loc.cloudBrowserDeleteFromCloud),
           ),
         ],
       ),
@@ -671,8 +685,15 @@ class _KeyNestCloudVaultBrowserScreenState
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Successfully deleted "${vault.name}" from ${widget.provider.displayName}.'
-              '${detached > 0 ? ' Sync was turned off for the linked local vault.' : ''}',
+              detached > 0
+                  ? loc.cloudBrowserDeletedSyncOff(
+                      vault.name,
+                      widget.provider.displayName,
+                    )
+                  : loc.cloudBrowserDeleted(
+                      vault.name,
+                      widget.provider.displayName,
+                    ),
             ),
           ),
         );
@@ -683,13 +704,17 @@ class _KeyNestCloudVaultBrowserScreenState
       if (mounted) {
         setState(() => _isActionRunning = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          keyNestStatusSnackBar('Failed to delete vault: $e', isError: true),
+          keyNestStatusSnackBar(
+            loc.cloudBrowserDeleteFailed(e),
+            isError: true,
+          ),
         );
       }
     }
   }
 
   Future<void> _confirmAndDeleteSelectedVaults() async {
+    final loc = context.loc;
     final selectedVaults = _vaults
         .where((v) => _selectedIds.contains(v.id))
         .toList();
@@ -700,14 +725,17 @@ class _KeyNestCloudVaultBrowserScreenState
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Delete Selected Vaults?'),
+        title: Text(loc.cloudBrowserDeleteSelectedTitle),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Are you sure you want to permanently delete ${selectedVaults.length} vault${selectedVaults.length > 1 ? 's' : ''} from ${widget.provider.displayName}?',
+                loc.cloudBrowserDeleteSelectedMessage(
+                  selectedVaults.length,
+                  widget.provider.displayName,
+                ),
               ),
               const SizedBox(height: 16),
               KeyNestInsetPanel(
@@ -720,13 +748,11 @@ class _KeyNestCloudVaultBrowserScreenState
                 ],
               ),
               const SizedBox(height: 8),
-              const KeyNestNotice(
+              KeyNestNotice(
                 isInset: true,
                 icon: KeyNestSymbols.warning,
                 tone: KeyNestSemanticTone.error,
-                message:
-                    'WARNING: This action deletes the files directly from your cloud storage. '
-                    'This operation cannot be undone through KeyNest.',
+                message: loc.cloudBrowserDeleteSelectedWarning,
               ),
             ],
           ),
@@ -734,12 +760,12 @@ class _KeyNestCloudVaultBrowserScreenState
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancel'),
+            child: Text(loc.cancel),
           ),
           ElevatedButton(
             style: keyNestDangerButton,
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Delete from Cloud'),
+            child: Text(loc.cloudBrowserDeleteFromCloud),
           ),
         ],
       ),
@@ -765,8 +791,16 @@ class _KeyNestCloudVaultBrowserScreenState
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Successfully deleted $deletedCount vault${deletedCount > 1 ? 's' : ''} from ${widget.provider.displayName}.'
-              '${detachedCount > 0 ? ' Sync was turned off for $detachedCount linked local vault${detachedCount > 1 ? 's' : ''}.' : ''}',
+              detachedCount > 0
+                  ? loc.cloudBrowserDeletedSelectedSyncOff(
+                      deletedCount,
+                      widget.provider.displayName,
+                      detachedCount,
+                    )
+                  : loc.cloudBrowserDeletedSelected(
+                      deletedCount,
+                      widget.provider.displayName,
+                    ),
             ),
           ),
         );
@@ -777,13 +811,17 @@ class _KeyNestCloudVaultBrowserScreenState
       if (mounted) {
         setState(() => _isActionRunning = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          keyNestStatusSnackBar('Failed to delete vaults: $e', isError: true),
+          keyNestStatusSnackBar(
+            loc.cloudBrowserDeleteSelectedFailed(e),
+            isError: true,
+          ),
         );
       }
     }
   }
 
   Future<void> _importSelectedToLocal() async {
+    final loc = context.loc;
     final selectedVaults = _vaults
         .where((v) => _selectedIds.contains(v.id))
         .toList();
@@ -791,7 +829,7 @@ class _KeyNestCloudVaultBrowserScreenState
       return;
     }
 
-    _selectedDestination ??= await _getDefaultDestination();
+    _selectedDestination ??= await _getDefaultDestination(loc);
     KeyNestDirectoryDestination targetDest = _selectedDestination!;
 
     // Display confirmation dialog with interactive destination selection before operation begins
@@ -801,21 +839,21 @@ class _KeyNestCloudVaultBrowserScreenState
         return StatefulBuilder(
           builder: (dialogCtx, setDialogState) {
             return AlertDialog(
-              title: const Text('Import to Local'),
+              title: Text(loc.cloudBrowserImportToLocal),
               content: SingleChildScrollView(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Import ${selectedVaults.length} vault${selectedVaults.length > 1 ? 's' : ''} to local storage? Original cloud vaults will not be modified or deleted.',
+                      loc.cloudBrowserImportMessage(selectedVaults.length),
                     ),
                     const SizedBox(height: 16),
                     KeyNestInsetPanel(
                       children: [
                         KeyNestInsetFact(
                           icon: KeyNestSymbols.folder,
-                          label: 'Destination Directory:',
+                          label: loc.cloudBrowserDestinationLabel,
                           value: targetDest.displayPath,
                           trailing: TextButton(
                             onPressed: () async {
@@ -831,7 +869,7 @@ class _KeyNestCloudVaultBrowserScreenState
                                 });
                               }
                             },
-                            child: const Text('Change'),
+                            child: Text(loc.cloudBrowserChangeDestination),
                           ),
                         ),
                         for (final v in selectedVaults)
@@ -847,11 +885,11 @@ class _KeyNestCloudVaultBrowserScreenState
               actions: [
                 TextButton(
                   onPressed: () => Navigator.of(dialogCtx).pop(false),
-                  child: const Text('Cancel'),
+                  child: Text(loc.cancel),
                 ),
                 ElevatedButton(
                   onPressed: () => Navigator.of(dialogCtx).pop(true),
-                  child: const Text('Start Import'),
+                  child: Text(loc.cloudBrowserStartImport),
                 ),
               ],
             );
@@ -884,11 +922,9 @@ class _KeyNestCloudVaultBrowserScreenState
           // Destination requires user authorization via system document tree picker
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text(
-                  'Please authorize access to the destination folder.',
-                ),
-                duration: Duration(seconds: 2),
+              SnackBar(
+                content: Text(loc.cloudBrowserAuthorizeFolder),
+                duration: const Duration(seconds: 2),
               ),
             );
           }
@@ -913,7 +949,7 @@ class _KeyNestCloudVaultBrowserScreenState
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
               keyNestStatusSnackBar(
-                'Destination directory is inaccessible: $e',
+                loc.cloudBrowserDirectoryInaccessible(e),
                 isError: true,
               ),
             );
@@ -933,7 +969,7 @@ class _KeyNestCloudVaultBrowserScreenState
 
         if (!KeyNestCloudVaultBrowserScreen.isValidKdbxBytes(bytes)) {
           throw FormatException(
-            'The downloaded file "${vault.name}" is not a valid encrypted KDBX vault.',
+            loc.cloudBrowserInvalidDownload(vault.name),
           );
         }
 
@@ -950,24 +986,26 @@ class _KeyNestCloudVaultBrowserScreenState
             context: context,
             barrierDismissible: false,
             builder: (ctx) => AlertDialog(
-              title: const Text('File Already Exists'),
+              title: Text(loc.cloudBrowserFileExistsTitle),
               content: Text(
-                'A local vault named "$finalFileName" already exists in "${targetDest.displayName ?? p.basename(targetDest.displayPath)}". '
-                'Would you like to overwrite it or save with a new name?',
+                loc.cloudBrowserFileExistsMessage(
+                  finalFileName,
+                  targetDest.displayName ?? p.basename(targetDest.displayPath),
+                ),
               ),
               actions: [
                 TextButton(
                   onPressed: () => Navigator.of(ctx).pop('cancel'),
-                  child: const Text('Cancel'),
+                  child: Text(loc.cancel),
                 ),
                 TextButton(
                   onPressed: () => Navigator.of(ctx).pop('rename'),
-                  child: const Text('Keep Both (Rename)'),
+                  child: Text(loc.cloudBrowserKeepBoth),
                 ),
                 ElevatedButton(
                   style: keyNestDangerButton,
                   onPressed: () => Navigator.of(ctx).pop('overwrite'),
-                  child: const Text('Overwrite'),
+                  child: Text(loc.cloudBrowserOverwrite),
                 ),
               ],
             ),
@@ -1042,8 +1080,12 @@ class _KeyNestCloudVaultBrowserScreenState
           SnackBar(
             content: Text(
               importedCount == 0
-                  ? 'Nothing was imported.'
-                  : 'Imported $importedCount vault${importedCount > 1 ? 's' : ''} to ${targetDest.displayName ?? p.basename(targetDest.displayPath)}.',
+                  ? loc.cloudBrowserNothingImported
+                  : loc.cloudBrowserImported(
+                      importedCount,
+                      targetDest.displayName ??
+                          p.basename(targetDest.displayPath),
+                    ),
             ),
             duration: const Duration(seconds: 3),
           ),
@@ -1058,7 +1100,7 @@ class _KeyNestCloudVaultBrowserScreenState
             : e.toString();
         ScaffoldMessenger.of(context).showSnackBar(
           keyNestStatusSnackBar(
-            'Failed to import vault: $errorText',
+            loc.cloudBrowserImportFailed(errorText),
             isError: true,
           ),
         );
@@ -1068,6 +1110,7 @@ class _KeyNestCloudVaultBrowserScreenState
 
   @override
   Widget build(BuildContext context) {
+    final loc = context.loc;
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
@@ -1075,11 +1118,11 @@ class _KeyNestCloudVaultBrowserScreenState
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('Browse ${widget.provider.displayName}'),
+        title: Text(loc.cloudBrowserTitle(widget.provider.displayName)),
         actions: [
           if (hasSelection)
             IconButton(
-              tooltip: 'Delete Selected from Cloud',
+              tooltip: loc.cloudBrowserDeleteSelected,
               icon: Icon(
                 KeyNestSymbols.delete,
                 color: Theme.of(context).colorScheme.error,
@@ -1089,14 +1132,14 @@ class _KeyNestCloudVaultBrowserScreenState
                   : _confirmAndDeleteSelectedVaults,
             ),
           IconButton(
-            tooltip: 'Refresh',
+            tooltip: loc.commonRefresh,
             icon: const Icon(KeyNestSymbols.refresh),
             onPressed: _isLoading ? null : _fetchCloudVaults,
           ),
           if (KeyNestPlatform.isDesktopOrWeb)
             IconButton(
               icon: const Icon(KeyNestSymbols.close),
-              tooltip: 'Close',
+              tooltip: loc.close,
               onPressed: () => Navigator.of(context).pop(),
             ),
         ],
@@ -1114,16 +1157,19 @@ class _KeyNestCloudVaultBrowserScreenState
                       24,
                     ),
                     children: [
-                      if (_errorMessage != null) ...[
+                      if (_loadError case final error?) ...[
                         KeyNestNotice(
-                          message: _errorMessage!,
+                          message: loc.cloudBrowserLoadFailed(
+                            widget.provider.displayName,
+                            error,
+                          ),
                           icon: KeyNestSymbols.error,
                           tone: KeyNestSemanticTone.error,
                         ),
                         const SizedBox(height: 16),
                       ],
                       KeyNestGroupTitle(
-                        'Available Vaults (${_vaults.length})',
+                        loc.cloudBrowserAvailableVaults(_vaults.length),
                         trailing: _vaults.isEmpty
                             ? null
                             : TextButton(
@@ -1140,12 +1186,12 @@ class _KeyNestCloudVaultBrowserScreenState
                                 },
                                 child: Text(
                                   _selectedIds.length == _vaults.length
-                                      ? 'Deselect All'
-                                      : 'Select All',
+                                      ? loc.commonDeselectAll
+                                      : loc.commonSelectAll,
                                 ),
                               ),
                       ),
-                      if (_vaults.isEmpty && _errorMessage != null)
+                      if (_vaults.isEmpty && _loadError != null)
                         // Not knowing is something else than there being none.
                         Padding(
                           padding: const EdgeInsets.symmetric(vertical: 24),
@@ -1154,16 +1200,17 @@ class _KeyNestCloudVaultBrowserScreenState
                               style: keyNestTonalButton(context),
                               onPressed: _fetchCloudVaults,
                               icon: const Icon(KeyNestSymbols.refresh),
-                              label: const Text('Try Again'),
+                              label: Text(loc.commonTryAgain),
                             ),
                           ),
                         )
                       else if (_vaults.isEmpty)
                         KeyNestPlaceholder(
                           icon: KeyNestSymbols.folderOpen,
-                          title: 'No .kdbx vault files found',
-                          message:
-                              'Create or upload vaults into the "KeyNest" folder in ${widget.provider.displayName}.',
+                          title: loc.cloudBrowserEmptyTitle,
+                          message: loc.cloudBrowserEmptyMessage(
+                            widget.provider.displayName,
+                          ),
                         )
                       else
                         KeyNestFieldGroup(
@@ -1175,10 +1222,10 @@ class _KeyNestCloudVaultBrowserScreenState
                         ),
                       const SizedBox(height: 16),
                       KeyNestNotice(
-                        title: 'Vault Storage & Portability',
-                        message:
-                            '• Open from Cloud: Opens the vault directly from ${widget.provider.displayName}. Changes synchronize automatically.\n'
-                            '• Import Local Copy: Downloads an independent, encrypted .kdbx copy to your device storage.',
+                        title: loc.cloudBrowserInfoTitle,
+                        message: loc.cloudBrowserInfoMessage(
+                          widget.provider.displayName,
+                        ),
                       ),
                     ],
                   ),
@@ -1199,7 +1246,7 @@ class _KeyNestCloudVaultBrowserScreenState
                               context,
                             ).copyWith(padding: _buttonPadding),
                             icon: const Icon(KeyNestSymbols.download, size: 18),
-                            label: const Text('Import to Local'),
+                            label: Text(loc.cloudBrowserImportToLocal),
                             onPressed: hasSelection && !_isActionRunning
                                 ? _importSelectedToLocal
                                 : null,
@@ -1212,7 +1259,7 @@ class _KeyNestCloudVaultBrowserScreenState
                             icon: _isActionRunning
                                 ? const KeyNestLoader(size: 22)
                                 : const Icon(KeyNestSymbols.lockOpen, size: 18),
-                            label: const Text('Open in KeyNest'),
+                            label: Text(loc.cloudBrowserOpenInKeyNest),
                             onPressed: hasSelection && !_isActionRunning
                                 ? _openSelectedInKeyNest
                                 : null,
@@ -1233,6 +1280,7 @@ class _KeyNestCloudVaultBrowserScreenState
   );
 
   Widget _buildVaultRow(CloudVaultItem vault, ThemeData theme, bool isDark) {
+    final loc = context.loc;
     return Padding(
       padding: const EdgeInsets.fromLTRB(6, 8, 8, 8),
       child: Row(
@@ -1262,14 +1310,22 @@ class _KeyNestCloudVaultBrowserScreenState
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  'Size: ${vault.formattedSize}${vault.modifiedTime != null ? '${KeyNestPlatform.isDesktopOrWeb ? ' • ' : '\n'}Modified: ${DateFormat('MMM d, yyyy h:mm a').format(vault.modifiedTime!.toLocal())}' : ''}',
+                  [
+                    loc.cloudBrowserSize(vault.formattedSize),
+                    if (vault.modifiedTime case final modified?)
+                      loc.cloudBrowserModified(
+                        DateFormat(
+                          'MMM d, yyyy h:mm a',
+                        ).format(modified.toLocal()),
+                      ),
+                  ].join(KeyNestPlatform.isDesktopOrWeb ? ' • ' : '\n'),
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: KeyNestTokens.textSecondaryFor(isDark),
                   ),
                 ),
                 if (vault.isLinked)
-                  const KeyNestStatusLine(
-                    'Linked / Open',
+                  KeyNestStatusLine(
+                    loc.cloudBrowserLinked,
                     icon: KeyNestSymbols.link,
                     tone: KeyNestSemanticTone.success,
                   ),
@@ -1277,7 +1333,7 @@ class _KeyNestCloudVaultBrowserScreenState
             ),
           ),
           KeyNestRowAction(
-            tooltip: 'Delete from Cloud',
+            tooltip: loc.cloudBrowserDeleteFromCloud,
             icon: KeyNestSymbols.delete,
             size: keyNestRowActionSize,
             onPressed: _isActionRunning

@@ -8,6 +8,7 @@ import 'package:keynest/ui/screens/add_record_catalog.dart';
 import 'package:keynest/ui/widgets/keynest_sheet_frame.dart';
 import 'package:keynest/utils/dialog_utils.dart';
 import 'package:keynest/utils/item_type_helper.dart';
+import 'package:keynest/utils/loc.dart';
 import 'package:keynest/utils/platform.dart';
 import 'package:provider/provider.dart';
 
@@ -500,6 +501,7 @@ class _CategoryBottomSheet extends StatefulWidget {
 class _CategoryBottomSheetState extends State<_CategoryBottomSheet> {
   @override
   Widget build(BuildContext context) {
+    final loc = context.loc;
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final kdbxBloc = context.watch<KdbxBloc>();
@@ -510,7 +512,9 @@ class _CategoryBottomSheetState extends State<_CategoryBottomSheet> {
     final categories = KeyNestCategoryService.categoriesOf(files);
 
     return KeyNestSheetFrame(
-      title: widget.showAllOption ? 'Filter by Category' : 'Choose a Category',
+      title: widget.showAllOption
+          ? loc.categoryPickerFilterTitle
+          : loc.categoryPickerChooseTitle,
       isDialog: widget.isDialog,
       children: [
         KeyNestChoiceRow(
@@ -519,7 +523,7 @@ class _CategoryBottomSheetState extends State<_CategoryBottomSheet> {
             background: Colors.transparent,
             foreground: theme.colorScheme.primary,
           ),
-          title: 'New Category',
+          title: loc.manageCategoriesNewCategory,
           color: theme.colorScheme.primary,
           onTap: () async {
             final navigator = Navigator.of(context);
@@ -546,7 +550,7 @@ class _CategoryBottomSheetState extends State<_CategoryBottomSheet> {
               background: KeyNestHue.neutral.container(isDark),
               foreground: KeyNestHue.neutral.content(isDark),
             ),
-            title: 'All',
+            title: loc.categoryPickerAll,
             isSelected:
                 widget.selectedCategory == null ||
                 widget.selectedCategory == 'All',
@@ -650,6 +654,7 @@ class _CategoryEditorDialogState extends State<_CategoryEditorDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final loc = context.loc;
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final isEditing = widget.existing != null;
@@ -659,7 +664,9 @@ class _CategoryEditorDialogState extends State<_CategoryEditorDialog> {
     return AlertDialog(
       insetPadding: KeyNestDialogDefaults.insetPadding,
       title: KeyNestDialogTitle(
-        title: isEditing ? 'Edit Category' : 'New Custom Category',
+        title: isEditing
+            ? loc.manageCategoriesEditCategory
+            : loc.categoryEditorNewTitle,
         icon: isEditing ? KeyNestSymbols.edit : KeyNestSymbols.add,
       ),
       content: SizedBox(
@@ -687,7 +694,7 @@ class _CategoryEditorDialogState extends State<_CategoryEditorDialog> {
                           builder: (context, value, _) {
                             final text = value.text.trim();
                             return Text(
-                              text.isEmpty ? 'Category Name' : text,
+                              text.isEmpty ? loc.categoryEditorName : text,
                               style: theme.textTheme.titleMedium?.copyWith(
                                 color: text.isEmpty
                                     ? KeyNestTokens.textSecondaryFor(isDark)
@@ -697,7 +704,9 @@ class _CategoryEditorDialogState extends State<_CategoryEditorDialog> {
                           },
                         ),
                         Text(
-                          isEditing ? 'Editing Category' : 'Live Preview',
+                          isEditing
+                              ? loc.categoryEditorEditing
+                              : loc.categoryEditorPreview,
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: KeyNestTokens.textSecondaryFor(isDark),
                           ),
@@ -720,17 +729,15 @@ class _CategoryEditorDialogState extends State<_CategoryEditorDialog> {
                 },
                 textCapitalization: TextCapitalization.words,
                 decoration: InputDecoration(
-                  labelText: 'Category Name',
+                  labelText: loc.categoryEditorName,
                   errorText: _nameError,
-                  helperText: _isBuiltIn
-                      ? 'Built-in categories keep their name'
-                      : null,
-                  hintText: 'e.g., Gaming, Crypto, Taxes',
+                  helperText: _isBuiltIn ? loc.categoryEditorBuiltInHelp : null,
+                  hintText: loc.categoryEditorNameHint,
                   prefixIcon: const Icon(KeyNestSymbols.label, size: 20),
                 ),
               ),
               const SizedBox(height: 20),
-              const KeyNestSectionLabel('Category Color'),
+              KeyNestSectionLabel(loc.categoryEditorColor),
               Wrap(
                 children: [
                   for (final color in KeyNestCategories.availableColors)
@@ -742,7 +749,7 @@ class _CategoryEditorDialogState extends State<_CategoryEditorDialog> {
                 ],
               ),
               const SizedBox(height: 16),
-              const KeyNestSectionLabel('Category Icon'),
+              KeyNestSectionLabel(loc.categoryEditorIcon),
               Wrap(
                 spacing: 4,
                 runSpacing: 4,
@@ -764,7 +771,7 @@ class _CategoryEditorDialogState extends State<_CategoryEditorDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
+          child: Text(loc.cancel),
         ),
         FilledButton(
           onPressed: () {
@@ -773,8 +780,8 @@ class _CategoryEditorDialogState extends State<_CategoryEditorDialog> {
                 widget.takenNames.contains(name.toLowerCase())) {
               setState(
                 () => _nameError = name.isEmpty
-                    ? 'Enter a name'
-                    : 'This category already exists',
+                    ? loc.categoryEditorNameMissing
+                    : loc.categoryEditorNameTaken,
               );
               return;
             }
@@ -787,7 +794,11 @@ class _CategoryEditorDialogState extends State<_CategoryEditorDialog> {
               ),
             );
           },
-          child: Text(isEditing ? 'Save Changes' : 'Create Category'),
+          child: Text(
+            isEditing
+                ? loc.categoryEditorSaveChanges
+                : loc.categoryEditorCreate,
+          ),
         ),
       ],
     );

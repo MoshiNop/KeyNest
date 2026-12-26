@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:keynest/bloc/kdbx_bloc.dart';
 import 'package:keynest/services/keynest_preferences_service.dart';
 import 'package:keynest/ui/widgets/keynest_settings_tile.dart';
+import 'package:keynest/utils/loc.dart';
 import 'package:logging/logging.dart';
 
 final _logger = Logger('keynest.vault_sync');
@@ -13,6 +14,7 @@ Future<void> keyNestSyncOpenVaults(
   KdbxBloc kdbxBloc, {
   List<KdbxOpenedFile>? files,
 }) async {
+  final loc = context.loc;
   final messenger = ScaffoldMessenger.of(context);
   final synced = <String>[];
   final failed = <String>[];
@@ -31,8 +33,8 @@ Future<void> keyNestSyncOpenVaults(
     ..showSnackBar(
       keyNestStatusSnackBar(
         [
-          if (synced.isNotEmpty) 'Up to date: ${synced.join(', ')}',
-          if (failed.isNotEmpty) 'Not synchronized: ${failed.join(', ')}',
+          if (synced.isNotEmpty) loc.vaultSyncUpToDate(synced.join(', ')),
+          if (failed.isNotEmpty) loc.vaultSyncFailed(failed.join(', ')),
         ].join('\n'),
         isError: failed.isNotEmpty,
         duration: Duration(seconds: failed.isEmpty ? 3 : 6),

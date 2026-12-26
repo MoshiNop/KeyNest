@@ -6,9 +6,9 @@ import 'package:keynest/theme.dart';
 import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/utils/constants.dart';
 import 'package:keynest/utils/extension_methods.dart';
+import 'package:keynest/utils/loc.dart';
 import 'package:logging/logging.dart';
 import 'package:mobile_scanner/mobile_scanner.dart' as scanner;
-import 'package:string_literal_finder_annotations/string_literal_finder_annotations.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 final _logger = Logger('barcodescan_screen');
@@ -23,7 +23,7 @@ class BarcodeScanHelper {
   }) async {
     final ret = await Navigator.of(context).push(
       BarcodeScanScreen.route(
-        titleText: titleText ?? nonNls('Scan Barcode'),
+        titleText: titleText ?? context.loc.barcodeScanTitle,
         formats: formats ?? BarcodeFormat.any,
         validator: validator,
       ),
@@ -297,6 +297,7 @@ class _BarcodeScanScreenState extends State<BarcodeScanScreen>
 
   Widget _buildPermissionOrErrorBody(BuildContext context, bool isDark) {
     final theme = Theme.of(context);
+    final loc = context.loc;
     final isPermissionDenied = _isPermissionDenied;
 
     final openSettings = FilledButton.icon(
@@ -312,23 +313,21 @@ class _BarcodeScanScreenState extends State<BarcodeScanScreen>
           messenger
             ..clearSnackBars()
             ..showSnackBar(
-              const SnackBar(
-                content: Text(
-                  'Could not open settings automatically. Please enable camera permission in device Settings.',
-                ),
-                duration: Duration(milliseconds: 3000),
+              SnackBar(
+                content: Text(loc.barcodeScanOpenSettingsFailed),
+                duration: const Duration(milliseconds: 3000),
               ),
             );
         }
       },
       icon: const Icon(KeyNestSymbols.settings, size: 20),
-      label: const Text('Open Settings'),
+      label: Text(loc.barcodeScanOpenSettings),
     );
     final onTryAgain = _isStartingCamera
         ? null
         : () => _startScanner(isRetry: true);
     const tryAgainIcon = Icon(KeyNestSymbols.refresh, size: 20);
-    const tryAgainLabel = Text('Try Again');
+    final tryAgainLabel = Text(loc.commonTryAgain);
 
     return Center(
       child: SingleChildScrollView(
@@ -349,12 +348,12 @@ class _BarcodeScanScreenState extends State<BarcodeScanScreen>
               Text.rich(
                 TextSpan(
                   text: isPermissionDenied
-                      ? 'Camera Permission Required'
-                      : 'Camera Unavailable ',
+                      ? loc.barcodeScanPermissionTitle
+                      : '${loc.barcodeScanUnavailableTitle} ',
                   children: [
                     if (!isPermissionDenied)
                       TextSpan(
-                        text: '(${_errorMessage ?? "Error"})',
+                        text: '(${_errorMessage ?? loc.barcodeScanUnknownError})',
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: KeyNestTokens.textSecondaryFor(isDark),
                         ),
@@ -367,8 +366,8 @@ class _BarcodeScanScreenState extends State<BarcodeScanScreen>
               const SizedBox(height: 8),
               Text(
                 isPermissionDenied
-                    ? 'KeyNest needs camera access to scan QR codes. Please allow camera permissions in your device settings, or tap "Try Again".'
-                    : 'Could not access device camera. You can enter the secret key or paste the QR code URI manually.',
+                    ? loc.barcodeScanPermissionBody
+                    : loc.barcodeScanUnavailableBody,
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: KeyNestTokens.textSecondaryFor(isDark),
@@ -392,7 +391,7 @@ class _BarcodeScanScreenState extends State<BarcodeScanScreen>
               const SizedBox(height: 8),
               TextButton(
                 onPressed: () => Navigator.of(context).pop(),
-                child: const Text('Enter Manually'),
+                child: Text(loc.barcodeScanEnterManually),
               ),
             ],
           ),
@@ -403,6 +402,7 @@ class _BarcodeScanScreenState extends State<BarcodeScanScreen>
 
   @override
   Widget build(BuildContext context) {
+    final loc = context.loc;
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final isCameraRunning = controller.value.isRunning;
@@ -414,12 +414,12 @@ class _BarcodeScanScreenState extends State<BarcodeScanScreen>
         actions: [
           IconButton(
             icon: const Icon(KeyNestSymbols.flashOn),
-            tooltip: 'Toggle Flashlight',
+            tooltip: loc.barcodeScanToggleFlashlight,
             onPressed: isCameraRunning ? () => controller.toggleTorch() : null,
           ),
           IconButton(
             icon: const Icon(KeyNestSymbols.cameraswitch),
-            tooltip: 'Switch Camera',
+            tooltip: loc.barcodeScanSwitchCamera,
             onPressed: isCameraRunning ? () => controller.switchCamera() : null,
           ),
         ],
@@ -550,7 +550,7 @@ class _Viewfinder extends StatelessWidget {
         child: Padding(
           padding: EdgeInsets.fromLTRB(24, frame.bottom + 20, 24, 0),
           child: Text(
-            'Align QR code within the frame',
+            context.loc.barcodeScanAlign,
             textAlign: TextAlign.center,
             style: Theme.of(
               context,

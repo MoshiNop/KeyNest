@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/ui/widgets/keynest_custom_field_sheet.dart';
 import 'package:keynest/utils/dialog_utils.dart';
+import 'package:keynest/utils/loc.dart';
 
 /// Editable list of custom fields shared by the note and card forms.
 ///
@@ -49,13 +50,14 @@ class KeyNestCustomFieldsEditor extends StatelessWidget {
   }
 
   Future<void> _remove(BuildContext context, CustomFieldModel field) async {
+    final loc = context.loc;
     final confirmed = await DialogUtils.showConfirmDialog(
       context: context,
       params: ConfirmDialogParams(
-        title: 'Delete Field',
-        content: 'Are you sure you want to delete "${field.key}"?',
-        positiveButtonText: 'Delete',
-        negativeButtonText: 'Cancel',
+        title: loc.customFieldsDeleteTitle,
+        content: loc.customFieldsDeleteMessage(field.key),
+        positiveButtonText: loc.deleteAction,
+        negativeButtonText: loc.cancel,
         destructive: true,
       ),
     );
@@ -65,6 +67,7 @@ class KeyNestCustomFieldsEditor extends StatelessWidget {
   }
 
   Widget _row(BuildContext context, CustomFieldModel field) {
+    final loc = context.loc;
     final isYesNo = field.kind == CustomFieldKind.yesNo;
     final isOn = isYesNo && KeyNestCustomFieldSheet.isTruthy(field.value);
     final isSecret =
@@ -75,7 +78,7 @@ class KeyNestCustomFieldsEditor extends StatelessWidget {
       icon: keyNestFieldIcon(field.key),
       value: Text(
         isYesNo
-            ? (isOn ? 'Yes' : 'No')
+            ? (isOn ? loc.customFieldsValueYes : loc.customFieldsValueNo)
             : isSecret
             ? '•' * (field.kind == CustomFieldKind.pin ? 4 : 12)
             : field.value,
@@ -98,7 +101,7 @@ class KeyNestCustomFieldsEditor extends StatelessWidget {
           ),
         KeyNestRowAction(
           icon: KeyNestSymbols.delete,
-          tooltip: 'Remove field',
+          tooltip: loc.customFieldsRemoveTooltip,
           onPressed: () => _remove(context, field),
         ),
       ],
@@ -107,11 +110,15 @@ class KeyNestCustomFieldsEditor extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final loc = context.loc;
     return KeyNestFieldGroup(
-      title: 'Custom fields',
+      title: loc.customFieldsTitle,
       children: [
         for (final field in fields) _row(context, field),
-        KeyNestAddRow(label: 'Add Field', onPressed: () => _add(context)),
+        KeyNestAddRow(
+          label: loc.entryAddField,
+          onPressed: () => _add(context),
+        ),
       ],
     );
   }

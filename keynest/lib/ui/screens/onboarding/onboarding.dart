@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:keynest/bloc/analytics.dart';
+import 'package:keynest/l10n-generated/app_localizations.dart';
 import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/ui/screens/create_file.dart';
 import 'package:keynest/ui/screens/select_file_screen.dart';
 import 'package:keynest/ui/widgets/keynest_settings_tile.dart';
+import 'package:keynest/utils/loc.dart';
 import 'package:keynest/utils/platform.dart';
 import 'package:provider/provider.dart';
 
@@ -133,10 +135,10 @@ class _Intro extends StatelessWidget {
 
   final bool isCentered;
 
-  static const _facts = [
+  static List<(IconData, String)> _facts(AppLocalizations loc) => [
     (KeyNestSymbols.lock, 'AES-256 & Argon2'),
-    (KeyNestSymbols.cloudOff, '100% Offline & Private'),
-    (KeyNestSymbols.description, 'Open KDBX 4.0 Standard'),
+    (KeyNestSymbols.cloudOff, loc.onboardingFactOffline),
+    (KeyNestSymbols.description, loc.onboardingFactStandard),
   ];
 
   @override
@@ -145,6 +147,7 @@ class _Intro extends StatelessWidget {
     final secondary = KeyNestTokens.textSecondaryFor(
       theme.brightness == Brightness.dark,
     );
+    final loc = context.loc;
     final textAlign = isCentered ? TextAlign.center : TextAlign.start;
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -162,7 +165,7 @@ class _Intro extends StatelessWidget {
         ),
         const SizedBox(height: 28),
         Text(
-          'Welcome to KeyNest',
+          loc.onboardingWelcome,
           textAlign: textAlign,
           style: isCentered
               ? theme.textTheme.headlineLarge
@@ -170,7 +173,7 @@ class _Intro extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         Text(
-          'A local-first password manager for KeePass vaults. Your data stays in a file you control.',
+          loc.onboardingIntro,
           textAlign: textAlign,
           style: theme.textTheme.bodyLarge?.copyWith(
             color: secondary,
@@ -179,7 +182,7 @@ class _Intro extends StatelessWidget {
         ),
         if (!isCentered) ...[
           const SizedBox(height: 32),
-          for (final (icon, label) in _facts)
+          for (final (icon, label) in _facts(loc))
             Padding(
               padding: const EdgeInsets.only(bottom: 16),
               child: Row(
@@ -215,34 +218,35 @@ class _Actions extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDesktop = KeyNestPlatform.isDesktopOrWeb;
+    final loc = context.loc;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         KeyNestFieldGroup(
-          title: 'Set up your vault',
+          title: loc.onboardingSetupHeader,
           margin: const EdgeInsets.only(bottom: 16),
           children: [
             KeyNestSettingsTile(
               icon: KeyNestSymbols.add,
               iconColor: theme.colorScheme.onPrimary,
               iconBgColor: theme.colorScheme.primary,
-              title: isDesktop ? 'Create New Vault' : 'Create New File',
+              title: isDesktop ? loc.onboardingCreateVault : loc.createNewFile,
               subtitle: isDesktop
-                  ? 'A new encrypted database on this computer'
-                  : 'A new encrypted database on this device',
+                  ? loc.onboardingCreateSubtitleComputer
+                  : loc.onboardingCreateSubtitleDevice,
               onTap: () => _createVault(context),
             ),
             KeyNestSettingsTile(
               icon: KeyNestSymbols.folderOpen,
-              title: 'Open Existing Vault',
-              subtitle: 'A .kdbx file from this device or cloud storage',
+              title: loc.onboardingOpenVault,
+              subtitle: loc.onboardingOpenVaultSubtitle,
               onTap: () => _openVault(context),
             ),
           ],
         ),
         Text(
-          'Works with KeePass, KeePassXC and other KDBX 4.0 apps.',
+          loc.onboardingCompatibility,
           textAlign: TextAlign.center,
           style: theme.textTheme.bodySmall?.copyWith(
             color: KeyNestTokens.textSecondaryFor(

@@ -4,6 +4,7 @@ import 'package:keynest/cloud_storage/cloud_storage_bloc.dart';
 import 'package:keynest/l10n-generated/app_localizations.dart';
 import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/ui/widgets/savefile/save_file.dart';
+import 'package:keynest/utils/loc.dart';
 import 'package:provider/provider.dart';
 
 class SaveFileAsDialogButton extends StatelessWidget {
@@ -82,7 +83,7 @@ class SaveFileAsDialogButton extends StatelessWidget {
       );
     }
     return IconButton(
-      tooltip: 'More options',
+      tooltip: context.loc.saveFileMoreOptions,
       icon: const Icon(KeyNestSymbols.moreVert),
       onPressed: () => _showBottomModal(context),
     );

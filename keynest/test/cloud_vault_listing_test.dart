@@ -160,15 +160,18 @@ void main() {
 
   test('OneDrive lists and deletes vaults', () async {
     final requests = <String>[];
-    Map<String, dynamic> item(String id, String name, {bool folder = false}) =>
-        <String, dynamic>{
-          'id': id,
-          'name': name,
-          'size': 4096,
-          'lastModifiedDateTime': '2026-05-04T03:02:01Z',
-          'parentReference': {'path': '/drive/root:'},
-          if (folder) 'folder': {'childCount': 1} else 'file': <String, dynamic>{},
-        };
+    Map<String, dynamic> item(
+      String id,
+      String name, {
+      bool folder = false,
+    }) => <String, dynamic>{
+      'id': id,
+      'name': name,
+      'size': 4096,
+      'lastModifiedDateTime': '2026-05-04T03:02:01Z',
+      'parentReference': {'path': '/drive/root:'},
+      if (folder) 'folder': {'childCount': 1} else 'file': <String, dynamic>{},
+    };
     final provider =
         OneDriveProvider(
             env: TestEnv(EnvSecrets.nullSecrets),

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:keynest/l10n-generated/app_localizations.dart';
 import 'package:keynest/ui/design_system/placeholder.dart';
 import 'package:keynest/ui/design_system/shapes.dart';
 import 'package:keynest/ui/design_system/symbols.dart';
+import 'package:keynest/utils/loc.dart';
 import 'package:keynest/utils/platform.dart';
 
 enum EmptyStateType {
@@ -24,42 +26,40 @@ class KeyNestEmptyState extends StatelessWidget {
 
   static Widget secrets({VoidCallback? onAdd}) => KeyNestEmptyState(
     type: EmptyStateType.secrets,
-    actionLabel: 'Add Password',
     onAction: onAdd,
   );
 
   static Widget records({VoidCallback? onAdd}) => KeyNestEmptyState(
     type: EmptyStateType.records,
-    actionLabel: 'Add record',
     onAction: onAdd,
   );
 
   static Widget cards({VoidCallback? onAdd}) => KeyNestEmptyState(
     type: EmptyStateType.cards,
-    actionLabel: 'Add card',
     onAction: onAdd,
   );
 
   static Widget notes({VoidCallback? onAdd}) => KeyNestEmptyState(
     type: EmptyStateType.notes,
-    actionLabel: 'Add note',
     onAction: onAdd,
   );
 
   static Widget twoFactor({VoidCallback? onAdd}) => KeyNestEmptyState(
     type: EmptyStateType.twoFactor,
-    actionLabel: 'Add 2FA account',
     onAction: onAdd,
   );
 
   final EmptyStateType type;
   final String? title;
   final String? subtitle;
+
+  /// By default a text that fits the [type].
   final String? actionLabel;
   final VoidCallback? onAction;
 
   @override
   Widget build(BuildContext context) {
+    final loc = context.loc;
     final isDesktop = KeyNestPlatform.isDesktopOrWeb;
     final icon = switch (type) {
       EmptyStateType.secrets => KeyNestSymbols.lock,
@@ -73,54 +73,60 @@ class KeyNestEmptyState extends StatelessWidget {
       icon: icon,
       hue: KeyNestHue.forTab(type.index),
       shape: KeyNestShape.forTab(type.index),
-      title: title ?? (isDesktop ? _desktopTitle : _getDefaultTitle()),
+      title: title ?? (isDesktop ? _desktopTitle(loc) : _getDefaultTitle(loc)),
       message:
           subtitle ??
           (isDesktop
-              ? 'Items will appear here once added'
-              : _getDefaultSubtitle()),
+              ? loc.emptyStateDesktopSubtitle
+              : _getDefaultSubtitle(loc)),
       // Desktop has "New item" in the toolbar right above.
-      action: !isDesktop && actionLabel != null && onAction != null
+      action: !isDesktop && onAction != null
           ? FilledButton.tonalIcon(
               style: KeyNestPlaceholder.actionStyle(context),
               onPressed: onAction,
               icon: const Icon(KeyNestSymbols.add, size: 20),
-              label: Text(actionLabel!),
+              label: Text(actionLabel ?? _defaultActionLabel(loc)),
             )
           : null,
     );
   }
 
-  String get _desktopTitle => switch (type) {
-    EmptyStateType.secrets => 'No items',
-    EmptyStateType.records => 'No records',
-    EmptyStateType.cards => 'No cards',
-    EmptyStateType.notes => 'No notes',
-    EmptyStateType.twoFactor => 'No 2FA accounts',
+  String _defaultActionLabel(AppLocalizations loc) => switch (type) {
+    EmptyStateType.secrets => loc.emptyStateAddPassword,
+    EmptyStateType.records => loc.emptyStateAddRecord,
+    EmptyStateType.cards => loc.emptyStateAddCard,
+    EmptyStateType.notes => loc.emptyStateAddNote,
+    EmptyStateType.twoFactor => loc.emptyStateAdd2fa,
   };
 
-  String _getDefaultTitle() {
+  String _desktopTitle(AppLocalizations loc) => switch (type) {
+    EmptyStateType.secrets => loc.emptyStateNoItems,
+    EmptyStateType.records => loc.emptyStateNoRecords,
+    EmptyStateType.cards => loc.emptyStateNoCards,
+    EmptyStateType.notes => loc.emptyStateNoNotes,
+    EmptyStateType.twoFactor => loc.emptyStateNo2fa,
+  };
+
+  String _getDefaultTitle(AppLocalizations loc) {
     switch (type) {
       case EmptyStateType.secrets:
-        return 'Your vault is empty';
+        return loc.emptyStateItemsTitle;
       case EmptyStateType.records:
-        return 'No records yet';
+        return loc.emptyStateRecordsTitle;
       case EmptyStateType.cards:
-        return 'Your wallet, secured';
+        return loc.emptyStateCardsTitle;
       case EmptyStateType.notes:
-        return 'A safe place for your notes';
+        return loc.emptyStateNotesTitle;
       case EmptyStateType.twoFactor:
-        return 'No 2FA accounts yet';
+        return loc.emptyState2faTitle;
     }
   }
 
-  String _getDefaultSubtitle() => switch (type) {
-    EmptyStateType.secrets => 'Save a password and it will show up here.',
-    EmptyStateType.records =>
-      'Passports, licences, bank accounts and memberships.',
-    EmptyStateType.cards => 'Save a credit or debit card to use at checkout.',
-    EmptyStateType.notes => 'Recovery codes, door codes, anything private.',
-    EmptyStateType.twoFactor =>
-      'Scan a QR code or enter a key to get sign-in codes here.',
+  String _getDefaultSubtitle(AppLocalizations loc) => switch (type) {
+    EmptyStateType.secrets => loc.emptyStateItemsSubtitle,
+    EmptyStateType.records => loc.emptyStateRecordsSubtitle,
+    EmptyStateType.cards => loc.emptyStateCardsSubtitle,
+    EmptyStateType.notes => loc.emptyStateNotesSubtitle,
+    EmptyStateType.twoFactor => loc.emptyState2faSubtitle,
   };
 }

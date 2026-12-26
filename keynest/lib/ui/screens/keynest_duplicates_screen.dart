@@ -1,7 +1,6 @@
-// ignore_for_file: always_put_control_body_on_new_line, implementation_imports
+// ignore_for_file: always_put_control_body_on_new_line
 import 'package:flutter/material.dart';
 import 'package:kdbx/kdbx.dart';
-import 'package:kdbx/src/kdbx_entry.dart';
 import 'package:keynest/bloc/kdbx_bloc.dart';
 import 'package:keynest/services/keynest_preferences_service.dart';
 import 'package:keynest/theme.dart';
@@ -10,6 +9,8 @@ import 'package:keynest/ui/screens/entry_details.dart';
 import 'package:keynest/ui/widgets/keynest_form_rows.dart';
 import 'package:keynest/utils/dialog_utils.dart';
 import 'package:keynest/utils/duplicate_detector.dart';
+import 'package:keynest/utils/kdbx_history.dart';
+import 'package:keynest/utils/loc.dart';
 import 'package:keynest/utils/platform.dart';
 import 'package:provider/provider.dart';
 
@@ -68,6 +69,7 @@ class _KeyNestDuplicatesScreenState extends State<KeyNestDuplicatesScreen> {
   }
 
   Future<void> _startScan(KdbxFile file) async {
+    final loc = context.loc;
     final currentSession = ++_scanSessionId;
     setState(() {
       _isScanning = true;
@@ -99,7 +101,7 @@ class _KeyNestDuplicatesScreenState extends State<KeyNestDuplicatesScreen> {
         setState(() {
           _isScanning = false;
         });
-        _showSnack('Scan failed: $e', isError: true);
+        _showSnack(loc.duplicatesScanFailed(e.toString()), isError: true);
       }
     }
   }
@@ -117,13 +119,16 @@ class _KeyNestDuplicatesScreenState extends State<KeyNestDuplicatesScreen> {
   }
 
   Future<void> _deleteDuplicate(KdbxEntry entry, KdbxFile file) async {
+    final loc = context.loc;
     final kdbxBloc = context.read<KdbxBloc>();
     final confirmed = await DialogUtils.showConfirmDialog(
       context: context,
       params: ConfirmDialogParams(
-        title: 'Delete Duplicate?',
-        content: 'Move "${entry.label ?? 'Item'}" to the Recycle Bin?',
-        positiveButtonText: 'Move to Trash',
+        title: loc.duplicatesDeleteTitle,
+        content: loc.duplicatesDeleteBody(
+          entry.label ?? loc.duplicatesItemFallback,
+        ),
+        positiveButtonText: loc.duplicatesMoveToTrash,
         destructive: true,
       ),
     );
@@ -135,12 +140,12 @@ class _KeyNestDuplicatesScreenState extends State<KeyNestDuplicatesScreen> {
       await kdbxBloc.saveFile(file);
       _selectedDuplicateUuids.remove(entry.uuid);
       if (mounted) {
-        _showSnack('Moved duplicate to Trash');
+        _showSnack(loc.duplicatesMovedToTrash);
         await _startScan(file);
       }
     } catch (e) {
       if (mounted) {
-        _showSnack('Failed to delete duplicate: $e', isError: true);
+        _showSnack(loc.duplicatesDeleteFailed(e.toString()), isError: true);
       }
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -154,16 +159,15 @@ class _KeyNestDuplicatesScreenState extends State<KeyNestDuplicatesScreen> {
   }) async {
     if (entriesToDelete.isEmpty) return;
 
+    final loc = context.loc;
     final kdbxBloc = context.read<KdbxBloc>();
     final count = entriesToDelete.length;
     final confirmed = await DialogUtils.showConfirmDialog(
       context: context,
       params: ConfirmDialogParams(
-        title: title ?? 'Delete $count Duplicate${count > 1 ? 's' : ''}?',
-        content:
-            'Move $count selected duplicate item${count > 1 ? 's' : ''} to the Recycle Bin?\n\n'
-            'Primary credentials will remain completely safe and untouched.',
-        positiveButtonText: 'Delete Duplicates',
+        title: title ?? loc.duplicatesBatchTitle(count),
+        content: loc.duplicatesBatchBody(count),
+        positiveButtonText: loc.duplicatesBatchAction,
         destructive: true,
       ),
     );
@@ -177,12 +181,12 @@ class _KeyNestDuplicatesScreenState extends State<KeyNestDuplicatesScreen> {
       }
       await kdbxBloc.saveFile(file);
       if (mounted) {
-        _showSnack('Moved $count duplicate${count > 1 ? 's' : ''} to Trash');
+        _showSnack(loc.duplicatesBatchMoved(count));
         await _startScan(file);
       }
     } catch (e) {
       if (mounted) {
-        _showSnack('Failed to delete duplicates: $e', isError: true);
+        _showSnack(loc.duplicatesBatchFailed(e.toString()), isError: true);
       }
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -194,67 +198,25 @@ class _KeyNestDuplicatesScreenState extends State<KeyNestDuplicatesScreen> {
     KdbxEntry duplicate,
     KdbxFile file,
   ) async {
+    final loc = context.loc;
     final kdbxBloc = context.read<KdbxBloc>();
     final confirmed = await DialogUtils.showConfirmDialog(
       context: context,
       params: ConfirmDialogParams(
-        title: 'Merge Items?',
-        content:
-            'Merge "${duplicate.label ?? 'Duplicate'}" into "${primary.label ?? 'Primary'}". '
-            'Unique notes and custom fields will be copied to the primary item, and the duplicate will be moved to Trash.',
-        positiveButtonText: 'Merge Items',
+        title: loc.duplicatesMergeTitle,
+        content: loc.duplicatesMergeBody(
+          duplicate.label ?? loc.duplicatesDuplicateFallback,
+          primary.label ?? loc.duplicatesPrimaryFallback,
+        ),
+        positiveButtonText: loc.duplicatesMergeAction,
       ),
     );
     if (!confirmed || !mounted) return;
 
     setState(() => _isLoading = true);
     try {
-      // Archive primary's state before merging
-      primary.history.add(
-        primary.cloneInto(
-          primary.parent ?? file.body.rootGroup,
-          toHistoryEntry: true,
-        ),
-      );
-
-      // Copy any non-empty fields from duplicate that are empty in primary;
-      // capture any conflicting alternate values so they are not lost.
-      final conflictingFields = <String>[];
-      for (final s in duplicate.stringEntries) {
-        final existingVal = primary.getString(s.key)?.getText()?.trim() ?? '';
-        final dupVal = s.value?.getText()?.trim() ?? '';
-        if (existingVal.isEmpty && dupVal.isNotEmpty) {
-          primary.setString(s.key, s.value);
-        } else if (existingVal.isNotEmpty &&
-            dupVal.isNotEmpty &&
-            existingVal != dupVal &&
-            s.key.key != 'Notes' &&
-            s.key.key != KdbxKeyCommon.PASSWORD.key) {
-          conflictingFields.add('${s.key.key}: $dupVal');
-        }
-      }
-
-      // Merge notes
-      final primaryNotes =
-          primary.getString(KdbxKey('Notes'))?.getText()?.trim() ?? '';
-      final dupNotes =
-          duplicate.getString(KdbxKey('Notes'))?.getText()?.trim() ?? '';
-      String combinedNotes = primaryNotes;
-      if (dupNotes.isNotEmpty && !primaryNotes.contains(dupNotes)) {
-        combinedNotes = combinedNotes.isEmpty
-            ? dupNotes
-            : '$combinedNotes\n\n[Merged Notes]:\n$dupNotes';
-      }
-      if (conflictingFields.isNotEmpty) {
-        final conflictBlock =
-            '[Merged Alternative Values from Duplicate]:\n${conflictingFields.join('\n')}';
-        combinedNotes = combinedNotes.isEmpty
-            ? conflictBlock
-            : '$combinedNotes\n\n$conflictBlock';
-      }
-      if (combinedNotes != primaryNotes) {
-        primary.setString(KdbxKey('Notes'), PlainValue(combinedNotes));
-      }
+      keepCurrentRevision(primary);
+      mergeDuplicateStrings(primary, duplicate);
 
       // Preserve binary attachments from duplicate
       for (final binEntry in duplicate.binaryEntries) {
@@ -274,12 +236,12 @@ class _KeyNestDuplicatesScreenState extends State<KeyNestDuplicatesScreen> {
 
       await kdbxBloc.saveFile(file);
       if (mounted) {
-        _showSnack('Merged successfully!');
+        _showSnack(loc.duplicatesMerged);
         await _startScan(file);
       }
     } catch (e) {
       if (mounted) {
-        _showSnack('Failed to merge: $e', isError: true);
+        _showSnack(loc.duplicatesMergeFailed(e.toString()), isError: true);
       }
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -288,6 +250,7 @@ class _KeyNestDuplicatesScreenState extends State<KeyNestDuplicatesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final loc = context.loc;
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final kdbxBloc = context.watch<KdbxBloc>();
@@ -298,9 +261,9 @@ class _KeyNestDuplicatesScreenState extends State<KeyNestDuplicatesScreen> {
         backgroundColor: isDark
             ? KeyNestPalette.bgDark
             : KeyNestPalette.bgLight,
-        appBar: AppBar(title: const Text('Find Duplicates')),
-        body: const Center(
-          child: Text('No active vault open.'),
+        appBar: AppBar(title: Text(loc.duplicatesTitle)),
+        body: Center(
+          child: Text(loc.duplicatesNoVault),
         ),
       );
     }
@@ -348,7 +311,7 @@ class _KeyNestDuplicatesScreenState extends State<KeyNestDuplicatesScreen> {
       backgroundColor: isDark ? KeyNestPalette.bgDark : KeyNestPalette.bgLight,
       appBar: AppBar(
         title: openedFiles.length <= 1
-            ? const Text('Find Duplicates')
+            ? Text(loc.duplicatesTitle)
             : DropdownButtonHideUnderline(
                 // As wide as its text, but no wider than the bar leaves it.
                 child: IntrinsicWidth(
@@ -364,7 +327,9 @@ class _KeyNestDuplicatesScreenState extends State<KeyNestDuplicatesScreen> {
                       final name = file.body.meta.databaseName.get()?.trim();
                       final displayName = (name != null && name.isNotEmpty)
                           ? name
-                          : 'Vault ${openedFiles.indexOf(file) + 1}';
+                          : loc.duplicatesVaultFallback(
+                              openedFiles.indexOf(file) + 1,
+                            );
                       return DropdownMenuItem<KdbxFile>(
                         value: file,
                         child: Text(
@@ -397,7 +362,9 @@ class _KeyNestDuplicatesScreenState extends State<KeyNestDuplicatesScreen> {
                     : KeyNestSymbols.selectAll,
                 size: 18,
               ),
-              label: Text(isAllSelected ? 'Deselect All' : 'Select All'),
+              label: Text(
+                isAllSelected ? loc.commonDeselectAll : loc.commonSelectAll,
+              ),
               onPressed: () {
                 setState(() {
                   if (isAllSelected) {
@@ -410,18 +377,18 @@ class _KeyNestDuplicatesScreenState extends State<KeyNestDuplicatesScreen> {
             ),
             IconButton(
               icon: const Icon(KeyNestSymbols.deleteSweep),
-              tooltip: 'Delete All Duplicates',
+              tooltip: loc.duplicatesDeleteAll,
               onPressed: () => _deleteDuplicatesBatch(
                 allDuplicates,
                 activeFile,
-                title: 'Delete All ${allDuplicates.length} Duplicates?',
+                title: loc.duplicatesDeleteAllTitle(allDuplicates.length),
               ),
             ),
           ],
           if (KeyNestPlatform.isDesktopOrWeb)
             IconButton(
               icon: const Icon(KeyNestSymbols.close),
-              tooltip: 'Close',
+              tooltip: loc.close,
               onPressed: () => Navigator.of(context).pop(),
             ),
         ],
@@ -445,7 +412,7 @@ class _KeyNestDuplicatesScreenState extends State<KeyNestDuplicatesScreen> {
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   Text(
-                    '${selectedEntries.length} selected',
+                    loc.duplicatesSelectedCount(selectedEntries.length),
                     style: theme.textTheme.titleSmall,
                   ),
                   Row(
@@ -454,7 +421,7 @@ class _KeyNestDuplicatesScreenState extends State<KeyNestDuplicatesScreen> {
                       TextButton(
                         onPressed: () =>
                             setState(_selectedDuplicateUuids.clear),
-                        child: const Text('Clear'),
+                        child: Text(loc.clear),
                       ),
                       const SizedBox(width: 8),
                       Flexible(
@@ -462,13 +429,16 @@ class _KeyNestDuplicatesScreenState extends State<KeyNestDuplicatesScreen> {
                           style: keyNestDangerButton,
                           icon: const Icon(KeyNestSymbols.delete, size: 18),
                           label: Text(
-                            'Delete Selected (${selectedEntries.length})',
+                            loc.duplicatesDeleteSelected(
+                              selectedEntries.length,
+                            ),
                           ),
                           onPressed: () => _deleteDuplicatesBatch(
                             selectedEntries,
                             activeFile,
-                            title:
-                                'Delete ${selectedEntries.length} Selected Duplicates?',
+                            title: loc.duplicatesDeleteSelectedTitle(
+                              selectedEntries.length,
+                            ),
                           ),
                         ),
                       ),
@@ -491,8 +461,10 @@ class _KeyNestDuplicatesScreenState extends State<KeyNestDuplicatesScreen> {
                   const SizedBox(height: 20),
                   Text(
                     _scanProgress > 0
-                        ? 'Scanning vault for duplicates (${(_scanProgress * 100).toInt()}%)...'
-                        : 'Scanning vault for duplicates...',
+                        ? loc.duplicatesScanningProgress(
+                            (_scanProgress * 100).toInt(),
+                          )
+                        : loc.duplicatesScanning,
                     textAlign: TextAlign.center,
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: KeyNestTokens.textSecondaryFor(isDark),
@@ -524,12 +496,15 @@ class _KeyNestDuplicatesScreenState extends State<KeyNestDuplicatesScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              '${clusters.length} Duplicate Group${clusters.length > 1 ? 's' : ''} (${allDuplicates.length} Total Duplicates)',
+                              loc.duplicatesSummary(
+                                clusters.length,
+                                allDuplicates.length,
+                              ),
                               style: theme.textTheme.titleLarge,
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              'Select duplicates to remove them in batch or delete all duplicates at once while preserving primary entries.',
+                              loc.duplicatesExplanation,
                               style: theme.textTheme.bodyMedium?.copyWith(
                                 color: KeyNestTokens.textSecondaryFor(isDark),
                               ),
@@ -546,13 +521,16 @@ class _KeyNestDuplicatesScreenState extends State<KeyNestDuplicatesScreen> {
                                     size: 18,
                                   ),
                                   label: Text(
-                                    'Delete All Duplicates (${allDuplicates.length})',
+                                    loc.duplicatesDeleteAllCount(
+                                      allDuplicates.length,
+                                    ),
                                   ),
                                   onPressed: () => _deleteDuplicatesBatch(
                                     allDuplicates,
                                     activeFile,
-                                    title:
-                                        'Delete All ${allDuplicates.length} Duplicates?',
+                                    title: loc.duplicatesDeleteAllTitle(
+                                      allDuplicates.length,
+                                    ),
                                   ),
                                 ),
                                 if (selectedEntries.isNotEmpty)
@@ -563,13 +541,16 @@ class _KeyNestDuplicatesScreenState extends State<KeyNestDuplicatesScreen> {
                                       size: 18,
                                     ),
                                     label: Text(
-                                      'Delete Selected (${selectedEntries.length})',
+                                      loc.duplicatesDeleteSelected(
+                                        selectedEntries.length,
+                                      ),
                                     ),
                                     onPressed: () => _deleteDuplicatesBatch(
                                       selectedEntries,
                                       activeFile,
-                                      title:
-                                          'Delete ${selectedEntries.length} Selected Duplicates?',
+                                      title: loc.duplicatesDeleteSelectedTitle(
+                                        selectedEntries.length,
+                                      ),
                                     ),
                                   ),
                               ],
@@ -597,12 +578,13 @@ class _KeyNestDuplicatesScreenState extends State<KeyNestDuplicatesScreen> {
   }
 
   Widget _buildEmptyState(BuildContext context, bool isDark) {
-    return const KeyNestPlaceholder(
+    final loc = context.loc;
+    return KeyNestPlaceholder(
       icon: KeyNestSymbols.checkCircle,
       hue: KeyNestHue.green,
       shape: KeyNestShape.clover,
-      title: 'No Duplicates Found',
-      message: 'Every entry in this vault has its own login and website.',
+      title: loc.duplicatesEmptyTitle,
+      message: loc.duplicatesEmptyMessage,
     );
   }
 
@@ -612,6 +594,7 @@ class _KeyNestDuplicatesScreenState extends State<KeyNestDuplicatesScreen> {
     required KdbxFile file,
     required bool isDark,
   }) {
+    final loc = context.loc;
     final theme = Theme.of(context);
     final secondary = KeyNestTokens.textSecondaryFor(isDark);
     return KeyNestFieldGroup(
@@ -644,7 +627,7 @@ class _KeyNestDuplicatesScreenState extends State<KeyNestDuplicatesScreen> {
                       ),
                     ),
                     Text(
-                      '${cluster.duplicates.length + 1} items',
+                      loc.duplicatesGroupItemCount(cluster.duplicates.length + 1),
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: secondary,
                       ),
@@ -656,12 +639,13 @@ class _KeyNestDuplicatesScreenState extends State<KeyNestDuplicatesScreen> {
                 style: TextButton.styleFrom(
                   foregroundColor: theme.colorScheme.error,
                 ),
-                child: const Text('Delete Group'),
+                child: Text(loc.duplicatesDeleteGroup),
                 onPressed: () => _deleteDuplicatesBatch(
                   cluster.duplicates,
                   file,
-                  title:
-                      'Delete ${cluster.duplicates.length} Duplicates in Group?',
+                  title: loc.duplicatesDeleteGroupTitle(
+                    cluster.duplicates.length,
+                  ),
                 ),
               ),
             ],
@@ -676,12 +660,12 @@ class _KeyNestDuplicatesScreenState extends State<KeyNestDuplicatesScreen> {
             size: 20,
           ),
           entry: cluster.primaryEntry,
-          remark: 'Primary (Kept)',
+          remark: loc.duplicatesPrimaryKept,
           actions: [
             KeyNestRowAction(
               icon: KeyNestSymbols.openInNew,
               size: _actionSize,
-              tooltip: 'View Primary Item',
+              tooltip: loc.duplicatesViewPrimary,
               onPressed: () async {
                 await Navigator.of(context).push(
                   EntryDetailsScreen.route(entry: cluster.primaryEntry),
@@ -722,14 +706,14 @@ class _KeyNestDuplicatesScreenState extends State<KeyNestDuplicatesScreen> {
               KeyNestRowAction(
                 icon: KeyNestSymbols.mergeType,
                 size: _actionSize,
-                tooltip: 'Merge into Primary',
+                tooltip: loc.duplicatesMergeIntoPrimary,
                 onPressed: () =>
                     _mergeDuplicate(cluster.primaryEntry, dup, file),
               ),
               KeyNestRowAction(
                 icon: KeyNestSymbols.delete,
                 size: _actionSize,
-                tooltip: 'Delete Duplicate',
+                tooltip: loc.duplicatesDeleteTooltip,
                 onPressed: () => _deleteDuplicate(dup, file),
               ),
             ],
@@ -791,7 +775,7 @@ class _DuplicateRow extends StatelessWidget {
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         Text(
-                          entry.label ?? 'Untitled',
+                          entry.label ?? context.loc.categoryDetailUntitled,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.titleSmall,

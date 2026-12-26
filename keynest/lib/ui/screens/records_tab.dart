@@ -12,6 +12,7 @@ import 'package:keynest/ui/widgets/keynest_search_highlight.dart';
 import 'package:keynest/ui/widgets/keynest_tab_navigation_handler.dart';
 import 'package:keynest/ui/widgets/keynest_top_chips_bar.dart';
 import 'package:keynest/utils/item_type_helper.dart';
+import 'package:keynest/utils/loc.dart';
 import 'package:keynest/utils/platform.dart';
 import 'package:provider/provider.dart';
 
@@ -127,6 +128,7 @@ class _RecordsTabState extends State<RecordsTab> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
+    final loc = context.loc;
     final kdbxBloc = context.watch<KdbxBloc>();
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
@@ -222,7 +224,7 @@ class _RecordsTabState extends State<RecordsTab> with WidgetsBindingObserver {
             searchFocusNode: _searchFocusNode,
             isSearchExpanded: _isSearchExpanded,
             scrollController: _chipsScrollController,
-            searchHintText: 'Search records...',
+            searchHintText: loc.recordsTabSearchHint,
             showCategoryChip: false,
             onSearchExpandedChanged: (expanded) {
               if (expanded) {
@@ -249,7 +251,7 @@ class _RecordsTabState extends State<RecordsTab> with WidgetsBindingObserver {
             child: allRecordEntries.isEmpty && effectiveQuery.isEmpty && !scope.favoritesOnly
                 ? KeyNestEmptyState(
                     type: EmptyStateType.records,
-                    actionLabel: 'Add Record',
+                    actionLabel: loc.mainEmptyAddRecord,
                     onAction: () async {
                       if (widget.onAddNewItem != null) {
                         widget.onAddNewItem!();
@@ -276,10 +278,10 @@ class _RecordsTabState extends State<RecordsTab> with WidgetsBindingObserver {
                 : displayedRecordEntries.isEmpty
                 ? KeyNestListMessage(
                       effectiveQuery.isNotEmpty
-                          ? 'No records found for "$effectiveQuery"'
+                          ? loc.recordsTabNoMatch(effectiveQuery)
                           : (scope.favoritesOnly
-                                ? 'No favorite records found'
-                                : 'No records found'),
+                                ? loc.recordsTabNoFavorites
+                                : loc.recordsTabNoRecords),
                   )
                 : ListView.builder(
                     padding: const EdgeInsets.fromLTRB(0, 0, 0, 96),
@@ -288,8 +290,9 @@ class _RecordsTabState extends State<RecordsTab> with WidgetsBindingObserver {
                           if (index == 0) {
                             return KeyNestEntryCountHeader(
                               count: displayedRecordEntries.length,
-                              singularLabel: 'record',
-                              pluralLabel: 'records',
+                              customText: loc.recordsTabCount(
+                                displayedRecordEntries.length,
+                              ),
                             );
                           }
                           final entry = displayedRecordEntries[index - 1];

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:kdbx/kdbx.dart';
 import 'package:keynest/bloc/kdbx_bloc.dart';
+import 'package:keynest/l10n-generated/app_localizations.dart';
 import 'package:keynest/services/keynest_preferences_service.dart';
 import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/ui/screens/password_list.dart' show VaultSortMode;
@@ -8,6 +9,7 @@ import 'package:keynest/ui/widgets/keynest_category_picker.dart';
 import 'package:keynest/ui/widgets/keynest_chips.dart';
 import 'package:keynest/ui/widgets/keynest_search_bar.dart';
 import 'package:keynest/utils/item_type_helper.dart';
+import 'package:keynest/utils/loc.dart';
 import 'package:keynest/utils/platform.dart';
 import 'package:provider/provider.dart';
 
@@ -23,7 +25,7 @@ class KeyNestTopChipsBar extends StatelessWidget {
     required this.onSearchExpandedChanged,
     required this.onSearchChanged,
     this.tab = KeyNestTab.secrets,
-    this.searchHintText = 'Search vault...',
+    this.searchHintText,
     this.showCategoryChip = false,
     this.extraChips = const [],
     this.scrollController,
@@ -35,21 +37,23 @@ class KeyNestTopChipsBar extends StatelessWidget {
   final ValueChanged<bool> onSearchExpandedChanged;
   final ValueChanged<String> onSearchChanged;
   final KeyNestTab tab;
-  final String searchHintText;
+
+  /// By default a text about the whole vault.
+  final String? searchHintText;
   final bool showCategoryChip;
   final List<Widget> extraChips;
   final ScrollController? scrollController;
 
-  static String sortLabel(VaultSortMode mode) {
+  static String sortLabel(AppLocalizations loc, VaultSortMode mode) {
     switch (mode) {
       case VaultSortMode.alphabeticalAsc:
-        return 'Sort: A-Z';
+        return loc.topChipsSortNameAscending;
       case VaultSortMode.alphabeticalDesc:
-        return 'Sort: Z-A';
+        return loc.topChipsSortNameDescending;
       case VaultSortMode.lastModified:
-        return 'Sort: Modified';
+        return loc.topChipsSortModified;
       case VaultSortMode.dateCreated:
-        return 'Sort: Created';
+        return loc.topChipsSortCreated;
     }
   }
 
@@ -99,6 +103,7 @@ class KeyNestTopChipsBar extends StatelessWidget {
     KdbxBloc kdbxBloc, {
     KeyNestTab tab = KeyNestTab.secrets,
   }) {
+    final loc = context.loc;
     final openedFiles = kdbxBloc.openedFilesKdbx;
     final selectedVault = KeyNestVaultScope.instance.getSelectedVault(
       kdbxBloc,
@@ -108,8 +113,8 @@ class KeyNestTopChipsBar extends StatelessWidget {
     _showMenu(
       context,
       width: 320,
-      title: 'Select Vault',
-      subtitle: 'Switch active database or view all',
+      title: loc.topChipsSelectVault,
+      subtitle: loc.topChipsSelectVaultSubtitle,
       builder: (ctx) {
         void select(KdbxFile? file) {
           KeyNestVaultScope.instance.setSelectedVault(kdbxBloc, file, tab);
@@ -121,9 +126,8 @@ class KeyNestTopChipsBar extends StatelessWidget {
           children: [
             _VaultTile(
               icon: KeyNestSymbols.allInclusive,
-              title: 'All Vault Items',
-              subtitle:
-                  'Displays items from all opened vaults (${openedFiles.length})',
+              title: loc.topChipsAllVaultItems,
+              subtitle: loc.topChipsAllVaultItemsSubtitle(openedFiles.length),
               isSelected: selectedVault == null,
               onTap: () => select(null),
             ),
@@ -131,8 +135,12 @@ class KeyNestTopChipsBar extends StatelessWidget {
               _VaultTile(
                 icon: KeyNestSymbols.inventory2,
                 title: KeyNestVaultScope.cleanVaultName(kdbxBloc, file),
-                subtitle:
-                    '${file.body.rootGroup.getAllEntries().where((e) => !KeyNestItemTypeHelper.isEntryInTrash(e)).length} items',
+                subtitle: loc.topChipsVaultItemCount(
+                  file.body.rootGroup
+                      .getAllEntries()
+                      .where((e) => !KeyNestItemTypeHelper.isEntryInTrash(e))
+                      .length,
+                ),
                 isSelected: file == selectedVault,
                 onTap: () => select(file),
               ),
@@ -146,10 +154,11 @@ class KeyNestTopChipsBar extends StatelessWidget {
     BuildContext context, {
     KeyNestTab tab = KeyNestTab.secrets,
   }) {
+    final loc = context.loc;
     _showMenu(
       context,
       width: 290,
-      title: 'Sort Vault Items',
+      title: loc.topChipsSortTitle,
       builder: (ctx) => RadioGroup<VaultSortMode>(
         groupValue: KeyNestVaultScope.instance.getSortMode(tab),
         onChanged: (val) {
@@ -161,23 +170,27 @@ class KeyNestTopChipsBar extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            for (final (mode, title, subtitle) in const [
+            for (final (mode, title, subtitle) in [
               (
                 VaultSortMode.alphabeticalAsc,
-                'Title (A → Z)',
-                'Alphabetical order',
+                loc.topChipsSortByTitleAscending,
+                loc.topChipsSortByTitleAscendingSubtitle,
               ),
               (
                 VaultSortMode.alphabeticalDesc,
-                'Title (Z → A)',
-                'Reverse alphabetical order',
+                loc.topChipsSortByTitleDescending,
+                loc.topChipsSortByTitleDescendingSubtitle,
               ),
               (
                 VaultSortMode.lastModified,
-                'Date Modified',
-                'Recently updated items first',
+                loc.topChipsSortByDateModified,
+                loc.topChipsSortByDateModifiedSubtitle,
               ),
-              (VaultSortMode.dateCreated, 'Date Created', 'Newest items first'),
+              (
+                VaultSortMode.dateCreated,
+                loc.topChipsSortByDateCreated,
+                loc.topChipsSortByDateCreatedSubtitle,
+              ),
             ])
               RadioListTile<VaultSortMode>(
                 contentPadding: const EdgeInsets.symmetric(horizontal: 12),
@@ -238,7 +251,7 @@ class KeyNestTopChipsBar extends StatelessWidget {
                     if (isDesktop)
                       KeyNestRowAction(
                         icon: KeyNestSymbols.close,
-                        tooltip: 'Close',
+                        tooltip: ctx.loc.close,
                         onPressed: () => Navigator.pop(ctx),
                       ),
                   ],
@@ -271,6 +284,7 @@ class KeyNestTopChipsBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final loc = context.loc;
     final kdbxBloc = context.watch<KdbxBloc>();
     final scope = KeyNestVaultScope.instance;
     final selectedVault = scope.getSelectedVault(kdbxBloc, tab);
@@ -320,7 +334,7 @@ class KeyNestTopChipsBar extends StatelessWidget {
             Builder(
               builder: (chipCtx) => KeyNestChip(
                 label: selectedVault == null
-                    ? 'All Vault Items'
+                    ? loc.topChipsAllVaultItems
                     : KeyNestVaultScope.cleanVaultName(kdbxBloc, selectedVault),
                 trailingIcon: KeyNestSymbols.keyboardArrowDown,
                 isSelected: selectedVault != null,
@@ -331,7 +345,7 @@ class KeyNestTopChipsBar extends StatelessWidget {
             const SizedBox(width: 8),
             Builder(
               builder: (chipCtx) => KeyNestChip(
-                label: sortLabel(sortMode),
+                label: sortLabel(loc, sortMode),
                 icon: KeyNestSymbols.sort,
                 showCheckmark: false,
                 isSelected: sortMode != VaultSortMode.alphabeticalAsc,
@@ -342,7 +356,7 @@ class KeyNestTopChipsBar extends StatelessWidget {
               const SizedBox(width: 8),
               Builder(
                 builder: (chipCtx) => KeyNestChip(
-                  label: scope.selectedCategory ?? 'Category',
+                  label: scope.selectedCategory ?? loc.commonCategory,
                   trailingIcon: KeyNestSymbols.keyboardArrowDown,
                   isSelected: scope.selectedCategory != null,
                   showCheckmark: false,
@@ -360,7 +374,7 @@ class KeyNestTopChipsBar extends StatelessWidget {
             ],
             const SizedBox(width: 8),
             KeyNestChip(
-              label: 'Favorites',
+              label: loc.topChipsFavorites,
               icon: scope.favoritesOnly
                   ? KeyNestSymbols.starFilled
                   : KeyNestSymbols.star,
@@ -373,7 +387,7 @@ class KeyNestTopChipsBar extends StatelessWidget {
             if (showCategoryChip && scope.selectedCategory != null) ...[
               const SizedBox(width: 8),
               KeyNestChip(
-                label: 'Clear category',
+                label: loc.topChipsClearCategory,
                 icon: KeyNestSymbols.close,
                 onTap: () {
                   scope.setSelectedCategory(null);

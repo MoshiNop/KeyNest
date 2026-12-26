@@ -16,6 +16,7 @@ import 'package:keynest/ui/widgets/keynest_popup_menu.dart';
 import 'package:keynest/ui/widgets/keynest_search_bar.dart';
 import 'package:keynest/ui/widgets/keynest_settings_tile.dart';
 import 'package:keynest/utils/item_type_helper.dart';
+import 'package:keynest/utils/loc.dart';
 import 'package:keynest/utils/platform.dart';
 import 'package:keynest/utils/totp_parser.dart';
 import 'package:provider/provider.dart';
@@ -71,6 +72,7 @@ class _KeyNestManageCategoriesScreenState
   }
 
   Future<void> _onCreateCategory(KdbxFile file, KdbxBloc kdbxBloc) async {
+    final loc = context.loc;
     final newCat = await KeyNestCategories.showCategoryEditorDialog(
       context,
       takenNames: _namesIn(file),
@@ -84,7 +86,7 @@ class _KeyNestManageCategoriesScreenState
       if (!mounted) {
         return;
       }
-      _showMessage('Category "${newCat.name}" created.');
+      _showMessage(loc.manageCategoriesCreated(newCat.name));
       setState(() {});
     }
   }
@@ -94,6 +96,7 @@ class _KeyNestManageCategoriesScreenState
     KdbxBloc kdbxBloc,
     KeyNestCategoryItem category,
   ) async {
+    final loc = context.loc;
     final updated = await KeyNestCategories.showCategoryEditorDialog(
       context,
       existing: category,
@@ -109,7 +112,7 @@ class _KeyNestManageCategoriesScreenState
       if (!mounted) {
         return;
       }
-      _showMessage('Category "${updated.name}" updated.');
+      _showMessage(loc.manageCategoriesUpdated(updated.name));
       setState(() {});
     }
   }
@@ -120,25 +123,27 @@ class _KeyNestManageCategoriesScreenState
     KeyNestCategoryItem category,
     int count,
   ) async {
+    final loc = context.loc;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('Delete "${category.name}"?'),
+        title: Text(loc.manageCategoriesDeleteTitle(category.name)),
         content: count > 0
             ? Text(
-                'This category currently contains $count item(s).\n\n'
-                'Items will be automatically reassigned to "General" so no credentials are lost.',
+                loc.manageCategoriesDeleteWithItems(count, 'General'),
               )
-            : Text('Are you sure you want to delete this custom category?'),
+            : Text(loc.manageCategoriesDeleteEmpty),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
+            child: Text(loc.cancel),
           ),
           ElevatedButton(
             style: keyNestDangerButton,
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text(count > 0 ? 'Move & Delete' : 'Delete'),
+            child: Text(
+              count > 0 ? loc.manageCategoriesMoveAndDelete : loc.deleteAction,
+            ),
           ),
         ],
       ),
@@ -156,8 +161,12 @@ class _KeyNestManageCategoriesScreenState
       }
       _showMessage(
         count > 0
-            ? 'Category "${category.name}" deleted. $count items moved to General.'
-            : 'Category "${category.name}" deleted.',
+            ? loc.manageCategoriesDeletedAndMoved(
+                category.name,
+                count,
+                'General',
+              )
+            : loc.manageCategoriesDeleted(category.name),
       );
       setState(() {});
     }
@@ -165,6 +174,7 @@ class _KeyNestManageCategoriesScreenState
 
   @override
   Widget build(BuildContext context) {
+    final loc = context.loc;
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final kdbxBloc = context.watch<KdbxBloc>();
@@ -178,14 +188,14 @@ class _KeyNestManageCategoriesScreenState
     if (currentFile == null) {
       return Scaffold(
         appBar: AppBar(
-          title: const Text('Manage Categories'),
+          title: Text(loc.manageCategoriesTitle),
         ),
-        body: const KeyNestPlaceholder(
+        body: KeyNestPlaceholder(
           icon: KeyNestSymbols.lock,
           hue: KeyNestHue.indigo,
           shape: KeyNestShape.gem,
-          title: 'No vault open',
-          message: 'Open or unlock a vault to manage its categories.',
+          title: loc.manageCategoriesNoVaultTitle,
+          message: loc.manageCategoriesNoVaultMessage,
         ),
       );
     }
@@ -222,10 +232,12 @@ class _KeyNestManageCategoriesScreenState
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Manage Categories'),
+        title: Text(loc.manageCategoriesTitle),
         actions: [
           IconButton(
-            tooltip: _sortByCount ? 'Sort by Name' : 'Sort by Item Count',
+            tooltip: _sortByCount
+                ? loc.manageCategoriesSortByName
+                : loc.manageCategoriesSortByItemCount,
             icon: Icon(
               _sortByCount
                   ? KeyNestSymbols.formatListNumbered
@@ -236,13 +248,13 @@ class _KeyNestManageCategoriesScreenState
           if (KeyNestPlatform.isDesktopOrWeb)
             IconButton(
               icon: const Icon(KeyNestSymbols.add),
-              tooltip: 'New Category',
+              tooltip: loc.manageCategoriesNewCategory,
               onPressed: () => _onCreateCategory(currentFile, kdbxBloc),
             ),
           if (KeyNestPlatform.isDesktopOrWeb)
             IconButton(
               icon: const Icon(KeyNestSymbols.close),
-              tooltip: 'Close',
+              tooltip: loc.close,
               onPressed: () => Navigator.of(context).pop(),
             ),
         ],
@@ -250,7 +262,7 @@ class _KeyNestManageCategoriesScreenState
       floatingActionButton: KeyNestPlatform.isDesktopOrWeb
           ? null
           : FloatingActionButton(
-              tooltip: 'New Category',
+              tooltip: loc.manageCategoriesNewCategory,
               onPressed: () => _onCreateCategory(currentFile, kdbxBloc),
               child: const Icon(KeyNestSymbols.add),
             ),
@@ -291,7 +303,7 @@ class _KeyNestManageCategoriesScreenState
           ],
           KeyNestSearchBar(
             controller: _searchController,
-            hintText: 'Search categories...',
+            hintText: loc.manageCategoriesSearchHint,
             padding: EdgeInsets.zero,
             onChanged: (val) => setState(() => _searchQuery = val.trim()),
             onClear: () => setState(() => _searchQuery = ''),
@@ -301,16 +313,16 @@ class _KeyNestManageCategoriesScreenState
             scrollDirection: Axis.horizontal,
             child: Row(
               children: [
-                for (final filter in const [
-                  'All',
-                  'Custom',
-                  'Default',
-                  'With Items',
+                for (final (filter, label) in [
+                  ('All', loc.manageCategoriesFilterAll),
+                  ('Custom', loc.manageCategoriesFilterCustom),
+                  ('Default', loc.manageCategoriesFilterDefault),
+                  ('With Items', loc.manageCategoriesFilterWithItems),
                 ])
                   Padding(
                     padding: const EdgeInsets.only(right: 8),
                     child: KeyNestFilterChip(
-                      label: filter,
+                      label: label,
                       selected: _selectedFilter == filter,
                       onClick: () => setState(() => _selectedFilter = filter),
                     ),
@@ -321,8 +333,11 @@ class _KeyNestManageCategoriesScreenState
           Padding(
             padding: const EdgeInsets.fromLTRB(4, 16, 4, 8),
             child: Text(
-              '${categories.length} categories, $customCount custom, '
-              '$totalCategorized items',
+              loc.manageCategoriesSummary(
+                categories.length,
+                customCount,
+                totalCategorized,
+              ),
               style: theme.textTheme.bodySmall?.copyWith(
                 color: KeyNestTokens.textSecondaryFor(isDark),
               ),
@@ -333,8 +348,8 @@ class _KeyNestManageCategoriesScreenState
           if (filtered.isEmpty)
             KeyNestListMessage(
               _searchQuery.isNotEmpty
-                  ? 'No categories matching "$_searchQuery"'
-                  : 'No categories in this filter',
+                  ? loc.manageCategoriesNoMatch(_searchQuery)
+                  : loc.manageCategoriesNoneInFilter,
             )
           else
             KeyNestFieldGroup(
@@ -345,13 +360,11 @@ class _KeyNestManageCategoriesScreenState
                     icon: cat.icon,
                     iconColor: cat.color,
                     title: cat.name,
-                    subtitle: [
-                      if (counts[cat.name] == 1)
-                        '1 item'
-                      else
-                        '${counts[cat.name] ?? 0} items',
-                      if (cat.isCustom) 'custom',
-                    ].join(', '),
+                    subtitle: cat.isCustom
+                        ? loc.manageCategoriesItemCountCustom(
+                            counts[cat.name] ?? 0,
+                          )
+                        : loc.manageCategoriesItemCount(counts[cat.name] ?? 0),
                     onTap: () => Navigator.of(context)
                         .push(
                           KeyNestCategoryDetailScreen.route(
@@ -365,7 +378,7 @@ class _KeyNestManageCategoriesScreenState
                         KeyNestRowAction(
                           icon: KeyNestSymbols.edit,
                           size: keyNestRowActionSize,
-                          tooltip: 'Edit Category',
+                          tooltip: loc.manageCategoriesEditCategory,
                           onPressed: () =>
                               _onEditCategory(currentFile, kdbxBloc, cat),
                         ),
@@ -374,7 +387,7 @@ class _KeyNestManageCategoriesScreenState
                         KeyNestRowAction(
                           icon: KeyNestSymbols.delete,
                           size: keyNestRowActionSize,
-                          tooltip: 'Delete Category',
+                          tooltip: loc.manageCategoriesDeleteCategory,
                           onPressed: () => _onDeleteCategory(
                             currentFile,
                             kdbxBloc,
@@ -458,6 +471,7 @@ class _KeyNestCategoryDetailScreenState
   }
 
   Future<void> _editCategory() async {
+    final loc = context.loc;
     final kdbxBloc = context.read<KdbxBloc>();
     final updated = await KeyNestCategories.showCategoryEditorDialog(
       context,
@@ -475,11 +489,12 @@ class _KeyNestCategoryDetailScreenState
         return;
       }
       setState(() => _category = updated);
-      _showMessage('Category "${updated.name}" updated.');
+      _showMessage(loc.manageCategoriesUpdated(updated.name));
     }
   }
 
   Future<void> _changeEntryCategory(KdbxEntry entry) async {
+    final loc = context.loc;
     final kdbxBloc = context.read<KdbxBloc>();
     final targetCategory = await KeyNestCategoryPicker.show(
       context,
@@ -495,24 +510,26 @@ class _KeyNestCategoryDetailScreenState
       if (!mounted) {
         return;
       }
-      _showMessage('Moved item to "$targetCategory".');
+      _showMessage(loc.categoryDetailMovedItem(targetCategory));
       setState(() {});
     }
   }
 
   Future<void> _removeFromCategory(KdbxEntry entry) async {
+    final loc = context.loc;
     final kdbxBloc = context.read<KdbxBloc>();
     entry.setString(KdbxKey('ItemCategory'), PlainValue('General'));
     await kdbxBloc.saveFile(widget.file);
     if (!mounted) {
       return;
     }
-    _showMessage('Moved item to "General".');
+    _showMessage(loc.categoryDetailMovedItem('General'));
     setState(() {});
   }
 
   @override
   Widget build(BuildContext context) {
+    final loc = context.loc;
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final color =
@@ -531,7 +548,7 @@ class _KeyNestCategoryDetailScreenState
           if (!KeyNestCategoryService.isTypeCategory(_category.name))
             IconButton(
               icon: const Icon(KeyNestSymbols.edit),
-              tooltip: 'Edit Category',
+              tooltip: loc.manageCategoriesEditCategory,
               onPressed: _editCategory,
             ),
         ],
@@ -539,7 +556,7 @@ class _KeyNestCategoryDetailScreenState
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _addNewItem,
         icon: const Icon(KeyNestSymbols.add),
-        label: const Text('Add Item'),
+        label: Text(loc.categoryDetailAddItem),
       ),
       body: ListView(
         padding: EdgeInsets.fromLTRB(
@@ -557,7 +574,7 @@ class _KeyNestCategoryDetailScreenState
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
-                    '${entries.length} credential${entries.length == 1 ? '' : 's'} assigned',
+                    loc.categoryDetailCredentialCount(entries.length),
                     style: theme.textTheme.bodyMedium,
                   ),
                 ),
@@ -571,14 +588,13 @@ class _KeyNestCategoryDetailScreenState
                 icon: KeyNestSymbols.folderOpen,
                 hue: KeyNestHue.teal,
                 shape: KeyNestShape.arch,
-                title: 'No items in this category',
-                message:
-                    'Add items to "${_category.name}" to organize your vault.',
+                title: loc.categoryDetailEmptyTitle,
+                message: loc.categoryDetailEmptyMessage(_category.name),
                 action: FilledButton.tonalIcon(
                   style: keyNestTonalButton(context),
                   onPressed: _addNewItem,
                   icon: const Icon(KeyNestSymbols.add, size: 18),
-                  label: const Text('Add First Item'),
+                  label: Text(loc.categoryDetailAddFirstItem),
                 ),
               ),
             )
@@ -591,7 +607,7 @@ class _KeyNestCategoryDetailScreenState
                     icon: KeyNestSymbols.key,
                     title: entry.label?.isNotEmpty == true
                         ? entry.label!
-                        : 'Untitled',
+                        : loc.categoryDetailUntitled,
                     subtitle:
                         entry.getString(KdbxKeyCommon.USER_NAME)?.getText() ??
                         '',
@@ -615,36 +631,39 @@ class _KeyNestCategoryDetailScreenState
                           }
                         },
                         itemBuilder: (ctx) => [
-                          const PopupMenuItem(
+                          PopupMenuItem(
                             value: 'open',
                             child: Row(
                               children: [
-                                Icon(KeyNestSymbols.openInNew, size: 18),
-                                SizedBox(width: 10),
-                                Text('Open Details'),
+                                const Icon(KeyNestSymbols.openInNew, size: 18),
+                                const SizedBox(width: 10),
+                                Text(loc.categoryDetailOpenDetails),
                               ],
                             ),
                           ),
-                          const PopupMenuItem(
+                          PopupMenuItem(
                             value: 'move',
                             child: Row(
                               children: [
-                                Icon(KeyNestSymbols.driveFileMove, size: 18),
-                                SizedBox(width: 10),
-                                Text('Move to Category'),
+                                const Icon(
+                                  KeyNestSymbols.driveFileMove,
+                                  size: 18,
+                                ),
+                                const SizedBox(width: 10),
+                                Text(loc.categoryDetailMoveToCategory),
                               ],
                             ),
                           ),
-                          const PopupMenuItem(
+                          PopupMenuItem(
                             value: 'remove',
                             child: Row(
                               children: [
-                                Icon(
+                                const Icon(
                                   KeyNestSymbols.doNotDisturbOn,
                                   size: 18,
                                 ),
-                                SizedBox(width: 10),
-                                Text('Remove from Category'),
+                                const SizedBox(width: 10),
+                                Text(loc.categoryDetailRemoveFromCategory),
                               ],
                             ),
                           ),
@@ -689,6 +708,7 @@ class _KeyNestRecentlyDeletedScreenState
     extends State<KeyNestRecentlyDeletedScreen> {
   @override
   Widget build(BuildContext context) {
+    final loc = context.loc;
     final kdbxBloc = context.watch<KdbxBloc>();
     final openedFiles = kdbxBloc.openedFilesKdbx;
 
@@ -703,7 +723,7 @@ class _KeyNestRecentlyDeletedScreenState
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Recently Deleted'),
+        title: Text(loc.recentlyDeletedTitle),
         actions: [
           if (trashEntries.isNotEmpty)
             TextButton.icon(
@@ -711,21 +731,21 @@ class _KeyNestRecentlyDeletedScreenState
                 final confirm = await showDialog<bool>(
                   context: context,
                   builder: (ctx) => AlertDialog(
-                    title: const Text('Empty Trash?'),
+                    title: Text(loc.recentlyDeletedEmptyTrashTitle),
                     content: Text(
-                      'Permanently delete all ${trashEntries.length} items? This action cannot be undone.',
+                      loc.recentlyDeletedEmptyTrashBody(trashEntries.length),
                     ),
                     actions: [
                       TextButton(
                         onPressed: () => Navigator.pop(ctx, false),
-                        child: const Text('Cancel'),
+                        child: Text(loc.cancel),
                       ),
                       TextButton(
                         onPressed: () => Navigator.pop(ctx, true),
                         style: TextButton.styleFrom(
                           foregroundColor: Theme.of(context).colorScheme.error,
                         ),
-                        child: const Text('Empty Trash'),
+                        child: Text(loc.recentlyDeletedEmptyTrashAction),
                       ),
                     ],
                   ),
@@ -766,9 +786,9 @@ class _KeyNestRecentlyDeletedScreenState
                     ScaffoldMessenger.of(context)
                       ..clearSnackBars()
                       ..showSnackBar(
-                        const SnackBar(
-                          content: Text('Trash emptied permanently.'),
-                          duration: Duration(milliseconds: 1800),
+                        SnackBar(
+                          content: Text(loc.recentlyDeletedTrashEmptied),
+                          duration: const Duration(milliseconds: 1800),
                         ),
                       );
                   }
@@ -778,24 +798,23 @@ class _KeyNestRecentlyDeletedScreenState
                 foregroundColor: Theme.of(context).colorScheme.error,
               ),
               icon: const Icon(KeyNestSymbols.deleteSweep, size: 20),
-              label: const Text('Empty'),
+              label: Text(loc.recentlyDeletedEmptyButton),
             ),
           if (KeyNestPlatform.isDesktopOrWeb)
             IconButton(
               icon: const Icon(KeyNestSymbols.close),
-              tooltip: 'Close',
+              tooltip: loc.close,
               onPressed: () => Navigator.of(context).pop(),
             ),
         ],
       ),
       body: trashEntries.isEmpty
-          ? const KeyNestPlaceholder(
+          ? KeyNestPlaceholder(
               icon: KeyNestSymbols.delete,
               hue: KeyNestHue.neutral,
               shape: KeyNestShape.circle,
-              title: 'Trash is Empty',
-              message:
-                  'Deleted items stay here until you remove them for good.',
+              title: loc.recentlyDeletedPlaceholderTitle,
+              message: loc.recentlyDeletedPlaceholderMessage,
             )
           : ListView.builder(
               padding: EdgeInsets.fromLTRB(
@@ -808,7 +827,8 @@ class _KeyNestRecentlyDeletedScreenState
               itemBuilder: (context, index) {
                 final e = trashEntries[index];
                 final title =
-                    e.getString(KdbxKeyCommon.TITLE)?.getText() ?? 'Untitled';
+                    e.getString(KdbxKeyCommon.TITLE)?.getText() ??
+                    loc.categoryDetailUntitled;
                 final username =
                     e.getString(KdbxKeyCommon.USER_NAME)?.getText() ?? '';
 
@@ -849,18 +869,18 @@ class _KeyNestRecentlyDeletedScreenState
                             ScaffoldMessenger.of(context)
                               ..clearSnackBars()
                               ..showSnackBar(
-                                const SnackBar(
-                                  content: Text('Restored credential!'),
-                                  duration: Duration(milliseconds: 1800),
+                                SnackBar(
+                                  content: Text(loc.recentlyDeletedRestored),
+                                  duration: const Duration(milliseconds: 1800),
                                 ),
                               );
                           }
                         },
-                        child: const Text('Restore'),
+                        child: Text(loc.commonRestore),
                       ),
                       // Delete Permanently
                       KeyNestRowAction(
-                        tooltip: 'Delete Permanently',
+                        tooltip: loc.deletePermanentlyAction,
                         icon: KeyNestSymbols.deleteForever,
                         color: Theme.of(context).colorScheme.error,
                         size: keyNestRowActionSize,
@@ -868,14 +888,14 @@ class _KeyNestRecentlyDeletedScreenState
                           final confirm = await showDialog<bool>(
                             context: context,
                             builder: (ctx) => AlertDialog(
-                              title: const Text('Delete Permanently?'),
+                              title: Text(loc.recentlyDeletedDeleteTitle),
                               content: Text(
-                                'Permanently delete "$title"? This cannot be undone.',
+                                loc.recentlyDeletedDeleteBody(title),
                               ),
                               actions: [
                                 TextButton(
                                   onPressed: () => Navigator.pop(ctx, false),
-                                  child: const Text('Cancel'),
+                                  child: Text(loc.cancel),
                                 ),
                                 TextButton(
                                   onPressed: () => Navigator.pop(ctx, true),
@@ -884,7 +904,7 @@ class _KeyNestRecentlyDeletedScreenState
                                       context,
                                     ).colorScheme.error,
                                   ),
-                                  child: const Text('Delete'),
+                                  child: Text(loc.deleteAction),
                                 ),
                               ],
                             ),
@@ -905,11 +925,11 @@ class _KeyNestRecentlyDeletedScreenState
                               ScaffoldMessenger.of(context)
                                 ..clearSnackBars()
                                 ..showSnackBar(
-                                  const SnackBar(
+                                  SnackBar(
                                     content: Text(
-                                      'Item permanently deleted.',
+                                      loc.recentlyDeletedItemDeleted,
                                     ),
-                                    duration: Duration(milliseconds: 1800),
+                                    duration: const Duration(milliseconds: 1800),
                                   ),
                                 );
                             }
@@ -936,6 +956,7 @@ class KeyNestArchivedScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final loc = context.loc;
     final kdbxBloc = context.watch<KdbxBloc>();
     final openedFiles = kdbxBloc.openedFilesKdbx;
     final scopedVault = KeyNestVaultScope.instance.getSelectedVault(kdbxBloc);
@@ -964,16 +985,15 @@ class KeyNestArchivedScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Archived'),
+        title: Text(loc.archivedTitle),
       ),
       body: archivedEntries.isEmpty
-          ? const KeyNestPlaceholder(
+          ? KeyNestPlaceholder(
               icon: KeyNestSymbols.archive,
               hue: KeyNestHue.amber,
               shape: KeyNestShape.squircle,
-              title: 'No Archived Items',
-              message:
-                  'Archive items you no longer use to keep your vault tidy.',
+              title: loc.archivedEmptyTitle,
+              message: loc.archivedEmptyMessage,
             )
           : ListView.builder(
               padding: EdgeInsets.fromLTRB(
@@ -986,7 +1006,8 @@ class KeyNestArchivedScreen extends StatelessWidget {
               itemBuilder: (context, index) {
                 final e = archivedEntries[index];
                 final title =
-                    e.getString(KdbxKeyCommon.TITLE)?.getText() ?? 'Untitled';
+                    e.getString(KdbxKeyCommon.TITLE)?.getText() ??
+                    loc.categoryDetailUntitled;
                 final vaultLabel = openedFiles.length > 1
                     ? KeyNestVaultScope.cleanVaultName(kdbxBloc, e.file)
                     : null;
@@ -1016,13 +1037,13 @@ class KeyNestArchivedScreen extends StatelessWidget {
                           messenger
                             ..clearSnackBars()
                             ..showSnackBar(
-                              const SnackBar(
-                                content: Text('Unarchived credential!'),
-                                duration: Duration(milliseconds: 1800),
+                              SnackBar(
+                                content: Text(loc.archivedUnarchived),
+                                duration: const Duration(milliseconds: 1800),
                               ),
                             );
                         },
-                        child: const Text('Unarchive'),
+                        child: Text(loc.archivedUnarchiveAction),
                       ),
                     ],
                   ),
@@ -1063,10 +1084,11 @@ class _KeyNestReceiveItemSheetState extends State<KeyNestReceiveItemSheet> {
   }
 
   Future<void> _importSharedPayload(String rawPayload) async {
+    final loc = context.loc;
     final trimmed = rawPayload.trim();
     if (trimmed.isEmpty) {
       setState(() {
-        _errorMessage = 'Please scan a QR code or paste a share code first.';
+        _errorMessage = loc.receiveItemErrorEmpty;
       });
       return;
     }
@@ -1077,8 +1099,7 @@ class _KeyNestReceiveItemSheetState extends State<KeyNestReceiveItemSheet> {
         kdbxBloc.openedFilesKdbx.firstOrNull;
     if (targetFile == null) {
       setState(() {
-        _errorMessage =
-            'No unlocked vault is open. Please unlock a vault first.';
+        _errorMessage = loc.receiveItemErrorNoVault;
       });
       return;
     }
@@ -1095,9 +1116,7 @@ class _KeyNestReceiveItemSheetState extends State<KeyNestReceiveItemSheet> {
       if (lower.startsWith('otpauth://')) {
         final parsedTotp = TotpQrData.parse(trimmed);
         if (parsedTotp == null) {
-          throw const FormatException(
-            'Invalid or unsupported otpauth:// URI (only time-based TOTP is supported).',
-          );
+          throw FormatException(loc.receiveItemErrorInvalidOtp);
         }
         final entry = kdbxBloc.createEntry(
           file: targetFile,
@@ -1123,11 +1142,11 @@ class _KeyNestReceiveItemSheetState extends State<KeyNestReceiveItemSheet> {
         );
         KeyNestItemTypeHelper.setItemType(entry, KeyNestItemType.twoFactor);
         await kdbxBloc.saveFile(targetFile);
-        importedSummary = 'Imported 2FA item "$title".';
+        importedSummary = loc.receiveItemImported2fa(title);
       } else if (lower.startsWith('keynest://share')) {
         final uri = Uri.tryParse(trimmed);
         if (uri == null) {
-          throw const FormatException('Malformed keynest://share link.');
+          throw FormatException(loc.receiveItemErrorMalformedLink);
         }
 
         String? jsonCandidate =
@@ -1152,10 +1171,10 @@ class _KeyNestReceiveItemSheetState extends State<KeyNestReceiveItemSheet> {
           );
           if (!res.success || res.addedCount + res.updatedCount == 0) {
             throw FormatException(
-              res.message ?? 'Failed to import shared credential.',
+              res.message ?? loc.receiveItemErrorCredentialImport,
             );
           }
-          importedSummary = res.message ?? 'Shared credential imported.';
+          importedSummary = res.message ?? loc.receiveItemImported;
         } else if (uri.queryParameters.isNotEmpty) {
           final itemMap = <String, dynamic>{
             'title': uri.queryParameters['title'] ?? '',
@@ -1174,14 +1193,12 @@ class _KeyNestReceiveItemSheetState extends State<KeyNestReceiveItemSheet> {
           );
           if (!res.success || res.addedCount + res.updatedCount == 0) {
             throw FormatException(
-              res.message ?? 'Failed to import shared credential.',
+              res.message ?? loc.receiveItemErrorCredentialImport,
             );
           }
-          importedSummary = res.message ?? 'Shared credential imported.';
+          importedSummary = res.message ?? loc.receiveItemImported;
         } else {
-          throw const FormatException(
-            'keynest://share link does not contain any credential data.',
-          );
+          throw FormatException(loc.receiveItemErrorNoData);
         }
       } else if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
         final decodedObj = jsonDecode(trimmed);
@@ -1198,14 +1215,12 @@ class _KeyNestReceiveItemSheetState extends State<KeyNestReceiveItemSheet> {
         );
         if (!res.success || res.addedCount + res.updatedCount == 0) {
           throw FormatException(
-            res.message ?? 'Failed to import shared credential.',
+            res.message ?? loc.receiveItemErrorCredentialImport,
           );
         }
-        importedSummary = res.message ?? 'Shared credential imported.';
+        importedSummary = res.message ?? loc.receiveItemImported;
       } else {
-        throw const FormatException(
-          'Unrecognized share payload. Supported formats: keynest://share/..., otpauth://totp/..., or JSON.',
-        );
+        throw FormatException(loc.receiveItemErrorUnrecognized);
       }
 
       if (!mounted) return;
@@ -1225,7 +1240,7 @@ class _KeyNestReceiveItemSheetState extends State<KeyNestReceiveItemSheet> {
         setState(() {
           _errorMessage = e is FormatException
               ? e.message
-              : 'Failed to import shared item: $e';
+              : loc.receiveItemErrorImport(e.toString());
         });
       }
     } finally {
@@ -1239,6 +1254,7 @@ class _KeyNestReceiveItemSheetState extends State<KeyNestReceiveItemSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final loc = context.loc;
     return Padding(
       padding: EdgeInsets.only(
         bottom: MediaQuery.of(context).viewInsets.bottom,
@@ -1249,13 +1265,13 @@ class _KeyNestReceiveItemSheetState extends State<KeyNestReceiveItemSheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             KeyNestPanelHeader(
-              title: 'Receive Item',
+              title: loc.receiveItemTitle,
               icon: KeyNestSymbols.qrCodeScanner,
               canClose: !_isImporting,
             ),
             const SizedBox(height: 12),
             Text(
-              'Scan a QR code from another KeyNest device or paste a shared credential payload.',
+              loc.receiveItemDescription,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
@@ -1271,7 +1287,7 @@ class _KeyNestReceiveItemSheetState extends State<KeyNestReceiveItemSheet> {
             const SizedBox(height: 20),
             FilledButton.icon(
               icon: const Icon(KeyNestSymbols.qrCodeScanner, size: 20),
-              label: const Text('Scan QR Code'),
+              label: Text(loc.shareCodeInputDialogScan),
               onPressed: _isImporting
                   ? null
                   : () async {
@@ -1291,8 +1307,8 @@ class _KeyNestReceiveItemSheetState extends State<KeyNestReceiveItemSheet> {
             TextField(
               controller: _codeController,
               enabled: !_isImporting,
-              decoration: const InputDecoration(
-                labelText: 'Or Paste Share Code',
+              decoration: InputDecoration(
+                labelText: loc.receiveItemPasteLabel,
                 hintText: 'keynest://share/...',
               ),
             ),
@@ -1304,7 +1320,7 @@ class _KeyNestReceiveItemSheetState extends State<KeyNestReceiveItemSheet> {
                   : () => _importSharedPayload(_codeController.text),
               child: _isImporting
                   ? const KeyNestLoader(size: 26)
-                  : const Text('Import Code'),
+                  : Text(loc.receiveItemImportButton),
             ),
           ],
         ),

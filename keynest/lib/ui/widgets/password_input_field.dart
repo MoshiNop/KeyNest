@@ -62,7 +62,9 @@ class _PasswordInputFieldState extends State<PasswordInputField> {
               _obscureText = !_obscureText;
             });
           },
-          tooltip: loc.passwordPlainText,
+          tooltip: _obscureText
+              ? loc.passwordPlainText
+              : loc.passwordInputHidePassword,
         ),
       ),
       autocorrect: false,

@@ -147,7 +147,9 @@ Future<T?> showAnchoredPopover<T>({
   return showGeneralDialog<T>(
     context: anchorContext,
     barrierDismissible: true,
-    barrierLabel: 'Dismiss',
+    barrierLabel: MaterialLocalizations.of(
+      anchorContext,
+    ).modalBarrierDismissLabel,
     barrierColor: Colors.transparent,
     transitionDuration: const Duration(milliseconds: 240),
     pageBuilder: (dialogContext, animation, secondaryAnimation) {

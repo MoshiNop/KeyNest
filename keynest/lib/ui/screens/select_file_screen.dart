@@ -56,6 +56,7 @@ import 'package:keynest/utils/constants.dart';
 import 'package:keynest/utils/dialog_utils.dart';
 import 'package:keynest/utils/format_utils.dart';
 import 'package:keynest/utils/key_file_handler.dart';
+import 'package:keynest/utils/loc.dart';
 import 'package:keynest/utils/path_utils.dart';
 import 'package:keynest/utils/platform.dart';
 import 'package:logging/logging.dart';
@@ -413,7 +414,7 @@ class _SelectFileWidgetState extends State<SelectFileWidget>
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Open a KeePass (.kdbx) vault or create a new one.',
+                      loc.selectFileIntro,
                       textAlign: TextAlign.center,
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: KeyNestTokens.textSecondaryFor(
@@ -494,24 +495,24 @@ class _SelectFileWidgetState extends State<SelectFileWidget>
     final loc = AppLocalizations.of(context);
     return KeyNestFieldGroup(
       title: KeyNestPlatform.isDesktopOrWeb
-          ? 'On this computer'
-          : 'On this device',
+          ? loc.selectFileOnComputer
+          : loc.selectFileOnDevice,
       margin: EdgeInsets.zero,
       children: [
         KeyNestSettingsTile(
           icon: KeyNestSymbols.folderOpen,
           title: loc.openLocalFile,
           subtitle: KeyNestPlatform.isDesktopOrWeb
-              ? 'A .kdbx file on this computer'
-              : 'A .kdbx file from phone storage or documents',
+              ? loc.selectFileOpenComputerSubtitle
+              : loc.selectFileOpenDeviceSubtitle,
           onTap: () => _openLocalOrInternalFile(context),
         ),
         KeyNestSettingsTile(
           icon: KeyNestSymbols.add,
           title: loc.createNewFile,
           subtitle: KeyNestPlatform.isDesktopOrWeb
-              ? 'A new encrypted database on your computer'
-              : 'A new encrypted database on your device',
+              ? loc.selectFileCreateComputerSubtitle
+              : loc.selectFileCreateDeviceSubtitle,
           onTap: () => Navigator.of(context).push(CreateFile.route()),
         ),
       ],
@@ -529,7 +530,7 @@ class _SelectFileWidgetState extends State<SelectFileWidget>
       return null;
     }
     return KeyNestFieldGroup(
-      title: 'Cloud storage',
+      title: context.loc.selectFileCloudStorage,
       margin: EdgeInsets.zero,
       children: [
         for (final cs in providers)
@@ -572,7 +573,7 @@ class _SelectFileWidgetState extends State<SelectFileWidget>
         .take(5)
         .toList();
     return KeyNestFieldGroup(
-      title: 'Recent vaults',
+      title: loc.selectFileRecentVaults,
       margin: EdgeInsets.zero,
       children: [
         if (validFiles.isEmpty)
@@ -702,10 +703,11 @@ class _SelectFileWidgetState extends State<SelectFileWidget>
   }
 
   Future<void> _openLocalFile(BuildContext context) async {
+    final loc = context.loc;
     if (KeyNestPlatform.isWeb) {
-      const typeGroup = XTypeGroup(
-        label: 'KeePass Databases (*.kdbx)',
-        extensions: ['kdbx'],
+      final typeGroup = XTypeGroup(
+        label: loc.selectFileFileType,
+        extensions: const ['kdbx'],
       );
       final file = await openFile(acceptedTypeGroups: [typeGroup]);
       if (file != null) {
@@ -731,10 +733,10 @@ class _SelectFileWidgetState extends State<SelectFileWidget>
       await _openIosAndAndroidLocalFilePicker();
     } else {
       final file = await openFile(
-        acceptedTypeGroups: const [
+        acceptedTypeGroups: [
           XTypeGroup(
-            label: 'KeePass Databases (*.kdbx)',
-            extensions: ['kdbx'],
+            label: loc.selectFileFileType,
+            extensions: const ['kdbx'],
           ),
         ],
       );
@@ -764,6 +766,7 @@ class _SelectFileWidgetState extends State<SelectFileWidget>
       SelectFileScreen.isValidKdbxHeader(bytes);
 
   Future<void> _openIosAndAndroidLocalFilePicker() async {
+    final loc = context.loc;
     try {
       await FilePickerWritable().openFile((fileInfo, file) async {
         final bytes = await file.readAsBytes();
@@ -773,8 +776,10 @@ class _SelectFileWidgetState extends State<SelectFileWidget>
           }
           await DialogUtils.showSimpleAlertDialog(
             context,
-            'Empty File',
-            'The selected file "${fileInfo.fileName ?? 'database'}" is empty (0 bytes). Please select a valid KeePass (.kdbx) file.',
+            loc.selectFileEmptyTitle,
+            loc.selectFileEmptyMessage(
+              fileInfo.fileName ?? loc.selectFileUnnamedFile,
+            ),
             routeAppend: 'emptyFile',
           );
           return;
@@ -786,8 +791,10 @@ class _SelectFileWidgetState extends State<SelectFileWidget>
           }
           await DialogUtils.showSimpleAlertDialog(
             context,
-            'Incomplete / Corrupted File',
-            'The selected file "${fileInfo.fileName ?? 'database'}" contains placeholder data from an incomplete file creation or save. Please select a valid .kdbx file or create a new database.',
+            loc.selectFileIncompleteTitle,
+            loc.selectFileIncompleteMessage(
+              fileInfo.fileName ?? loc.selectFileUnnamedFile,
+            ),
             routeAppend: 'placeholderFile',
           );
           return;
@@ -798,8 +805,10 @@ class _SelectFileWidgetState extends State<SelectFileWidget>
           }
           await DialogUtils.showSimpleAlertDialog(
             context,
-            'Invalid KeePass File',
-            'The file "${fileInfo.fileName ?? 'database'}" does not have a valid KeePass header structure. Please verify this is a genuine .kdbx database file.',
+            loc.selectFileInvalidTitle,
+            loc.selectFileInvalidMessage(
+              fileInfo.fileName ?? loc.selectFileUnnamedFile,
+            ),
             routeAppend: 'invalidKdbx',
           );
           return;
@@ -829,8 +838,8 @@ class _SelectFileWidgetState extends State<SelectFileWidget>
       }
       await DialogUtils.showSimpleAlertDialog(
         context,
-        'Error Opening File',
-        'Could not access the selected file: $e',
+        loc.selectFilePickerErrorTitle,
+        loc.selectFilePickerErrorMessage(e),
         routeAppend: 'pickerError',
       );
     }
@@ -1006,7 +1015,7 @@ class OpenedFileTile extends StatelessWidget {
             ),
             KeyNestRowAction(
               icon: KeyNestSymbols.moreVert,
-              tooltip: 'Vault options',
+              tooltip: context.loc.selectFileVaultOptions,
               onPressed: onLongPressed,
             ),
           ],
@@ -1179,7 +1188,9 @@ class _CredentialsScreenState extends State<CredentialsScreen> {
   final _passwordFocus = FocusNode();
   String? _invalidPassword;
   String? _credentialErrorMessage;
-  String? _keyFileMissingNotice;
+
+  /// Built when it is shown: it can be set before texts are available.
+  String Function(AppLocalizations loc)? _keyFileMissingNotice;
 
   final _controller = TextEditingController();
   Future<bool>? _loadingFile;
@@ -1245,15 +1256,15 @@ class _CredentialsScreenState extends State<CredentialsScreen> {
           } catch (e) {
             if (mounted) {
               setState(() {
-                _keyFileMissingNotice =
-                    'Key file "${ref.displayName}" is damaged or invalid. Please locate and select the correct file.';
+                _keyFileMissingNotice = (loc) =>
+                    loc.credentialsKeyFileDamaged(ref.displayName);
               });
             }
           }
         } else if (mounted) {
           setState(() {
-            _keyFileMissingNotice =
-                'Vault is configured with key file "${ref.displayName}". Please locate and select it.';
+            _keyFileMissingNotice = (loc) =>
+                loc.credentialsKeyFileConfigured(ref.displayName);
           });
         }
       }
@@ -1267,10 +1278,15 @@ class _CredentialsScreenState extends State<CredentialsScreen> {
     super.didChangeDependencies();
     _kdbxBloc = Provider.of<KdbxBloc>(context);
     _kdbxBloc.quickUnlockStorage.supportsBiometricKeyStore().then(
-      (biometricQuickUnlock) => setState(() {
-        _biometricQuickUnlockSupported = biometricQuickUnlock;
-        _biometricQuickUnlockActivated ??= true;
-      }),
+      (biometricQuickUnlock) {
+        if (!mounted) {
+          return;
+        }
+        setState(() {
+          _biometricQuickUnlockSupported = biometricQuickUnlock;
+          _biometricQuickUnlockActivated ??= true;
+        });
+      },
     );
   }
 
@@ -1350,7 +1366,7 @@ class _CredentialsScreenState extends State<CredentialsScreen> {
                   const SizedBox(height: 12),
                   if (_keyFileMissingNotice != null) ...[
                     KeyNestNotice(
-                      message: _keyFileMissingNotice!,
+                      message: _keyFileMissingNotice!(loc),
                       tone: KeyNestSemanticTone.warning,
                       icon: KeyNestSymbols.key,
                     ),
@@ -1422,7 +1438,7 @@ class _CredentialsScreenState extends State<CredentialsScreen> {
                                       if (mounted) {
                                         await DialogUtils.showSimpleAlertDialog(
                                           context,
-                                          'Invalid Key File',
+                                          loc.credentialsInvalidKeyFileTitle,
                                           e.message,
                                           routeAppend: 'invalidKeyFile',
                                         );
@@ -1502,15 +1518,17 @@ class _CredentialsScreenState extends State<CredentialsScreen> {
                                           setState(() {
                                             _keyFile = null;
                                             if (ref != null) {
-                                              _keyFileMissingNotice =
-                                                  'Vault is configured with key file "${ref.displayName}". Please locate and select it.';
+                                              _keyFileMissingNotice = (loc) =>
+                                                  loc.credentialsKeyFileConfigured(
+                                                    ref.displayName,
+                                                  );
                                             } else {
                                               _keyFileMissingNotice = null;
                                             }
                                           });
                                         }
                                       },
-                                      tooltip: 'Deselect key file',
+                                      tooltip: loc.credentialsDeselectKeyFile,
                                     )
                                   else
                                     Padding(
@@ -1590,10 +1608,11 @@ class _CredentialsScreenState extends State<CredentialsScreen> {
           return;
         }
         setState(() {
-          _credentialErrorMessage =
-              'This vault is protected with key file "${savedRef.displayName}". Please locate and select the key file to unlock.';
-          _keyFileMissingNotice =
-              'Vault is configured with key file "${savedRef.displayName}". Please locate and select it.';
+          _credentialErrorMessage = loc.credentialsKeyFileRequired(
+            savedRef.displayName,
+          );
+          _keyFileMissingNotice = (loc) =>
+              loc.credentialsKeyFileConfigured(savedRef.displayName);
           _invalidPassword = pw;
           _formKey.currentState!.validate();
         });
@@ -1729,11 +1748,9 @@ class _CredentialsScreenState extends State<CredentialsScreen> {
         setState(() {
           _invalidPassword = pw;
           if (_keyFile == null) {
-            _credentialErrorMessage =
-                'Invalid master password or missing key file. If this vault requires a key file, please select it below.';
+            _credentialErrorMessage = loc.credentialsInvalidPassword;
           } else {
-            _credentialErrorMessage =
-                'Decryption failed. The master password or key file is incorrect.';
+            _credentialErrorMessage = loc.credentialsDecryptionFailed;
           }
           _formKey.currentState!.validate();
         });
@@ -1749,8 +1766,8 @@ class _CredentialsScreenState extends State<CredentialsScreen> {
         if (mounted) {
           await DialogUtils.showSimpleAlertDialog(
             context,
-            'Vault Already Open',
-            'The database "$dbName" is already open in KeyNest.',
+            loc.credentialsAlreadyOpenTitle,
+            loc.credentialsAlreadyOpenMessage(dbName),
             routeAppend: 'alreadyOpen',
           );
           if (mounted) {

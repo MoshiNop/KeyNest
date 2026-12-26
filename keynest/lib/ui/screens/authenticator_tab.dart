@@ -23,6 +23,7 @@ import 'package:keynest/ui/widgets/keynest_tab_navigation_handler.dart';
 import 'package:keynest/ui/widgets/keynest_top_chips_bar.dart';
 import 'package:keynest/utils/entry_totp_helper.dart';
 import 'package:keynest/utils/item_type_helper.dart';
+import 'package:keynest/utils/loc.dart';
 import 'package:keynest/utils/platform.dart';
 import 'package:keynest/utils/totp_parser.dart';
 import 'package:provider/provider.dart';
@@ -51,6 +52,7 @@ class AuthenticatorTab extends StatefulWidget {
     KdbxGroup? initialGroup,
     ValueChanged<KdbxEntry>? onSaved,
   }) async {
+    final loc = context.loc;
     final option = await KeyNestBottomSheet.show<String>(
       context: context,
       builder: (ctx) {
@@ -74,7 +76,7 @@ class AuthenticatorTab extends StatefulWidget {
               Padding(
                 padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
                 child: Text(
-                  'Add Two-Factor Account',
+                  loc.authenticatorAddTitle,
                   style: theme.textTheme.titleLarge,
                 ),
               ),
@@ -84,8 +86,8 @@ class AuthenticatorTab extends StatefulWidget {
                   icon: KeyNestSymbols.qrCodeScanner,
                   hue: KeyNestHue.twoFactor,
                 ),
-                title: const Text('Scan QR Code'),
-                subtitle: const Text('Scan standard TOTP QR code'),
+                title: Text(loc.shareCodeInputDialogScan),
+                subtitle: Text(loc.authenticatorScanSubtitle),
                 trailing: chevron,
                 onTap: () => Navigator.pop(ctx, 'scan'),
               ),
@@ -95,8 +97,8 @@ class AuthenticatorTab extends StatefulWidget {
                   icon: KeyNestSymbols.keyboard,
                   hue: KeyNestHue.twoFactor,
                 ),
-                title: const Text('Enter Key Manually'),
-                subtitle: const Text('Input secret key and account details'),
+                title: Text(loc.authenticatorEnterManually),
+                subtitle: Text(loc.authenticatorEnterManuallySubtitle),
                 trailing: chevron,
                 onTap: () => Navigator.pop(ctx, 'manual'),
               ),
@@ -113,7 +115,7 @@ class AuthenticatorTab extends StatefulWidget {
     if (option == 'scan') {
       final barcodeResult = await BarcodeScanHelper.scanBarcode(
         context,
-        titleText: 'Scan TOTP QR Code',
+        titleText: loc.authenticatorScanTitle,
         formats: const [
           BarcodeFormat.qrCode,
           BarcodeFormat.microQRCode,
@@ -121,7 +123,7 @@ class AuthenticatorTab extends StatefulWidget {
         validator: (rawText) {
           final parsed = TotpQrData.parse(rawText.trim());
           if (parsed == null) {
-            return 'Not a valid TOTP QR code. Align a TOTP QR code within the frame.';
+            return loc.authenticatorInvalidQrCode;
           }
           return null;
         },
@@ -137,11 +139,7 @@ class AuthenticatorTab extends StatefulWidget {
           parsedData = TotpQrData.parse(rawText);
           if (parsedData == null) {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text(
-                  'Scanned code could not be fully parsed. You can edit the fields manually.',
-                ),
-              ),
+              SnackBar(content: Text(loc.authenticatorScanNotParsed)),
             );
           }
         }
@@ -337,6 +335,7 @@ class _AuthenticatorTabState extends State<AuthenticatorTab>
 
   @override
   Widget build(BuildContext context) {
+    final loc = context.loc;
     final kdbxBloc = context.watch<KdbxBloc>();
     final commonFields = context.watch<CommonFields>();
     final theme = Theme.of(context);
@@ -427,7 +426,7 @@ class _AuthenticatorTabState extends State<AuthenticatorTab>
               searchFocusNode: _searchFocusNode,
               isSearchExpanded: _isSearchExpanded,
               scrollController: _chipsScrollController,
-              searchHintText: 'Search 2FA accounts...',
+              searchHintText: loc.authenticatorSearchHint,
               showCategoryChip: false,
               onSearchExpandedChanged: (expanded) {
                 if (expanded) {
@@ -454,16 +453,16 @@ class _AuthenticatorTabState extends State<AuthenticatorTab>
             child: allEntries.isEmpty && effectiveQuery.isEmpty && !scope.favoritesOnly
                 ? KeyNestEmptyState(
                     type: EmptyStateType.twoFactor,
-                    actionLabel: 'Add Account',
+                    actionLabel: loc.authenticatorAddAccount,
                     onAction: _onAddTotp,
                   )
                 : displayedEntries.isEmpty
                 ? KeyNestListMessage(
                       effectiveQuery.isNotEmpty
-                          ? 'No 2FA accounts found for "$effectiveQuery"'
+                          ? loc.authenticatorNoMatch(effectiveQuery)
                           : (scope.favoritesOnly
-                                ? 'No favorite 2FA accounts found'
-                                : 'No 2FA accounts found'),
+                                ? loc.authenticatorNoFavorites
+                                : loc.authenticatorNoAccounts),
                   )
                 : ListView.builder(
                     padding: const EdgeInsets.fromLTRB(0, 0, 0, 96),
@@ -472,8 +471,9 @@ class _AuthenticatorTabState extends State<AuthenticatorTab>
                           if (index == 0) {
                             return KeyNestEntryCountHeader(
                               count: displayedEntries.length,
-                              singularLabel: 'account',
-                              pluralLabel: 'accounts',
+                              customText: loc.authenticatorCount(
+                                displayedEntries.length,
+                              ),
                             );
                           }
                           final entry = displayedEntries[index - 1];
@@ -643,7 +643,8 @@ class _KeyNestTotpCardItemState extends State<KeyNestTotpCardItem> {
 
   @override
   Widget build(BuildContext context) {
-    final title = widget.entry.label ?? '2FA Account';
+    final loc = context.loc;
+    final title = widget.entry.label ?? loc.authenticatorAccountFallback;
     final username =
         widget.entry.getString(widget.commonFields.userName.key)?.getText() ??
         '';
@@ -692,7 +693,7 @@ class _KeyNestTotpCardItemState extends State<KeyNestTotpCardItem> {
               SecurityService.copySensitive(
                 context,
                 cleanCode,
-                label: 'OTP code',
+                label: loc.authenticatorOtpCodeLabel,
               );
             }
           },
@@ -724,13 +725,13 @@ class _KeyNestTotpCardItemState extends State<KeyNestTotpCardItem> {
               if (isDesktop)
                 KeyNestRowAction(
                   icon: KeyNestSymbols.visibility,
-                  tooltip: 'View details',
+                  tooltip: loc.authenticatorViewDetails,
                   onPressed: () => _openEntryDetails(context),
                 )
               else
                 KeyNestRowAction(
                   icon: KeyNestSymbols.edit,
-                  tooltip: 'Edit entry',
+                  tooltip: loc.authenticatorEditEntry,
                   size: KeyNestTokens.minTouchTarget,
                   onPressed: () => _openEntryEditor(context),
                 ),

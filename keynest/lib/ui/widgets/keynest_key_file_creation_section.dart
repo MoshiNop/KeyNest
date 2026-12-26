@@ -11,6 +11,7 @@ import 'package:keynest/ui/widgets/keynest_form_rows.dart';
 import 'package:keynest/ui/widgets/keynest_notice.dart';
 import 'package:keynest/utils/dialog_utils.dart';
 import 'package:keynest/utils/key_file_handler.dart';
+import 'package:keynest/utils/loc.dart';
 import 'package:keynest/utils/platform.dart';
 import 'package:logging/logging.dart';
 import 'package:macos_secure_bookmarks/macos_secure_bookmarks.dart';
@@ -85,6 +86,7 @@ class KeyNestKeyFileCreationController extends ChangeNotifier {
     required String defaultBaseName,
     bool forceRegenerate = false,
   }) async {
+    final loc = context.loc;
     try {
       if (forceRegenerate || _cachedGeneratedXmlBytes == null) {
         _cachedGeneratedXmlBytes = KeyNestKeyFile.generateXmlV2();
@@ -118,10 +120,10 @@ class KeyNestKeyFileCreationController extends ChangeNotifier {
       } else {
         final saveLocation = await getSaveLocation(
           suggestedName: defaultName,
-          acceptedTypeGroups: const [
+          acceptedTypeGroups: [
             XTypeGroup(
-              label: 'KeePass Key File (*.keyx)',
-              extensions: ['keyx'],
+              label: loc.keyFileKeePassTypeGroup,
+              extensions: const ['keyx'],
             ),
           ],
         );
@@ -152,8 +154,8 @@ class KeyNestKeyFileCreationController extends ChangeNotifier {
       if (context.mounted) {
         await DialogUtils.showSimpleAlertDialog(
           context,
-          'Key File Error',
-          'Failed to generate or save key file: $e',
+          loc.keyFileErrorTitle,
+          loc.keyFileGenerateFailed(e),
           routeAppend: 'generateKeyFileError',
         );
       }
@@ -163,6 +165,7 @@ class KeyNestKeyFileCreationController extends ChangeNotifier {
 
   /// Prompts the user to pick an existing key file and validates it.
   Future<bool> pickExistingKeyFile({required BuildContext context}) async {
+    final loc = context.loc;
     try {
       if (KeyNestPlatform.isIOS || KeyNestPlatform.isAndroid) {
         final fileInfo = await FilePickerWritable().openFile((
@@ -183,7 +186,7 @@ class KeyNestKeyFileCreationController extends ChangeNotifier {
             if (context.mounted) {
               await DialogUtils.showSimpleAlertDialog(
                 context,
-                'Invalid Key File',
+                loc.keyFileInvalidTitle,
                 e.message,
                 routeAppend: 'invalidKeyFile',
               );
@@ -193,9 +196,9 @@ class KeyNestKeyFileCreationController extends ChangeNotifier {
         });
         return fileInfo != null && _keyFileBytes != null;
       } else {
-        const typeGroup = XTypeGroup(
-          label: 'Key Files (*.key, *.keyx, *.xml)',
-          extensions: ['key', 'keyx', 'xml', 'bin', 'txt'],
+        final typeGroup = XTypeGroup(
+          label: loc.keyFileTypeGroup,
+          extensions: const ['key', 'keyx', 'xml', 'bin', 'txt'],
         );
         final file = await openFile(acceptedTypeGroups: [typeGroup]);
         if (file != null) {
@@ -220,7 +223,7 @@ class KeyNestKeyFileCreationController extends ChangeNotifier {
             if (context.mounted) {
               await DialogUtils.showSimpleAlertDialog(
                 context,
-                'Invalid Key File',
+                loc.keyFileInvalidTitle,
                 e.message,
                 routeAppend: 'invalidKeyFile',
               );
@@ -246,6 +249,7 @@ class KeyNestKeyFileCreationController extends ChangeNotifier {
     if (!_useKeyFile) {
       return true;
     }
+    final loc = context.loc;
 
     if (_keyFileBytes == null) {
       if (_option == KeyNestKeyFileOption.generate) {
@@ -256,10 +260,8 @@ class KeyNestKeyFileCreationController extends ChangeNotifier {
         if (!saved || _keyFileBytes == null) {
           if (context.mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text(
-                  'Please save your generated key file to create the protected vault.',
-                ),
+              SnackBar(
+                content: Text(loc.keyFileSaveFirst),
               ),
             );
           }
@@ -269,10 +271,8 @@ class KeyNestKeyFileCreationController extends ChangeNotifier {
       } else {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text(
-                'Please select an existing key file or switch to generate a new key file.',
-              ),
+            SnackBar(
+              content: Text(loc.keyFileSelectFirst),
             ),
           );
         }
@@ -311,6 +311,7 @@ class KeyNestKeyFileCreationSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final loc = context.loc;
     final isDesktop = KeyNestPlatform.isDesktopOrWeb;
     return AnimatedBuilder(
       animation: controller,
@@ -321,9 +322,8 @@ class KeyNestKeyFileCreationSection extends StatelessWidget {
           Builder(
             builder: (switchContext) => KeyNestSwitchRow(
               icon: KeyNestSymbols.key,
-              title: 'Use key file',
-              subtitle:
-                  'Protect this vault with a key file in addition to the master password.',
+              title: loc.keyFileUse,
+              subtitle: loc.keyFileUseSubtitle,
               value: controller.useKeyFile,
               onChanged: (val) {
                 controller.useKeyFile = val;
@@ -341,17 +341,16 @@ class KeyNestKeyFileCreationSection extends StatelessWidget {
             if (isDesktop)
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                child: _buildDesktopFile(),
+                child: _buildDesktopFile(context),
               )
             else
               ..._buildMobileOptions(context),
-            const Padding(
-              padding: EdgeInsets.fromLTRB(16, 12, 16, 16),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
               child: KeyNestNotice(
                 isInset: true,
-                title: 'Important Security Notice',
-                message:
-                    'Both your master password and this key file are required to unlock your vault. Keep the key file separate from your vault. If you lose this key file, your vault cannot be recovered.',
+                title: loc.keyFileNoticeTitle,
+                message: loc.keyFileNoticeMessage,
                 tone: KeyNestSemanticTone.warning,
               ),
             ),
@@ -368,52 +367,54 @@ class KeyNestKeyFileCreationSection extends StatelessWidget {
         getVaultName: getVaultName,
       );
 
-  Widget _buildDesktopFile() {
+  Widget _buildDesktopFile(BuildContext context) {
+    final loc = context.loc;
     if (controller.keyFileBytes == null) {
       return KeyNestNotice(
         isInset: true,
         icon: KeyNestSymbols.key,
-        title: 'Key file not yet configured',
-        message: 'Generate a new .keyx file or select an existing one.',
+        title: loc.keyFileNotConfiguredTitle,
+        message: loc.keyFileNotConfiguredMessage,
         trailing: Builder(
           builder: (btnContext) => OutlinedButton.icon(
             onPressed: () => _configure(btnContext),
             icon: const Icon(KeyNestSymbols.tune, size: 18),
-            label: const Text('Configure...'),
+            label: Text(loc.keyFileConfigure),
           ),
         ),
       );
     }
     return KeyNestKeyFileTile(
-      name: controller.keyFileName ?? 'keyfile',
-      format: controller.keyFileResult?.displayName ?? 'Key File Attached',
+      name: controller.keyFileName ?? loc.keyFileUnnamed,
+      format: controller.keyFileResult?.displayName ?? loc.keyFileAttached,
       path: controller.keyFilePath,
       actions: [
         Builder(
           builder: (btnContext) => TextButton(
             onPressed: () => _configure(btnContext),
-            child: const Text('Change'),
+            child: Text(loc.keyFileChange),
           ),
         ),
         KeyNestRowAction(
           icon: KeyNestSymbols.close,
           onPressed: controller.clear,
-          tooltip: 'Remove key file',
+          tooltip: loc.keyFileRemoveTooltip,
         ),
       ],
     );
   }
 
   List<Widget> _buildMobileOptions(BuildContext context) {
+    final loc = context.loc;
     final isGenerate = controller.option == KeyNestKeyFileOption.generate;
     return [
       KeyNestRadioRow(
-        title: 'Generate new key file',
+        title: loc.keyFileGenerateNew,
         isSelected: isGenerate,
         onTap: () => controller.option = KeyNestKeyFileOption.generate,
       ),
       KeyNestRadioRow(
-        title: 'Use existing key file',
+        title: loc.keyFileUseExisting,
         isSelected: !isGenerate,
         onTap: () => controller.option = KeyNestKeyFileOption.existing,
       ),
@@ -421,10 +422,10 @@ class KeyNestKeyFileCreationSection extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
         child: controller.keyFileBytes != null
             ? KeyNestKeyFileTile(
-                name: controller.keyFileName ?? 'keyfile',
+                name: controller.keyFileName ?? loc.keyFileUnnamed,
                 format:
                     controller.keyFileResult?.displayName ??
-                    'Key File Attached',
+                    loc.keyFileAttached,
                 path: controller.keyFilePath,
                 actions: [
                   if (isGenerate)
@@ -433,12 +434,12 @@ class KeyNestKeyFileCreationSection extends StatelessWidget {
                         context: context,
                         defaultBaseName: getVaultName(),
                       ),
-                      child: const Text('Re-save'),
+                      child: Text(loc.keyFileSaveAgain),
                     ),
                   KeyNestRowAction(
                     icon: KeyNestSymbols.close,
                     onPressed: controller.clear,
-                    tooltip: 'Remove key file',
+                    tooltip: loc.keyFileRemoveTooltip,
                   ),
                 ],
               )
@@ -449,13 +450,13 @@ class KeyNestKeyFileCreationSection extends StatelessWidget {
                   defaultBaseName: getVaultName(),
                 ),
                 icon: const Icon(KeyNestSymbols.download, size: 20),
-                label: const Text('Save & Generate Key File (*.keyx)'),
+                label: Text(loc.keyFileSaveAndGenerate),
               )
             : OutlinedButton.icon(
                 onPressed: () =>
                     controller.pickExistingKeyFile(context: context),
                 icon: const Icon(KeyNestSymbols.folderOpen, size: 20),
-                label: const Text('Select Existing Key File'),
+                label: Text(loc.keyFileSelectExisting),
               ),
       ),
     ];

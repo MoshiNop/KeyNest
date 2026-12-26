@@ -9,6 +9,7 @@ import 'package:keynest/theme.dart';
 import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/ui/widgets/keynest_notice.dart';
 import 'package:keynest/ui/widgets/keynest_settings_tile.dart';
+import 'package:keynest/utils/loc.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -67,6 +68,7 @@ class _AboutScreenState extends State<AboutScreen> {
   }
 
   Future<void> _safeLaunchUrl(String url) async {
+    final loc = context.loc;
     final uri = Uri.parse(url);
     try {
       final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
@@ -79,7 +81,7 @@ class _AboutScreenState extends State<AboutScreen> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Could not open browser. Link copied: $url'),
+              content: Text(loc.aboutBrowserError(url)),
               duration: const Duration(seconds: 2),
             ),
           );
@@ -92,16 +94,17 @@ class _AboutScreenState extends State<AboutScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final loc = context.loc;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('About KeyNest'),
+        title: Text(loc.aboutTitle),
         actions: [
           IconButton(
             icon: _isRefreshing
                 ? const KeyNestLoader(size: 26)
                 : const Icon(KeyNestSymbols.refresh),
-            tooltip: 'Refresh Repository Info',
+            tooltip: loc.aboutRefreshTooltip,
             onPressed: _isRefreshing ? null : _handleRefresh,
           ),
         ],
@@ -139,16 +142,15 @@ class _AboutScreenState extends State<AboutScreen> {
                             KeyNestNotice(
                               tone: KeyNestSemanticTone.warning,
                               icon: KeyNestSymbols.speed,
-                              title: 'GitHub API Rate Limit',
-                              message:
-                                  'Showing cached repository details. Rate limit resets shortly.',
+                              title: loc.aboutRateLimitTitle,
+                              message: loc.aboutRateLimitMessage,
                             ),
                             const SizedBox(height: 24),
                           ] else if (data.errorMessage != null) ...[
                             KeyNestNotice(
                               tone: KeyNestSemanticTone.warning,
                               icon: KeyNestSymbols.wifiOff,
-                              title: 'Offline / Cached View',
+                              title: loc.aboutOfflineTitle,
                               message: data.errorMessage!,
                             ),
                             const SizedBox(height: 24),
@@ -172,7 +174,7 @@ class _AboutScreenState extends State<AboutScreen> {
                           // Footer
                           Center(
                             child: Text(
-                              'KeyNest • Secure KeePass Password Manager\nZero-Knowledge Architecture',
+                              loc.aboutFooter,
                               textAlign: TextAlign.center,
                               style: theme.textTheme.bodySmall?.copyWith(
                                 color: KeyNestTokens.textTertiaryFor(isDark),
@@ -216,7 +218,7 @@ class _AboutScreenState extends State<AboutScreen> {
           Text(_version, style: secondary),
           const SizedBox(height: 10),
           Text(
-            'Free, open-source, cross-platform password manager built on the KeePass KDBX format.',
+            context.loc.aboutDescription,
             textAlign: TextAlign.center,
             style: secondary,
           ),
@@ -234,32 +236,33 @@ class _AboutScreenState extends State<AboutScreen> {
   Widget _buildProjectInfoCard(
     GitHubRepoInfo repo,
   ) {
+    final loc = context.loc;
     return _buildSectionCard(
-      title: 'Project Information',
+      title: loc.aboutProjectHeader,
       children: [
         _buildListRow(
           icon: FontAwesomeIcons.github,
-          title: 'GitHub Repository',
+          title: loc.aboutRepositoryTitle,
           subtitle: repo.fullName,
           onTap: () => _safeLaunchUrl(repo.htmlUrl),
         ),
         _buildListRow(
           icon: KeyNestSymbols.menuBook,
-          title: 'User Guide & Documentation',
-          subtitle: 'Read the official handbook',
+          title: loc.aboutUserGuideTitle,
+          subtitle: loc.aboutUserGuideSubtitle,
           onTap: () =>
               _safeLaunchUrl(KeyNestSupportService.officialUserGuideUrl),
         ),
         _buildListRow(
           icon: KeyNestSymbols.bugReport,
-          title: 'Issue Tracker',
-          subtitle: 'Report bugs and feature requests',
+          title: loc.aboutIssuesTitle,
+          subtitle: loc.aboutIssuesSubtitle,
           onTap: () => _safeLaunchUrl('${repo.htmlUrl}/issues'),
         ),
         _buildListRow(
           icon: KeyNestSymbols.volunteerActivism,
-          title: 'Contribution Guidelines',
-          subtitle: 'Learn how to contribute to KeyNest',
+          title: loc.aboutContributingTitle,
+          subtitle: loc.aboutContributingSubtitle,
           onTap: () =>
               _safeLaunchUrl('${repo.htmlUrl}/blob/main/CONTRIBUTING.md'),
         ),
@@ -271,9 +274,10 @@ class _AboutScreenState extends State<AboutScreen> {
     GitHubRelease release,
     bool isDark,
   ) {
+    final loc = context.loc;
     final theme = Theme.of(context);
     return _buildSectionCard(
-      title: 'Latest Release',
+      title: loc.aboutReleaseHeader,
       children: [
         Padding(
           padding: const EdgeInsets.all(16.0),
@@ -307,7 +311,7 @@ class _AboutScreenState extends State<AboutScreen> {
                           .split('\n')
                           .first
                           .replaceAll(RegExp(r'^[#*\s]+'), '')
-                    : 'Initial production release for Android and Desktop.',
+                    : loc.aboutReleaseNoDescription,
                 maxLines: 3,
                 overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.bodySmall?.copyWith(
@@ -322,7 +326,7 @@ class _AboutScreenState extends State<AboutScreen> {
                     flex: 6,
                     child: _buildReleaseButton(
                       icon: KeyNestSymbols.openInNew,
-                      label: 'Release Notes',
+                      label: loc.aboutReleaseNotes,
                       style: keyNestTonalButton(context),
                       url: release.htmlUrl,
                     ),
@@ -334,7 +338,7 @@ class _AboutScreenState extends State<AboutScreen> {
                       flex: 5,
                       child: _buildReleaseButton(
                         icon: KeyNestSymbols.download,
-                        label: 'APK Asset',
+                        label: loc.aboutReleaseApk,
                         url: apkUrl,
                       ),
                     ),
@@ -371,27 +375,28 @@ class _AboutScreenState extends State<AboutScreen> {
   Widget _buildLicensesCard(
     GitHubRepoInfo repo,
   ) {
+    final loc = context.loc;
     return _buildSectionCard(
-      title: 'Open-Source Licenses',
+      title: loc.aboutLicensesHeader,
       children: [
         _buildListRow(
           icon: KeyNestSymbols.shield,
-          title: 'Project License',
+          title: loc.aboutProjectLicenseTitle,
           subtitle: '${repo.licenseName} (GNU GPL v3.0)',
           onTap: () => _safeLaunchUrl('${repo.htmlUrl}/blob/main/LICENSE'),
         ),
         _buildListRow(
           icon: KeyNestSymbols.privacyTip,
-          title: 'Privacy Policy',
-          subtitle: 'What KeyNest stores and what leaves your device',
+          title: loc.aboutPrivacyTitle,
+          subtitle: loc.aboutPrivacySubtitle,
           onTap: () => _safeLaunchUrl(
             'https://github.com/MoshiNop/keynest/blob/main/PRIVACY.md',
           ),
         ),
         _buildListRow(
           icon: KeyNestSymbols.source,
-          title: 'Third-Party Dependency Licenses',
-          subtitle: 'View bundled open-source package licenses',
+          title: loc.aboutDependencyLicensesTitle,
+          subtitle: loc.aboutDependencyLicensesSubtitle,
           onTap: () {
             showLicensePage(
               context: context,
@@ -419,19 +424,20 @@ class _AboutScreenState extends State<AboutScreen> {
   }
 
   Widget _buildSupportCard() {
+    final loc = context.loc;
     return _buildSectionCard(
-      title: 'Help & Contact',
+      title: loc.aboutSupportHeader,
       children: [
         _buildListRow(
           icon: KeyNestSymbols.mail,
-          title: 'Email KeyNest Support',
+          title: loc.aboutEmailSupportTitle,
           subtitle: KeyNestSupportService.supportEmail,
           onTap: () => KeyNestSupportService.contactSupport(context),
         ),
         _buildListRow(
           icon: KeyNestSymbols.article,
-          title: 'Send Diagnostic Logs',
-          subtitle: 'Safely prepare and share diagnostic info',
+          title: loc.aboutSendLogsTitle,
+          subtitle: loc.aboutSendLogsSubtitle,
           onTap: () => KeyNestSupportService.sendLogs(context),
         ),
       ],
@@ -472,7 +478,7 @@ class _AboutScreenState extends State<AboutScreen> {
             const KeyNestLoader(size: 56),
             const SizedBox(height: 20),
             Text(
-              'Loading KeyNest project data from GitHub...',
+              context.loc.aboutLoading,
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 color: KeyNestTokens.textSecondaryFor(isDark),

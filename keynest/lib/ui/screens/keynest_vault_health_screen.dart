@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:kdbx/kdbx.dart';
 import 'package:keynest/bloc/kdbx_bloc.dart';
+import 'package:keynest/l10n-generated/app_localizations.dart';
 import 'package:keynest/services/keynest_preferences_service.dart';
 import 'package:keynest/theme.dart';
 import 'package:keynest/ui/design_system/design_system.dart';
@@ -11,6 +12,7 @@ import 'package:keynest/ui/screens/keynest_duplicates_screen.dart';
 import 'package:keynest/ui/widgets/keynest_settings_tile.dart';
 import 'package:keynest/utils/entry_totp_helper.dart';
 import 'package:keynest/utils/item_type_helper.dart';
+import 'package:keynest/utils/loc.dart';
 import 'package:keynest/utils/platform.dart';
 import 'package:provider/provider.dart';
 import 'package:zxcvbn/zxcvbn.dart';
@@ -20,12 +22,12 @@ class WeakPasswordFinding {
   WeakPasswordFinding({
     required this.entry,
     required this.score,
-    required this.label,
+    this.hasPassword = true,
   });
 
   final KdbxEntry entry;
   final int score;
-  final String label;
+  final bool hasPassword;
 }
 
 /// Cluster of entries sharing the same password without holding plaintext secrets.
@@ -149,7 +151,7 @@ class KeyNestVaultHealthScanner {
               WeakPasswordFinding(
                 entry: entry,
                 score: 0,
-                label: 'No Password',
+                hasPassword: false,
               ),
             );
           }
@@ -163,14 +165,10 @@ class KeyNestVaultHealthScanner {
           );
           final score = res.score?.toInt() ?? 0;
           if (score <= 2) {
-            final label = score == 0
-                ? 'Very Weak'
-                : (score == 1 ? 'Weak' : 'Fair');
             weakPasswords.add(
               WeakPasswordFinding(
                 entry: entry,
                 score: score,
-                label: label,
               ),
             );
           }
@@ -393,28 +391,38 @@ class _KeyNestVaultHealthScreenState extends State<KeyNestVaultHealthScreen> {
     return KeyNestPalette.errorColorFor(isDark);
   }
 
-  String _scoreRating(int score) {
-    if (score >= 80) return 'Strong Health';
-    if (score >= 60) return 'Moderate Health';
-    if (score >= 40) return 'Needs Attention';
-    return 'Action Recommended';
+  String _strengthLabel(AppLocalizations loc, WeakPasswordFinding finding) {
+    if (!finding.hasPassword) return loc.vaultHealthNoPassword;
+    return switch (finding.score) {
+      0 => loc.vaultHealthVeryWeak,
+      1 => loc.vaultHealthWeak,
+      _ => loc.vaultHealthFair,
+    };
+  }
+
+  String _scoreRating(AppLocalizations loc, int score) {
+    if (score >= 80) return loc.vaultHealthRatingStrong;
+    if (score >= 60) return loc.vaultHealthRatingModerate;
+    if (score >= 40) return loc.vaultHealthRatingAttention;
+    return loc.vaultHealthRatingAction;
   }
 
   @override
   Widget build(BuildContext context) {
+    final loc = context.loc;
     final kdbxBloc = context.watch<KdbxBloc>();
     final openedFiles = kdbxBloc.openedFilesKdbx;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Vault Health Overview'),
+        title: Text(loc.vaultHealthTitle),
         actions: [
           IconButton(
             icon: _isScanning && _report != null
                 ? const KeyNestLoader(size: 26)
                 : const Icon(KeyNestSymbols.refresh),
-            tooltip: 'Rescan Vault',
+            tooltip: loc.vaultHealthRescan,
             onPressed: (_scannedFile != null && !_isScanning)
                 ? () => _startScan(_scannedFile!)
                 : null,
@@ -422,7 +430,7 @@ class _KeyNestVaultHealthScreenState extends State<KeyNestVaultHealthScreen> {
           if (KeyNestPlatform.isDesktopOrWeb)
             IconButton(
               icon: const Icon(KeyNestSymbols.close),
-              tooltip: 'Close',
+              tooltip: loc.close,
               onPressed: () => Navigator.of(context).pop(),
             ),
         ],
@@ -432,11 +440,12 @@ class _KeyNestVaultHealthScreenState extends State<KeyNestVaultHealthScreen> {
   }
 
   Widget _buildBody(List<KdbxFile> openedFiles, bool isDark) {
+    final loc = context.loc;
     if (openedFiles.isEmpty) {
-      return const KeyNestPlaceholder(
+      return KeyNestPlaceholder(
         icon: KeyNestSymbols.healthAndSafety,
-        title: 'No vault open.',
-        message: 'Open a vault to check its passwords, codes and cards.',
+        title: loc.vaultHealthNoVaultTitle,
+        message: loc.vaultHealthNoVaultMessage,
       );
     }
 
@@ -448,7 +457,7 @@ class _KeyNestVaultHealthScreenState extends State<KeyNestVaultHealthScreen> {
             const KeyNestLoader(size: 56),
             const SizedBox(height: 20),
             Text(
-              'Analyzing vault security (${(_scanProgress * 100).toInt()}%)...',
+              loc.vaultHealthAnalyzing((_scanProgress * 100).toInt()),
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 color: KeyNestTokens.textSecondaryFor(isDark),
@@ -461,10 +470,10 @@ class _KeyNestVaultHealthScreenState extends State<KeyNestVaultHealthScreen> {
 
     final report = _report;
     if (report == null) {
-      return const KeyNestPlaceholder(
+      return KeyNestPlaceholder(
         icon: KeyNestSymbols.healthAndSafety,
-        title: 'No data available',
-        message: 'Use the button at the top to check the vault again.',
+        title: loc.vaultHealthNoDataTitle,
+        message: loc.vaultHealthNoDataMessage,
       );
     }
 
@@ -499,12 +508,10 @@ class _KeyNestVaultHealthScreenState extends State<KeyNestVaultHealthScreen> {
             // Section 1: Weak Passwords
             _buildCategoryCard(
               categoryKey: 'weak',
-              title: 'Weak Passwords',
+              title: loc.vaultHealthWeakTitle,
               subtitle: report.weakPasswords.isEmpty
-                  ? 'All passwords meet strength criteria'
-                  : report.weakPasswords.length == 1
-                  ? '1 password is easy to guess'
-                  : '${report.weakPasswords.length} passwords are easy to guess',
+                  ? loc.vaultHealthWeakNone
+                  : loc.vaultHealthWeakCount(report.weakPasswords.length),
               count: report.weakPasswords.length,
               icon: KeyNestSymbols.shield,
               badgeColor: report.weakPasswords.isEmpty
@@ -515,14 +522,14 @@ class _KeyNestVaultHealthScreenState extends State<KeyNestVaultHealthScreen> {
               children: report.weakPasswords.map((item) {
                 final title =
                     item.entry.getString(KdbxKeyCommon.TITLE)?.getText() ??
-                    'Untitled';
+                    loc.categoryDetailUntitled;
                 final user =
                     item.entry.getString(KdbxKeyCommon.USER_NAME)?.getText() ??
                     '';
                 return _buildEntryRow(
                   title: title,
-                  subtitle: user.isNotEmpty ? user : 'No username',
-                  trailingBadge: item.label,
+                  subtitle: user.isNotEmpty ? user : loc.vaultHealthNoUsername,
+                  trailingBadge: _strengthLabel(loc, item),
                   badgeColor: item.score == 0
                       ? KeyNestPalette.errorColorFor(isDark)
                       : KeyNestPalette.warningColorFor(isDark),
@@ -540,10 +547,12 @@ class _KeyNestVaultHealthScreenState extends State<KeyNestVaultHealthScreen> {
             // Section 2: Reused Passwords
             _buildCategoryCard(
               categoryKey: 'reused',
-              title: 'Reused Passwords',
+              title: loc.vaultHealthReusedTitle,
               subtitle: report.reusedPasswordClusters.isEmpty
-                  ? 'No shared passwords detected'
-                  : '${report.reusedPasswordClusters.length} password sets shared across multiple accounts',
+                  ? loc.vaultHealthReusedNone
+                  : loc.vaultHealthReusedCount(
+                      report.reusedPasswordClusters.length,
+                    ),
               count: report.reusedPasswordClusters.length,
               icon: KeyNestSymbols.repeat,
               badgeColor: report.reusedPasswordClusters.isEmpty
@@ -557,20 +566,20 @@ class _KeyNestVaultHealthScreenState extends State<KeyNestVaultHealthScreen> {
                         context,
                       ).push(KeyNestDuplicatesScreen.route()),
                       icon: const Icon(KeyNestSymbols.copyAll, size: 18),
-                      label: const Text('Open Duplicate Cleaner'),
+                      label: Text(loc.vaultHealthOpenDuplicateCleaner),
                     )
                   : null,
               children: report.reusedPasswordClusters.expand((cluster) {
                 return cluster.entries.map((entry) {
                   final title =
                       entry.getString(KdbxKeyCommon.TITLE)?.getText() ??
-                      'Untitled';
+                      loc.categoryDetailUntitled;
                   final user =
                       entry.getString(KdbxKeyCommon.USER_NAME)?.getText() ?? '';
                   return _buildEntryRow(
                     title: title,
-                    subtitle: user.isNotEmpty ? user : 'No username',
-                    trailingBadge: 'Reused (${cluster.count})',
+                    subtitle: user.isNotEmpty ? user : loc.vaultHealthNoUsername,
+                    trailingBadge: loc.vaultHealthReusedBadge(cluster.count),
                     badgeColor: KeyNestPalette.warningColorFor(isDark),
                     onTap: () async {
                       await Navigator.of(
@@ -587,10 +596,12 @@ class _KeyNestVaultHealthScreenState extends State<KeyNestVaultHealthScreen> {
             // Section 3: Missing 2FA
             _buildCategoryCard(
               categoryKey: 'twoFa',
-              title: 'Missing Two-Factor (2FA)',
+              title: loc.vaultHealthMissing2faTitle,
               subtitle: report.missing2FaEntries.isEmpty
-                  ? 'All logins have active TOTP / 2FA protection'
-                  : '${report.missing2FaEntries.length} accounts without one-time codes',
+                  ? loc.vaultHealthMissing2faNone
+                  : loc.vaultHealthMissing2faCount(
+                      report.missing2FaEntries.length,
+                    ),
               count: report.missing2FaEntries.length,
               icon: KeyNestSymbols.phonelinkLock,
               badgeColor: report.missing2FaEntries.isEmpty
@@ -601,13 +612,13 @@ class _KeyNestVaultHealthScreenState extends State<KeyNestVaultHealthScreen> {
               children: report.missing2FaEntries.map((entry) {
                 final title =
                     entry.getString(KdbxKeyCommon.TITLE)?.getText() ??
-                    'Untitled';
+                    loc.categoryDetailUntitled;
                 final user =
                     entry.getString(KdbxKeyCommon.USER_NAME)?.getText() ?? '';
                 return _buildEntryRow(
                   title: title,
-                  subtitle: user.isNotEmpty ? user : 'No username',
-                  trailingBadge: 'No 2FA',
+                  subtitle: user.isNotEmpty ? user : loc.vaultHealthNoUsername,
+                  trailingBadge: loc.vaultHealthNo2faBadge,
                   badgeColor: KeyNestPalette.warningColorFor(isDark),
                   onTap: () async {
                     await Navigator.of(
@@ -623,10 +634,12 @@ class _KeyNestVaultHealthScreenState extends State<KeyNestVaultHealthScreen> {
             // Section 4: Expired Cards
             _buildCategoryCard(
               categoryKey: 'cards',
-              title: 'Expired Payment Cards',
+              title: loc.vaultHealthExpiredTitle,
               subtitle: report.expiredCardEntries.isEmpty
-                  ? 'No expired credit or debit cards'
-                  : '${report.expiredCardEntries.length} cards passed their expiration date',
+                  ? loc.vaultHealthExpiredNone
+                  : loc.vaultHealthExpiredCount(
+                      report.expiredCardEntries.length,
+                    ),
               count: report.expiredCardEntries.length,
               icon: KeyNestSymbols.creditCardOff,
               badgeColor: report.expiredCardEntries.isEmpty
@@ -637,16 +650,19 @@ class _KeyNestVaultHealthScreenState extends State<KeyNestVaultHealthScreen> {
               children: report.expiredCardEntries.map((item) {
                 final title =
                     item.entry.getString(KdbxKeyCommon.TITLE)?.getText() ??
-                    'Payment Card';
+                    loc.vaultHealthPaymentCardFallback;
                 final holder =
                     item.entry.getString(KdbxKey('Cardholder'))?.getText() ??
                     '';
                 return _buildEntryRow(
                   title: title,
                   subtitle: holder.isNotEmpty
-                      ? '$holder • Exp: ${item.expiryString}'
-                      : 'Exp: ${item.expiryString}',
-                  trailingBadge: 'Expired',
+                      ? loc.vaultHealthCardHolderAndExpiry(
+                          holder,
+                          item.expiryString,
+                        )
+                      : loc.vaultHealthCardExpiry(item.expiryString),
+                  trailingBadge: loc.vaultHealthExpiredBadge,
                   badgeColor: KeyNestPalette.errorColorFor(isDark),
                   onTap: () async {
                     await Navigator.of(
@@ -679,7 +695,7 @@ class _KeyNestVaultHealthScreenState extends State<KeyNestVaultHealthScreen> {
                 final name =
                     file.body.meta.customData['keynest_display_name'] ??
                     file.body.meta.databaseName.get() ??
-                    'Vault';
+                    context.loc.commonVault;
                 return DropdownMenuItem<KdbxFile>(
                   value: file,
                   child: Text(
@@ -705,7 +721,8 @@ class _KeyNestVaultHealthScreenState extends State<KeyNestVaultHealthScreen> {
 
   Widget _buildHeroScoreCard(VaultHealthReport report, bool isDark) {
     final scoreColor = _scoreColor(report.healthScore, isDark);
-    final rating = _scoreRating(report.healthScore);
+    final loc = context.loc;
+    final rating = _scoreRating(loc, report.healthScore);
 
     final theme = Theme.of(context);
     return KeyNestSurfaceCard(
@@ -733,10 +750,11 @@ class _KeyNestVaultHealthScreenState extends State<KeyNestVaultHealthScreen> {
                 const SizedBox(height: 2),
                 Text(
                   report.totalIssues == 0
-                      ? 'No security issues found across ${report.totalEntries} items.'
-                      : report.itemsNeedingAttention == 1
-                      ? '1 of ${report.totalEntries} items needs attention.'
-                      : '${report.itemsNeedingAttention} of ${report.totalEntries} items need attention.',
+                      ? loc.vaultHealthNoIssues(report.totalEntries)
+                      : loc.vaultHealthNeedAttention(
+                          report.itemsNeedingAttention,
+                          report.totalEntries,
+                        ),
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: KeyNestTokens.textSecondaryFor(isDark),
                   ),
@@ -814,7 +832,9 @@ class _KeyNestVaultHealthScreenState extends State<KeyNestVaultHealthScreen> {
                   ),
                   const SizedBox(width: 6),
                   Tooltip(
-                    message: isExpanded ? 'Collapse' : 'Expand',
+                    message: isExpanded
+                        ? context.loc.vaultHealthCollapse
+                        : context.loc.vaultHealthExpand,
                     child: Icon(
                       isExpanded
                           ? KeyNestSymbols.expandLess

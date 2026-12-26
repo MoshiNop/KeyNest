@@ -10,6 +10,7 @@ import 'package:keynest/theme.dart';
 import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/ui/screens/about.dart';
 import 'package:keynest/utils/dialog_utils.dart';
+import 'package:keynest/utils/loc.dart';
 import 'package:keynest/utils/logging_utils.dart';
 import 'package:keynest/utils/path_utils.dart';
 import 'package:keynest/utils/platform.dart';
@@ -44,6 +45,7 @@ class KeyNestSupportService {
 
   /// Opens the official KeyNest GitHub user guide safely in external browser.
   static Future<void> openUserGuide(BuildContext context) async {
+    final loc = context.loc;
     try {
       final analytics = Provider.of<Analytics>(context, listen: false);
       analytics.events.trackActionPressed(action: 'help');
@@ -64,9 +66,9 @@ class KeyNestSupportService {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: const Text('Could not open browser. Link copied to clipboard.'),
+            content: Text(loc.supportBrowserError),
             action: SnackBarAction(
-              label: 'Copy',
+              label: loc.commonCopy,
               onPressed: () {
                 Clipboard.setData(const ClipboardData(text: officialUserGuideUrl));
               },
@@ -135,6 +137,7 @@ class KeyNestSupportService {
   }
 
   static Future<void> _showContactFallbackDialog(BuildContext context) async {
+    final loc = context.loc;
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
@@ -144,17 +147,15 @@ class KeyNestSupportService {
         insetPadding: KeyNestDialogDefaults.insetPadding,
         constraints: KeyNestDialogDefaults.constraints,
         scrollable: true,
-        title: const KeyNestDialogTitle(
-          title: 'Contact Support',
+        title: KeyNestDialogTitle(
+          title: loc.supportContactTitle,
           icon: KeyNestSymbols.mail,
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'No default email application was detected. You can reach out directly at:',
-            ),
+            Text(loc.supportContactMessage),
             const SizedBox(height: 16),
             Container(
               padding: const EdgeInsets.fromLTRB(16, 4, 4, 4),
@@ -174,14 +175,14 @@ class KeyNestSupportService {
                   ),
                   IconButton(
                     icon: const Icon(KeyNestSymbols.contentCopy, size: 20),
-                    tooltip: 'Copy Email',
+                    tooltip: loc.supportCopyEmailTooltip,
                     onPressed: () {
                       Clipboard.setData(const ClipboardData(text: supportEmail));
                       Navigator.of(ctx).pop();
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Support email copied to clipboard.'),
-                          duration: Duration(seconds: 2),
+                        SnackBar(
+                          content: Text(loc.supportEmailCopied),
+                          duration: const Duration(seconds: 2),
                         ),
                       );
                     },
@@ -194,18 +195,18 @@ class KeyNestSupportService {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Close'),
+            child: Text(loc.close),
           ),
           FilledButton.icon(
             icon: const Icon(KeyNestSymbols.contentCopy, size: 18),
-            label: const Text('Copy Address'),
+            label: Text(loc.supportCopyAddress),
             onPressed: () {
               Clipboard.setData(const ClipboardData(text: supportEmail));
               Navigator.of(ctx).pop();
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Support email copied to clipboard.'),
-                  duration: Duration(seconds: 2),
+                SnackBar(
+                  content: Text(loc.supportEmailCopied),
+                  duration: const Duration(seconds: 2),
                 ),
               );
             },
@@ -284,6 +285,7 @@ class KeyNestSupportService {
     BuildContext context, {
     String errorDescription = '',
   }) async {
+    final loc = context.loc;
     try {
       final analytics = Provider.of<Analytics>(context, listen: false);
       analytics.events.trackActionPressed(action: 'sendLogs');
@@ -373,8 +375,7 @@ class KeyNestSupportService {
         'App: ${appInfo.versionLabel}\n'
         'Platform: ${KeyNestPlatform.operatingSystem} ${KeyNestPlatform.operatingSystemVersion}\n'
         'Generated: ${DateTime.now().toUtc().toIso8601String()}\n\n'
-        'Attached are the sanitized diagnostic logs.\n'
-        'Please describe the issue or behavior you observed below:\n\n';
+        '${loc.supportLogsEmailPrompt}\n\n';
 
     // 4. Try FlutterEmailSender on supported mobile platforms
     bool emailSenderDispatched = false;
@@ -390,9 +391,9 @@ class KeyNestSupportService {
         emailSenderDispatched = true;
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Email composer opened with diagnostic logs attached.'),
-              duration: Duration(seconds: 3),
+            SnackBar(
+              content: Text(loc.supportLogsEmailOpened),
+              duration: const Duration(seconds: 3),
             ),
           );
         }
@@ -420,6 +421,7 @@ class KeyNestSupportService {
     String subject,
     String body,
   ) async {
+    final loc = context.loc;
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
@@ -428,8 +430,8 @@ class KeyNestSupportService {
       builder: (ctx) => AlertDialog(
         insetPadding: KeyNestDialogDefaults.insetPadding,
         scrollable: true,
-        title: const KeyNestDialogTitle(
-          title: 'Diagnostic Logs Prepared',
+        title: KeyNestDialogTitle(
+          title: loc.supportLogsTitle,
           icon: KeyNestSymbols.article,
         ),
         content: SizedBox(
@@ -438,13 +440,11 @@ class KeyNestSupportService {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Diagnostic logs have been sanitized (all secrets and passwords redacted). You can copy the logs or email them to support:',
-              ),
+              Text(loc.supportLogsMessage),
               if (filePath != null) ...[
                 const SizedBox(height: 12),
                 Text(
-                  'Saved file: ${p.basename(filePath)}',
+                  loc.supportLogsSavedFile(p.basename(filePath)),
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                     fontFamily: KeyNestTheme.monoFontFamily,
@@ -464,7 +464,7 @@ class KeyNestSupportService {
                     padding: const EdgeInsets.all(12),
                     child: Text(
                       sanitizedContent.length > 2500
-                          ? '${sanitizedContent.substring(0, 2500)}\n\n[...truncated in preview...]'
+                          ? '${sanitizedContent.substring(0, 2500)}\n\n${loc.supportLogsPreviewTruncated}'
                           : sanitizedContent,
                       style: theme.textTheme.labelSmall?.copyWith(
                         fontFamily: KeyNestTheme.monoFontFamily,
@@ -481,25 +481,25 @@ class KeyNestSupportService {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Close'),
+            child: Text(loc.close),
           ),
           OutlinedButton.icon(
             icon: const Icon(KeyNestSymbols.contentCopy, size: 18),
-            label: const Text('Copy Logs'),
+            label: Text(loc.supportCopyLogs),
             onPressed: () {
               Clipboard.setData(ClipboardData(text: sanitizedContent));
               Navigator.of(ctx).pop();
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Sanitized diagnostic logs copied to clipboard.'),
-                  duration: Duration(seconds: 2),
+                SnackBar(
+                  content: Text(loc.supportLogsCopied),
+                  duration: const Duration(seconds: 2),
                 ),
               );
             },
           ),
           FilledButton.icon(
             icon: const Icon(KeyNestSymbols.mail, size: 18),
-            label: const Text('Send via Email'),
+            label: Text(loc.supportSendEmail),
             onPressed: () async {
               Navigator.of(ctx).pop();
               final mailUri = Uri(
@@ -517,8 +517,8 @@ class KeyNestSupportService {
                   await Clipboard.setData(ClipboardData(text: sanitizedContent));
                   if (context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Could not open email client. Logs copied to clipboard.'),
+                      SnackBar(
+                        content: Text(loc.supportEmailClientError),
                       ),
                     );
                   }

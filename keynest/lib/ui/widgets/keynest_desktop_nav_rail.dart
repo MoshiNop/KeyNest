@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:keynest/l10n-generated/app_localizations.dart';
 import 'package:keynest/services/keynest_preferences_service.dart';
 import 'package:keynest/ui/design_system/design_tokens.dart';
 import 'package:keynest/ui/design_system/motion.dart';
@@ -9,6 +10,7 @@ import 'package:keynest/ui/screens/preferences.dart';
 import 'package:keynest/ui/widgets/keynest_lock.dart';
 import 'package:keynest/ui/widgets/keynest_nav_bar.dart';
 import 'package:keynest/utils/constants.dart';
+import 'package:keynest/utils/loc.dart';
 
 /// A folder shown in the sidebar.
 class KeyNestSidebarFolder {
@@ -55,41 +57,43 @@ class KeyNestDesktopNavRail extends StatelessWidget {
   static const double width = 224;
   static const double compactWidth = 72;
 
-  static const _navItems = [
+  static List<_RailItemData> _navItems(AppLocalizations loc) => [
     _RailItemData(
       icon: KeyNestSymbols.key,
       selectedIcon: KeyNestSymbols.keyFilled,
-      label: 'Secrets',
-      tooltip: 'Secrets / Passwords (Ctrl+1)',
+      label: loc.homeTabSecrets,
+      tooltip: loc.navRailTooltipSecrets,
     ),
     _RailItemData(
       icon: KeyNestSymbols.badge,
       selectedIcon: KeyNestSymbols.badgeFilled,
-      label: 'Records',
-      tooltip: 'Personal Records & IDs (Ctrl+2)',
+      label: loc.homeTabRecords,
+      tooltip: loc.navRailTooltipRecords,
     ),
     _RailItemData(
       icon: KeyNestSymbols.creditCard,
       selectedIcon: KeyNestSymbols.creditCardFilled,
-      label: 'Cards',
-      tooltip: 'Payment Cards (Ctrl+3)',
+      label: loc.homeTabCards,
+      tooltip: loc.navRailTooltipCards,
     ),
     _RailItemData(
       icon: KeyNestSymbols.stickyNote2,
       selectedIcon: KeyNestSymbols.stickyNote2Filled,
-      label: 'Notes',
-      tooltip: 'Encrypted Notes (Ctrl+4)',
+      label: loc.homeTabNotes,
+      tooltip: loc.navRailTooltipNotes,
     ),
     _RailItemData(
       icon: KeyNestSymbols.shield,
       selectedIcon: KeyNestSymbols.shieldFilled,
-      label: '2FA',
-      tooltip: 'Authenticator Codes (Ctrl+5)',
+      label: loc.homeTab2fa,
+      tooltip: loc.navRailTooltip2fa,
     ),
   ];
 
   @override
   Widget build(BuildContext context) {
+    final loc = context.loc;
+    final navItems = _navItems(loc);
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Container(
@@ -146,14 +150,14 @@ class KeyNestDesktopNavRail extends StatelessWidget {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        for (var i = 0; i < _navItems.length; i++)
+                        for (var i = 0; i < navItems.length; i++)
                           _RailTile(
                             icon: currentIndex == i
-                                ? _navItems[i].selectedIcon
-                                : _navItems[i].icon,
+                                ? navItems[i].selectedIcon
+                                : navItems[i].icon,
                             hue: KeyNestHue.forTab(i),
-                            label: _navItems[i].label,
-                            tooltip: _navItems[i].tooltip,
+                            label: navItems[i].label,
+                            tooltip: navItems[i].tooltip,
                             isSelected: currentIndex == i,
                             count: counts[i] ?? 0,
                             isDark: isDark,
@@ -171,7 +175,7 @@ class KeyNestDesktopNavRail extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.fromLTRB(12, 24, 12, 8),
                     child: Text(
-                      'Folders',
+                      loc.navRailFolders,
                       style: Theme.of(context).textTheme.labelMedium?.copyWith(
                         color: KeyNestTokens.textTertiaryFor(isDark),
                       ),
@@ -200,8 +204,8 @@ class KeyNestDesktopNavRail extends StatelessWidget {
               children: [
                 _RailTile(
                   icon: KeyNestSymbols.inventory2,
-                  label: 'Vaults',
-                  tooltip: 'Manage Vaults',
+                  label: loc.navRailVaults,
+                  tooltip: loc.homeManageVaults,
                   isDark: isDark,
                   isCompact: isCompact,
                   onTap: () => Navigator.of(
@@ -210,8 +214,8 @@ class KeyNestDesktopNavRail extends StatelessWidget {
                 ),
                 _RailTile(
                   icon: KeyNestSymbols.settings,
-                  label: 'Settings',
-                  tooltip: 'Settings',
+                  label: loc.preferenceTitle,
+                  tooltip: loc.preferenceTitle,
                   isDark: isDark,
                   isCompact: isCompact,
                   onTap: () =>
@@ -219,8 +223,8 @@ class KeyNestDesktopNavRail extends StatelessWidget {
                 ),
                 _RailTile(
                   icon: KeyNestSymbols.lock,
-                  label: 'Lock',
-                  tooltip: 'Lock Vault',
+                  label: loc.navRailLock,
+                  tooltip: loc.homeLockVault,
                   isDark: isDark,
                   isCompact: isCompact,
                   onTap: () => keyNestLockVaults(context),
@@ -270,7 +274,9 @@ class _VaultSwitcher extends StatelessWidget {
       filterQuality: FilterQuality.medium,
     );
     return Tooltip(
-      message: onTap == null ? AppConstants.keyNest : 'Switch vault',
+      message: onTap == null
+          ? AppConstants.keyNest
+          : context.loc.homeSwitchVault,
       child: Material(
         color: Colors.transparent,
         child: InkWell(

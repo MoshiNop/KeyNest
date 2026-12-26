@@ -66,24 +66,27 @@ void main() {
       await tester.pumpAndSettle();
     });
 
-    testWidgets('an error dialog removed by locking does not block later ones', (
-      tester,
-    ) async {
-      now = now.add(const Duration(hours: 1));
-      await pumpApp(tester);
-      await report(tester, 'first');
-      expect(find.byType(AlertDialog), findsOneWidget);
+    testWidgets(
+      'an error dialog removed by locking does not block later ones',
+      (
+        tester,
+      ) async {
+        now = now.add(const Duration(hours: 1));
+        await pumpApp(tester);
+        await report(tester, 'first');
+        expect(find.byType(AlertDialog), findsOneWidget);
 
-      // What locking does.
-      navigator.currentState!.pushAndRemoveUntil(
-        MaterialPageRoute<void>(builder: (_) => const Scaffold()),
-        (_) => false,
-      );
-      await tester.pumpAndSettle();
-      expect(find.byType(AlertDialog), findsNothing);
+        // What locking does.
+        navigator.currentState!.pushAndRemoveUntil(
+          MaterialPageRoute<void>(builder: (_) => const Scaffold()),
+          (_) => false,
+        );
+        await tester.pumpAndSettle();
+        expect(find.byType(AlertDialog), findsNothing);
 
-      await report(tester, 'second');
-      expect(find.text('second'), findsOneWidget);
-    });
+        await report(tester, 'second');
+        expect(find.text('second'), findsOneWidget);
+      },
+    );
   });
 }

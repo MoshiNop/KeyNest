@@ -29,6 +29,7 @@ import 'package:keynest/ui/widgets/keynest_top_chips_bar.dart';
 import 'package:keynest/ui/widgets/utils/back_button_navigator_delegate.dart';
 import 'package:keynest/utils/entry_totp_helper.dart';
 import 'package:keynest/utils/item_type_helper.dart';
+import 'package:keynest/utils/loc.dart';
 import 'package:keynest/utils/platform.dart';
 import 'package:logging/logging.dart';
 import 'package:provider/provider.dart';
@@ -566,11 +567,22 @@ class _MainAppTabletScaffoldState extends State<MainAppTabletScaffold> {
   String _vaultLabel(KdbxBloc kdbxBloc) {
     final vault = _sidebarVault(kdbxBloc);
     return vault == null
-        ? 'All vaults'
+        ? context.loc.mainAllVaults
         : KeyNestVaultScope.cleanVaultName(kdbxBloc, vault);
   }
 
+  String _searchHint(KdbxBloc kdbxBloc) {
+    final loc = context.loc;
+    final vault = _sidebarVault(kdbxBloc);
+    return vault == null
+        ? loc.mainSearchAllVaultsHint
+        : loc.mainSearchVaultHint(
+            KeyNestVaultScope.cleanVaultName(kdbxBloc, vault),
+          );
+  }
+
   List<KeyNestSidebarFolder> _sidebarFolders(KdbxBloc kdbxBloc) {
+    final loc = context.loc;
     final scope = KeyNestVaultScope.instance;
     final vault = _sidebarVault(kdbxBloc);
     if (vault == null) {
@@ -597,7 +609,7 @@ class _MainAppTabletScaffoldState extends State<MainAppTabletScaffold> {
     return [
       for (final group in groups)
         KeyNestSidebarFolder(
-          name: group.name.get() ?? 'Folder',
+          name: group.name.get() ?? loc.commonFolder,
           isTrash: KeyNestItemTypeHelper.isTrashOrRecycleBin(group),
           isSelected: containsCurrent(group),
           // Clicking the open folder again returns to the vault root.
@@ -667,6 +679,7 @@ class _MainAppTabletScaffoldState extends State<MainAppTabletScaffold> {
     bool isNarrow = false,
     bool isVeryNarrow = false,
   }) {
+    final loc = context.loc;
     final canGoBack = _canGoBack;
     final canGoForward = _canGoForward;
 
@@ -680,12 +693,12 @@ class _MainAppTabletScaffoldState extends State<MainAppTabletScaffold> {
         children: [
           KeyNestRowAction(
             icon: KeyNestSymbols.arrowBack,
-            tooltip: 'Back',
+            tooltip: loc.commonBack,
             onPressed: canGoBack ? _navigateBack : null,
           ),
           KeyNestRowAction(
             icon: KeyNestSymbols.arrowForward,
-            tooltip: 'Forward',
+            tooltip: loc.mainForward,
             onPressed: canGoForward ? _navigateForward : null,
           ),
           const SizedBox(width: 8),
@@ -697,7 +710,7 @@ class _MainAppTabletScaffoldState extends State<MainAppTabletScaffold> {
                 child: _DesktopSearchField(
                   controller: _searchController,
                   focusNode: _searchFocusNode,
-                  hintText: 'Search ${_vaultLabel(context.watch<KdbxBloc>())}',
+                  hintText: _searchHint(context.watch<KdbxBloc>()),
                   isDark: isDark,
                 ),
               ),
@@ -708,7 +721,7 @@ class _MainAppTabletScaffoldState extends State<MainAppTabletScaffold> {
             IconButton.filled(
               onPressed: _handleAddNewItem,
               icon: const Icon(KeyNestSymbols.add, size: 22),
-              tooltip: 'New Item',
+              tooltip: loc.mainNewItem,
               style: IconButton.styleFrom(
                 backgroundColor: KeyNestTokens.primaryColorFor(isDark),
                 foregroundColor: isDark
@@ -719,11 +732,11 @@ class _MainAppTabletScaffoldState extends State<MainAppTabletScaffold> {
             )
           else
             Tooltip(
-              message: 'New Item (Ctrl+N)',
+              message: loc.mainNewItemShortcut,
               child: FilledButton.icon(
                 onPressed: _handleAddNewItem,
                 icon: const Icon(KeyNestSymbols.add, size: 20),
-                label: const Text('New item'),
+                label: Text(loc.mainNewItemButton),
                 style: FilledButton.styleFrom(
                   minimumSize: const Size(64, 52),
                   padding: const EdgeInsets.fromLTRB(16, 0, 22, 0),
@@ -735,26 +748,26 @@ class _MainAppTabletScaffoldState extends State<MainAppTabletScaffold> {
             if (isVeryNarrow)
               PopupMenuButton<VoidCallback>(
                 icon: const Icon(KeyNestSymbols.moreVert, size: 20),
-                tooltip: 'More actions',
+                tooltip: loc.mainMoreActions,
                 padding: EdgeInsets.zero,
                 onSelected: (action) => action(),
                 itemBuilder: (ctx) => [
                   _overflowItem(
                     KeyNestSymbols.inventory2,
-                    'Manage Vaults',
+                    loc.homeManageVaults,
                     () => Navigator.of(
                       context,
                     ).push(KeyNestVaultManagerScreen.route()),
                   ),
                   _overflowItem(
                     KeyNestSymbols.settings,
-                    'Settings',
+                    loc.preferenceTitle,
                     () =>
                         Navigator.of(context).push(PreferencesScreen.route()),
                   ),
                   _overflowItem(
                     KeyNestSymbols.lock,
-                    'Lock Vault',
+                    loc.homeLockVault,
                     () => keyNestLockVaults(context),
                   ),
                 ],
@@ -762,20 +775,20 @@ class _MainAppTabletScaffoldState extends State<MainAppTabletScaffold> {
             else ...[
               KeyNestRowAction(
                 icon: KeyNestSymbols.inventory2,
-                tooltip: 'Manage Vaults',
+                tooltip: loc.homeManageVaults,
                 onPressed: () => Navigator.of(
                   context,
                 ).push(KeyNestVaultManagerScreen.route()),
               ),
               KeyNestRowAction(
                 icon: KeyNestSymbols.settings,
-                tooltip: 'Settings',
+                tooltip: loc.preferenceTitle,
                 onPressed: () =>
                     Navigator.of(context).push(PreferencesScreen.route()),
               ),
               KeyNestRowAction(
                 icon: KeyNestSymbols.lock,
-                tooltip: 'Lock Vault',
+                tooltip: loc.homeLockVault,
                 onPressed: () => keyNestLockVaults(context),
               ),
             ],
@@ -801,7 +814,13 @@ class _MainAppTabletScaffoldState extends State<MainAppTabletScaffold> {
     ),
   );
 
-  static const _tabTitles = ['Secrets', 'Records', 'Cards', 'Notes', '2FA'];
+  static List<String> _tabTitles(AppLocalizations loc) => [
+    loc.homeTabSecrets,
+    loc.homeTabRecords,
+    loc.homeTabCards,
+    loc.homeTabNotes,
+    loc.homeTab2fa,
+  ];
 
   /// Title, count and filters above the list.
   Widget _buildListToolbar(
@@ -809,6 +828,7 @@ class _MainAppTabletScaffoldState extends State<MainAppTabletScaffold> {
     bool isDark, {
     required bool showVaultPicker,
   }) {
+    final loc = context.loc;
     final kdbxBloc = context.watch<KdbxBloc>();
     final scope = KeyNestVaultScope.instance;
     final currentTab = scope.activeTabIndex ?? _activeRailIndex;
@@ -831,13 +851,13 @@ class _MainAppTabletScaffoldState extends State<MainAppTabletScaffold> {
                         ? Builder(
                             builder: (chipCtx) => _ToolbarTextButton(
                               label: _vaultLabel(kdbxBloc),
-                              tooltip: 'Switch vault',
+                              tooltip: loc.homeSwitchVault,
                               isActive: false,
                               onTap: () => _showVaultPicker(chipCtx),
                             ),
                           )
                         : Text(
-                            _tabTitles[currentTab.clamp(0, 4)],
+                            _tabTitles(loc)[currentTab.clamp(0, 4)],
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: theme.textTheme.headlineSmall,
@@ -857,8 +877,8 @@ class _MainAppTabletScaffoldState extends State<MainAppTabletScaffold> {
             if (currentTab == 0)
               Builder(
                 builder: (chipCtx) => _ToolbarTextButton(
-                  label: category ?? 'Category',
-                  tooltip: 'Filter by category',
+                  label: category ?? loc.commonCategory,
+                  tooltip: loc.mainFilterByCategory,
                   isActive: category != null,
                   onTap: () async {
                     final cat = await KeyNestCategoryPicker.show(
@@ -875,7 +895,7 @@ class _MainAppTabletScaffoldState extends State<MainAppTabletScaffold> {
             Builder(
               builder: (chipCtx) => KeyNestRowAction(
                 icon: KeyNestSymbols.swapVert,
-                tooltip: KeyNestTopChipsBar.sortLabel(scope.sortMode),
+                tooltip: KeyNestTopChipsBar.sortLabel(loc, scope.sortMode),
                 isActive: scope.sortMode != VaultSortMode.alphabeticalAsc,
                 onPressed: () => _showDesktopSortDialog(chipCtx, scope),
               ),
@@ -885,15 +905,15 @@ class _MainAppTabletScaffoldState extends State<MainAppTabletScaffold> {
                   ? KeyNestSymbols.starFilled
                   : KeyNestSymbols.star,
               tooltip: scope.favoritesOnly
-                  ? 'Show all items'
-                  : 'Show favorites only',
+                  ? loc.mainShowAllItems
+                  : loc.mainShowFavoritesOnly,
               isActive: scope.favoritesOnly,
               onPressed: () => scope.setFavoritesOnly(!scope.favoritesOnly),
             ),
             if (hasFilter)
               KeyNestRowAction(
                 icon: KeyNestSymbols.close,
-                tooltip: 'Clear filter',
+                tooltip: loc.mainClearFilter,
                 onPressed: () {
                   scope.setSelectedCategory(null);
                   scope.setFavoritesOnly(false);
@@ -930,6 +950,7 @@ class _MainAppTabletScaffoldState extends State<MainAppTabletScaffold> {
       anchorContext: anchorContext,
       width: 250,
       builder: (dialogContext) {
+        final loc = dialogContext.loc;
         final theme = Theme.of(dialogContext);
         final isDark = theme.brightness == Brightness.dark;
         return Padding(
@@ -941,7 +962,7 @@ class _MainAppTabletScaffoldState extends State<MainAppTabletScaffold> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
                 child: Text(
-                  'Sort entries by',
+                  loc.mainSortEntriesBy,
                   style: theme.textTheme.labelMedium?.copyWith(
                     color: KeyNestTokens.textSecondaryFor(isDark),
                   ),
@@ -963,7 +984,7 @@ class _MainAppTabletScaffoldState extends State<MainAppTabletScaffold> {
                       children: [
                         Expanded(
                           child: Text(
-                            KeyNestTopChipsBar.sortLabel(mode),
+                            KeyNestTopChipsBar.sortLabel(loc, mode),
                             style: theme.textTheme.titleSmall,
                           ),
                         ),
@@ -1279,30 +1300,25 @@ class EmptyStateInitialRoute extends StatelessWidget {
         final String typeDescription;
         switch (activeTab) {
           case 1:
-            buttonLabel = 'Add Record';
-            typeDescription =
-                'Select a record from the list to view or edit details';
+            buttonLabel = loc.mainEmptyAddRecord;
+            typeDescription = loc.mainEmptySelectRecord;
             break;
           case 2:
-            buttonLabel = 'Add Card';
-            typeDescription =
-                'Select a card from the list to view or edit details';
+            buttonLabel = loc.mainEmptyAddCard;
+            typeDescription = loc.mainEmptySelectCard;
             break;
           case 3:
-            buttonLabel = 'Add Note';
-            typeDescription =
-                'Select a note from the list to view or edit details';
+            buttonLabel = loc.mainEmptyAddNote;
+            typeDescription = loc.mainEmptySelectNote;
             break;
           case 4:
-            buttonLabel = 'Add 2FA Code';
-            typeDescription =
-                'Select a 2FA account from the list to view or edit details';
+            buttonLabel = loc.mainEmptyAdd2fa;
+            typeDescription = loc.mainEmptySelect2fa;
             break;
           case 0:
           default:
             buttonLabel = loc.addNewPasswordButtonLabel;
-            typeDescription =
-                'Select an item from the list to view or edit details';
+            typeDescription = loc.mainEmptySelectItem;
             break;
         }
 
@@ -1469,7 +1485,7 @@ class _DesktopSearchField extends StatelessWidget {
                 ? null
                 : KeyNestRowAction(
                     icon: KeyNestSymbols.close,
-                    tooltip: 'Clear search',
+                    tooltip: context.loc.mainClearSearch,
                     size: 32,
                     onPressed: () {
                       controller.clear();

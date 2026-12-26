@@ -14,6 +14,7 @@ import 'package:keynest/ui/widgets/keynest_search_highlight.dart';
 import 'package:keynest/ui/widgets/keynest_tab_navigation_handler.dart';
 import 'package:keynest/ui/widgets/keynest_top_chips_bar.dart';
 import 'package:keynest/utils/item_type_helper.dart';
+import 'package:keynest/utils/loc.dart';
 import 'package:keynest/utils/platform.dart';
 import 'package:provider/provider.dart';
 
@@ -128,6 +129,7 @@ class _CardsTabState extends State<CardsTab> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
+    final loc = context.loc;
     final kdbxBloc = context.watch<KdbxBloc>();
     final scope = KeyNestVaultScope.instance;
 
@@ -251,12 +253,12 @@ class _CardsTabState extends State<CardsTab> with WidgetsBindingObserver {
               searchFocusNode: _searchFocusNode,
               isSearchExpanded: _isSearchExpanded,
               scrollController: _chipsScrollController,
-              searchHintText: 'Search cards...',
+              searchHintText: loc.cardsTabSearchHint,
               showCategoryChip: false,
               extraChips: [
                 const SizedBox(width: 8),
                 KeyNestChip(
-                  label: 'Credit',
+                  label: loc.cardsTabCredit,
                   isSelected: _cardTypeFilter == 'Credit',
                   onTap: () {
                     setState(() {
@@ -268,7 +270,7 @@ class _CardsTabState extends State<CardsTab> with WidgetsBindingObserver {
                 ),
                 const SizedBox(width: 8),
                 KeyNestChip(
-                  label: 'Debit',
+                  label: loc.cardsTabDebit,
                   isSelected: _cardTypeFilter == 'Debit',
                   onTap: () {
                     setState(() {
@@ -307,7 +309,7 @@ class _CardsTabState extends State<CardsTab> with WidgetsBindingObserver {
               child: Row(
                 children: [
                   KeyNestChip(
-                    label: 'Credit',
+                    label: loc.cardsTabCredit,
                     isSelected: _cardTypeFilter == 'Credit',
                     onTap: () {
                       setState(() {
@@ -319,7 +321,7 @@ class _CardsTabState extends State<CardsTab> with WidgetsBindingObserver {
                   ),
                   const SizedBox(width: 8),
                   KeyNestChip(
-                    label: 'Debit',
+                    label: loc.cardsTabDebit,
                     isSelected: _cardTypeFilter == 'Debit',
                     onTap: () {
                       setState(() {
@@ -342,7 +344,7 @@ class _CardsTabState extends State<CardsTab> with WidgetsBindingObserver {
                     _cardTypeFilter == null
                 ? KeyNestEmptyState(
                     type: EmptyStateType.cards,
-                    actionLabel: 'Add Card',
+                    actionLabel: loc.mainEmptyAddCard,
                     onAction: () {
                       if (widget.onAddNewItem != null) {
                         widget.onAddNewItem!();
@@ -367,10 +369,10 @@ class _CardsTabState extends State<CardsTab> with WidgetsBindingObserver {
                 : displayedCardEntries.isEmpty
                 ? KeyNestListMessage(
                     effectiveQuery.isNotEmpty
-                        ? 'No cards found matching "$effectiveQuery"'
+                        ? loc.cardsTabNoMatch(effectiveQuery)
                         : (scope.favoritesOnly
-                              ? 'No favorite cards found'
-                              : 'No cards found'),
+                              ? loc.cardsTabNoFavorites
+                              : loc.cardsTabNoCards),
                   )
                 : Center(
                     child: ConstrainedBox(
@@ -386,8 +388,9 @@ class _CardsTabState extends State<CardsTab> with WidgetsBindingObserver {
                           if (index == 0) {
                             return KeyNestEntryCountHeader(
                               count: displayedCardEntries.length,
-                              singularLabel: 'card',
-                              pluralLabel: 'cards',
+                              customText: loc.cardsTabCount(
+                                displayedCardEntries.length,
+                              ),
                               padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
                             );
                           }
@@ -396,7 +399,7 @@ class _CardsTabState extends State<CardsTab> with WidgetsBindingObserver {
                               entry
                                   .getString(KdbxKey('Cardholder'))
                                   ?.getText() ??
-                              'CARDHOLDER NAME';
+                              '';
                           final number =
                               entry
                                   .getString(KdbxKeyCommon.PASSWORD)
@@ -404,7 +407,7 @@ class _CardsTabState extends State<CardsTab> with WidgetsBindingObserver {
                               '';
                           final expiry =
                               entry.getString(KdbxKey('Expiry'))?.getText() ??
-                              'MM/YY';
+                              '';
                           final network =
                               entry.getString(KdbxKey('Network'))?.getText() ??
                               'Auto';
@@ -441,7 +444,9 @@ class _CardsTabState extends State<CardsTab> with WidgetsBindingObserver {
                                 holder.toLowerCase() != 'cardholder name';
                             final effectiveTitle = title.isNotEmpty
                                 ? title
-                                : (hasHolder ? holder : 'Payment Card');
+                                : (hasHolder
+                                      ? holder
+                                      : loc.vaultHealthPaymentCardFallback);
                             final subtitle = [
                               if (network != 'Auto') network,
                               '•••• $last4',

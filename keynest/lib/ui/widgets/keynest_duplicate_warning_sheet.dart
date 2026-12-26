@@ -4,6 +4,7 @@ import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/ui/widgets/keynest_form_rows.dart';
 import 'package:keynest/ui/widgets/primary_button.dart';
 import 'package:keynest/utils/duplicate_detector.dart';
+import 'package:keynest/utils/loc.dart';
 
 enum DuplicateResolutionAction {
   saveAnyway,
@@ -31,11 +32,12 @@ class KeyNestDuplicateWarningSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final loc = context.loc;
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final existingTitle = match.existingEntry.label?.isNotEmpty == true
         ? match.existingEntry.label!
-        : 'Untitled Item';
+        : loc.duplicateWarningUntitled;
     final existingUser =
         match.existingEntry.getString(KdbxKeyCommon.USER_NAME)?.getText() ?? '';
 
@@ -45,11 +47,11 @@ class KeyNestDuplicateWarningSheet extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const KeyNestDialogHeader(
+          KeyNestDialogHeader(
             icon: KeyNestSymbols.copyAll,
             shape: KeyNestShape.leaf,
-            title: 'Potential Duplicate',
-            subtitle: 'An entry with matching details already exists',
+            title: loc.duplicateWarningTitle,
+            subtitle: loc.duplicateWarningSubtitle,
           ),
           const SizedBox(height: 20),
 
@@ -77,7 +79,7 @@ class KeyNestDuplicateWarningSheet extends StatelessWidget {
                       if (existingUser.isNotEmpty) ...[
                         const SizedBox(height: 2),
                         Text(
-                          'Username: $existingUser',
+                          loc.duplicateWarningUsername(existingUser),
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: KeyNestTokens.textSecondaryFor(isDark),
                           ),
@@ -103,19 +105,19 @@ class KeyNestDuplicateWarningSheet extends StatelessWidget {
             onPressed: () => Navigator.of(
               context,
             ).pop(DuplicateResolutionAction.openExisting),
-            child: const Text('Open Existing Entry'),
+            child: Text(loc.duplicateWarningOpenExisting),
           ),
           const SizedBox(height: 8),
           OutlinedButton(
             onPressed: () =>
                 Navigator.of(context).pop(DuplicateResolutionAction.saveAnyway),
-            child: const Text('Save as New Item Anyway'),
+            child: Text(loc.duplicateWarningSaveAnyway),
           ),
           const SizedBox(height: 4),
           TextButton(
             onPressed: () =>
                 Navigator.of(context).pop(DuplicateResolutionAction.cancel),
-            child: const Text('Keep Editing'),
+            child: Text(loc.duplicateWarningKeepEditing),
           ),
         ],
       ),

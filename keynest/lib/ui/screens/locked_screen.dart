@@ -166,15 +166,14 @@ class _LockedScreenState extends State<LockedScreen> {
       }
       if (mounted) {
         setState(
-          () => _errorMessage =
-              'That did not unlock KeyNest. Try again, or enter your master password.',
+          () => _errorMessage = loc.lockedScreenUnlockFailed,
         );
       }
     } catch (e) {
       _logger.warning('Quick unlock failed: $e');
       if (mounted) {
         setState(() {
-          _errorMessage = 'Biometric authentication was cancelled or failed.';
+          _errorMessage = loc.lockedScreenBiometricFailed;
         });
       }
     } finally {
@@ -248,13 +247,13 @@ class _LockedScreenState extends State<LockedScreen> {
                             ),
                             const SizedBox(height: 32),
                             Text(
-                              'KeyNest is locked',
+                              loc.lockedScreenTitle,
                               textAlign: TextAlign.center,
                               style: theme.textTheme.headlineMedium,
                             ),
                             const SizedBox(height: 8),
                             Text(
-                              'Unlock to see your passwords and items.',
+                              loc.lockedScreenMessage,
                               textAlign: TextAlign.center,
                               style: theme.textTheme.bodyLarge?.copyWith(
                                 color: KeyNestTokens.textSecondaryFor(isDark),
@@ -280,7 +279,7 @@ class _LockedScreenState extends State<LockedScreen> {
                                     KeyNestSymbols.fingerprint,
                                     size: 22,
                                   ),
-                                  child: const Text('Unlock with Biometrics'),
+                                  child: Text(loc.lockedScreenUnlockBiometrics),
                                 ),
                               ),
                               const SizedBox(height: 12),
@@ -292,7 +291,7 @@ class _LockedScreenState extends State<LockedScreen> {
                                     KeyNestSymbols.key,
                                     size: 20,
                                   ),
-                                  label: const Text('Enter Master Password'),
+                                  label: Text(loc.lockedScreenEnterPassword),
                                 ),
                               ),
                             ] else ...[
@@ -325,7 +324,7 @@ class _LockedScreenState extends State<LockedScreen> {
                             );
                           }
                         },
-                        child: const Text('Open a different vault'),
+                        child: Text(loc.lockedScreenOpenOther),
                       ),
                     ),
                   ),

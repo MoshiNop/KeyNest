@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:keynest/l10n-generated/app_localizations.dart';
 import 'package:keynest/ui/design_system/design_system.dart';
+import 'package:keynest/utils/loc.dart';
 
 /// Bottom navigation for phones and narrow desktop windows. A soft block in the
 /// color of the tab holds icon and name and glides over to the next.
@@ -16,20 +18,32 @@ class KeyNestBottomNav extends StatelessWidget {
   final ValueChanged<int> onTap;
   final Map<int, int> counts;
 
-  static const _navItems = [
-    _NavItemData(KeyNestSymbols.key, KeyNestSymbols.keyFilled, 'Secrets'),
-    _NavItemData(KeyNestSymbols.badge, KeyNestSymbols.badgeFilled, 'Records'),
+  static List<_NavItemData> _navItems(AppLocalizations loc) => [
+    _NavItemData(
+      KeyNestSymbols.key,
+      KeyNestSymbols.keyFilled,
+      loc.homeTabSecrets,
+    ),
+    _NavItemData(
+      KeyNestSymbols.badge,
+      KeyNestSymbols.badgeFilled,
+      loc.homeTabRecords,
+    ),
     _NavItemData(
       KeyNestSymbols.creditCard,
       KeyNestSymbols.creditCardFilled,
-      'Cards',
+      loc.homeTabCards,
     ),
     _NavItemData(
       KeyNestSymbols.stickyNote2,
       KeyNestSymbols.stickyNote2Filled,
-      'Notes',
+      loc.homeTabNotes,
     ),
-    _NavItemData(KeyNestSymbols.shield, KeyNestSymbols.shieldFilled, '2FA'),
+    _NavItemData(
+      KeyNestSymbols.shield,
+      KeyNestSymbols.shieldFilled,
+      loc.homeTab2fa,
+    ),
   ];
 
   /// Fill behind the selected tab, softened towards the [surface] it lies on.
@@ -44,6 +58,7 @@ class KeyNestBottomNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final navItems = _navItems(context.loc);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final surface = KeyNestTokens.segment(isDark);
     const top = BorderRadius.vertical(
@@ -83,11 +98,11 @@ class KeyNestBottomNav extends StatelessWidget {
                     ),
                     curve: KeyNestMotion.spatial.curve,
                     alignment: AlignmentDirectional(
-                      -1 + currentIndex * 2 / (_navItems.length - 1),
+                      -1 + currentIndex * 2 / (navItems.length - 1),
                       0,
                     ),
                     child: FractionallySizedBox(
-                      widthFactor: 1 / _navItems.length,
+                      widthFactor: 1 / navItems.length,
                       child: Center(
                         child: AnimatedContainer(
                           duration: KeyNestMotion.duration(
@@ -110,10 +125,10 @@ class KeyNestBottomNav extends StatelessWidget {
                   ),
                   Row(
                     children: [
-                      for (var i = 0; i < _navItems.length; i++)
+                      for (var i = 0; i < navItems.length; i++)
                         Expanded(
                           child: _NavItem(
-                            data: _navItems[i],
+                            data: navItems[i],
                             isSelected: i == currentIndex,
                             isDark: isDark,
                             hue: KeyNestHue.forTab(i),

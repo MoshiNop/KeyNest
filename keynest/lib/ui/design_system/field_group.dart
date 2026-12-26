@@ -4,6 +4,7 @@ import 'package:keynest/ui/design_system/list_row.dart';
 import 'package:keynest/ui/design_system/motion.dart';
 import 'package:keynest/ui/design_system/shapes.dart';
 import 'package:keynest/ui/design_system/symbols.dart';
+import 'package:keynest/utils/loc.dart';
 import 'package:keynest/utils/platform.dart';
 
 /// Related fields, stacked as segments with rounded outer corners.
@@ -446,7 +447,7 @@ class _KeyNestFieldRowState extends State<KeyNestFieldRow> {
                   visible: _hovered || !isDesktop,
                   child: KeyNestRowAction(
                     icon: KeyNestSymbols.contentCopy,
-                    tooltip: 'Copy',
+                    tooltip: context.loc.commonCopy,
                     onPressed: widget.onTap,
                   ),
                 ),

@@ -3,13 +3,14 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/ui/widgets/keynest_chips.dart';
+import 'package:keynest/utils/loc.dart';
 
 class KeyNestSearchBar extends StatelessWidget {
   const KeyNestSearchBar({
     super.key,
     required this.controller,
     this.focusNode,
-    this.hintText = 'Search vault...',
+    this.hintText,
     this.onChanged,
     this.onClear,
     this.trailing,
@@ -21,7 +22,9 @@ class KeyNestSearchBar extends StatelessWidget {
 
   final TextEditingController controller;
   final FocusNode? focusNode;
-  final String hintText;
+
+  /// By default a text about the whole vault.
+  final String? hintText;
   final ValueChanged<String>? onChanged;
   final VoidCallback? onClear;
   final Widget? trailing;
@@ -43,6 +46,7 @@ class KeyNestSearchBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final loc = context.loc;
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
@@ -69,7 +73,7 @@ class KeyNestSearchBar extends StatelessWidget {
                   isDense: true,
                   filled: true,
                   fillColor: KeyNestTokens.segment(isDark),
-                  hintText: hintText,
+                  hintText: hintText ?? loc.searchBarHint,
                   hintMaxLines: 1,
                   hintStyle: theme.textTheme.bodyMedium?.copyWith(
                     color: KeyNestTokens.textTertiaryFor(isDark),
@@ -81,7 +85,7 @@ class KeyNestSearchBar extends StatelessWidget {
                   prefixIconConstraints: const BoxConstraints(minWidth: 48),
                   suffixIcon: controller.text.isNotEmpty
                       ? IconButton(
-                          tooltip: 'Clear',
+                          tooltip: loc.clear,
                           icon: const Icon(KeyNestSymbols.close, size: 20),
                           onPressed: () {
                             controller.clear();
@@ -105,7 +109,7 @@ class KeyNestSearchBar extends StatelessWidget {
             const SizedBox(width: 10),
             _ActionSquareButton(
               icon: KeyNestSymbols.sort,
-              tooltip: 'Sort items',
+              tooltip: loc.searchBarSortItems,
               onPressed: onSortPressed!,
             ),
           ],
@@ -115,7 +119,9 @@ class KeyNestSearchBar extends StatelessWidget {
               icon: isGridView
                   ? KeyNestSymbols.viewList
                   : KeyNestSymbols.gridView,
-              tooltip: isGridView ? 'List view' : 'Grid view',
+              tooltip: isGridView
+                  ? loc.searchBarListView
+                  : loc.searchBarGridView,
               onPressed: onViewModeToggle!,
             ),
           ],
@@ -165,7 +171,7 @@ class KeyNestExpandableSearchChip extends StatelessWidget {
     required this.controller,
     required this.focusNode,
     this.isExpanded = false,
-    this.hintText = 'Search vault...',
+    this.hintText,
     this.onChanged,
     this.onExpand,
     this.onCollapse,
@@ -174,7 +180,9 @@ class KeyNestExpandableSearchChip extends StatelessWidget {
   final TextEditingController controller;
   final FocusNode focusNode;
   final bool isExpanded;
-  final String hintText;
+
+  /// By default a text about the whole vault.
+  final String? hintText;
   final ValueChanged<String>? onChanged;
   final VoidCallback? onExpand;
   final VoidCallback? onCollapse;
@@ -183,6 +191,7 @@ class KeyNestExpandableSearchChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final loc = context.loc;
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final secondary = KeyNestTokens.textSecondaryFor(isDark);
@@ -238,7 +247,7 @@ class KeyNestExpandableSearchChip extends StatelessWidget {
                               enabledBorder: InputBorder.none,
                               focusedBorder: InputBorder.none,
                               contentPadding: EdgeInsets.zero,
-                              hintText: hintText,
+                              hintText: hintText ?? loc.searchBarHint,
                               hintMaxLines: 1,
                               hintStyle: textStyle?.copyWith(
                                 color: KeyNestTokens.textTertiaryFor(isDark),
@@ -270,7 +279,7 @@ class KeyNestExpandableSearchChip extends StatelessWidget {
                   )
                 : Tooltip(
                     key: const ValueKey('search_collapsed'),
-                    message: 'Search',
+                    message: loc.searchHint,
                     child: InkWell(
                       onTap: onExpand,
                       child: Center(

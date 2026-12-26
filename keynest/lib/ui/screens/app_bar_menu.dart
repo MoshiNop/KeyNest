@@ -17,6 +17,7 @@ import 'package:keynest/ui/screens/select_file_screen.dart';
 import 'package:keynest/ui/widgets/keynest_popup_menu.dart';
 import 'package:keynest/ui/widgets/keynest_vault_sync.dart';
 import 'package:keynest/utils/dialog_utils.dart';
+import 'package:keynest/utils/loc.dart';
 import 'package:keynest/utils/logging_utils.dart';
 import 'package:keynest/utils/platform.dart';
 import 'package:logging/logging.dart';
@@ -27,6 +28,7 @@ final _logger = Logger('app_bar_menu');
 
 class AppBarMenu {
   static Future<void> _showThemeSelectionDialog(BuildContext context) async {
+    final loc = context.loc;
     final deps = context.read<Deps>();
     final appData = await deps.appDataBloc.store.load();
     if (!context.mounted) {
@@ -62,20 +64,32 @@ class AppBarMenu {
               },
             );
         return AlertDialog(
-          title: const Text('Theme Selection'),
+          title: Text(loc.appBarMenuThemeSelection),
           contentPadding: const EdgeInsets.fromLTRB(12, 16, 12, 0),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              choice(KeyNestSymbols.brightnessAuto, 'System Default', null),
-              choice(KeyNestSymbols.lightMode, 'Light Theme', AppDataTheme.light),
-              choice(KeyNestSymbols.darkMode, 'Dark Theme', AppDataTheme.dark),
+              choice(
+                KeyNestSymbols.brightnessAuto,
+                loc.preferenceSystemDefault,
+                null,
+              ),
+              choice(
+                KeyNestSymbols.lightMode,
+                loc.appBarMenuLightTheme,
+                AppDataTheme.light,
+              ),
+              choice(
+                KeyNestSymbols.darkMode,
+                loc.appBarMenuDarkTheme,
+                AppDataTheme.dark,
+              ),
             ],
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(),
-              child: const Text('Cancel'),
+              child: Text(loc.cancel),
             ),
           ],
         );
@@ -104,7 +118,7 @@ class AppBarMenu {
           },
           child: _menuTile(
             leading: const Icon(KeyNestSymbols.palette),
-            title: const Text('Theme Selection'),
+            title: Text(loc.appBarMenuThemeSelection),
           ),
         ),
         PopupMenuItem(
@@ -113,7 +127,7 @@ class AppBarMenu {
           },
           child: _menuTile(
             leading: const Icon(KeyNestSymbols.description),
-            title: const Text('Send Logs'),
+            title: Text(loc.appBarMenuSendLogs),
           ),
         ),
         PopupMenuItem(
@@ -122,7 +136,7 @@ class AppBarMenu {
           },
           child: _menuTile(
             leading: const ImageIcon(AssetImage('assets/images/logo_mark.png')),
-            title: const Text('About'),
+            title: Text(loc.menuItemAbout),
           ),
         ),
       ];
@@ -158,7 +172,7 @@ class AppBarMenu {
         },
         child: _menuTile(
           leading: const Icon(KeyNestSymbols.swapVert),
-          title: const Text('Import & Export'),
+          title: Text(loc.importExportTitle),
         ),
       ),
       PopupMenuItem(
@@ -168,7 +182,7 @@ class AppBarMenu {
         },
         child: _menuTile(
           leading: const Icon(KeyNestSymbols.healthAndSafety),
-          title: const Text('Vault Health'),
+          title: Text(loc.appBarMenuVaultHealth),
         ),
       ),
       PopupMenuItem(
@@ -178,7 +192,7 @@ class AppBarMenu {
         },
         child: _menuTile(
           leading: const Icon(KeyNestSymbols.copyAll),
-          title: const Text('Find Duplicates'),
+          title: Text(loc.appBarMenuFindDuplicates),
         ),
       ),
       if (openedFiles.isNotEmpty)
@@ -189,7 +203,7 @@ class AppBarMenu {
           },
           child: _menuTile(
             leading: const Icon(KeyNestSymbols.sync),
-            title: const Text('Sync Open Vaults'),
+            title: Text(loc.appBarMenuSyncOpenVaults),
           ),
         ),
       ...?(openedFiles.isNotEmpty != true
@@ -246,7 +260,7 @@ class AppBarMenu {
         child: _menuTile(
           leading: const Icon(KeyNestSymbols.description),
           title: Text(loc.menuItemSupport),
-          subtitle: const Text('Share diagnostic logs'),
+          subtitle: Text(loc.appBarMenuSendLogsSubtitle),
         ),
       ),
       PopupMenuItem(

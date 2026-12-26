@@ -10,6 +10,7 @@ import 'package:keynest/ui/widgets/keynest_form_rows.dart';
 import 'package:keynest/ui/widgets/primary_button.dart';
 import 'package:keynest/utils/dialog_utils.dart';
 import 'package:keynest/utils/item_type_helper.dart';
+import 'package:keynest/utils/loc.dart';
 import 'package:keynest/utils/platform.dart';
 import 'package:provider/provider.dart';
 
@@ -74,15 +75,16 @@ class _KeyNestMergeVaultsScreenState extends State<KeyNestMergeVaultsScreen> {
     final isDark = theme.brightness == Brightness.dark;
     final kdbxBloc = context.watch<KdbxBloc>();
     final openedVaults = kdbxBloc.openedFilesKdbx;
+    final loc = context.loc;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Merge KDBX Vaults'),
+        title: Text(loc.mergeVaultsTitle),
         actions: [
           if (KeyNestPlatform.isDesktopOrWeb)
             IconButton(
               icon: const Icon(KeyNestSymbols.close),
-              tooltip: 'Close',
+              tooltip: loc.close,
               onPressed: () => Navigator.of(context).pop(),
             ),
         ],
@@ -94,10 +96,13 @@ class _KeyNestMergeVaultsScreenState extends State<KeyNestMergeVaultsScreen> {
                 children: [
                   const KeyNestLoader(),
                   const SizedBox(height: 20),
-                  Text('Merging vaults...', style: theme.textTheme.titleMedium),
+                  Text(
+                    loc.mergeVaultsMerging,
+                    style: theme.textTheme.titleMedium,
+                  ),
                   const SizedBox(height: 4),
                   Text(
-                    'Preserving folders, attachments, and entry fields',
+                    loc.mergeVaultsMergingDetails,
                     textAlign: TextAlign.center,
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: KeyNestTokens.textSecondaryFor(isDark),
@@ -117,8 +122,8 @@ class _KeyNestMergeVaultsScreenState extends State<KeyNestMergeVaultsScreen> {
 
                 // SECTION 1: Destination Vault
                 _buildSectionHeader(
-                  'Merge into',
-                  'The vault that will receive all merged folders and entries.',
+                  loc.mergeVaultsDestinationHeader,
+                  loc.mergeVaultsDestinationHint,
                   isDark,
                 ),
                 _buildDestinationSelector(
@@ -131,8 +136,8 @@ class _KeyNestMergeVaultsScreenState extends State<KeyNestMergeVaultsScreen> {
 
                 // SECTION 2: Source Vaults
                 _buildSectionHeader(
-                  'Merge from',
-                  'Select the vaults whose folders and items will be merged into destination.',
+                  loc.mergeVaultsSourcesHeader,
+                  loc.mergeVaultsSourcesHint,
                   isDark,
                 ),
                 _buildSourceVaultsSelector(
@@ -145,8 +150,8 @@ class _KeyNestMergeVaultsScreenState extends State<KeyNestMergeVaultsScreen> {
 
                 // SECTION 3: Duplicate & Conflict Strategy
                 _buildSectionHeader(
-                  'When an entry exists in both',
-                  'How to handle entries with identical titles, credentials, or folders.',
+                  loc.mergeVaultsStrategyHeader,
+                  loc.mergeVaultsStrategyHint,
                   isDark,
                 ),
                 _buildStrategySelector(isDark),
@@ -154,8 +159,8 @@ class _KeyNestMergeVaultsScreenState extends State<KeyNestMergeVaultsScreen> {
 
                 // SECTION 4: Source Vault Preservation
                 _buildSectionHeader(
-                  'Source vaults',
-                  'Source vaults are never modified or deleted.',
+                  loc.mergeVaultsPreservationHeader,
+                  loc.mergeVaultsPreservationHint,
                   isDark,
                 ),
                 _buildOptionsCard(isDark),
@@ -171,7 +176,7 @@ class _KeyNestMergeVaultsScreenState extends State<KeyNestMergeVaultsScreen> {
                           _selectedDestinationVault == null
                       ? null
                       : () => _executeMerge(context, kdbxBloc),
-                  child: const Text('Start Vault Merge'),
+                  child: Text(loc.mergeVaultsStart),
                 ),
               ],
             ),
@@ -183,26 +188,26 @@ class _KeyNestMergeVaultsScreenState extends State<KeyNestMergeVaultsScreen> {
     bool isDark,
     int openedCount,
   ) {
+    final loc = context.loc;
     return KeyNestPlaceholder(
       icon: KeyNestSymbols.mergeType,
       hue: KeyNestHue.orchid,
       shape: KeyNestShape.leaf,
-      title: 'Open a second vault first',
+      title: loc.mergeVaultsInsufficientTitle,
       message: openedCount == 1
-          ? 'Merging needs two open vaults. You have one open.'
-          : 'Merging needs two open vaults. You have none open.',
+          ? loc.mergeVaultsOneOpen
+          : loc.mergeVaultsNoneOpen,
       action: FilledButton(
         onPressed: () =>
             Navigator.of(context).push(KeyNestVaultManagerScreen.route()),
-        child: const Text('Open Vault Manager'),
+        child: Text(loc.mergeVaultsOpenManager),
       ),
     );
   }
 
   Widget _buildOverviewCard(bool isDark) {
     return Text(
-      'Copies folders, entries, attachments and protected fields from one or '
-      'more vaults into another. The source vaults are not changed.',
+      context.loc.mergeVaultsOverview,
       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
         color: KeyNestTokens.textSecondaryFor(isDark),
       ),
@@ -248,7 +253,7 @@ class _KeyNestMergeVaultsScreenState extends State<KeyNestMergeVaultsScreen> {
           (g) => g != root && !KeyNestItemTypeHelper.isTrashOrRecycleBin(g),
         )
         .length;
-    return '$entriesCount items • $foldersCount folders';
+    return context.loc.mergeVaultsVaultSize(entriesCount, foldersCount);
   }
 
   Widget _buildDestinationSelector(
@@ -298,6 +303,7 @@ class _KeyNestMergeVaultsScreenState extends State<KeyNestMergeVaultsScreen> {
         .toList();
     final areAllSelected =
         _selectedSourceVaults.length == candidateSources.length;
+    final loc = context.loc;
 
     return KeyNestFieldGroup(
       margin: EdgeInsets.zero,
@@ -308,7 +314,10 @@ class _KeyNestMergeVaultsScreenState extends State<KeyNestMergeVaultsScreen> {
             children: [
               Expanded(
                 child: Text(
-                  '${_selectedSourceVaults.length} of ${candidateSources.length} selected',
+                  loc.mergeVaultsSelectedCount(
+                    _selectedSourceVaults.length,
+                    candidateSources.length,
+                  ),
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: KeyNestTokens.textSecondaryFor(isDark),
                   ),
@@ -325,7 +334,9 @@ class _KeyNestMergeVaultsScreenState extends State<KeyNestMergeVaultsScreen> {
                     }
                   });
                 },
-                child: Text(areAllSelected ? 'Deselect All' : 'Select All'),
+                child: Text(
+                  areAllSelected ? loc.commonDeselectAll : loc.commonSelectAll,
+                ),
               ),
             ],
           ),
@@ -359,21 +370,22 @@ class _KeyNestMergeVaultsScreenState extends State<KeyNestMergeVaultsScreen> {
   }
 
   Widget _buildStrategySelector(bool isDark) {
-    const strategies = [
+    final loc = context.loc;
+    final strategies = [
       (
         VaultMergeDuplicateStrategy.smartMerge,
-        'Smart Merge (Recommended)',
-        'Skips exact duplicates. For modified entries, keeps newer revision and archives older to history.',
+        loc.mergeVaultsStrategySmartTitle,
+        loc.mergeVaultsStrategySmartSubtitle,
       ),
       (
         VaultMergeDuplicateStrategy.keepAllDuplicate,
-        'Keep Everything (Duplicate-Safe)',
-        'Never overwrites. Conflicting entries are cloned with "(Merged)" suffix so all versions exist.',
+        loc.mergeVaultsStrategyKeepTitle,
+        loc.mergeVaultsStrategyKeepSubtitle,
       ),
       (
         VaultMergeDuplicateStrategy.skipDuplicates,
-        'Skip Conflicting Entries',
-        'Only imports entries that do not already exist in destination vault.',
+        loc.mergeVaultsStrategySkipTitle,
+        loc.mergeVaultsStrategySkipSubtitle,
       ),
     ];
     return KeyNestFieldGroup(
@@ -393,6 +405,7 @@ class _KeyNestMergeVaultsScreenState extends State<KeyNestMergeVaultsScreen> {
   }
 
   Widget _buildOptionsCard(bool isDark) {
+    final loc = context.loc;
     final theme = Theme.of(context);
     return KeyNestFieldGroup(
       margin: EdgeInsets.zero,
@@ -412,11 +425,11 @@ class _KeyNestMergeVaultsScreenState extends State<KeyNestMergeVaultsScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Source vaults preserved intact',
+                      loc.mergeVaultsPreservedTitle,
                       style: theme.textTheme.titleSmall,
                     ),
                     Text(
-                      'Source KDBX files on disk remain completely unmodified.',
+                      loc.mergeVaultsPreservedSubtitle,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: KeyNestTokens.textSecondaryFor(isDark),
                       ),
@@ -429,9 +442,8 @@ class _KeyNestMergeVaultsScreenState extends State<KeyNestMergeVaultsScreen> {
         ),
         KeyNestSwitchRow(
           icon: KeyNestSymbols.close,
-          title: 'Close source vaults after merge',
-          subtitle:
-              'Removes source vaults from the active session after merging into target.',
+          title: loc.mergeVaultsCloseSourcesTitle,
+          subtitle: loc.mergeVaultsCloseSourcesSubtitle,
           value: _closeSourceVaultsAfterMerge,
           onChanged: (val) =>
               setState(() => _closeSourceVaultsAfterMerge = val),
@@ -441,9 +453,10 @@ class _KeyNestMergeVaultsScreenState extends State<KeyNestMergeVaultsScreen> {
   }
 
   Widget _buildSummaryCard(bool isDark, KdbxBloc kdbxBloc) {
+    final loc = context.loc;
     final destName = _selectedDestinationVault != null
         ? _getVaultName(_selectedDestinationVault!, kdbxBloc)
-        : 'None';
+        : loc.mergeVaultsNoDestination;
     final sourceNames = _selectedSourceVaults
         .map((s) => _getVaultName(s, kdbxBloc))
         .join(', ');
@@ -458,24 +471,32 @@ class _KeyNestMergeVaultsScreenState extends State<KeyNestMergeVaultsScreen> {
     );
 
     return KeyNestFieldGroup(
-      title: 'Merge Preview Summary',
+      title: loc.mergeVaultsSummaryTitle,
       margin: EdgeInsets.zero,
       children: [
         Padding(
           padding: const EdgeInsets.all(16),
           child: Column(
             children: [
-              _summaryRow('Destination:', destName, isDark, isHighlight: true),
+              _summaryRow(
+                loc.mergeVaultsSummaryDestination,
+                destName,
+                isDark,
+                isHighlight: true,
+              ),
               const SizedBox(height: 8),
               _summaryRow(
-                'Source Vaults (${_selectedSourceVaults.length}):',
-                sourceNames.isNotEmpty ? sourceNames : 'None selected',
+                loc.mergeVaultsSummarySources(_selectedSourceVaults.length),
+                sourceNames.isNotEmpty ? sourceNames : loc.mergeVaultsNoSources,
                 isDark,
               ),
               const SizedBox(height: 8),
               _summaryRow(
-                'Total Items to Merge:',
-                '$totalSourceItems items across ${_selectedSourceVaults.length} vaults',
+                loc.mergeVaultsSummaryItems,
+                loc.mergeVaultsSummaryItemCount(
+                  totalSourceItems,
+                  _selectedSourceVaults.length,
+                ),
                 isDark,
               ),
             ],
@@ -519,24 +540,26 @@ class _KeyNestMergeVaultsScreenState extends State<KeyNestMergeVaultsScreen> {
   }
 
   Future<void> _executeMerge(BuildContext context, KdbxBloc kdbxBloc) async {
+    final loc = context.loc;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) {
         return AlertDialog(
-          title: const Text('Confirm Vault Merge'),
+          title: Text(loc.mergeVaultsConfirmTitle),
           content: Text(
-            'Merge ${_selectedSourceVaults.length} vault(s) into '
-            '"${_getVaultName(_selectedDestinationVault!, kdbxBloc)}"?\n\n'
-            'All folder hierarchies and entries will be safely combined according to the selected strategy.',
+            loc.mergeVaultsConfirmMessage(
+              _selectedSourceVaults.length,
+              _getVaultName(_selectedDestinationVault!, kdbxBloc),
+            ),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(false),
-              child: const Text('Cancel'),
+              child: Text(loc.cancel),
             ),
             ElevatedButton(
               onPressed: () => Navigator.of(ctx).pop(true),
-              child: const Text('Merge Now'),
+              child: Text(loc.mergeVaultsConfirm),
             ),
           ],
         );
@@ -569,7 +592,7 @@ class _KeyNestMergeVaultsScreenState extends State<KeyNestMergeVaultsScreen> {
                 color: KeyNestTokens.successColor(ctx),
               ),
               const SizedBox(width: 12),
-              const Expanded(child: Text('Merge Successful')),
+              Expanded(child: Text(loc.mergeVaultsSuccessTitle)),
             ],
           ),
           content: Column(
@@ -577,16 +600,18 @@ class _KeyNestMergeVaultsScreenState extends State<KeyNestMergeVaultsScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Successfully merged into "${_getVaultName(_selectedDestinationVault!, kdbxBloc)}":',
+                loc.mergeVaultsSuccessMessage(
+                  _getVaultName(_selectedDestinationVault!, kdbxBloc),
+                ),
               ),
               const SizedBox(height: 12),
-              _statRow('New Entries Added', '${result.newEntriesAdded}'),
-              _statRow('Existing Entries Updated', '${result.entriesUpdated}'),
+              _statRow(loc.mergeVaultsStatAdded, '${result.newEntriesAdded}'),
+              _statRow(loc.mergeVaultsStatUpdated, '${result.entriesUpdated}'),
               _statRow(
-                'Duplicates Handled / Skipped',
+                loc.mergeVaultsStatDuplicates,
                 '${result.duplicatesSkipped}',
               ),
-              _statRow('Folders Created', '${result.foldersCreated}'),
+              _statRow(loc.mergeVaultsStatFolders, '${result.foldersCreated}'),
             ],
           ),
           actions: [
@@ -595,7 +620,7 @@ class _KeyNestMergeVaultsScreenState extends State<KeyNestMergeVaultsScreen> {
                 Navigator.of(ctx).pop();
                 Navigator.of(context).pop();
               },
-              child: const Text('Done'),
+              child: Text(loc.doneButtonLabel),
             ),
           ],
         ),
@@ -603,8 +628,8 @@ class _KeyNestMergeVaultsScreenState extends State<KeyNestMergeVaultsScreen> {
     } else {
       DialogUtils.showErrorDialog(
         context,
-        'Merge Failed',
-        result.errorMessage ?? 'An error occurred during merge.',
+        loc.mergeVaultsFailedTitle,
+        result.errorMessage ?? loc.mergeVaultsFailedMessage,
       );
     }
   }

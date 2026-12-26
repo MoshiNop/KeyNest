@@ -3,7 +3,6 @@ import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:kdbx/kdbx.dart';
-import 'package:kdbx/src/kdbx_entry.dart'; // ignore: implementation_imports
 import 'package:keynest/bloc/kdbx_bloc.dart';
 import 'package:keynest/services/keynest_preferences_service.dart';
 import 'package:keynest/services/security_service.dart';
@@ -19,6 +18,8 @@ import 'package:keynest/ui/widgets/keynest_password_history_sheet.dart';
 import 'package:keynest/ui/widgets/keynest_popup_menu.dart';
 import 'package:keynest/utils/dialog_utils.dart';
 import 'package:keynest/utils/item_type_helper.dart';
+import 'package:keynest/utils/kdbx_history.dart';
+import 'package:keynest/utils/loc.dart';
 import 'package:keynest/utils/platform.dart';
 import 'package:logging/logging.dart';
 import 'package:path/path.dart' as p;
@@ -196,14 +197,13 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
     super.dispose();
   }
 
-  void _copyToClipboard(String label, String value) {
+  void _copyToClipboard(String label, String value, {bool sensitive = false}) {
     if (value.isEmpty) {
       return;
     }
     HapticFeedback.lightImpact();
     final isSensitive =
-        label == 'Secure Note' ||
-        KeyNestItemTypeHelper.isSensitiveFieldKey(label);
+        sensitive || KeyNestItemTypeHelper.isSensitiveFieldKey(label);
     if (isSensitive) {
       SecurityService.copySensitive(context, value, label: label);
     } else {
@@ -221,13 +221,14 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
     if (!_isDirty) {
       return true;
     }
+    final loc = context.loc;
     final confirm = await DialogUtils.showConfirmDialog(
       context: context,
       params: ConfirmDialogParams(
-        title: 'Discard Changes?',
-        content: 'You have unsaved changes that will be lost. Discard them?',
-        positiveButtonText: 'Discard',
-        negativeButtonText: 'Keep Editing',
+        title: loc.itemDetailDiscardTitle,
+        content: loc.noteDetailsDiscardConfirm,
+        positiveButtonText: loc.itemDetailDiscardAction,
+        negativeButtonText: loc.itemDetailKeepEditing,
         destructive: true,
       ),
     );
@@ -260,6 +261,7 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
   }
 
   Future<void> _saveNote() async {
+    final loc = context.loc;
     final title = _titleController.text.trim();
     final body = _bodyController.text.trim();
 
@@ -267,9 +269,9 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
       ScaffoldMessenger.of(context)
         ..clearSnackBars()
         ..showSnackBar(
-          const SnackBar(
-            content: Text('Note title is required.'),
-            duration: Duration(milliseconds: 2500),
+          SnackBar(
+            content: Text(loc.noteDetailsTitleRequired),
+            duration: const Duration(milliseconds: 2500),
           ),
         );
       return;
@@ -279,9 +281,9 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
       ScaffoldMessenger.of(context)
         ..clearSnackBars()
         ..showSnackBar(
-          const SnackBar(
-            content: Text('Note content is required.'),
-            duration: Duration(milliseconds: 2500),
+          SnackBar(
+            content: Text(loc.noteDetailsContentRequired),
+            duration: const Duration(milliseconds: 2500),
           ),
         );
       return;
@@ -300,8 +302,7 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
     // If existing entry, preserve complete historical snapshot
     KdbxEntry? historyClone;
     if (!isNew && entry.parent != null) {
-      historyClone = entry.cloneInto(entry.parent!, toHistoryEntry: true);
-      entry.history.add(historyClone);
+      historyClone = keepCurrentRevision(entry);
     }
 
     // Move folder if updated. A KDBX move only works within one file: changing
@@ -380,9 +381,9 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
         ScaffoldMessenger.of(context)
           ..clearSnackBars()
           ..showSnackBar(
-            const SnackBar(
-              content: Text('Note saved to encrypted vault'),
-              duration: Duration(milliseconds: 1800),
+            SnackBar(
+              content: Text(loc.noteDetailsSaved),
+              duration: const Duration(milliseconds: 1800),
             ),
           );
 
@@ -410,7 +411,7 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
           ..clearSnackBars()
           ..showSnackBar(
             SnackBar(
-              content: Text('Error saving note: $e'),
+              content: Text(loc.noteDetailsSaveFailed(e)),
             ),
           );
       }
@@ -421,8 +422,8 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
     final entry = _currentEntry;
     if (entry == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please save the note before adding attachments.'),
+        SnackBar(
+          content: Text(context.loc.noteDetailsSaveBeforeAttaching),
         ),
       );
       return;
@@ -454,6 +455,7 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
     String fileName,
     Uint8List bytes,
   ) async {
+    final loc = context.loc;
     final kdbxBloc = context.read<KdbxBloc>();
     final attachmentProvider = await kdbxBloc.attachmentProviderForFileSource(
       entry.file,
@@ -471,7 +473,7 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
         ..clearSnackBars()
         ..showSnackBar(
           SnackBar(
-            content: Text('Attached "$fileName"'),
+            content: Text(loc.noteDetailsAttached(fileName)),
             duration: const Duration(milliseconds: 1800),
           ),
         );
@@ -479,6 +481,7 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
   }
 
   Future<KdbxGroup?> _showMoveToGroup(KdbxEntry entry) async {
+    final loc = context.loc;
     final kdbxBloc = context.read<KdbxBloc>();
     final newGroup = (await Navigator.of(context).push(
       GroupListFlat.route(
@@ -508,7 +511,11 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
             ..clearSnackBars()
             ..showSnackBar(
               SnackBar(
-                content: Text('Placed in "${newGroup.name.get() ?? 'Folder'}"'),
+                content: Text(
+                  loc.itemDetailPlacedIn(
+                    newGroup.name.get() ?? loc.commonFolder,
+                  ),
+                ),
                 duration: const Duration(milliseconds: 2000),
               ),
             );
@@ -519,6 +526,7 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
   }
 
   Future<void> _showDuplicateToGroup(KdbxEntry entry) async {
+    final loc = context.loc;
     final kdbxBloc = context.read<KdbxBloc>();
     final targetGroup = (await Navigator.of(context).push(
       GroupListFlat.route(
@@ -537,13 +545,17 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
           kdbxBloc,
           targetGroup.file,
         );
-        final targetFolderName = targetGroup.name.get() ?? 'Folder';
+        final targetFolderName = targetGroup.name.get() ?? loc.commonFolder;
         ScaffoldMessenger.of(context)
           ..clearSnackBars()
           ..showSnackBar(
             SnackBar(
               content: Text(
-                'Duplicated "${cloned.label ?? 'Note'}" into $targetVaultName » $targetFolderName',
+                loc.itemDetailDuplicatedInto(
+                  cloned.label ?? loc.noteDetailsNote,
+                  targetVaultName,
+                  targetFolderName,
+                ),
               ),
               duration: const Duration(milliseconds: 2000),
             ),
@@ -592,17 +604,18 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
   }
 
   PreferredSizeWidget _buildAppBar(BuildContext context, bool isDark) {
+    final loc = context.loc;
     final entry = _currentEntry;
     final isNew = entry == null;
 
     if (_isEditing) {
       return AppBar(
         title: Text(
-          isNew ? 'New Note' : 'Edit Note',
+          isNew ? loc.noteDetailsNewTitle : loc.noteDetailsEditTitle,
         ),
         leading: IconButton(
           icon: const Icon(KeyNestSymbols.close),
-          tooltip: 'Cancel',
+          tooltip: loc.cancel,
           onPressed: _handleBack,
         ),
         actions: [
@@ -612,7 +625,7 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
               child: KeyNestActionPillButton(
                 tone: KeyNestActionPillTone.primary,
                 icon: const Icon(KeyNestSymbols.check, size: 16),
-                label: 'Save',
+                label: loc.saveButtonLabel,
                 onClick: _saveNote,
               ),
             ),
@@ -641,7 +654,7 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
           child: Center(
             child: KeyNestActionPillButton(
               icon: const Icon(KeyNestSymbols.edit, size: 16),
-              label: 'Edit',
+              label: loc.editAction,
               onClick: () {
                 setState(() {
                   _isEditing = true;
@@ -667,11 +680,15 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
               final confirm = await DialogUtils.showConfirmDialog(
                 context: context,
                 params: ConfirmDialogParams(
-                  title: isTrash ? 'Delete Permanently' : 'Delete Note',
+                  title: isTrash
+                      ? loc.deletePermanentlyAction
+                      : loc.noteDetailsDeleteTitle,
                   content: isTrash
-                      ? 'Are you sure you want to permanently delete this note? This action cannot be undone.'
-                      : 'Are you sure you want to delete this note?',
-                  positiveButtonText: isTrash ? 'Delete Permanently' : 'Delete',
+                      ? loc.noteDetailsDeletePermanentlyConfirm
+                      : loc.noteDetailsDeleteConfirm,
+                  positiveButtonText: isTrash
+                      ? loc.deletePermanentlyAction
+                      : loc.deleteAction,
                   destructive: true,
                 ),
               );
@@ -691,8 +708,8 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
                     SnackBar(
                       content: Text(
                         isTrash
-                            ? 'Note permanently deleted'
-                            : 'Note deleted successfully',
+                            ? loc.noteDetailsDeletedPermanently
+                            : loc.noteDetailsDeleted,
                       ),
                       duration: const Duration(milliseconds: 1800),
                     ),
@@ -707,23 +724,23 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
             }
           },
           itemBuilder: (ctx) => [
-            const PopupMenuItem(
+            PopupMenuItem(
               value: 'move',
               child: Row(
                 children: [
-                  Icon(KeyNestSymbols.driveFileMove, size: 20),
-                  SizedBox(width: 12),
-                  Text('Move to Folder'),
+                  const Icon(KeyNestSymbols.driveFileMove, size: 20),
+                  const SizedBox(width: 12),
+                  Text(loc.itemDetailMoveToFolder),
                 ],
               ),
             ),
-            const PopupMenuItem(
+            PopupMenuItem(
               value: 'duplicate',
               child: Row(
                 children: [
-                  Icon(KeyNestSymbols.contentCopy, size: 20),
-                  SizedBox(width: 12),
-                  Text('Duplicate'),
+                  const Icon(KeyNestSymbols.contentCopy, size: 20),
+                  const SizedBox(width: 12),
+                  Text(loc.itemDetailDuplicate),
                 ],
               ),
             ),
@@ -738,7 +755,7 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
                   ),
                   SizedBox(width: 12),
                   Text(
-                    'Delete',
+                    loc.deleteAction,
                     style: TextStyle(
                       color: Theme.of(context).colorScheme.error,
                     ),
@@ -754,8 +771,8 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
                   const SizedBox(width: 12),
                   Text(
                     entry.history.isNotEmpty
-                        ? 'History (${entry.history.length})'
-                        : 'History',
+                        ? loc.itemDetailHistoryCount(entry.history.length)
+                        : loc.itemDetailHistory,
                   ),
                 ],
               ),
@@ -772,9 +789,10 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
     ThemeData theme,
     KdbxEntry entry,
   ) {
+    final loc = context.loc;
     final title = entry.label?.isNotEmpty == true
         ? entry.label!
-        : 'Untitled Note';
+        : loc.noteDetailsUntitled;
     final isNotesProtected =
         entry.getString(KdbxKey('Notes')) is ProtectedValue;
     final isNotesMasked = isNotesProtected && !_showNotes;
@@ -793,12 +811,20 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
 
     return KeyNestDetailBody(
       children: [
-        KeyNestDetailHeader(entry: entry, title: title, kind: 'Secure note'),
+        KeyNestDetailHeader(
+          entry: entry,
+          title: title,
+          kind: loc.noteDetailsKind,
+        ),
         KeyNestFieldGroup(
           children: [
             KeyNestFieldRow(
               onTap: body.isNotEmpty && !isNotesMasked
-                  ? () => _copyToClipboard('Note content', body)
+                  ? () => _copyToClipboard(
+                      loc.noteDetailsContentLabel,
+                      body,
+                      sensitive: isNotesProtected,
+                    )
                   : null,
               actions: [
                 if (isNotesProtected)
@@ -806,7 +832,9 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
                     icon: isNotesMasked
                         ? KeyNestSymbols.visibility
                         : KeyNestSymbols.visibilityOff,
-                    tooltip: isNotesMasked ? 'Reveal note' : 'Hide note',
+                    tooltip: isNotesMasked
+                        ? loc.noteDetailsReveal
+                        : loc.noteDetailsHide,
                     onPressed: () => setState(() => _showNotes = !_showNotes),
                   ),
               ],
@@ -817,7 +845,7 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
                 child: SelectableText(
                   isNotesMasked
                       ? '•' * 24
-                      : (body.isNotEmpty ? body : 'This note is empty.'),
+                      : (body.isNotEmpty ? body : loc.noteDetailsEmpty),
                   style: theme.textTheme.bodyLarge?.copyWith(
                     height: 1.6,
                     letterSpacing: isNotesMasked ? 2.5 : null,
@@ -834,7 +862,7 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
           KeyNestFieldGroup(children: [KeyNestTagsRow(tags: tags)]),
         KeyNestCustomFieldsGroup(
           entry: entry,
-          title: 'More details',
+          title: loc.itemDetailMoreDetails,
           fields: customFields,
           isRevealed: _revealedCustomFields.contains,
           onToggle: (key) => setState(() {
@@ -844,7 +872,7 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
           }),
         ),
         KeyNestFieldGroup(
-          title: 'Attachments',
+          title: loc.itemDetailAttachments,
           children: [
             for (final attachment in binaryEntries)
               KeyNestAttachmentRow(
@@ -865,7 +893,7 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
               ),
             KeyNestAddRow(
               icon: KeyNestSymbols.attachFile,
-              label: 'Attach file',
+              label: loc.noteDetailsAttachFile,
               onPressed: _attachFile,
             ),
           ],
@@ -880,6 +908,7 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
     bool isDark,
     ThemeData theme,
   ) {
+    final loc = context.loc;
     final entry = _currentEntry;
     final binaryEntries = [
       if (entry != null)
@@ -905,16 +934,16 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
             KeyNestFieldGroup(
               children: [
                 KeyNestFieldRow(
-                  label: 'Title',
+                  label: loc.fieldTitle,
                   icon: KeyNestSymbols.title,
                   value: TextFormField(
                     controller: _titleController,
                     style: theme.textTheme.bodyLarge,
-                    decoration: keyNestInlineInput('Recovery codes, door code'),
+                    decoration: keyNestInlineInput(loc.noteDetailsTitleHint),
                   ),
                 ),
                 KeyNestFieldRow(
-                  label: 'Note',
+                  label: loc.noteDetailsNote,
                   icon: KeyNestSymbols.notes,
                   isTall: true,
                   value: TextFormField(
@@ -923,7 +952,7 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
                     maxLines: null,
                     keyboardType: TextInputType.multiline,
                     style: theme.textTheme.bodyLarge?.copyWith(height: 1.5),
-                    decoration: keyNestInlineInput('Write your note'),
+                    decoration: keyNestInlineInput(loc.noteDetailsBodyHint),
                   ),
                 ),
               ],
@@ -956,7 +985,7 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
               }),
             ),
             KeyNestFieldGroup(
-              title: 'Attachments',
+              title: loc.itemDetailAttachments,
               children: [
                 for (final attachment in binaryEntries)
                   KeyNestFieldRow(
@@ -976,15 +1005,16 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
                       const SizedBox(width: 4),
                       KeyNestRowAction(
                         icon: KeyNestSymbols.delete,
-                        tooltip: 'Remove attachment',
+                        tooltip: loc.noteDetailsRemoveAttachmentTooltip,
                         onPressed: () async {
                           final confirm = await DialogUtils.showConfirmDialog(
                             context: context,
                             params: ConfirmDialogParams(
-                              title: 'Remove Attachment',
-                              content:
-                                  'Remove "${attachment.key.key}" from note?',
-                              positiveButtonText: 'Remove',
+                              title: loc.noteDetailsRemoveAttachmentTitle,
+                              content: loc.noteDetailsRemoveAttachmentConfirm(
+                                attachment.key.key,
+                              ),
+                              positiveButtonText: loc.commonRemove,
                               destructive: true,
                             ),
                           );
@@ -1001,7 +1031,7 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
                 if (entry != null)
                   KeyNestAddRow(
                     icon: KeyNestSymbols.attachFile,
-                    label: 'Add File',
+                    label: loc.noteDetailsAddFile,
                     onPressed: _attachFile,
                   )
                 else
@@ -1012,7 +1042,7 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
                         const KeyNestFieldGlyph(KeyNestSymbols.attachFile),
                         Expanded(
                           child: Text(
-                            'Save the note first to attach files.',
+                            loc.noteDetailsSaveFirstToAttach,
                             style: theme.textTheme.bodyMedium?.copyWith(
                               color: KeyNestTokens.textSecondaryFor(isDark),
                             ),

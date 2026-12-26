@@ -6,6 +6,7 @@ import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/ui/widgets/keynest_sheet_frame.dart';
 import 'package:keynest/utils/dialog_utils.dart';
 import 'package:keynest/utils/item_type_helper.dart';
+import 'package:keynest/utils/loc.dart';
 import 'package:keynest/utils/platform.dart';
 import 'package:provider/provider.dart';
 
@@ -22,7 +23,7 @@ class KeyNestDestination {
 class KeyNestDestinationPickerSheet extends StatefulWidget {
   const KeyNestDestinationPickerSheet({
     super.key,
-    this.title = 'Select Save Destination',
+    this.title,
     required this.initialFile,
     required this.initialGroup,
     this.isDialog = false,
@@ -30,14 +31,16 @@ class KeyNestDestinationPickerSheet extends StatefulWidget {
 
   final KdbxFile initialFile;
   final KdbxGroup initialGroup;
-  final String title;
+
+  /// Asks for the place to save to unless another title is given.
+  final String? title;
   final bool isDialog;
 
   static Future<KeyNestDestination?> show(
     BuildContext context, {
     KdbxFile? initialFile,
     KdbxGroup? initialGroup,
-    String title = 'Select Save Destination',
+    String? title,
   }) {
     final bloc = context.read<KdbxBloc>();
     final files = bloc.openedFilesKdbx;
@@ -107,9 +110,10 @@ class _KeyNestDestinationPickerSheetState
 
   Future<void> _createNewFolder(BuildContext context, KdbxGroup parent) async {
     final kdbxBloc = context.read<KdbxBloc>();
-    final name = await const SimplePromptDialog(
-      title: 'New Folder',
-      labelText: 'Folder Name',
+    final loc = context.loc;
+    final name = await SimplePromptDialog(
+      title: loc.destinationPickerNewFolder,
+      labelText: loc.destinationPickerFolderName,
     ).show(context);
 
     if (name != null && name.trim().isNotEmpty && mounted) {
@@ -145,6 +149,7 @@ class _KeyNestDestinationPickerSheetState
 
   @override
   Widget build(BuildContext context) {
+    final loc = context.loc;
     final kdbxBloc = context.read<KdbxBloc>();
     final openedFiles = kdbxBloc.openedFilesKdbx;
     final folders = _flattenFolders(_selectedFile.body.rootGroup);
@@ -161,20 +166,20 @@ class _KeyNestDestinationPickerSheetState
     }
 
     return KeyNestSheetFrame(
-      title: widget.title,
-      subtitle: 'Choose the destination vault and folder',
+      title: widget.title ?? loc.destinationPickerTitle,
+      subtitle: loc.destinationPickerSubtitle,
       isDialog: widget.isDialog,
       footer: FilledButton(
         onPressed: () => Navigator.of(context).pop(
           KeyNestDestination(file: _selectedFile, group: _selectedGroup),
         ),
-        child: const Text('Confirm Destination'),
+        child: Text(loc.destinationPickerConfirm),
       ),
       children: [
         if (openedFiles.isNotEmpty) ...[
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 8),
-            child: KeyNestSectionLabel('Vault'),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: KeyNestSectionLabel(loc.commonVault),
           ),
           for (final file in openedFiles)
             KeyNestChoiceRow(
@@ -188,10 +193,10 @@ class _KeyNestDestinationPickerSheetState
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8),
           child: KeyNestSectionLabel(
-            'Folder',
+            loc.commonFolder,
             trailing: TextButton.icon(
               icon: const Icon(KeyNestSymbols.createNewFolder, size: 18),
-              label: const Text('New Folder'),
+              label: Text(loc.destinationPickerNewFolder),
               onPressed: () => _createNewFolder(context, _selectedGroup),
             ),
           ),
@@ -209,8 +214,8 @@ class _KeyNestDestinationPickerSheetState
                 item.group == _selectedGroup,
               ),
               title: item.group.parent == null
-                  ? 'Root Folder'
-                  : (item.group.name.get() ?? 'Folder'),
+                  ? loc.destinationPickerRootFolder
+                  : (item.group.name.get() ?? loc.commonFolder),
               isSelected: item.group == _selectedGroup,
               onTap: () => setState(() => _selectedGroup = item.group),
             ),
@@ -248,15 +253,16 @@ class KeyNestDestinationTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final loc = context.loc;
     final kdbxBloc = context.read<KdbxBloc>();
 
     final vaultName = KeyNestVaultScope.cleanVaultName(kdbxBloc, file);
     final folderName = (group?.parent == null)
-        ? 'Root Folder'
-        : (group?.name.get() ?? 'Root Folder');
+        ? loc.destinationPickerRootFolder
+        : (group?.name.get() ?? loc.destinationPickerRootFolder);
 
     final row = KeyNestFieldRow(
-      label: 'Saved in',
+      label: loc.destinationPickerSavedIn,
       icon: KeyNestSymbols.folder,
       value: Text(
         '$vaultName / $folderName',
@@ -268,7 +274,7 @@ class KeyNestDestinationTile extends StatelessWidget {
       actions: [
         TextButton(
           onPressed: onChangeDestination,
-          child: const Text('Change'),
+          child: Text(loc.destinationPickerChange),
         ),
       ],
     );

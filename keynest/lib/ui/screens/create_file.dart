@@ -139,6 +139,7 @@ class _CreateFileState extends State<CreateFile> with FutureTaskStateMixin {
   }
 
   Future<void> _pickCustomFileLocation() async {
+    final loc = AppLocalizations.of(context);
     final dbName = _databaseName.text.isNotEmpty ? _databaseName.text : 'vault';
     final fileName = '$dbName.kdbx';
 
@@ -146,10 +147,8 @@ class _CreateFileState extends State<CreateFile> with FutureTaskStateMixin {
       if (KeyNestPlatform.isIOS || KeyNestPlatform.isAndroid) {
         if (_password.text.isEmpty) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text(
-                'Please enter a master password first before choosing file location.',
-              ),
+            SnackBar(
+              content: Text(loc.createFilePasswordFirst),
             ),
           );
           _passwordFocus.requestFocus();
@@ -157,10 +156,8 @@ class _CreateFileState extends State<CreateFile> with FutureTaskStateMixin {
         }
         if (_confirmPassword.text != _password.text) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text(
-                'Please confirm your master password so both fields match.',
-              ),
+            SnackBar(
+              content: Text(loc.createFileConfirmFirst),
             ),
           );
           _confirmPasswordFocus.requestFocus();
@@ -214,7 +211,6 @@ class _CreateFileState extends State<CreateFile> with FutureTaskStateMixin {
           });
         }
       } else if (!KeyNestPlatform.isWeb) {
-        final loc = AppLocalizations.of(context);
         final pathFile = await getSaveLocation(
           suggestedName: fileName,
           confirmButtonText: loc.saveButtonLabel,
@@ -360,7 +356,7 @@ class _CreateFileState extends State<CreateFile> with FutureTaskStateMixin {
                   PasswordStrengthDisplay(strength: _strength),
                   const SizedBox(height: 16),
                   PasswordInputField(
-                    labelText: 'Confirm Master Password',
+                    labelText: loc.createFileConfirmPassword,
                     controller: _confirmPassword,
                     focusNode: _confirmPasswordFocus,
                     autofocus: false,
@@ -368,10 +364,10 @@ class _CreateFileState extends State<CreateFile> with FutureTaskStateMixin {
                     autovalidateMode: AutovalidateMode.onUserInteraction,
                     validator: (val) {
                       if (val == null || val.isEmpty) {
-                        return 'Please confirm your master password.';
+                        return loc.createFileConfirmPasswordMissing;
                       }
                       if (val != _password.text) {
-                        return 'Passwords do not match.';
+                        return loc.createFilePasswordMismatch;
                       }
                       return null;
                     },
@@ -404,7 +400,7 @@ class _CreateFileState extends State<CreateFile> with FutureTaskStateMixin {
                   ),
                   const SizedBox(height: 24),
                   KeyNestFieldGroup(
-                    title: 'Where to save it',
+                    title: loc.createFileLocationTitle,
                     margin: EdgeInsets.zero,
                     children: [
                       Padding(
@@ -432,15 +428,17 @@ class _CreateFileState extends State<CreateFile> with FutureTaskStateMixin {
                                 value: _StorageLocationType.customPath,
                                 title: Text(
                                   KeyNestPlatform.isDesktopOrWeb
-                                      ? 'This computer'
-                                      : 'Phone folder',
+                                      ? loc.createFileThisComputer
+                                      : loc.createFilePhoneFolder,
                                 ),
                                 subtitle: Text(
                                   _customPathLabel != null
-                                      ? 'Selected: $_customPathLabel'
+                                      ? loc.createFileSelectedPath(
+                                          _customPathLabel!,
+                                        )
                                       : (KeyNestPlatform.isDesktopOrWeb
-                                            ? 'Documents, Desktop or any folder you choose'
-                                            : 'Phone storage, Documents or SD card'),
+                                            ? loc.createFileComputerSubtitle
+                                            : loc.createFilePhoneSubtitle),
                                   style: _customPathLabel != null
                                       ? TextStyle(
                                           color: theme.colorScheme.primary,
@@ -465,10 +463,10 @@ class _CreateFileState extends State<CreateFile> with FutureTaskStateMixin {
                                       TextField(
                                         controller: _customPathController,
                                         decoration: InputDecoration(
-                                          labelText: 'Folder Path or File Name',
+                                          labelText: loc.createFilePathLabel,
                                           hintText: KeyNestPlatform.isAndroid
                                               ? '/storage/emulated/0/Documents'
-                                              : 'Enter folder path...',
+                                              : loc.createFilePathHint,
                                           prefixIcon: const Icon(
                                             KeyNestSymbols.folder,
                                             size: 20,
@@ -478,8 +476,7 @@ class _CreateFileState extends State<CreateFile> with FutureTaskStateMixin {
                                               KeyNestSymbols.folderOpen,
                                               size: 20,
                                             ),
-                                            tooltip:
-                                                'Browse with System File Picker',
+                                            tooltip: loc.createFileBrowsePicker,
                                             onPressed: _pickCustomFileLocation,
                                           ),
                                         ),
@@ -495,7 +492,9 @@ class _CreateFileState extends State<CreateFile> with FutureTaskStateMixin {
                                                 KeyNestSymbols.description,
                                                 size: 18,
                                               ),
-                                              label: const Text('Documents'),
+                                              label: Text(
+                                                loc.createFileDocuments,
+                                              ),
                                               onPressed: () {
                                                 setState(() {
                                                   _customPathController.text =
@@ -508,8 +507,8 @@ class _CreateFileState extends State<CreateFile> with FutureTaskStateMixin {
                                                 KeyNestSymbols.phoneAndroid,
                                                 size: 18,
                                               ),
-                                              label: const Text(
-                                                'Phone Storage',
+                                              label: Text(
+                                                loc.createFilePhoneStorage,
                                               ),
                                               onPressed: () {
                                                 setState(() {
@@ -524,8 +523,8 @@ class _CreateFileState extends State<CreateFile> with FutureTaskStateMixin {
                                               KeyNestSymbols.folderOpen,
                                               size: 18,
                                             ),
-                                            label: const Text(
-                                              'Browse Filesystem',
+                                            label: Text(
+                                              loc.createFileBrowseFilesystem,
                                             ),
                                             onPressed: _pickCustomFileLocation,
                                           ),
@@ -539,9 +538,9 @@ class _CreateFileState extends State<CreateFile> with FutureTaskStateMixin {
                               // Option 2: App Internal Storage
                               RadioListTile<_StorageLocationType>(
                                 value: _StorageLocationType.appStorage,
-                                title: const Text('App storage'),
-                                subtitle: const Text(
-                                  'Kept inside KeyNest, hidden from file managers',
+                                title: Text(loc.createFileAppStorage),
+                                subtitle: Text(
+                                  loc.createFileAppStorageSubtitle,
                                 ),
                                 contentPadding: _radioPadding,
                               ),
@@ -552,11 +551,20 @@ class _CreateFileState extends State<CreateFile> with FutureTaskStateMixin {
                                   .isNotEmpty) ...[
                                 RadioListTile<_StorageLocationType>(
                                   value: _StorageLocationType.cloudStorage,
-                                  title: const Text('Cloud storage'),
+                                  title: Text(loc.createFileCloudStorage),
                                   subtitle: Text(
                                     _cloudTarget != null
-                                        ? 'Target: ${_cloudTarget!.provider.displayName}${_cloudTarget!.parent != null ? ' > ${_cloudTarget!.parent!.pathOrBaseName}' : ''}'
-                                        : 'Dropbox, Google Drive, Nextcloud or WebDAV',
+                                        ? loc.createFileCloudTarget(
+                                            [
+                                              _cloudTarget!
+                                                  .provider
+                                                  .displayName,
+                                              if (_cloudTarget!.parent
+                                                  case final parent?)
+                                                parent.pathOrBaseName,
+                                            ].join(' > '),
+                                          )
+                                        : loc.createFileCloudSubtitle,
                                     style: _cloudTarget != null
                                         ? TextStyle(
                                             color: theme.colorScheme.primary,
@@ -586,7 +594,9 @@ class _CreateFileState extends State<CreateFile> with FutureTaskStateMixin {
                                               label: Text(
                                                 provider.isAuthenticated
                                                     ? provider.displayName
-                                                    : '${provider.displayName} (Connect)',
+                                                    : loc.createFileConnectProvider(
+                                                        provider.displayName,
+                                                      ),
                                               ),
                                               avatar: provider
                                                   .displayIcon
@@ -638,6 +648,7 @@ class _CreateFileState extends State<CreateFile> with FutureTaskStateMixin {
 
   VoidCallback? _submitCallback() => asyncTaskCallback((progress) async {
     if (_formKey.currentState!.validate()) {
+      final loc = AppLocalizations.of(context);
       FileSource? customSource;
       CloudStorageSaveTarget? target;
 
@@ -674,8 +685,8 @@ class _CreateFileState extends State<CreateFile> with FutureTaskStateMixin {
               return;
             }
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Please select or enter a valid file path.'),
+              SnackBar(
+                content: Text(loc.createFilePathMissing),
               ),
             );
             return;
@@ -689,8 +700,8 @@ class _CreateFileState extends State<CreateFile> with FutureTaskStateMixin {
             return;
           }
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Please select a cloud storage destination.'),
+            SnackBar(
+              content: Text(loc.createFileCloudTargetMissing),
             ),
           );
           return;

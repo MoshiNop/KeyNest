@@ -11,6 +11,7 @@ import 'package:keynest/ui/widgets/keynest_search_highlight.dart';
 import 'package:keynest/ui/widgets/keynest_tab_navigation_handler.dart';
 import 'package:keynest/ui/widgets/keynest_top_chips_bar.dart';
 import 'package:keynest/utils/item_type_helper.dart';
+import 'package:keynest/utils/loc.dart';
 import 'package:keynest/utils/platform.dart';
 import 'package:provider/provider.dart';
 
@@ -124,6 +125,7 @@ class _NotesTabState extends State<NotesTab> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
+    final loc = context.loc;
     final kdbxBloc = context.watch<KdbxBloc>();
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
@@ -210,7 +212,7 @@ class _NotesTabState extends State<NotesTab> with WidgetsBindingObserver {
             searchFocusNode: _searchFocusNode,
             isSearchExpanded: _isSearchExpanded,
             scrollController: _chipsScrollController,
-            searchHintText: 'Search notes...',
+            searchHintText: loc.notesTabSearchHint,
             showCategoryChip: false,
             onSearchExpandedChanged: (expanded) {
               if (expanded) {
@@ -238,7 +240,7 @@ class _NotesTabState extends State<NotesTab> with WidgetsBindingObserver {
             child: allNoteEntries.isEmpty && effectiveQuery.isEmpty && !scope.favoritesOnly
                 ? KeyNestEmptyState(
                     type: EmptyStateType.notes,
-                    actionLabel: 'Add Note',
+                    actionLabel: loc.mainEmptyAddNote,
                     onAction: () {
                       if (widget.onAddNewItem != null) {
                         widget.onAddNewItem!();
@@ -264,10 +266,10 @@ class _NotesTabState extends State<NotesTab> with WidgetsBindingObserver {
                 : displayedNoteEntries.isEmpty
                 ? KeyNestListMessage(
                       effectiveQuery.isNotEmpty
-                          ? 'No notes found matching "$effectiveQuery"'
+                          ? loc.notesTabNoMatch(effectiveQuery)
                           : (scope.favoritesOnly
-                                ? 'No favorite notes found'
-                                : 'No notes found'),
+                                ? loc.notesTabNoFavorites
+                                : loc.notesTabNoNotes),
                   )
                 : ListView.builder(
                     padding: const EdgeInsets.fromLTRB(0, 0, 0, 96),
@@ -276,21 +278,22 @@ class _NotesTabState extends State<NotesTab> with WidgetsBindingObserver {
                           if (index == 0) {
                             return KeyNestEntryCountHeader(
                               count: displayedNoteEntries.length,
-                              singularLabel: 'note',
-                              pluralLabel: 'notes',
+                              customText: loc.notesTabCount(
+                                displayedNoteEntries.length,
+                              ),
                             );
                           }
                           final entry = displayedNoteEntries[index - 1];
                           final title = entry.label?.trim().isNotEmpty == true
                               ? entry.label!
-                              : 'Untitled Note';
+                              : loc.notesTabUntitled;
                           final body =
                               entry
                                   .getString(KdbxKey('Notes'))
                                   ?.getText()
                                   ?.trim() ??
                               '';
-                          String snippet = 'No content';
+                          String snippet = loc.notesTabNoContent;
                           if (body.isNotEmpty) {
                             if (effectiveQuery.isNotEmpty) {
                               final lines = body.split('\n');

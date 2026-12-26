@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:keynest/ui/design_system/design_system.dart';
+import 'package:keynest/utils/loc.dart';
 
 /// Title of a sheet, below the handle that shows it can be dragged away. A
 /// dialog has a close button instead.
@@ -64,7 +65,7 @@ class KeyNestSheetHeader extends StatelessWidget {
               ),
               if (onClose != null)
                 IconButton(
-                  tooltip: 'Close',
+                  tooltip: context.loc.close,
                   icon: const Icon(KeyNestSymbols.close, size: 22),
                   onPressed: onClose,
                 )

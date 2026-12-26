@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:keynest/ui/design_system/design_system.dart';
+import 'package:keynest/utils/loc.dart';
 
 /// Heading of a dialog or sheet: what it is about, in a sign and two lines.
 class KeyNestDialogHeader extends StatelessWidget {
@@ -47,7 +48,7 @@ class KeyNestDialogHeader extends StatelessWidget {
         if (onClose != null) ...[
           const SizedBox(width: 8),
           IconButton(
-            tooltip: 'Close',
+            tooltip: context.loc.close,
             icon: const Icon(KeyNestSymbols.close, size: 20),
             onPressed: onClose,
           ),

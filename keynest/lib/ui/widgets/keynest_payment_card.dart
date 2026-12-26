@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:keynest/l10n-generated/app_localizations.dart';
 import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/ui/widgets/keynest_search_highlight.dart';
+import 'package:keynest/utils/loc.dart';
 
 enum CardFinish { matte, metal, plastic }
 
@@ -13,9 +15,9 @@ enum NamePosition { left, center, right }
 class KeyNestPaymentCardView extends StatelessWidget {
   const KeyNestPaymentCardView({
     super.key,
-    this.cardholderName = 'CARDHOLDER NAME',
+    this.cardholderName = '',
     this.cardNumber = '•••• •••• •••• ••••',
-    this.expiry = 'MM/YY',
+    this.expiry = '',
     this.cardNetwork = 'Auto',
     this.cardColor = const Color(0xFF1E293B),
     Color? secondaryColor,
@@ -86,6 +88,7 @@ class KeyNestPaymentCardView extends StatelessWidget {
     return Color(val);
   }
 
+  /// A placeholder is shown where [cardholderName] or [expiry] is empty.
   final String cardholderName;
   final String cardNumber;
   final String expiry;
@@ -277,7 +280,7 @@ class KeyNestPaymentCardView extends StatelessWidget {
     }
   }
 
-  Widget _buildMaskButton() => Material(
+  Widget _buildMaskButton(AppLocalizations loc) => Material(
     type: MaterialType.transparency,
     child: InkResponse(
       radius: 20,
@@ -298,6 +301,9 @@ class KeyNestPaymentCardView extends StatelessWidget {
                   : KeyNestSymbols.visibilityOff,
               color: _foreground,
               size: 19,
+              semanticLabel: isMasked
+                  ? loc.paymentCardShowNumber
+                  : loc.paymentCardHideNumber,
             ),
           ),
         ),
@@ -307,6 +313,7 @@ class KeyNestPaymentCardView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final loc = context.loc;
     // Proportions of a real card, 85.6 by 54 mm.
     final isLandscape = orientation == CardOrientation.landscape;
     final width = isLandscape ? 360.0 : 226.0;
@@ -366,7 +373,7 @@ class KeyNestPaymentCardView extends StatelessWidget {
                               width: 44,
                               child: OverflowBox(
                                 maxHeight: 44,
-                                child: _buildMaskButton(),
+                                child: _buildMaskButton(loc),
                               ),
                             ),
                           ),
@@ -402,7 +409,9 @@ class KeyNestPaymentCardView extends StatelessWidget {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(
-                              expiry.isEmpty ? 'MM/YY' : expiry,
+                              expiry.isEmpty
+                                  ? loc.paymentCardExpiryPlaceholder
+                                  : expiry,
                               style: TextStyle(
                                 color: _mutedForeground,
                                 fontSize: 12.5,
@@ -417,7 +426,7 @@ class KeyNestPaymentCardView extends StatelessWidget {
                             const SizedBox(height: 4),
                             KeyNestSearchHighlight.text(
                               text: cardholderName.isEmpty
-                                  ? 'CARDHOLDER NAME'
+                                  ? loc.paymentCardHolderPlaceholder
                                   : cardholderName.toUpperCase(),
                               query: searchQuery,
                               isDark: false,

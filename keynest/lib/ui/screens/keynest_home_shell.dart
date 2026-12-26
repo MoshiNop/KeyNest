@@ -19,6 +19,7 @@ import 'package:keynest/ui/widgets/keynest_header.dart';
 import 'package:keynest/ui/widgets/keynest_nav_bar.dart';
 import 'package:keynest/ui/widgets/keynest_tab_navigation_handler.dart';
 import 'package:keynest/utils/item_type_helper.dart';
+import 'package:keynest/utils/loc.dart';
 import 'package:provider/provider.dart';
 
 class KeyNestHomeShell extends StatefulWidget {
@@ -264,19 +265,20 @@ class _KeyNestHomeShellState extends State<KeyNestHomeShell>
   }
 
   String _tabTitle() {
+    final loc = context.loc;
     switch (_currentTabIndex) {
       case 0:
-        return 'Secrets';
+        return loc.homeTabSecrets;
       case 1:
-        return 'Records';
+        return loc.homeTabRecords;
       case 2:
-        return 'Cards';
+        return loc.homeTabCards;
       case 3:
-        return 'Notes';
+        return loc.homeTabNotes;
       case 4:
-        return '2FA';
+        return loc.homeTab2fa;
       default:
-        return 'Secrets';
+        return loc.homeTabSecrets;
     }
   }
 
@@ -649,7 +651,7 @@ class _KeyNestHomeShellState extends State<KeyNestHomeShell>
                 (_currentTabIndex == 0 && _isSelectionMode))
             ? null
             : FloatingActionButton(
-                tooltip: 'Add item',
+                tooltip: context.loc.homeAddItem,
                 onPressed: _onFabPressed,
                 child: const Icon(KeyNestSymbols.add, size: 28),
               ),

@@ -4,6 +4,7 @@ import 'package:keynest/ui/design_system/symbols.dart';
 import 'package:keynest/ui/screens/keynest_vault_manager_screen.dart';
 import 'package:keynest/ui/screens/preferences.dart';
 import 'package:keynest/ui/widgets/keynest_lock.dart';
+import 'package:keynest/utils/loc.dart';
 
 class KeyNestHeader extends StatelessWidget {
   const KeyNestHeader({
@@ -25,6 +26,7 @@ class KeyNestHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final loc = context.loc;
     final theme = Theme.of(context);
     return SizedBox(
       height: 72,
@@ -88,19 +90,19 @@ class KeyNestHeader extends StatelessWidget {
             if (onAdd != null) ...[
               _HeaderIconButton(
                 icon: KeyNestSymbols.add,
-                tooltip: 'Add item',
+                tooltip: loc.homeAddItem,
                 onPressed: onAdd!,
               ),
             ],
             // Action Buttons: Lock & Settings
             _HeaderIconButton(
               icon: KeyNestSymbols.lock,
-              tooltip: 'Lock Vault',
+              tooltip: loc.homeLockVault,
               onPressed: () => keyNestLockVaults(context),
             ),
             _HeaderIconButton(
               icon: KeyNestSymbols.folder,
-              tooltip: 'Folders & Groups',
+              tooltip: loc.headerFoldersAndGroups,
               onPressed: () {
                 Navigator.of(context).push(
                   KeyNestVaultManagerScreen.route(),
@@ -109,7 +111,7 @@ class KeyNestHeader extends StatelessWidget {
             ),
             _HeaderIconButton(
               icon: KeyNestSymbols.settings,
-              tooltip: 'Settings',
+              tooltip: loc.preferenceTitle,
               onPressed: () {
                 Navigator.of(context).push(PreferencesScreen.route());
               },

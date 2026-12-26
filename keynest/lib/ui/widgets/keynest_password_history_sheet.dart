@@ -1,15 +1,15 @@
-// ignore_for_file: implementation_imports
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:kdbx/kdbx.dart';
-import 'package:kdbx/src/kdbx_entry.dart';
 import 'package:keynest/bloc/kdbx_bloc.dart';
 import 'package:keynest/services/keynest_preferences_service.dart';
 import 'package:keynest/services/security_service.dart';
 import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/ui/widgets/keynest_sheet_frame.dart';
 import 'package:keynest/utils/item_type_helper.dart';
+import 'package:keynest/utils/kdbx_history.dart';
+import 'package:keynest/utils/loc.dart';
 import 'package:provider/provider.dart';
 
 class KeyNestPasswordHistorySheet extends StatefulWidget {
@@ -63,14 +63,9 @@ class _KeyNestPasswordHistorySheetState
       ? KdbxKey('Notes')
       : KdbxKeyCommon.PASSWORD;
 
-  String get _noun => switch (_type) {
-    KeyNestItemType.note => 'Note',
-    KeyNestItemType.card => 'Card Number',
-    _ => 'Password',
-  };
-
   @override
   Widget build(BuildContext context) {
+    final loc = context.loc;
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
@@ -90,7 +85,7 @@ class _KeyNestPasswordHistorySheetState
           child: Column(
             children: [
               KeyNestSheetHeader(
-                title: '$_noun History',
+                title: loc.passwordHistoryTitle(_type.name),
                 onClose: () => Navigator.of(context).pop(),
               ),
               Expanded(
@@ -107,13 +102,13 @@ class _KeyNestPasswordHistorySheetState
                               ),
                               const SizedBox(height: 20),
                               Text(
-                                'No Previous ${_noun}s',
+                                loc.passwordHistoryEmptyTitle(_type.name),
                                 textAlign: TextAlign.center,
                                 style: theme.textTheme.titleLarge,
                               ),
                               const SizedBox(height: 6),
                               Text(
-                                'Previous versions are kept whenever this item is changed.',
+                                loc.passwordHistoryEmptyBody,
                                 textAlign: TextAlign.center,
                                 style: theme.textTheme.bodyMedium?.copyWith(
                                   color: KeyNestTokens.textSecondaryFor(isDark),
@@ -165,6 +160,7 @@ class _KeyNestPasswordHistorySheetState
     int index,
     int number,
   ) {
+    final loc = context.loc;
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final secondary = KeyNestTokens.textSecondaryFor(isDark);
@@ -188,10 +184,10 @@ class _KeyNestPasswordHistorySheetState
                             ? DateFormat(
                                 'MMM d, yyyy • HH:mm',
                               ).format(changed.toLocal())
-                            : 'Unknown date',
+                            : loc.passwordHistoryUnknownDate,
                         children: [
                           TextSpan(
-                            text: '   v$number',
+                            text: '   ${loc.passwordHistoryRevision(number)}',
                             style: TextStyle(
                               color: KeyNestTokens.textTertiaryFor(isDark),
                             ),
@@ -212,7 +208,7 @@ class _KeyNestPasswordHistorySheetState
                                   : value.length.clamp(6, 16),
                             )
                           : value.isEmpty
-                          ? const Text('(empty)')
+                          ? Text(loc.passwordHistoryEmptyValue)
                           : _type == KeyNestItemType.note
                           ? Text(value)
                           : KeyNestSecretText(value, maxLines: null),
@@ -225,7 +221,9 @@ class _KeyNestPasswordHistorySheetState
                 icon: isRevealed
                     ? KeyNestSymbols.visibilityOff
                     : KeyNestSymbols.visibility,
-                tooltip: isRevealed ? 'Hide' : 'Reveal',
+                tooltip: isRevealed
+                    ? loc.passwordHistoryHide
+                    : loc.passwordHistoryReveal,
                 onPressed: () => setState(() {
                   if (!_revealedIndices.remove(index)) {
                     _revealedIndices.add(index);
@@ -234,13 +232,13 @@ class _KeyNestPasswordHistorySheetState
               ),
               KeyNestRowAction(
                 icon: KeyNestSymbols.contentCopy,
-                tooltip: 'Copy',
+                tooltip: loc.commonCopy,
                 onPressed: () {
                   HapticFeedback.lightImpact();
                   SecurityService.copySensitive(
                     context,
                     value,
-                    label: 'Historical $_noun',
+                    label: loc.passwordHistoryCopiedLabel(_type.name),
                   );
                 },
               ),
@@ -256,7 +254,7 @@ class _KeyNestPasswordHistorySheetState
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                 ),
                 icon: const Icon(KeyNestSymbols.restore, size: 18),
-                label: Text('Restore This $_noun'),
+                label: Text(loc.passwordHistoryRestoreAction(_type.name)),
                 // Restoring nothing would only erase the current value.
                 onPressed: _isRestoring || value.isEmpty
                     ? null
@@ -270,21 +268,20 @@ class _KeyNestPasswordHistorySheetState
   }
 
   Future<void> _confirmRestore(String historicalPassword) async {
+    final loc = context.loc;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('Restore $_noun?'),
-        content: Text(
-          'Your current ${_noun.toLowerCase()} will be archived to history, and this version will be restored in its place.',
-        ),
+        title: Text(loc.passwordHistoryRestoreTitle(_type.name)),
+        content: Text(loc.passwordHistoryRestoreConfirm(_type.name)),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
+            child: Text(loc.cancel),
           ),
           ElevatedButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Restore'),
+            child: Text(loc.commonRestore),
           ),
         ],
       ),
@@ -297,8 +294,7 @@ class _KeyNestPasswordHistorySheetState
 
       KdbxEntry? historyClone;
       if (entry.parent != null) {
-        historyClone = entry.cloneInto(entry.parent!, toHistoryEntry: true);
-        entry.history.add(historyClone);
+        historyClone = keepCurrentRevision(entry);
       }
       // A card stores its number twice.
       final fields = [
@@ -333,7 +329,7 @@ class _KeyNestPasswordHistorySheetState
             ..clearSnackBars()
             ..showSnackBar(
               SnackBar(
-                content: Text('$_noun restored successfully!'),
+                content: Text(loc.passwordHistoryRestored(_type.name)),
               ),
             );
         }
@@ -357,7 +353,7 @@ class _KeyNestPasswordHistorySheetState
             ..clearSnackBars()
             ..showSnackBar(
               SnackBar(
-                content: Text('Failed to restore ${_noun.toLowerCase()}: $e'),
+                content: Text(loc.passwordHistoryRestoreFailed(_type.name, e)),
               ),
             );
         }

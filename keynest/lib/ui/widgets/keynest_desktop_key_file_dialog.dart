@@ -8,6 +8,7 @@ import 'package:keynest/ui/widgets/keynest_form_rows.dart';
 import 'package:keynest/ui/widgets/keynest_key_file_creation_section.dart';
 import 'package:keynest/ui/widgets/keynest_notice.dart';
 import 'package:keynest/utils/key_file_handler.dart';
+import 'package:keynest/utils/loc.dart';
 import 'package:keynest/utils/platform.dart';
 import 'package:macos_secure_bookmarks/macos_secure_bookmarks.dart';
 
@@ -41,7 +42,7 @@ Future<T?> _showCenteredDesktopKeyFileDialog<T>({
   return showGeneralDialog<T>(
     context: context,
     barrierDismissible: true,
-    barrierLabel: 'Dismiss',
+    barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
     barrierColor: const Color(0x73101018),
     transitionDuration: const Duration(milliseconds: 280),
     pageBuilder: (dialogContext, animation, secondaryAnimation) {
@@ -134,15 +135,16 @@ class _DesktopKeyFileSelectionContentState
   }
 
   Future<void> _browseKeyFile() async {
+    final loc = context.loc;
     setState(() {
       _isLoading = true;
       _errorMessage = null;
     });
 
     try {
-      const typeGroup = XTypeGroup(
-        label: 'Key Files (*.key, *.keyx, *.xml)',
-        extensions: ['key', 'keyx', 'xml', 'bin', 'txt'],
+      final typeGroup = XTypeGroup(
+        label: loc.keyFileTypeGroup,
+        extensions: const ['key', 'keyx', 'xml', 'bin', 'txt'],
       );
       final file = await openFile(acceptedTypeGroups: [typeGroup]);
       if (file == null) {
@@ -182,7 +184,7 @@ class _DesktopKeyFileSelectionContentState
     } catch (e) {
       if (mounted) {
         setState(() {
-          _errorMessage = 'Failed to read key file: $e';
+          _errorMessage = loc.keyFileReadFailed(e);
           _isLoading = false;
         });
       }
@@ -225,6 +227,7 @@ class _DesktopKeyFileSelectionContentState
 
   @override
   Widget build(BuildContext context) {
+    final loc = context.loc;
     final hasFile = _selectedName != null;
 
     return SingleChildScrollView(
@@ -235,8 +238,8 @@ class _DesktopKeyFileSelectionContentState
         children: [
           KeyNestDialogHeader(
             icon: KeyNestSymbols.key,
-            title: 'Vault Key File',
-            subtitle: 'Select the key file required to decrypt this vault.',
+            title: loc.keyFileDialogTitle,
+            subtitle: loc.keyFileDialogSubtitle,
             onClose: () => Navigator.of(context).pop(null),
           ),
           const SizedBox(height: 24),
@@ -249,7 +252,7 @@ class _DesktopKeyFileSelectionContentState
             const SizedBox(height: 12),
           ],
           KeyNestKeyFileTile(
-            name: _selectedName ?? 'No key file selected',
+            name: _selectedName ?? loc.keyFileDialogNoneSelected,
             format: hasFile
                 ? _selectedParsed?.displayName ?? widget.currentFormatName
                 : null,
@@ -258,7 +261,7 @@ class _DesktopKeyFileSelectionContentState
               if (hasFile)
                 KeyNestRowAction(
                   icon: KeyNestSymbols.delete,
-                  tooltip: 'Remove key file',
+                  tooltip: loc.keyFileRemoveTooltip,
                   onPressed: _removeKeyFile,
                 ),
             ],
@@ -269,7 +272,9 @@ class _DesktopKeyFileSelectionContentState
             icon: _isLoading
                 ? const KeyNestLoader(size: 18)
                 : const Icon(KeyNestSymbols.fileUpload, size: 18),
-            label: Text(hasFile ? 'Change Key File...' : 'Browse Key File...'),
+            label: Text(
+              hasFile ? loc.keyFileDialogChange : loc.keyFileDialogBrowse,
+            ),
           ),
           const SizedBox(height: 24),
           Row(
@@ -277,10 +282,13 @@ class _DesktopKeyFileSelectionContentState
             children: [
               TextButton(
                 onPressed: () => Navigator.of(context).pop(null),
-                child: const Text('Cancel'),
+                child: Text(loc.cancel),
               ),
               const SizedBox(width: 8),
-              ElevatedButton(onPressed: _apply, child: const Text('Apply')),
+              ElevatedButton(
+                onPressed: _apply,
+                child: Text(loc.keyFileDialogApply),
+              ),
             ],
           ),
         ],
@@ -318,6 +326,7 @@ class _DesktopKeyFileCreationContent extends StatelessWidget {
   Widget build(BuildContext context) => AnimatedBuilder(
     animation: controller,
     builder: (context, _) {
+      final loc = context.loc;
       final isGenerate = controller.option == KeyNestKeyFileOption.generate;
       return SingleChildScrollView(
         padding: const EdgeInsets.all(24),
@@ -327,9 +336,8 @@ class _DesktopKeyFileCreationContent extends StatelessWidget {
           children: [
             KeyNestDialogHeader(
               icon: KeyNestSymbols.key,
-              title: 'Key File Protection',
-              subtitle:
-                  'Protect your new vault with an encrypted key file in addition to your master password.',
+              title: loc.keyFileDialogProtectionTitle,
+              subtitle: loc.keyFileDialogProtectionSubtitle,
               onClose: () => Navigator.of(context).pop(),
             ),
             const SizedBox(height: 24),
@@ -337,13 +345,13 @@ class _DesktopKeyFileCreationContent extends StatelessWidget {
               margin: EdgeInsets.zero,
               children: [
                 KeyNestRadioRow(
-                  title: 'Generate New (*.keyx)',
+                  title: loc.keyFileDialogGenerateNew,
                   isSelected: isGenerate,
                   onTap: () =>
                       controller.option = KeyNestKeyFileOption.generate,
                 ),
                 KeyNestRadioRow(
-                  title: 'Use Existing Key File',
+                  title: loc.keyFileDialogUseExisting,
                   isSelected: !isGenerate,
                   onTap: () =>
                       controller.option = KeyNestKeyFileOption.existing,
@@ -353,15 +361,15 @@ class _DesktopKeyFileCreationContent extends StatelessWidget {
             const SizedBox(height: 12),
             if (controller.keyFileBytes != null)
               KeyNestKeyFileTile(
-                name: controller.keyFileName ?? 'Key File Attached',
+                name: controller.keyFileName ?? loc.keyFileAttached,
                 format:
                     controller.keyFileResult?.displayName ??
-                    'XML v2.0 Key File',
+                    loc.keyFileDialogXmlFormat,
                 actions: [
                   if (isGenerate)
                     KeyNestRowAction(
                       icon: KeyNestSymbols.refresh,
-                      tooltip: 'Regenerate',
+                      tooltip: loc.keyFileDialogRegenerate,
                       onPressed: () => controller.generateAndSaveKeyFile(
                         context: context,
                         defaultBaseName: getVaultName(),
@@ -370,7 +378,7 @@ class _DesktopKeyFileCreationContent extends StatelessWidget {
                     ),
                   KeyNestRowAction(
                     icon: KeyNestSymbols.close,
-                    tooltip: 'Remove key file',
+                    tooltip: loc.keyFileRemoveTooltip,
                     onPressed: () => controller.clear(),
                   ),
                 ],
@@ -382,21 +390,20 @@ class _DesktopKeyFileCreationContent extends StatelessWidget {
                   defaultBaseName: getVaultName(),
                 ),
                 icon: const Icon(KeyNestSymbols.download, size: 18),
-                label: const Text('Save & Generate Key File (*.keyx)'),
+                label: Text(loc.keyFileSaveAndGenerate),
               )
             else
               OutlinedButton.icon(
                 onPressed: () =>
                     controller.pickExistingKeyFile(context: context),
                 icon: const Icon(KeyNestSymbols.folderOpen, size: 18),
-                label: const Text('Browse Existing Key File...'),
+                label: Text(loc.keyFileDialogBrowseExisting),
               ),
             const SizedBox(height: 12),
-            const KeyNestNotice(
+            KeyNestNotice(
               isInset: true,
-              title: 'Important Security Requirement',
-              message:
-                  'Both your master password and this key file are required to unlock your vault. If lost, your vault cannot be recovered.',
+              title: loc.keyFileDialogWarningTitle,
+              message: loc.keyFileDialogWarningMessage,
               tone: KeyNestSemanticTone.warning,
             ),
             const SizedBox(height: 24),
@@ -405,12 +412,12 @@ class _DesktopKeyFileCreationContent extends StatelessWidget {
               children: [
                 TextButton(
                   onPressed: () => Navigator.of(context).pop(),
-                  child: const Text('Cancel'),
+                  child: Text(loc.cancel),
                 ),
                 const SizedBox(width: 8),
                 ElevatedButton(
                   onPressed: () => Navigator.of(context).pop(),
-                  child: const Text('Done'),
+                  child: Text(loc.doneButtonLabel),
                 ),
               ],
             ),

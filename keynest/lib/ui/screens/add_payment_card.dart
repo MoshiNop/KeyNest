@@ -2,8 +2,8 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:kdbx/kdbx.dart';
-import 'package:kdbx/src/kdbx_entry.dart'; // ignore: implementation_imports
 import 'package:keynest/bloc/kdbx_bloc.dart';
+import 'package:keynest/l10n-generated/app_localizations.dart';
 import 'package:keynest/theme.dart';
 import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/ui/widgets/keynest_custom_field_sheet.dart';
@@ -12,6 +12,8 @@ import 'package:keynest/ui/widgets/keynest_destination_picker.dart';
 import 'package:keynest/ui/widgets/keynest_payment_card.dart';
 import 'package:keynest/utils/dialog_utils.dart';
 import 'package:keynest/utils/item_type_helper.dart';
+import 'package:keynest/utils/kdbx_history.dart';
+import 'package:keynest/utils/loc.dart';
 import 'package:keynest/utils/platform.dart';
 import 'package:provider/provider.dart';
 
@@ -281,14 +283,14 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
     if (!_isDirty || _didCompleteSave) {
       return true;
     }
+    final loc = context.loc;
     final confirm = await DialogUtils.showConfirmDialog(
       context: context,
       params: ConfirmDialogParams(
-        title: 'Discard Changes?',
-        content:
-            'You have unsaved card changes that will be lost. Discard them?',
-        positiveButtonText: 'Discard',
-        negativeButtonText: 'Keep Editing',
+        title: loc.itemDetailDiscardTitle,
+        content: loc.addPaymentCardDiscardConfirm,
+        positiveButtonText: loc.itemDetailDiscardAction,
+        negativeButtonText: loc.itemDetailKeepEditing,
         destructive: true,
       ),
     );
@@ -343,14 +345,15 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
     if (_isSaving) {
       return;
     }
+    final loc = context.loc;
     final kdbxBloc = context.read<KdbxBloc>();
 
     if (_selectedFile == null) {
       ScaffoldMessenger.of(context)
         ..clearSnackBars()
         ..showSnackBar(
-          const SnackBar(
-            content: Text('No vault selected to save card.'),
+          SnackBar(
+            content: Text(loc.addPaymentCardNoVault),
           ),
         );
       return;
@@ -361,9 +364,9 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
       ScaffoldMessenger.of(context)
         ..clearSnackBars()
         ..showSnackBar(
-          const SnackBar(
-            content: Text('Cardholder name is required.'),
-            duration: Duration(milliseconds: 2500),
+          SnackBar(
+            content: Text(loc.addPaymentCardHolderRequired),
+            duration: const Duration(milliseconds: 2500),
           ),
         );
       return;
@@ -375,9 +378,9 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
       ScaffoldMessenger.of(context)
         ..clearSnackBars()
         ..showSnackBar(
-          const SnackBar(
-            content: Text('Card number is required.'),
-            duration: Duration(milliseconds: 2500),
+          SnackBar(
+            content: Text(loc.addPaymentCardNumberRequired),
+            duration: const Duration(milliseconds: 2500),
           ),
         );
       return;
@@ -386,9 +389,9 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
       ScaffoldMessenger.of(context)
         ..clearSnackBars()
         ..showSnackBar(
-          const SnackBar(
-            content: Text('Card number must be 13 to 19 digits.'),
-            duration: Duration(milliseconds: 2500),
+          SnackBar(
+            content: Text(loc.addPaymentCardNumberInvalid),
+            duration: const Duration(milliseconds: 2500),
           ),
         );
       return;
@@ -399,9 +402,9 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
       ScaffoldMessenger.of(context)
         ..clearSnackBars()
         ..showSnackBar(
-          const SnackBar(
-            content: Text('Expiration date is required.'),
-            duration: Duration(milliseconds: 2500),
+          SnackBar(
+            content: Text(loc.addPaymentCardExpiryRequired),
+            duration: const Duration(milliseconds: 2500),
           ),
         );
       return;
@@ -414,9 +417,9 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
       ScaffoldMessenger.of(context)
         ..clearSnackBars()
         ..showSnackBar(
-          const SnackBar(
-            content: Text('Invalid expiration date format (MM/YY expected).'),
-            duration: Duration(milliseconds: 2500),
+          SnackBar(
+            content: Text(loc.addPaymentCardExpiryInvalid),
+            duration: const Duration(milliseconds: 2500),
           ),
         );
       return;
@@ -428,9 +431,9 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
       ScaffoldMessenger.of(context)
         ..clearSnackBars()
         ..showSnackBar(
-          const SnackBar(
-            content: Text('Card has expired.'),
-            duration: Duration(milliseconds: 2500),
+          SnackBar(
+            content: Text(loc.addPaymentCardExpired),
+            duration: const Duration(milliseconds: 2500),
           ),
         );
       return;
@@ -441,9 +444,9 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
       ScaffoldMessenger.of(context)
         ..clearSnackBars()
         ..showSnackBar(
-          const SnackBar(
-            content: Text('CVC is required.'),
-            duration: Duration(milliseconds: 2500),
+          SnackBar(
+            content: Text(loc.addPaymentCardCvcRequired),
+            duration: const Duration(milliseconds: 2500),
           ),
         );
       return;
@@ -452,9 +455,9 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
       ScaffoldMessenger.of(context)
         ..clearSnackBars()
         ..showSnackBar(
-          const SnackBar(
-            content: Text('CVC must be a valid 3 or 4-digit code.'),
-            duration: Duration(milliseconds: 2500),
+          SnackBar(
+            content: Text(loc.addPaymentCardCvcInvalid),
+            duration: const Duration(milliseconds: 2500),
           ),
         );
       return;
@@ -473,12 +476,7 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
           ));
 
       if (isEditingExisting) {
-        final clonedHistory = entry.cloneInto(
-          entry.parent ?? entry.file.body.rootGroup,
-          toHistoryEntry: true,
-        );
-        historyClone = clonedHistory;
-        entry.history.add(clonedHistory);
+        historyClone = keepCurrentRevision(entry);
       }
 
       final target = _selectedGroup;
@@ -634,9 +632,9 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
         ScaffoldMessenger.of(context)
           ..clearSnackBars()
           ..showSnackBar(
-            const SnackBar(
-              content: Text('Card saved securely to vault'),
-              duration: Duration(milliseconds: 1800),
+            SnackBar(
+              content: Text(loc.addPaymentCardSaved),
+              duration: const Duration(milliseconds: 1800),
             ),
           );
         if (widget.existingEntry == null && widget.onSaved != null) {
@@ -654,7 +652,7 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
           ..clearSnackBars()
           ..showSnackBar(
             SnackBar(
-              content: Text('Failed to save card: $e'),
+              content: Text(loc.addPaymentCardSaveFailed(e)),
               duration: const Duration(seconds: 4),
             ),
           );
@@ -667,6 +665,7 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
   }
 
   Future<void> _showExpiryPicker(BuildContext context) async {
+    final loc = context.loc;
     final parsed = _parseExpiryDate(_expiryController.text);
     int tempMonth = parsed.$1;
     int tempYear = parsed.$2;
@@ -682,8 +681,8 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
           builder: (dialogCtx, setDialogState) {
             return AlertDialog(
               insetPadding: KeyNestDialogDefaults.insetPadding,
-              title: const KeyNestDialogTitle(
-                title: 'Expiry Date',
+              title: KeyNestDialogTitle(
+                title: loc.addPaymentCardExpiry,
                 icon: KeyNestSymbols.event,
               ),
               content: SizedBox(
@@ -696,7 +695,7 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           IconButton(
-                            tooltip: 'Previous year',
+                            tooltip: loc.addPaymentCardPreviousYear,
                             icon: const Icon(KeyNestSymbols.chevronLeft),
                             onPressed: tempYear > currentYear - 5
                                 ? () => setDialogState(() => tempYear--)
@@ -712,7 +711,7 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
                             ),
                           ),
                           IconButton(
-                            tooltip: 'Next year',
+                            tooltip: loc.addPaymentCardNextYear,
                             icon: const Icon(KeyNestSymbols.chevronRight),
                             onPressed: tempYear < currentYear + 30
                                 ? () => setDialogState(() => tempYear++)
@@ -743,11 +742,11 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
               actions: [
                 TextButton(
                   onPressed: () => Navigator.of(ctx).pop(false),
-                  child: const Text('Cancel'),
+                  child: Text(loc.cancel),
                 ),
                 FilledButton(
                   onPressed: () => Navigator.of(ctx).pop(true),
-                  child: const Text('Select'),
+                  child: Text(loc.selectItem),
                 ),
               ],
             );
@@ -829,6 +828,7 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
 
   @override
   Widget build(BuildContext context) {
+    final loc = context.loc;
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
@@ -846,10 +846,14 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
             : KeyNestPalette.bgLight,
         appBar: AppBar(
           title: Text(
-            widget.existingEntry != null ? 'Edit Card' : 'Add Card',
+            widget.existingEntry != null
+                ? loc.addPaymentCardEditTitle
+                : loc.addPaymentCardTitle,
           ),
           leading: IconButton(
-            tooltip: KeyNestPlatform.isDesktopOrWeb ? 'Close' : 'Back',
+            tooltip: KeyNestPlatform.isDesktopOrWeb
+                ? loc.close
+                : loc.commonBack,
             icon: Icon(
               KeyNestPlatform.isDesktopOrWeb
                   ? KeyNestSymbols.close
@@ -894,10 +898,11 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
                   LayoutBuilder(
                     builder: (context, constraints) {
                       final expiry = _InputFieldContainer(
-                        label: 'Expiry Date',
+                        label: loc.addPaymentCardExpiry,
+                        icon: KeyNestSymbols.event,
                         trailing: KeyNestRowAction(
                           icon: KeyNestSymbols.editCalendar,
-                          tooltip: 'Select Expiry Date',
+                          tooltip: loc.addPaymentCardSelectExpiry,
                           onPressed: () => _showExpiryPicker(context),
                         ),
                         child: InkWell(
@@ -908,13 +913,16 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
                               keyboardType: TextInputType.number,
                               maxLines: 1,
                               style: _digits(theme),
-                              decoration: keyNestInlineInput('MM/YY'),
+                              decoration: keyNestInlineInput(
+                                loc.paymentCardExpiryPlaceholder,
+                              ),
                             ),
                           ),
                         ),
                       );
                       final securityCode = _InputFieldContainer(
-                        label: 'CVV / CVC',
+                        label: loc.addPaymentCardCvc,
+                        icon: KeyNestSymbols.pin,
                         trailing: _MaskAction(
                           isMasked: _isCvvMasked,
                           onPressed: () =>
@@ -933,7 +941,9 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
                           ],
                           style: _digits(theme, isMasked: _isCvvMasked),
                           onChanged: (_) => setState(() {}),
-                          decoration: keyNestInlineInput('3-4 digits'),
+                          decoration: keyNestInlineInput(
+                            loc.addPaymentCardCvcHint,
+                          ),
                         ),
                       );
                       final isWide =
@@ -942,18 +952,20 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
                       return KeyNestFieldGroup(
                         children: [
                           _InputFieldContainer(
-                            label: 'Card Title (Optional)',
+                            label: loc.addPaymentCardTitleLabel,
+                            icon: KeyNestSymbols.title,
                             child: TextField(
                               controller: _titleController,
                               maxLines: 1,
                               style: theme.textTheme.bodyLarge,
                               decoration: keyNestInlineInput(
-                                'e.g. Personal Amex, Travel Visa',
+                                loc.addPaymentCardTitleHint,
                               ),
                             ),
                           ),
                           _InputFieldContainer(
-                            label: 'Cardholder Name',
+                            label: loc.addPaymentCardHolder,
+                            icon: KeyNestSymbols.person,
                             child: TextField(
                               controller: _nameController,
                               textCapitalization: TextCapitalization.characters,
@@ -961,11 +973,14 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
                               maxLines: 2,
                               style: theme.textTheme.bodyLarge,
                               onChanged: (_) => setState(() {}),
-                              decoration: keyNestInlineInput('Name on card'),
+                              decoration: keyNestInlineInput(
+                                loc.addPaymentCardHolderHint,
+                              ),
                             ),
                           ),
                           _InputFieldContainer(
-                            label: 'Card Number',
+                            label: loc.paymentCardNumber,
+                            icon: KeyNestSymbols.creditCard,
                             trailing: _MaskAction(
                               isMasked: _isNumberMasked,
                               onPressed: () => setState(
@@ -985,7 +1000,9 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
                               ],
                               style: _digits(theme, isMasked: _isNumberMasked),
                               onChanged: (_) => setState(() {}),
-                              decoration: keyNestInlineInput('13 to 19 digits'),
+                              decoration: keyNestInlineInput(
+                                loc.addPaymentCardNumberHint,
+                              ),
                             ),
                           ),
                           if (isWide)
@@ -1000,13 +1017,14 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
                             securityCode,
                           ],
                           _InputFieldContainer(
-                            label: 'Card PIN (optional)',
+                            label: loc.addPaymentCardPin,
+                            icon: KeyNestSymbols.pin,
                             trailing: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 KeyNestRowAction(
                                   icon: KeyNestSymbols.shuffle,
-                                  tooltip: 'Generate Random PIN',
+                                  tooltip: loc.addPaymentCardGeneratePin,
                                   onPressed: () {
                                     final random = Random.secure();
                                     final pin = List.generate(
@@ -1039,18 +1057,21 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
                                 LengthLimitingTextInputFormatter(6),
                               ],
                               style: _digits(theme, isMasked: _isPinMasked),
-                              decoration: keyNestInlineInput('4 to 6 digits'),
+                              decoration: keyNestInlineInput(
+                                loc.addPaymentCardPinHint,
+                              ),
                             ),
                           ),
                           _InputFieldContainer(
-                            label: 'Notes (Optional)',
+                            label: loc.addPaymentCardNotes,
+                            icon: KeyNestSymbols.notes,
                             child: TextField(
                               controller: _notesController,
                               minLines: 1,
                               maxLines: 4,
                               style: theme.textTheme.bodyLarge,
                               decoration: keyNestInlineInput(
-                                'Billing address, customer support number, etc.',
+                                loc.addPaymentCardNotesHint,
                               ),
                             ),
                           ),
@@ -1081,7 +1102,7 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
                   KeyNestFieldGroup(
                     children: [
                       KeyNestFieldRow(
-                        label: 'Network',
+                        label: loc.paymentCardNetwork,
                         icon: KeyNestSymbols.contactless,
                         isTall: true,
                         value: MediaQuery.withClampedTextScaling(
@@ -1101,7 +1122,7 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
                         ),
                       ),
                       KeyNestFieldRow(
-                        label: 'Card type',
+                        label: loc.paymentCardType,
                         icon: KeyNestSymbols.creditCard,
                         isTall: true,
                         value: Wrap(
@@ -1132,10 +1153,10 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
                   ),
 
                   KeyNestFieldGroup(
-                    title: 'Appearance',
+                    title: loc.addPaymentCardAppearance,
                     children: [
                       _OptionRow(
-                        label: 'Card colour',
+                        label: loc.addPaymentCardColor,
                         child: _Swatches(
                           selected: _selectedColor,
                           onSelected: (color) => _change(() {
@@ -1146,7 +1167,7 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
                         ),
                       ),
                       _OptionRow(
-                        label: 'Secondary colour',
+                        label: loc.addPaymentCardSecondaryColor,
                         child: _Swatches(
                           selected: _secondaryColor,
                           onSelected: (color) =>
@@ -1154,54 +1175,58 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
                         ),
                       ),
                       _OptionRow(
-                        label: 'Gradient',
+                        label: loc.addPaymentCardGradient,
                         child: _SegmentedPills<GradientDirection>(
                           values: GradientDirection.values,
                           selectedValue: _gradientDirection,
                           labelBuilder: (direction) => switch (direction) {
-                            GradientDirection.diagonal => 'Diagonal',
-                            GradientDirection.horizontal => 'Horizontal',
-                            GradientDirection.vertical => 'Vertical',
+                            GradientDirection.diagonal =>
+                              loc.addPaymentCardGradientDiagonal,
+                            GradientDirection.horizontal =>
+                              loc.addPaymentCardGradientHorizontal,
+                            GradientDirection.vertical =>
+                              loc.addPaymentCardGradientVertical,
                           },
                           onSelected: (val) =>
                               _change(() => _gradientDirection = val),
                         ),
                       ),
                       _OptionRow(
-                        label: 'Finish',
+                        label: loc.addPaymentCardFinish,
                         child: _SegmentedPills<CardFinish>(
                           values: CardFinish.values,
                           selectedValue: _finish,
                           labelBuilder: (finish) => switch (finish) {
-                            CardFinish.matte => 'Matte',
-                            CardFinish.metal => 'Metal',
-                            CardFinish.plastic => 'Plastic',
+                            CardFinish.matte => loc.addPaymentCardFinishMatte,
+                            CardFinish.metal => loc.addPaymentCardFinishMetal,
+                            CardFinish.plastic =>
+                              loc.addPaymentCardFinishPlastic,
                           },
                           onSelected: (val) => _change(() => _finish = val),
                         ),
                       ),
                       _OptionRow(
-                        label: 'Orientation',
+                        label: loc.addPaymentCardOrientation,
                         child: _SegmentedPills<CardOrientation>(
                           values: CardOrientation.values,
                           selectedValue: _orientation,
                           labelBuilder: (orientation) =>
                               orientation == CardOrientation.landscape
-                              ? 'Landscape'
-                              : 'Portrait',
+                              ? loc.addPaymentCardLandscape
+                              : loc.addPaymentCardPortrait,
                           onSelected: (val) =>
                               _change(() => _orientation = val),
                         ),
                       ),
                       _OptionRow(
-                        label: 'Name position',
+                        label: loc.addPaymentCardNamePosition,
                         child: _SegmentedPills<NamePosition>(
                           values: NamePosition.values,
                           selectedValue: _namePosition,
                           labelBuilder: (position) => switch (position) {
-                            NamePosition.left => 'Left',
-                            NamePosition.center => 'Center',
-                            NamePosition.right => 'Right',
+                            NamePosition.left => loc.addPaymentCardNameLeft,
+                            NamePosition.center => loc.addPaymentCardNameCenter,
+                            NamePosition.right => loc.addPaymentCardNameRight,
                           },
                           onSelected: (val) =>
                               _change(() => _namePosition = val),
@@ -1216,7 +1241,7 @@ class _AddPaymentCardScreenState extends State<AddPaymentCardScreen>
                     onPressed: _isSaving ? null : _onSaveCard,
                     child: _isSaving
                         ? const KeyNestLoader(size: 20)
-                        : const Text('Save Card'),
+                        : Text(loc.addPaymentCardSave),
                   ),
                 ],
               ),
@@ -1235,11 +1260,14 @@ class _MaskAction extends StatelessWidget {
   final VoidCallback onPressed;
 
   @override
-  Widget build(BuildContext context) => KeyNestRowAction(
-    icon: isMasked ? KeyNestSymbols.visibility : KeyNestSymbols.visibilityOff,
-    tooltip: isMasked ? 'Show value' : 'Hide value',
-    onPressed: onPressed,
-  );
+  Widget build(BuildContext context) {
+    final loc = context.loc;
+    return KeyNestRowAction(
+      icon: isMasked ? KeyNestSymbols.visibility : KeyNestSymbols.visibilityOff,
+      tooltip: isMasked ? loc.itemDetailShowValue : loc.itemDetailHideValue,
+      onPressed: onPressed,
+    );
+  }
 }
 
 class _MonthCell extends StatelessWidget {
@@ -1253,19 +1281,19 @@ class _MonthCell extends StatelessWidget {
   final bool isSelected;
   final VoidCallback onTap;
 
-  static const _names = [
-    'Jan',
-    'Feb',
-    'Mar',
-    'Apr',
-    'May',
-    'Jun',
-    'Jul',
-    'Aug',
-    'Sep',
-    'Oct',
-    'Nov',
-    'Dec',
+  static List<String> _names(AppLocalizations loc) => [
+    loc.addPaymentCardMonthJan,
+    loc.addPaymentCardMonthFeb,
+    loc.addPaymentCardMonthMar,
+    loc.addPaymentCardMonthApr,
+    loc.addPaymentCardMonthMay,
+    loc.addPaymentCardMonthJun,
+    loc.addPaymentCardMonthJul,
+    loc.addPaymentCardMonthAug,
+    loc.addPaymentCardMonthSep,
+    loc.addPaymentCardMonthOct,
+    loc.addPaymentCardMonthNov,
+    loc.addPaymentCardMonthDec,
   ];
 
   @override
@@ -1292,7 +1320,7 @@ class _MonthCell extends StatelessWidget {
               child: Column(
                 children: [
                   Text(
-                    _names[month - 1],
+                    _names(context.loc)[month - 1],
                     style: theme.textTheme.labelLarge?.copyWith(color: color),
                   ),
                   Text(
@@ -1427,18 +1455,20 @@ class CardExpiryInputFormatter extends TextInputFormatter {
 class _InputFieldContainer extends StatelessWidget {
   const _InputFieldContainer({
     required this.label,
+    required this.icon,
     required this.child,
     this.trailing,
   });
 
   final String label;
+  final IconData icon;
   final Widget child;
   final Widget? trailing;
 
   @override
   Widget build(BuildContext context) => KeyNestFieldRow(
     label: label,
-    icon: keyNestFieldIcon(label),
+    icon: icon,
     value: child,
     actions: [?trailing],
   );

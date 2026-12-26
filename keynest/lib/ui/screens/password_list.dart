@@ -51,6 +51,7 @@ import 'package:keynest/utils/dialog_utils.dart';
 import 'package:keynest/utils/entry_totp_helper.dart';
 import 'package:keynest/utils/extension_methods.dart';
 import 'package:keynest/utils/item_type_helper.dart';
+import 'package:keynest/utils/loc.dart';
 import 'package:keynest/utils/platform.dart';
 import 'package:keynest/utils/predefined_icons.dart';
 import 'package:logging/logging.dart';
@@ -780,10 +781,11 @@ class _PasswordListContentState extends State<PasswordListContent>
   }
 
   Future<void> _handleBulkCopy() async {
+    final loc = context.loc;
     if (_selectedEntries.isEmpty) {
       return;
     }
-    final dest = await _pickBulkDestination('Copy to');
+    final dest = await _pickBulkDestination(loc.passwordListCopyTo);
     if (dest == null || !mounted) {
       return;
     }
@@ -799,7 +801,7 @@ class _PasswordListContentState extends State<PasswordListContent>
       if (!mounted) {
         return;
       }
-      final folderName = dest.group.name.get() ?? 'folder';
+      final folderName = dest.group.name.get() ?? loc.passwordListFolderFallback;
       final vaultName = KeyNestVaultScope.cleanVaultName(
         widget.kdbxBloc,
         dest.file,
@@ -807,7 +809,7 @@ class _PasswordListContentState extends State<PasswordListContent>
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            '$count ${count == 1 ? 'item' : 'items'} copied to "$folderName" in $vaultName.'
+            loc.passwordListItemsCopied(count, folderName, vaultName),
           ),
         ),
       );
@@ -822,7 +824,7 @@ class _PasswordListContentState extends State<PasswordListContent>
       }
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Failed to copy items: $e'),
+          content: Text(loc.passwordListCopyFailed(e.toString())),
         ),
       );
     } finally {
@@ -833,10 +835,11 @@ class _PasswordListContentState extends State<PasswordListContent>
   }
 
   Future<void> _handleBulkMove() async {
+    final loc = context.loc;
     if (_selectedEntries.isEmpty) {
       return;
     }
-    final dest = await _pickBulkDestination('Move to');
+    final dest = await _pickBulkDestination(loc.passwordListMoveTo);
     if (dest == null || !mounted) {
       return;
     }
@@ -852,7 +855,7 @@ class _PasswordListContentState extends State<PasswordListContent>
       if (!mounted) {
         return;
       }
-      final folderName = dest.group.name.get() ?? 'folder';
+      final folderName = dest.group.name.get() ?? loc.passwordListFolderFallback;
       final vaultName = KeyNestVaultScope.cleanVaultName(
         widget.kdbxBloc,
         dest.file,
@@ -860,7 +863,7 @@ class _PasswordListContentState extends State<PasswordListContent>
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            '$count ${count == 1 ? 'item' : 'items'} moved to "$folderName" in $vaultName.'
+            loc.passwordListItemsMoved(count, folderName, vaultName),
           ),
         ),
       );
@@ -875,7 +878,7 @@ class _PasswordListContentState extends State<PasswordListContent>
       }
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Failed to move items: $e'),
+          content: Text(loc.passwordListMoveFailed(e.toString())),
         ),
       );
     } finally {
@@ -886,6 +889,7 @@ class _PasswordListContentState extends State<PasswordListContent>
   }
 
   Future<void> _handleBulkDelete() async {
+    final loc = context.loc;
     if (_selectedEntries.isEmpty) {
       return;
     }
@@ -898,27 +902,28 @@ class _PasswordListContentState extends State<PasswordListContent>
       builder: (ctx) => AlertDialog(
         title: Text(
           allInTrash
-              ? 'Permanently Delete $count ${count == 1 ? 'Entry' : 'Entries'}?'
-              : 'Delete $count ${count == 1 ? 'Entry' : 'Entries'}?',
+              ? loc.passwordListBulkDeletePermanentlyTitle(count)
+              : loc.passwordListBulkDeleteTitle(count),
         ),
         content: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 400),
           child: Text(
             allInTrash
-                ? 'Are you sure you want to permanently delete $count selected ${count == 1 ? 'item' : 'items'}? This action cannot be undone.'
-                : 'Are you sure you want to delete $count selected ${count == 1 ? 'item' : 'items'}? '
-                    'They will be moved to the Recycle Bin (or permanently deleted if recycle bin is disabled).',
+                ? loc.passwordListBulkDeletePermanentlyBody(count)
+                : loc.passwordListBulkDeleteBody(count),
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancel'),
+            child: Text(loc.cancel),
           ),
           ElevatedButton(
             style: keyNestDangerButton,
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: Text(allInTrash ? 'Delete Permanently' : 'Delete'),
+            child: Text(
+              allInTrash ? loc.deletePermanentlyAction : loc.deleteAction,
+            ),
           ),
         ],
       ),
@@ -941,8 +946,8 @@ class _PasswordListContentState extends State<PasswordListContent>
         SnackBar(
           content: Text(
             allInTrash
-                ? '$count ${count == 1 ? 'item' : 'items'} permanently deleted.'
-                : '$count ${count == 1 ? 'item' : 'items'} deleted.'
+                ? loc.passwordListItemsDeletedPermanently(count)
+                : loc.passwordListItemsDeleted(count),
           ),
         ),
       );
@@ -957,7 +962,7 @@ class _PasswordListContentState extends State<PasswordListContent>
       }
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Failed to delete items: $e'),
+          content: Text(loc.passwordListDeleteFailed(e.toString())),
         ),
       );
     } finally {
@@ -971,6 +976,7 @@ class _PasswordListContentState extends State<PasswordListContent>
     BuildContext context,
     List<EntryViewModel> visibleEntries,
   ) {
+    final loc = context.loc;
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final allSelected = _areAllSelected(visibleEntries);
@@ -991,11 +997,11 @@ class _PasswordListContentState extends State<PasswordListContent>
                 children: [
                   TextButton(
                     onPressed: _exitSelectionMode,
-                    child: const Text('Cancel'),
+                    child: Text(loc.cancel),
                   ),
                   Expanded(
                     child: Text(
-                      '${_selectedEntries.length} Selected',
+                      loc.passwordListSelectedCount(_selectedEntries.length),
                       textAlign: TextAlign.center,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.titleMedium,
@@ -1003,7 +1009,9 @@ class _PasswordListContentState extends State<PasswordListContent>
                   ),
                   TextButton(
                     onPressed: () => _toggleSelectAll(visibleEntries),
-                    child: Text(allSelected ? 'Deselect All' : 'Select All'),
+                    child: Text(
+                      allSelected ? loc.commonDeselectAll : loc.commonSelectAll,
+                    ),
                   ),
                 ],
               ),
@@ -1013,21 +1021,21 @@ class _PasswordListContentState extends State<PasswordListContent>
                   Expanded(
                     child: _buildToolbarButton(
                       icon: KeyNestSymbols.contentCopy,
-                      label: 'Copy',
+                      label: loc.commonCopy,
                       onPressed: canAct ? _handleBulkCopy : null,
                     ),
                   ),
                   Expanded(
                     child: _buildToolbarButton(
                       icon: KeyNestSymbols.driveFileMove,
-                      label: 'Move',
+                      label: loc.commonMove,
                       onPressed: canAct ? _handleBulkMove : null,
                     ),
                   ),
                   Expanded(
                     child: _buildToolbarButton(
                       icon: KeyNestSymbols.delete,
-                      label: 'Delete',
+                      label: loc.deleteAction,
                       color: KeyNestTokens.errorColorFor(isDark),
                       onPressed: canAct ? _handleBulkDelete : null,
                     ),
@@ -1091,6 +1099,7 @@ class _PasswordListContentState extends State<PasswordListContent>
     KdbxFile vault,
     KdbxGroup currentFolder,
   ) {
+    final loc = context.loc;
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final isDesktop = KeyNestPlatform.isDesktopOrWeb;
@@ -1115,7 +1124,7 @@ class _PasswordListContentState extends State<PasswordListContent>
         children: [
           KeyNestRowAction(
             icon: KeyNestSymbols.arrowUpward,
-            tooltip: 'Up one folder',
+            tooltip: loc.passwordListUpOneFolder,
             onPressed: () {
               _isNavigatingDeeper = false;
               KeyNestVaultScope.instance.setCurrentFolder(
@@ -1147,7 +1156,7 @@ class _PasswordListContentState extends State<PasswordListContent>
                       color: KeyNestTokens.textTertiaryFor(isDark),
                     ),
                     _Breadcrumb(
-                      label: crumbs[i].name.get() ?? 'Folder',
+                      label: crumbs[i].name.get() ?? loc.commonFolder,
                       isCurrent: i == crumbs.length - 1,
                       onTap: () {
                         if (i < crumbs.length - 1) {
@@ -1162,7 +1171,7 @@ class _PasswordListContentState extends State<PasswordListContent>
             ),
           ),
           KeyNestPopupMenuButton<String>(
-            tooltip: 'Folder options',
+            tooltip: loc.passwordListFolderOptions,
             padding: EdgeInsets.zero,
             iconSize: 20,
             // Hit area.
@@ -1223,7 +1232,7 @@ class _PasswordListContentState extends State<PasswordListContent>
                         ),
                         SizedBox(width: 12),
                         Text(
-                          'Empty Trash',
+                          loc.recentlyDeletedEmptyTrashAction,
                           style: TextStyle(color: Theme.of(context).colorScheme.error),
                         ),
                       ],
@@ -1232,23 +1241,26 @@ class _PasswordListContentState extends State<PasswordListContent>
                 ];
               }
               return [
-                const PopupMenuItem(
+                PopupMenuItem(
                   value: 'rename',
                   child: Row(
                     children: [
-                      Icon(KeyNestSymbols.driveFileRenameOutline, size: 20),
-                      SizedBox(width: 12),
-                      Text('Rename Folder'),
+                      const Icon(
+                        KeyNestSymbols.driveFileRenameOutline,
+                        size: 20,
+                      ),
+                      const SizedBox(width: 12),
+                      Text(loc.passwordListRenameFolder),
                     ],
                   ),
                 ),
-                const PopupMenuItem(
+                PopupMenuItem(
                   value: 'subfolder',
                   child: Row(
                     children: [
-                      Icon(KeyNestSymbols.createNewFolder, size: 20),
-                      SizedBox(width: 12),
-                      Text('Add Subfolder'),
+                      const Icon(KeyNestSymbols.createNewFolder, size: 20),
+                      const SizedBox(width: 12),
+                      Text(loc.passwordListAddSubfolder),
                     ],
                   ),
                 ),
@@ -1264,7 +1276,7 @@ class _PasswordListContentState extends State<PasswordListContent>
                       ),
                       SizedBox(width: 12),
                       Text(
-                        'Delete Folder',
+                        loc.passwordListDeleteFolder,
                         style: TextStyle(color: Theme.of(context).colorScheme.error),
                       ),
                     ],
@@ -1284,6 +1296,7 @@ class _PasswordListContentState extends State<PasswordListContent>
     KdbxFile kdbxFile,
     KdbxGroup group,
   ) async {
+    final loc = context.loc;
     final textController = TextEditingController(
       text: group.name.get() ?? 'Folder',
     );
@@ -1292,16 +1305,18 @@ class _PasswordListContentState extends State<PasswordListContent>
       builder: (ctx) => KeyNestDisposeScope(
         disposables: [textController],
         child: AlertDialog(
-          title: const Text('Rename Folder'),
+          title: Text(loc.passwordListRenameFolder),
           content: TextField(
             controller: textController,
             autofocus: true,
-            decoration: const InputDecoration(labelText: 'Folder Name'),
+            decoration: InputDecoration(
+              labelText: loc.passwordListFolderName,
+            ),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(null),
-              child: const Text('Cancel'),
+              child: Text(loc.cancel),
             ),
             ElevatedButton(
               onPressed: () {
@@ -1310,7 +1325,7 @@ class _PasswordListContentState extends State<PasswordListContent>
                   Navigator.of(ctx).pop(val);
                 }
               },
-              child: const Text('Rename'),
+              child: Text(loc.commonRename),
             ),
           ],
         ),
@@ -1325,7 +1340,7 @@ class _PasswordListContentState extends State<PasswordListContent>
           setState(() {});
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Renamed folder to "$newName".'),
+              content: Text(loc.passwordListFolderRenamed(newName)),
               duration: const Duration(milliseconds: 1800),
             ),
           );
@@ -1334,8 +1349,8 @@ class _PasswordListContentState extends State<PasswordListContent>
         if (mounted) {
           DialogUtils.showErrorDialog(
             context,
-            'Error',
-            'Failed to rename folder: $e',
+            loc.passwordListErrorTitle,
+            loc.passwordListRenameFolderFailed(e.toString()),
           );
         }
       }
@@ -1348,25 +1363,26 @@ class _PasswordListContentState extends State<PasswordListContent>
     KdbxFile kdbxFile,
     KdbxGroup parentGroup,
   ) async {
+    final loc = context.loc;
     final textController = TextEditingController();
     final name = await showDialog<String>(
       context: context,
       builder: (ctx) => KeyNestDisposeScope(
         disposables: [textController],
         child: AlertDialog(
-          title: const Text('New Subfolder'),
+          title: Text(loc.passwordListNewSubfolder),
           content: TextField(
             controller: textController,
             autofocus: true,
-            decoration: const InputDecoration(
-              labelText: 'Folder Name',
-              hintText: 'e.g. Work, Banking, Social',
+            decoration: InputDecoration(
+              labelText: loc.passwordListFolderName,
+              hintText: loc.passwordListFolderNameHint,
             ),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(null),
-              child: const Text('Cancel'),
+              child: Text(loc.cancel),
             ),
             ElevatedButton(
               onPressed: () {
@@ -1375,7 +1391,7 @@ class _PasswordListContentState extends State<PasswordListContent>
                   Navigator.of(ctx).pop(val);
                 }
               },
-              child: const Text('Create'),
+              child: Text(loc.commonCreate),
             ),
           ],
         ),
@@ -1390,7 +1406,7 @@ class _PasswordListContentState extends State<PasswordListContent>
           setState(() {});
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Created subfolder "$name".'),
+              content: Text(loc.passwordListSubfolderCreated(name)),
               duration: const Duration(milliseconds: 1800),
             ),
           );
@@ -1399,8 +1415,8 @@ class _PasswordListContentState extends State<PasswordListContent>
         if (mounted) {
           DialogUtils.showErrorDialog(
             context,
-            'Error',
-            'Failed to create subfolder: $e',
+            loc.passwordListErrorTitle,
+            loc.passwordListCreateSubfolderFailed(e.toString()),
           );
         }
       }
@@ -1413,26 +1429,27 @@ class _PasswordListContentState extends State<PasswordListContent>
     KdbxFile kdbxFile,
     KdbxGroup group,
   ) async {
+    final loc = context.loc;
     final isInsideTrash = KeyNestItemTypeHelper.isTrashOrRecycleBin(group);
-    final folderName = group.name.get() ?? 'Folder';
+    final folderName = group.name.get() ?? loc.commonFolder;
 
     if (isInsideTrash) {
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: const Text('Permanently Delete Folder?'),
+          title: Text(loc.passwordListDeleteFolderPermanentlyTitle),
           content: Text(
-            'Permanently delete folder "$folderName" and all its items?\n\nThis action cannot be undone.',
+            loc.passwordListDeleteFolderPermanentlyBody(folderName),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(false),
-              child: const Text('Cancel'),
+              child: Text(loc.cancel),
             ),
             ElevatedButton(
               style: keyNestDangerButton,
               onPressed: () => Navigator.of(ctx).pop(true),
-              child: const Text('Delete Permanently'),
+              child: Text(loc.deletePermanentlyAction),
             ),
           ],
         ),
@@ -1449,7 +1466,9 @@ class _PasswordListContentState extends State<PasswordListContent>
             setState(() {});
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text('Permanently deleted folder "$folderName".'),
+                content: Text(
+                  loc.passwordListFolderDeletedPermanently(folderName),
+                ),
                 duration: const Duration(milliseconds: 1800),
               ),
             );
@@ -1458,8 +1477,8 @@ class _PasswordListContentState extends State<PasswordListContent>
           if (mounted) {
             DialogUtils.showErrorDialog(
               context,
-              'Error',
-              'Failed to delete folder: $e',
+              loc.passwordListErrorTitle,
+              loc.passwordListDeleteFolderFailed(e.toString()),
             );
           }
         }
@@ -1470,19 +1489,19 @@ class _PasswordListContentState extends State<PasswordListContent>
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Delete Folder?'),
+        title: Text(loc.passwordListDeleteFolderTitle),
         content: Text(
-          'Delete folder "$folderName" and move its contents to Trash?',
+          loc.passwordListDeleteFolderBody(folderName),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancel'),
+            child: Text(loc.cancel),
           ),
           ElevatedButton(
             style: keyNestDangerButton,
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Delete'),
+            child: Text(loc.deleteAction),
           ),
         ],
       ),
@@ -1499,7 +1518,7 @@ class _PasswordListContentState extends State<PasswordListContent>
           setState(() {});
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Moved folder "$folderName" to Trash.'),
+              content: Text(loc.passwordListFolderMovedToTrash(folderName)),
               duration: const Duration(milliseconds: 1800),
             ),
           );
@@ -1508,8 +1527,8 @@ class _PasswordListContentState extends State<PasswordListContent>
         if (mounted) {
           DialogUtils.showErrorDialog(
             context,
-            'Error',
-            'Failed to delete folder: $e',
+            loc.passwordListErrorTitle,
+            loc.passwordListDeleteFolderFailed(e.toString()),
           );
         }
       }
@@ -1522,31 +1541,29 @@ class _PasswordListContentState extends State<PasswordListContent>
     KdbxFile kdbxFile,
     KdbxGroup trashGroup,
   ) async {
+    final loc = context.loc;
     final entryCount = trashGroup.getAllEntries().length;
     final subfolderCount = trashGroup.getAllGroups().length - 1;
 
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Empty Trash?'),
+        title: Text(loc.recentlyDeletedEmptyTrashTitle),
         content: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 400),
           child: Text(
-            'Are you sure you want to permanently delete all items in the Trash '
-            '($entryCount ${entryCount == 1 ? 'entry' : 'entries'}, '
-            '$subfolderCount ${subfolderCount == 1 ? 'subfolder' : 'subfolders'})?\n\n'
-            'This action cannot be undone.',
+            loc.passwordListEmptyTrashBody(entryCount, subfolderCount),
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancel'),
+            child: Text(loc.cancel),
           ),
           ElevatedButton(
             style: keyNestDangerButton,
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Empty Trash'),
+            child: Text(loc.recentlyDeletedEmptyTrashAction),
           ),
         ],
       ),
@@ -1573,9 +1590,9 @@ class _PasswordListContentState extends State<PasswordListContent>
         if (mounted) {
           setState(() {});
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Trash emptied successfully.'),
-              duration: Duration(milliseconds: 1800),
+            SnackBar(
+              content: Text(loc.passwordListTrashEmptied),
+              duration: const Duration(milliseconds: 1800),
             ),
           );
         }
@@ -1583,8 +1600,8 @@ class _PasswordListContentState extends State<PasswordListContent>
         if (mounted) {
           DialogUtils.showErrorDialog(
             context,
-            'Error',
-            'Failed to empty trash: $e',
+            loc.passwordListErrorTitle,
+            loc.passwordListEmptyTrashFailed(e.toString()),
           );
         }
       }
@@ -1596,6 +1613,7 @@ class _PasswordListContentState extends State<PasswordListContent>
     KdbxGroup g,
     KeyNestSegment segment,
   ) {
+    final loc = context.loc;
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final isTrash = KeyNestItemTypeHelper.isTrashOrRecycleBin(g);
@@ -1618,12 +1636,16 @@ class _PasswordListContentState extends State<PasswordListContent>
       leading: KeyNestItemAvatar(
         icon: isTrash ? KeyNestSymbols.delete : KeyNestSymbols.folder,
       ),
-      title: Text(g.name.get() ?? 'Folder'),
+      title: Text(g.name.get() ?? loc.commonFolder),
       subtitle: Text(
         isTrash && itemCount == 0 && childGroupCount == 0
-            ? 'Empty'
-            : '$itemCount ${itemCount == 1 ? 'item' : 'items'}'
-        '${childGroupCount > 0 ? ' · $childGroupCount ${childGroupCount == 1 ? 'subfolder' : 'subfolders'}' : ''}',
+            ? loc.passwordListFolderEmpty
+            : childGroupCount > 0
+            ? loc.passwordListFolderItemsAndSubfolders(
+                itemCount,
+                childGroupCount,
+              )
+            : loc.manageCategoriesItemCount(itemCount),
       ),
       trailing: Icon(
         KeyNestSymbols.chevronRight,
@@ -2454,6 +2476,7 @@ class _PasswordListContentState extends State<PasswordListContent>
 
   @override
   Widget build(BuildContext context) {
+    final loc = context.loc;
     final scope = KeyNestVaultScope.instance;
     final kdbxBloc = Provider.of<KdbxBloc>(context);
 
@@ -2658,7 +2681,7 @@ class _PasswordListContentState extends State<PasswordListContent>
                   child: ((_allEntries?.isEmpty ?? true) && subfolders.isEmpty)
                       ? withTrash(
                           isCurrentFolderTrash
-                          ? const KeyNestListMessage('Trash is empty.')
+                          ? KeyNestListMessage(loc.passwordListTrashIsEmpty)
                           : KeyNestEmptyState.secrets(
                           onAdd: () {
                             final entry = kdbxBloc.createEntry(
@@ -2678,8 +2701,8 @@ class _PasswordListContentState extends State<PasswordListContent>
                       ? withTrash(
                           KeyNestListMessage(
                           _filterQuery != null
-                              ? 'No matching secrets found'
-                              : 'This folder is empty',
+                              ? loc.passwordListNoMatch
+                              : loc.passwordListFolderIsEmpty,
                           action: _filterQuery != null
                               ? null
                               : FilledButton.tonalIcon(
@@ -2687,7 +2710,7 @@ class _PasswordListContentState extends State<PasswordListContent>
                                     context,
                                   ),
                                   icon: const Icon(KeyNestSymbols.add, size: 20),
-                                  label: const Text('Add Entry'),
+                                  label: Text(loc.passwordListAddEntry),
                                   onPressed: () {
                                     final entry = kdbxBloc.createEntry(
                                       file: selectedVault,
@@ -2734,8 +2757,6 @@ class _PasswordListContentState extends State<PasswordListContent>
                                 final count = entries.length;
                                 return KeyNestEntryCountHeader(
                                   count: count,
-                                  singularLabel: 'entry',
-                                  pluralLabel: 'entries',
                                   padding: EdgeInsets.fromLTRB(
                                     20,
                                     subfolders.isNotEmpty ? 24 : 4,
@@ -3096,7 +3117,7 @@ class PasswordEntryTile extends StatelessWidget {
       final network =
           vm.entry.getString(KdbxKey('CardNetwork'))?.getText() ??
           vm.entry.getString(KdbxKey('Network'))?.getText() ??
-          'Payment Card';
+          loc.vaultHealthPaymentCardFallback;
       final last4 =
           (vm.entry.getString(KdbxKeyCommon.PASSWORD) ??
                   vm.entry.getString(KdbxKey('CardNumber')))
@@ -3114,9 +3135,9 @@ class PasswordEntryTile extends StatelessWidget {
           ? '•••• ${last4.length >= 4 ? last4.substring(last4.length - 4) : last4}'
           : (holder?.isNotEmpty == true
                 ? holder
-                : 'Payment Card');
+                : loc.vaultHealthPaymentCardFallback);
     } else if (itemType == KeyNestItemType.note) {
-      displayTitle = rawLabel ?? 'Secure Note';
+      displayTitle = rawLabel ?? loc.passwordListSecureNote;
       final noteBody = vm.entry
           .getString(KdbxKey('Notes'))
           ?.getText()
@@ -3125,11 +3146,11 @@ class PasswordEntryTile extends StatelessWidget {
           ? (noteBody.length > 30
                 ? '${noteBody.substring(0, 30)}...'
                 : noteBody)
-          : 'Secure Note';
+          : loc.passwordListSecureNote;
     } else if (itemType == KeyNestItemType.twoFactor) {
-      displayTitle = rawLabel ?? '2FA Authenticator';
+      displayTitle = rawLabel ?? loc.passwordListAuthenticator;
       subtitleText =
-          vm.displayAccountIdentifier ?? 'Authenticator Code';
+          vm.displayAccountIdentifier ?? loc.passwordListAuthenticatorCode;
     } else {
       displayTitle = rawLabel ?? loc.noTitle;
       final accountIdentifier = vm.displayAccountIdentifier;
@@ -3153,7 +3174,9 @@ class PasswordEntryTile extends StatelessWidget {
     final isFavorite = KeyNestItemTypeHelper.isFavorite(vm.entry);
     final star = KeyNestRowAction(
       icon: isFavorite ? KeyNestSymbols.starFilled : KeyNestSymbols.star,
-      tooltip: isFavorite ? 'Remove from favorites' : 'Add to favorites',
+      tooltip: isFavorite
+          ? loc.passwordListRemoveFromFavorites
+          : loc.passwordListAddToFavorites,
       color: isFavorite
           ? KeyNestTokens.favorite
           : KeyNestTokens.textTertiaryFor(isDarkTheme),
@@ -3211,7 +3234,7 @@ class PasswordEntryTile extends StatelessWidget {
                 if (hasPassword && onCopyPassword != null)
                   KeyNestRowAction(
                     icon: KeyNestSymbols.contentCopy,
-                    tooltip: 'Copy password',
+                    tooltip: loc.passwordListCopyPassword,
                     onPressed: onCopyPassword,
                   ),
                 star,
@@ -3237,6 +3260,7 @@ class PasswordEntryTile extends StatelessWidget {
   }
 
   Future<void> _toggleFavorite(BuildContext context) async {
+    final loc = context.loc;
     final kdbxBloc = context.read<KdbxBloc>();
     final scaffoldMessenger = ScaffoldMessenger.of(context);
     try {
@@ -3248,7 +3272,9 @@ class PasswordEntryTile extends StatelessWidget {
       scaffoldMessenger
         ..clearSnackBars()
         ..showSnackBar(
-          SnackBar(content: Text('Failed to save favorite: $e')),
+          SnackBar(
+            content: Text(loc.passwordListFavoriteFailed(e.toString())),
+          ),
         );
     }
   }

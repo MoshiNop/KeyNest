@@ -301,8 +301,7 @@ class _ManageFileState extends State<ManageFile> with FutureTaskStateMixin {
                                         title: loc.databaseKdbxUpgradeVersion(
                                           KdbxVersion.V4,
                                         ),
-                                        content:
-                                            'Upgrading to KDBX 4 (Argon2) is irreversible and older KDBX 3 clients will not be able to open this database. Continue?',
+                                        content: loc.manageFileUpgradeConfirm,
                                       ),
                                     );
                                 if (!confirmed || !context.mounted) {

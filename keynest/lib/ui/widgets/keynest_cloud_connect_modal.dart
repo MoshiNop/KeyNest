@@ -17,6 +17,7 @@ import 'package:keynest/ui/screens/select_file_screen.dart';
 import 'package:keynest/ui/widgets/keynest_notice.dart';
 import 'package:keynest/ui/widgets/keynest_settings_tile.dart';
 import 'package:keynest/utils/dialog_utils.dart';
+import 'package:keynest/utils/loc.dart';
 import 'package:keynest/utils/platform.dart';
 
 class KeyNestCloudConnectModal extends StatefulWidget {
@@ -127,13 +128,14 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
   }
 
   Future<void> _connectWebDav() async {
+    final loc = context.loc;
     final url = _urlController.text.trim();
     final user = _userController.text.trim();
     final pass = _passController.text;
 
     if (url.isEmpty || user.isEmpty || pass.isEmpty) {
       setState(
-        () => _errorMessage = 'Please fill in all server and login fields.',
+        () => _errorMessage = loc.cloudConnectFieldsMissing,
       );
       return;
     }
@@ -157,20 +159,20 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
       if (mounted) {
         setState(() {
           _isLoading = false;
-          _errorMessage = 'Connection failed: $e';
+          _errorMessage = loc.cloudConnectFailed(e);
         });
       }
     }
   }
 
   Future<void> _startDropboxBrowserLogin() async {
+    final loc = context.loc;
     final dropbox = widget.provider as DropboxProvider;
     final effectiveKey = dropbox.configuredAppKey;
 
     if (effectiveKey.isEmpty) {
       setState(() {
-        _errorMessage =
-            'Cloud connection is not configured correctly. Please contact the app administrator.';
+        _errorMessage = loc.cloudConnectNotConfigured;
         _successMessage = null;
       });
       return;
@@ -215,14 +217,13 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
       if (mounted) {
         setState(() {
           _errorMessage = null;
-          _successMessage =
-              'Dropbox opened in your browser. Log in and tap "Allow". Dropbox will display an authorization code on the screen.';
+          _successMessage = loc.cloudConnectDropboxOpened;
         });
       }
     } catch (e) {
       if (mounted) {
         setState(() {
-          _errorMessage = 'Failed to launch Dropbox authorization browser: $e';
+          _errorMessage = loc.cloudConnectDropboxLaunchFailed(e);
           _successMessage = null;
         });
       }
@@ -230,6 +231,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
   }
 
   Future<void> _connectDropbox() async {
+    final loc = context.loc;
     final dropbox = widget.provider as DropboxProvider;
     if (_dropboxAuthMode == 0) {
       final rawInput = _codeController.text.trim();
@@ -249,7 +251,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
         );
       } on DropboxAuthException catch (e) {
         setState(() {
-          _errorMessage = 'Dropbox authorization was cancelled: ${e.message}';
+          _errorMessage = loc.cloudConnectDropboxCancelled(e.message);
           _successMessage = null;
         });
         return;
@@ -264,9 +266,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
       try {
         final effectiveKey = dropbox.configuredAppKey;
         if (effectiveKey.isEmpty) {
-          throw ArgumentError(
-            'Cloud connection is not configured correctly. Please contact the app administrator.',
-          );
+          throw ArgumentError(loc.cloudConnectNotConfigured);
         }
 
         _pkceSession ??= dropbox.createPkceSession(
@@ -282,9 +282,9 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
             _isLoading = false;
           });
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Connected to Dropbox successfully!'),
-              duration: Duration(seconds: 2),
+            SnackBar(
+              content: Text(loc.cloudConnectSuccess('Dropbox')),
+              duration: const Duration(seconds: 2),
             ),
           );
           if (Navigator.of(context).canPop()) {
@@ -293,10 +293,9 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
         }
       } catch (e) {
         if (mounted) {
-          String msg = 'Dropbox authorization failed: $e';
+          String msg = loc.cloudConnectDropboxFailed(e);
           if (e.toString().contains('invalid_grant')) {
-            msg =
-                'Authorization code expired or invalid. Please click "Sign in with Dropbox" to get a fresh code.';
+            msg = loc.cloudConnectDropboxCodeExpired;
           }
           setState(() {
             _isLoading = false;
@@ -309,7 +308,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
       final token = _tokenController.text.trim();
       if (token.isEmpty) {
         setState(
-          () => _errorMessage = 'Please enter your Dropbox Access Token.',
+          () => _errorMessage = loc.cloudConnectDropboxTokenMissing,
         );
         return;
       }
@@ -328,7 +327,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
         if (mounted) {
           setState(() {
             _isLoading = false;
-            _errorMessage = 'Dropbox authentication failed: $e';
+            _errorMessage = loc.cloudConnectDropboxTokenFailed(e);
           });
         }
       }
@@ -336,6 +335,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
   }
 
   Future<void> _connectGoogleDrive() async {
+    final loc = context.loc;
     final google = widget.provider as GoogleDriveProvider;
 
     // Check platform-specific required configuration automatically from application config
@@ -344,8 +344,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
           CloudConfigStore.instance.effectiveGoogleDesktopClientId;
       if (desktopId.isEmpty) {
         setState(() {
-          _errorMessage =
-              'Cloud connection is not configured correctly. Please contact the app administrator.';
+          _errorMessage = loc.cloudConnectNotConfigured;
           _successMessage = null;
         });
         return;
@@ -356,8 +355,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
       );
       if (err != null) {
         setState(() {
-          _errorMessage =
-              'Cloud connection is not configured correctly. Please contact the app administrator.';
+          _errorMessage = loc.cloudConnectNotConfigured;
           _successMessage = null;
         });
         return;
@@ -366,8 +364,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
       final webId = CloudConfigStore.instance.effectiveGoogleWebClientId;
       if (webId.isEmpty) {
         setState(() {
-          _errorMessage =
-              'Cloud connection is not configured correctly. Please contact the app administrator.';
+          _errorMessage = loc.cloudConnectNotConfigured;
           _successMessage = null;
         });
         return;
@@ -378,8 +375,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
       );
       if (err != null) {
         setState(() {
-          _errorMessage =
-              'Cloud connection is not configured correctly. Please contact the app administrator.';
+          _errorMessage = loc.cloudConnectNotConfigured;
           _successMessage = null;
         });
         return;
@@ -404,9 +400,9 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
         google.onAuthChanged?.call();
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Connected to Google Drive successfully!'),
-              duration: Duration(seconds: 2),
+            SnackBar(
+              content: Text(loc.cloudConnectSuccess('Google Drive')),
+              duration: const Duration(seconds: 2),
             ),
           );
           if (Navigator.of(context).canPop()) {
@@ -417,7 +413,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
         if (mounted) {
           setState(() {
             _isLoading = false;
-            _errorMessage = 'Google Sign-In was cancelled.';
+            _errorMessage = loc.cloudConnectGoogleCancelled;
           });
         }
       }
@@ -427,11 +423,9 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
         if (e is GoogleDriveAuthException) {
           msg = e.message;
         } else if (msg.contains('ApiException: 10') || msg.contains(': 10:')) {
-          msg =
-              'Google Cloud configuration error (Developer Error 10). The Android package name (com.moshinop.keynest) and SHA-1 signing fingerprint must be added to your Google Cloud Console OAuth client.';
+          msg = loc.cloudConnectGoogleError10('com.moshinop.keynest');
         } else if (msg.contains('12500')) {
-          msg =
-              'Google Sign-In error (12500). Please check that the OAuth consent screen is configured and test users are added in Google Cloud Console.';
+          msg = loc.cloudConnectGoogleError12500;
         } else if (e.toString().contains('serverClientId must be provided') ||
             e.toString().contains('KEYNEST_GOOGLE_WEB_CLIENT_ID') ||
             e.toString().contains('Google Web Client ID is not configured') ||
@@ -439,8 +433,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
             e.toString().contains(
               'Google Desktop Client ID is not configured',
             )) {
-          msg =
-              'Cloud connection is not configured correctly. Please contact the app administrator.';
+          msg = loc.cloudConnectNotConfigured;
         }
         setState(() {
           _isLoading = false;
@@ -451,6 +444,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
   }
 
   Future<void> _disconnectGoogleDrive() async {
+    final loc = context.loc;
     final google = widget.provider as GoogleDriveProvider;
     setState(() {
       _isLoading = true;
@@ -462,21 +456,24 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
       if (mounted) {
         setState(() {
           _isLoading = false;
-          _successMessage =
-              'Google Drive account disconnected successfully. Local vaults are preserved.';
+          _successMessage = loc.cloudConnectGoogleDisconnected;
         });
       }
     } catch (e) {
       if (mounted) {
         setState(() {
           _isLoading = false;
-          _errorMessage = 'Failed to disconnect Google Drive: $e';
+          _errorMessage = loc.cloudConnectDisconnectFailed(
+            'Google Drive',
+            e,
+          );
         });
       }
     }
   }
 
   Future<void> _disconnectDropbox() async {
+    final loc = context.loc;
     final dropbox = widget.provider as DropboxProvider;
     setState(() {
       _isLoading = true;
@@ -488,14 +485,14 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
       if (mounted) {
         setState(() {
           _isLoading = false;
-          _successMessage = 'Dropbox account disconnected successfully.';
+          _successMessage = loc.cloudConnectDropboxDisconnected;
         });
       }
     } catch (e) {
       if (mounted) {
         setState(() {
           _isLoading = false;
-          _errorMessage = 'Failed to disconnect Dropbox: $e';
+          _errorMessage = loc.cloudConnectDisconnectFailed('Dropbox', e);
         });
       }
     }
@@ -503,6 +500,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
 
   @override
   Widget build(BuildContext context) {
+    final loc = context.loc;
     final theme = Theme.of(context);
 
     final provider = widget.provider;
@@ -517,21 +515,20 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
 
     if (isWebDav) {
       iconColor = KeyNestTokens.webDav;
-      title = 'Connect WebDAV / Nextcloud';
-      subtitle =
-          'Synchronize your vault with Nextcloud, ownCloud, or custom WebDAV';
+      title = loc.cloudConnectTitle('WebDAV / Nextcloud');
+      subtitle = loc.cloudConnectWebDavSubtitle;
     } else if (isDropbox) {
       iconColor = KeyNestTokens.dropbox;
-      title = 'Connect Dropbox';
-      subtitle = 'Synchronize your password vault with your Dropbox account';
+      title = loc.cloudConnectTitle('Dropbox');
+      subtitle = loc.cloudConnectDropboxSubtitle;
     } else if (isGoogle) {
       iconColor = KeyNestTokens.googleDrive;
-      title = 'Connect Google Drive';
-      subtitle = 'Store and sync password databases directly in Google Drive';
+      title = loc.cloudConnectTitle('Google Drive');
+      subtitle = loc.cloudConnectGoogleSubtitle;
     } else {
       iconColor = theme.colorScheme.primary;
-      title = 'Connect ${provider.displayName}';
-      subtitle = 'Setup cloud synchronization for ${provider.displayName}';
+      title = loc.cloudConnectTitle(provider.displayName);
+      subtitle = loc.cloudConnectOtherSubtitle(provider.displayName);
     }
 
     return Dialog(
@@ -617,7 +614,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                             textInputAction: TextInputAction.next,
                             keyboardType: TextInputType.url,
                             decoration: InputDecoration(
-                              labelText: 'Server WebDAV URL',
+                              labelText: loc.cloudConnectWebDavUrl,
                               hintText:
                                   'https://cloud.example.com/remote.php/webdav/',
                               prefixIcon: const Icon(
@@ -631,7 +628,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                             controller: _userController,
                             textInputAction: TextInputAction.next,
                             decoration: InputDecoration(
-                              labelText: 'Username / Email',
+                              labelText: loc.cloudConnectWebDavUser,
                               prefixIcon: const Icon(
                                 KeyNestSymbols.person,
                                 size: 20,
@@ -647,15 +644,15 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                             enableSuggestions: false,
                             autocorrect: false,
                             decoration: InputDecoration(
-                              labelText: 'Password / App Password',
+                              labelText: loc.cloudConnectWebDavPassword,
                               prefixIcon: const Icon(
                                 KeyNestSymbols.lock,
                                 size: 20,
                               ),
                               suffixIcon: IconButton(
                                 tooltip: _obscurePass
-                                    ? 'Show password'
-                                    : 'Hide password',
+                                    ? loc.cloudConnectShowPassword
+                                    : loc.cloudConnectHidePassword,
                                 icon: Icon(
                                   _obscurePass
                                       ? KeyNestSymbols.visibility
@@ -673,18 +670,22 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                             icon: _isLoading
                                 ? const KeyNestLoader(size: 22)
                                 : const Icon(KeyNestSymbols.check, size: 18),
-                            label: const Text('Connect & Verify WebDAV'),
+                            label: Text(loc.cloudConnectWebDavButton),
                             onPressed: _isLoading ? null : _connectWebDav,
                           ),
                         ] else if (isDropbox) ...[
                           KeyNestSegmentedControl<int>(
-                            options: const [
+                            options: [
                               (
                                 value: 0,
-                                label: 'OAuth 2.0 (Browser)',
+                                label: loc.cloudConnectDropboxModeBrowser,
                                 icon: null,
                               ),
-                              (value: 1, label: 'Access Token', icon: null),
+                              (
+                                value: 1,
+                                label: loc.cloudConnectDropboxModeToken,
+                                icon: null,
+                              ),
                             ],
                             selected: _dropboxAuthMode,
                             onChanged: (mode) =>
@@ -697,20 +698,18 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                               if ((widget.provider as DropboxProvider)
                                   .configuredAppKey
                                   .isEmpty) ...[
-                                const KeyNestNotice(
+                                KeyNestNotice(
                                   isInset: true,
                                   icon: KeyNestSymbols.warning,
                                   tone: KeyNestSemanticTone.warning,
-                                  message:
-                                      'Cloud connection is not configured correctly. Please contact the app administrator.',
+                                  message: loc.cloudConnectNotConfigured,
                                 ),
                               ] else ...[
-                                const KeyNestNotice(
+                                KeyNestNotice(
                                   isInset: true,
                                   icon: KeyNestSymbols.shield,
-                                  title: 'OAuth 2.0 PKCE Authorization',
-                                  message:
-                                      'Connect your Dropbox account securely to sync your encrypted KDBX vaults. KeyNest opens Dropbox in your browser where you sign in and grant access.',
+                                  title: loc.cloudConnectDropboxInfoTitle,
+                                  message: loc.cloudConnectDropboxInfoMessage,
                                 ),
                                 const SizedBox(height: 16),
                                 FilledButton.icon(
@@ -720,21 +719,18 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                                           KeyNestSymbols.openInBrowser,
                                           size: 18,
                                         ),
-                                  label: const Text('Connect with Dropbox'),
+                                  label: Text(loc.cloudConnectDropboxButton),
                                   onPressed: _isLoading
                                       ? null
                                       : _startDropboxBrowserLogin,
                                 ),
                               ],
                             ] else ...[
-                              const KeyNestNotice(
+                              KeyNestNotice(
                                 isInset: true,
                                 icon: KeyNestSymbols.openInBrowser,
-                                title: 'Dropbox Opened in Browser',
-                                message:
-                                    '1. In your browser, log in and tap "Allow".\n'
-                                    '2. Dropbox will display an authorization code on the screen.\n'
-                                    '3. Copy the code and paste it below to complete connection:',
+                                title: loc.cloudConnectDropboxStepsTitle,
+                                message: loc.cloudConnectDropboxSteps,
                               ),
                               const SizedBox(height: 16),
                               TextField(
@@ -743,15 +739,14 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                                     _isLoading ? null : _connectDropbox(),
                                 autofocus: true,
                                 decoration: InputDecoration(
-                                  labelText: 'Dropbox Authorization Code',
-                                  hintText:
-                                      'Paste authorization code from Dropbox...',
+                                  labelText: loc.cloudConnectDropboxCode,
+                                  hintText: loc.cloudConnectDropboxCodeHint,
                                   prefixIcon: const Icon(
                                     KeyNestSymbols.key,
                                     size: 20,
                                   ),
                                   suffixIcon: IconButton(
-                                    tooltip: 'Paste from clipboard',
+                                    tooltip: loc.cloudConnectPaste,
                                     icon: const Icon(
                                       KeyNestSymbols.contentPaste,
                                       size: 18,
@@ -779,13 +774,13 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                                       KeyNestSymbols.openInBrowser,
                                       size: 16,
                                     ),
-                                    label: const Text('Reopen Browser'),
+                                    label: Text(loc.cloudConnectReopenBrowser),
                                     onPressed: () => DialogUtils.openUrl(
                                       _pkceSession!.authorizeUrl.toString(),
                                     ),
                                   ),
                                   TextButton(
-                                    child: const Text('Cancel / Start Over'),
+                                    child: Text(loc.cloudConnectStartOver),
                                     onPressed: () {
                                       setState(() {
                                         _pkceSession = null;
@@ -804,15 +799,14 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                                         KeyNestSymbols.checkCircleFilled,
                                         size: 18,
                                       ),
-                                label: const Text('Complete Connection'),
+                                label: Text(loc.cloudConnectComplete),
                                 onPressed: _isLoading ? null : _connectDropbox,
                               ),
                             ],
                           ] else ...[
-                            const KeyNestNotice(
+                            KeyNestNotice(
                               isInset: true,
-                              message:
-                                  'Generate an access token in your Dropbox Developer Console (App Console -> Permissions -> Generate Token).',
+                              message: loc.cloudConnectDropboxTokenInfo,
                             ),
                             const SizedBox(height: 16),
                             TextField(
@@ -823,7 +817,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                               enableSuggestions: false,
                               autocorrect: false,
                               decoration: InputDecoration(
-                                labelText: 'Dropbox Access Token',
+                                labelText: loc.cloudConnectDropboxToken,
                                 hintText: 'sl.u...',
                                 prefixIcon: const Icon(
                                   KeyNestSymbols.key,
@@ -834,8 +828,8 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                                   children: [
                                     IconButton(
                                       tooltip: _obscurePat
-                                          ? 'Show token'
-                                          : 'Hide token',
+                                          ? loc.cloudConnectShowToken
+                                          : loc.cloudConnectHideToken,
                                       icon: Icon(
                                         _obscurePat
                                             ? KeyNestSymbols.visibility
@@ -847,7 +841,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                                       ),
                                     ),
                                     IconButton(
-                                      tooltip: 'Paste from clipboard',
+                                      tooltip: loc.cloudConnectPaste,
                                       icon: const Icon(
                                         KeyNestSymbols.contentPaste,
                                         size: 18,
@@ -876,7 +870,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                                   KeyNestSymbols.openInNew,
                                   size: 14,
                                 ),
-                                label: const Text('Open Dropbox App Console'),
+                                label: Text(loc.cloudConnectDropboxConsole),
                                 onPressed: () => DialogUtils.openUrl(
                                   'https://www.dropbox.com/developers/apps',
                                 ),
@@ -887,17 +881,16 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                               icon: _isLoading
                                   ? const KeyNestLoader(size: 22)
                                   : const Icon(KeyNestSymbols.check, size: 18),
-                              label: const Text('Connect with Access Token'),
+                              label: Text(loc.cloudConnectDropboxTokenButton),
                               onPressed: _isLoading ? null : _connectDropbox,
                             ),
                           ],
                         ] else if (isGoogle) ...[
-                          const KeyNestNotice(
+                          KeyNestNotice(
                             isInset: true,
                             icon: KeyNestSymbols.cloudSync,
-                            title: 'Google Drive Synchronization',
-                            message:
-                                'Connect your Google Drive account to securely store and synchronize your encrypted password vaults across devices. Tapping connect will open Google\'s official sign-in screen to grant access.',
+                            title: loc.cloudConnectGoogleInfoTitle,
+                            message: loc.cloudConnectGoogleInfoMessage,
                           ),
                           const SizedBox(height: 16),
                           FilledButton.icon(
@@ -907,7 +900,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                                     KeyNestSymbols.login,
                                     size: 18,
                                   ),
-                            label: const Text('Connect Google Drive'),
+                            label: Text(loc.cloudConnectTitle('Google Drive')),
                             onPressed: _isLoading ? null : _connectGoogleDrive,
                           ),
                         ],
@@ -926,14 +919,14 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                   if (isConnected)
                     FilledButton(
                       onPressed: () => Navigator.of(context).pop(true),
-                      child: const Text('Done'),
+                      child: Text(loc.doneButtonLabel),
                     )
                   else
                     TextButton(
                       onPressed: _isLoading
                           ? null
                           : () => Navigator.of(context).pop(false),
-                      child: const Text('Cancel'),
+                      child: Text(loc.cancel),
                     ),
                 ],
               ),
@@ -961,6 +954,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
     bool isGoogle,
     bool isDropbox,
   ) {
+    final loc = context.loc;
     String? accountEmail;
     String? accountDisplayName;
     if (isGoogle) {
@@ -985,7 +979,7 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
             KeyNestSettingsTile(
               icon: KeyNestSymbols.checkCircleFilled,
               iconColor: KeyNestSemanticTone.success.accent(context),
-              title: 'Connected to ${provider.displayName}',
+              title: loc.cloudConnectConnectedTo(provider.displayName),
               subtitle: [
                 if (hasAccountInfo)
                   [
@@ -996,15 +990,21 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
                       accountEmail,
                   ].join(' • '),
                 isGoogle
-                    ? 'Storage Location: KeyNest/ in Google Drive'
+                    ? loc.cloudConnectStorageLocation(
+                        'KeyNest/',
+                        'Google Drive',
+                      )
                     : (isDropbox
-                          ? 'Storage Location: /KeyNest/ in Dropbox'
-                          : 'Ready to synchronize vaults'),
+                          ? loc.cloudConnectStorageLocation(
+                              '/KeyNest/',
+                              'Dropbox',
+                            )
+                          : loc.cloudConnectReady),
               ].join('\n'),
             ),
             KeyNestSettingsTile(
               icon: KeyNestSymbols.linkOff,
-              title: 'Disconnect',
+              title: loc.cloudConnectDisconnect,
               isDestructive: true,
               isBusy: _isLoading,
               trailing: const SizedBox.shrink(),
@@ -1027,13 +1027,13 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
           ],
         ),
         const SizedBox(height: 24),
-        const KeyNestGroupTitle('Vault Management'),
+        KeyNestGroupTitle(loc.cloudConnectManagementTitle),
         KeyNestInsetPanel(
           children: [
             KeyNestSettingsTile(
               icon: KeyNestSymbols.syncAlt,
-              title: 'Manage Vault Synchronization',
-              subtitle: 'Choose which vaults sync and run manual sync',
+              title: loc.cloudConnectManageSync,
+              subtitle: loc.cloudConnectManageSyncSubtitle,
               onTap: () async {
                 await Navigator.of(context).push(
                   KeyNestCloudManagementScreen.route(provider),
@@ -1046,8 +1046,8 @@ class _KeyNestCloudConnectModalState extends State<KeyNestCloudConnectModal> {
             ),
             KeyNestSettingsTile(
               icon: KeyNestSymbols.cloudDownload,
-              title: 'Browse & Import Cloud Vaults',
-              subtitle: 'View and import KDBX files stored in your cloud',
+              title: loc.cloudConnectBrowse,
+              subtitle: loc.cloudConnectBrowseSubtitle,
               onTap: () => _browseVaults(provider),
             ),
           ],

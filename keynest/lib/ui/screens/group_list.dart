@@ -79,7 +79,7 @@ class GroupList extends StatelessWidget {
             ? null
             : <Widget>[
                 IconButton(
-                  tooltip: 'New group',
+                  tooltip: loc.groupListNewGroup,
                   icon: const Icon(KeyNestSymbols.createNewFolder),
                   onPressed: () async {
                     final newName = await SimplePromptDialog(
@@ -1138,7 +1138,7 @@ class GroupListTile extends StatelessWidget {
             ),
             const SizedBox(width: 8),
             KeyNestRowAction(
-              tooltip: 'More options',
+              tooltip: loc.groupListMoreOptions,
               icon: KeyNestSymbols.moreVert,
               size: keyNestRowActionSize,
               onPressed: onLongPress,

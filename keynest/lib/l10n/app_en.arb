@@ -1279,7 +1279,7 @@
   "@otpPromptHelperText": {
     "description": ""
   },
-  "otpErrorMessageGeneration": "Error generating invite code: {errorMessage}",
+  "otpErrorMessageGeneration": "Unable to show the code: {errorMessage}",
   "@otpErrorMessageGeneration": {
     "description": "",
     "placeholders": {
@@ -1822,5 +1822,3523 @@
   "commonCategory": "Category",
   "commonFolder": "Folder",
   "commonRequired": "Required",
-  "commonOptional": "Optional"
+  "commonOptional": "Optional",
+  "vaultManagerBadgeLocal": "LOCAL",
+  "vaultManagerBadgeVault": "VAULT",
+  "vaultManagerTitle": "Vaults & Folders",
+  "vaultManagerSyncAll": "Sync All Vaults",
+  "vaultManagerAddOrOpen": "Add / Open Vault",
+  "vaultManagerOpenVaultGroup": "Open vault",
+  "vaultManagerOpenVaultsGroup": "Open vaults ({count})",
+  "@vaultManagerOpenVaultsGroup": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultManagerShowAllEntries": "Show All Entries",
+  "vaultManagerNewVault": "New Vault",
+  "vaultManagerOpenVault": "Open Vault",
+  "vaultManagerEmptyTitle": "No vault is open",
+  "vaultManagerEmptyMessage": "Open an existing .kdbx database or create a new encrypted vault.",
+  "vaultManagerVaultContents": "{items, plural, =1{1 item} other{{items} items}} · {folders, plural, =1{1 folder} other{{folders} folders}}",
+  "@vaultManagerVaultContents": {
+    "placeholders": {
+      "items": {
+        "type": "int"
+      },
+      "folders": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultManagerExpand": "Expand",
+  "vaultManagerCollapse": "Collapse",
+  "vaultManagerVaultOptions": "Vault options",
+  "vaultManagerAddRootFolder": "Add Root Folder",
+  "vaultManagerSyncVault": "Sync Vault",
+  "vaultManagerFilterToVault": "Filter View to This Vault",
+  "vaultManagerMoveVault": "Move Vault",
+  "vaultManagerCloseOrLock": "Close / Lock Vault",
+  "vaultManagerDisconnectOrRemove": "Disconnect / Remove Vault",
+  "vaultManagerFolders": "Folders",
+  "vaultManagerNewFolderButton": "New folder",
+  "vaultManagerNoSubfolders": "No subfolders. All entries are in root.",
+  "vaultManagerViewEntries": "View Entries",
+  "vaultManagerRestoreFolder": "Restore Folder",
+  "vaultManagerPermanentlyDelete": "Permanently Delete",
+  "vaultManagerAddSubfolder": "Add Subfolder",
+  "vaultManagerMoveFolder": "Move Folder",
+  "vaultManagerDeleteFolder": "Delete Folder",
+  "vaultManagerEmptyTrash": "Empty Trash",
+  "vaultManagerMoveConfirm": "Are you sure you want to move this vault? The vault file will be relocated to the selected destination.",
+  "vaultManagerMoveChooseNext": "Next, choose where the vault should be stored. KeyNest uses the new file from then on.",
+  "vaultManagerCurrentLocation": "Current Location:",
+  "vaultManagerNewDestination": "New Destination:",
+  "vaultManagerChooseLocation": "Choose Location",
+  "vaultManagerMoveOnlyLocal": "Only local vaults can be moved to another location.",
+  "vaultManagerMoveWhileSyncing": "Cannot move vault while synchronization is in progress. Please wait for sync to finish.",
+  "vaultManagerMoveSameDestination": "The selected destination is the same as the current location.",
+  "vaultManagerSelectDestinationFolder": "Select Destination Folder",
+  "vaultManagerFileType": "KeePass Database (*.kdbx)",
+  "vaultManagerFileExistsTitle": "File Already Exists",
+  "vaultManagerFileExistsMessage": "A file named \"{fileName}\" already exists at this destination. Do you want to overwrite it?",
+  "@vaultManagerFileExistsMessage": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
+  "vaultManagerOverwrite": "Overwrite",
+  "vaultManagerSelectDestinationFailed": "Could not select destination: {error}",
+  "@vaultManagerSelectDestinationFailed": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "vaultManagerMoveIntegrityFailed": "Destination file failed integrity verification.",
+  "vaultManagerMoveNotCreated": "Destination file could not be created or is empty.",
+  "vaultManagerMoveInvalidKdbx": "Destination file is not a valid KDBX file.",
+  "vaultManagerMoveNoPath": "No destination path available.",
+  "vaultManagerMovedOriginalKept": "Vault moved to {destination}. The old file in {source} is still there and no longer used: delete it when you do not need it.",
+  "@vaultManagerMovedOriginalKept": {
+    "placeholders": {
+      "destination": {
+        "type": "String"
+      },
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "vaultManagerMoved": "Vault moved successfully to {destination}",
+  "@vaultManagerMoved": {
+    "placeholders": {
+      "destination": {
+        "type": "String"
+      }
+    }
+  },
+  "vaultManagerMoveFailed": "Failed to move vault: {error}",
+  "@vaultManagerMoveFailed": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "vaultManagerErrorTitle": "Error",
+  "vaultManagerCloseTitle": "Close Vault?",
+  "vaultManagerCloseMessage": "Are you sure you want to lock and close \"{vault}\"? Any unsaved changes will be saved before closing.",
+  "@vaultManagerCloseMessage": {
+    "placeholders": {
+      "vault": {
+        "type": "String"
+      }
+    }
+  },
+  "vaultManagerClose": "Close Vault",
+  "vaultManagerClosed": "Closed vault {vault}.",
+  "@vaultManagerClosed": {
+    "placeholders": {
+      "vault": {
+        "type": "String"
+      }
+    }
+  },
+  "vaultManagerCloseFailed": "Could not close vault: {error}",
+  "@vaultManagerCloseFailed": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "vaultManagerDisconnectTitle": "Disconnect Vault?",
+  "vaultManagerDisconnectMessage": "Are you sure you want to disconnect \"{vault}\" from KeyNest?",
+  "@vaultManagerDisconnectMessage": {
+    "placeholders": {
+      "vault": {
+        "type": "String"
+      }
+    }
+  },
+  "vaultManagerDisconnectNotice": "Your original KDBX database file on disk will NOT be deleted or modified. This only disconnects and removes the vault from KeyNest so it is no longer opened or remembered in your recent vaults. You can reopen it at any time using \"Open Existing Vault\".",
+  "vaultManagerDisconnect": "Disconnect Vault",
+  "vaultManagerDisconnected": "Disconnected vault \"{vault}\". Original file safe on disk.",
+  "@vaultManagerDisconnected": {
+    "placeholders": {
+      "vault": {
+        "type": "String"
+      }
+    }
+  },
+  "vaultManagerDisconnectFailed": "Could not disconnect vault: {error}",
+  "@vaultManagerDisconnectFailed": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "vaultManagerNewFolderTitle": "New Folder",
+  "vaultManagerFolderName": "Folder Name",
+  "vaultManagerFolderNameHint": "e.g. Work, Banking, Social",
+  "vaultManagerCreateFolderFailed": "Failed to create folder: {error}",
+  "@vaultManagerCreateFolderFailed": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "vaultManagerRenameFolder": "Rename Folder",
+  "vaultManagerRenameFolderFailed": "Failed to rename folder: {error}",
+  "@vaultManagerRenameFolderFailed": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "vaultManagerRootFolder": "Root Folder ({vault})",
+  "@vaultManagerRootFolder": {
+    "placeholders": {
+      "vault": {
+        "type": "String"
+      }
+    }
+  },
+  "vaultManagerMoveFolderFailed": "Failed to move folder: {error}",
+  "@vaultManagerMoveFolderFailed": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "vaultManagerDeleteFolderTitle": "Delete Folder?",
+  "vaultManagerDeleteFolderMessage": "Delete folder \"{folder}\" and move its contents to Recycle Bin?",
+  "@vaultManagerDeleteFolderMessage": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "vaultManagerDeleteFolderFailed": "Failed to delete folder: {error}",
+  "@vaultManagerDeleteFolderFailed": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "vaultManagerPurgeFolderTitle": "Permanently Delete Folder?",
+  "vaultManagerPurgeFolder": "Permanently delete folder \"{folder}\"?\n\nThis will permanently remove this folder.\n\nThis action cannot be undone.",
+  "@vaultManagerPurgeFolder": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "vaultManagerPurgeFolderWithEntries": "Permanently delete folder \"{folder}\"?\n\nThis will permanently remove this folder and {entries, plural, =1{1 entry} other{{entries} entries}}.\n\nThis action cannot be undone.",
+  "@vaultManagerPurgeFolderWithEntries": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      },
+      "entries": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultManagerPurgeFolderWithSubfolders": "Permanently delete folder \"{folder}\"?\n\nThis will permanently remove this folder and {subfolders, plural, =1{1 subfolder} other{{subfolders} subfolders}}.\n\nThis action cannot be undone.",
+  "@vaultManagerPurgeFolderWithSubfolders": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      },
+      "subfolders": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultManagerPurgeFolderWithBoth": "Permanently delete folder \"{folder}\"?\n\nThis will permanently remove this folder, {entries, plural, =1{1 entry} other{{entries} entries}}, and {subfolders, plural, =1{1 subfolder} other{{subfolders} subfolders}}.\n\nThis action cannot be undone.",
+  "@vaultManagerPurgeFolderWithBoth": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      },
+      "entries": {
+        "type": "int"
+      },
+      "subfolders": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultManagerFolderPurged": "Permanently deleted \"{folder}\".",
+  "@vaultManagerFolderPurged": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "vaultManagerPurgeFolderFailed": "Failed to permanently delete folder: {error}",
+  "@vaultManagerPurgeFolderFailed": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "vaultManagerFolderRestored": "Restored \"{folder}\" to root.",
+  "@vaultManagerFolderRestored": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "vaultManagerRestoreFolderFailed": "Failed to restore folder: {error}",
+  "@vaultManagerRestoreFolderFailed": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "vaultManagerEmptyTrashTitle": "Empty Trash?",
+  "vaultManagerEmptyTrashMessage": "Permanently delete all folders and entries in Trash? This action cannot be undone.",
+  "vaultManagerTrashEmptied": "Trash emptied permanently.",
+  "vaultManagerEmptyTrashFailed": "Failed to empty trash: {error}",
+  "@vaultManagerEmptyTrashFailed": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "vaultManagerAddTitle": "Add KDBX Vault",
+  "vaultManagerCreateNew": "Create New Vault",
+  "vaultManagerCreateNewSubtitle": "Set up a new encrypted KDBX database with a master password",
+  "vaultManagerOpenExisting": "Open Existing Vault",
+  "vaultManagerOpenExistingSubtitle": "Choose a .kdbx file from your device and unlock with master password",
+  "vaultManagerUnnamedFile": "database",
+  "vaultManagerEmptyFileTitle": "Empty File",
+  "vaultManagerEmptyFileMessage": "The selected file \"{fileName}\" is empty (0 bytes).",
+  "@vaultManagerEmptyFileMessage": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
+  "vaultManagerInvalidFileTitle": "Invalid File",
+  "vaultManagerInvalidFileMessage": "The file \"{fileName}\" is not a valid KeePass (.kdbx) database.",
+  "@vaultManagerInvalidFileMessage": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
+  "vaultManagerInvalidSelectedFile": "The selected file is not a valid KeePass (.kdbx) database.",
+  "vaultManagerAlreadyOpen": "Vault \"{vault}\" is already open.",
+  "@vaultManagerAlreadyOpen": {
+    "placeholders": {
+      "vault": {
+        "type": "String"
+      }
+    }
+  },
+  "vaultManagerCreateTitle": "Create KDBX Vault",
+  "vaultManagerVaultName": "Vault Name",
+  "vaultManagerVaultNameMissing": "Please enter a vault name",
+  "vaultManagerPasswordMissing": "Please enter a master password",
+  "vaultManagerPasswordTooShort": "Password must be at least 6 characters",
+  "vaultManagerConfirmPassword": "Confirm Master Password",
+  "vaultManagerPasswordMismatch": "Passwords do not match",
+  "vaultManagerBiometricDetail": "Unlock this vault quickly with biometrics",
+  "vaultManagerSaveLocation": "Save Location",
+  "vaultManagerAppStorageDefault": "App Storage (Default)",
+  "vaultManagerResetLocation": "Reset",
+  "vaultManagerChangeLocation": "Change Location",
+  "vaultManagerCustomLocation": "Choose Custom Location",
+  "vaultManagerCreateFootnote": "This creates a 100% standard KDBX file with Argon2/AES encryption, compatible with all KeePass applications.",
+  "vaultManagerCreate": "Create Vault",
+  "vaultManagerCreated": "Vault \"{fileName}\" created and opened!",
+  "@vaultManagerCreated": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
+  "vaultManagerCreationFailedTitle": "Creation Failed",
+  "vaultManagerNameTaken": "There already is a vault with this name. Choose another name or location.",
+  "vaultManagerCreationFailed": "Failed to create vault: {error}",
+  "@vaultManagerCreationFailed": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "cloudBrowserKeyNestDocuments": "KeyNest Documents",
+  "cloudBrowserKeyNestStorage": "KeyNest Storage",
+  "cloudBrowserDocuments": "Documents",
+  "cloudBrowserAppStorage": "App Storage",
+  "cloudBrowserSelectDirectoryFailed": "Could not select directory: {error}",
+  "@cloudBrowserSelectDirectoryFailed": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "cloudBrowserDeleteTitle": "Delete Cloud Vault?",
+  "cloudBrowserDeleteMessage": "Are you sure you want to permanently delete \"{vault}\" from {provider}?",
+  "@cloudBrowserDeleteMessage": {
+    "placeholders": {
+      "vault": {
+        "type": "String"
+      },
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudBrowserVaultLabel": "Vault:",
+  "cloudBrowserSizeLabel": "Size:",
+  "cloudBrowserLocationLabel": "Location:",
+  "cloudBrowserDeleteWarning": "WARNING: This action deletes the vault file directly from your cloud storage. Depending on your cloud provider, this may be irreversible or unrecoverable through KeyNest.",
+  "cloudBrowserDeleteOpenNote": "Note: This vault is currently open in KeyNest. Deleting it will safely close and detach the active session.",
+  "cloudBrowserDeleteFromCloud": "Delete from Cloud",
+  "cloudBrowserDeleted": "Successfully deleted \"{vault}\" from {provider}.",
+  "@cloudBrowserDeleted": {
+    "placeholders": {
+      "vault": {
+        "type": "String"
+      },
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudBrowserDeletedSyncOff": "Successfully deleted \"{vault}\" from {provider}. Sync was turned off for the linked local vault.",
+  "@cloudBrowserDeletedSyncOff": {
+    "placeholders": {
+      "vault": {
+        "type": "String"
+      },
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudBrowserDeleteFailed": "Failed to delete vault: {error}",
+  "@cloudBrowserDeleteFailed": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "cloudBrowserDeleteSelectedTitle": "Delete Selected Vaults?",
+  "cloudBrowserDeleteSelectedMessage": "Are you sure you want to permanently delete {count, plural, =1{1 vault} other{{count} vaults}} from {provider}?",
+  "@cloudBrowserDeleteSelectedMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudBrowserDeleteSelectedWarning": "WARNING: This action deletes the files directly from your cloud storage. This operation cannot be undone through KeyNest.",
+  "cloudBrowserDeletedSelected": "Successfully deleted {count, plural, =1{1 vault} other{{count} vaults}} from {provider}.",
+  "@cloudBrowserDeletedSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudBrowserDeletedSelectedSyncOff": "Successfully deleted {count, plural, =1{1 vault} other{{count} vaults}} from {provider}. Sync was turned off for {detached, plural, =1{1 linked local vault} other{{detached} linked local vaults}}.",
+  "@cloudBrowserDeletedSelectedSyncOff": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "provider": {
+        "type": "String"
+      },
+      "detached": {
+        "type": "int"
+      }
+    }
+  },
+  "cloudBrowserDeleteSelectedFailed": "Failed to delete vaults: {error}",
+  "@cloudBrowserDeleteSelectedFailed": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "cloudBrowserImportToLocal": "Import to Local",
+  "cloudBrowserImportMessage": "Import {count, plural, =1{1 vault} other{{count} vaults}} to local storage? Original cloud vaults will not be modified or deleted.",
+  "@cloudBrowserImportMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cloudBrowserDestinationLabel": "Destination Directory:",
+  "cloudBrowserChangeDestination": "Change",
+  "cloudBrowserStartImport": "Start Import",
+  "cloudBrowserAuthorizeFolder": "Please authorize access to the destination folder.",
+  "cloudBrowserDirectoryInaccessible": "Destination directory is inaccessible: {error}",
+  "@cloudBrowserDirectoryInaccessible": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "cloudBrowserInvalidDownload": "The downloaded file \"{fileName}\" is not a valid encrypted KDBX vault.",
+  "@cloudBrowserInvalidDownload": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudBrowserFileExistsTitle": "File Already Exists",
+  "cloudBrowserFileExistsMessage": "A local vault named \"{fileName}\" already exists in \"{destination}\". Would you like to overwrite it or save with a new name?",
+  "@cloudBrowserFileExistsMessage": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      },
+      "destination": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudBrowserKeepBoth": "Keep Both (Rename)",
+  "cloudBrowserOverwrite": "Overwrite",
+  "cloudBrowserNothingImported": "Nothing was imported.",
+  "cloudBrowserImported": "Imported {count, plural, =1{1 vault} other{{count} vaults}} to {destination}.",
+  "@cloudBrowserImported": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "destination": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudBrowserImportFailed": "Failed to import vault: {error}",
+  "@cloudBrowserImportFailed": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "cloudBrowserTitle": "Browse {provider}",
+  "@cloudBrowserTitle": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudBrowserDeleteSelected": "Delete Selected from Cloud",
+  "cloudBrowserLoadFailed": "Could not load vaults from {provider}: {error}",
+  "@cloudBrowserLoadFailed": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      },
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "cloudBrowserAvailableVaults": "Available Vaults ({count})",
+  "@cloudBrowserAvailableVaults": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cloudBrowserEmptyTitle": "No .kdbx vault files found",
+  "cloudBrowserEmptyMessage": "Create or upload vaults into the \"KeyNest\" folder in {provider}.",
+  "@cloudBrowserEmptyMessage": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudBrowserInfoTitle": "Vault Storage & Portability",
+  "cloudBrowserInfoMessage": "• Open from Cloud: Opens the vault directly from {provider}. Changes synchronize automatically.\n• Import Local Copy: Downloads an independent, encrypted .kdbx copy to your device storage.",
+  "@cloudBrowserInfoMessage": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudBrowserOpenInKeyNest": "Open in KeyNest",
+  "cloudBrowserSize": "Size: {size}",
+  "@cloudBrowserSize": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudBrowserModified": "Modified: {date}",
+  "@cloudBrowserModified": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudBrowserLinked": "Linked / Open",
+  "cloudManagementDisconnectTitle": "Disconnect Account?",
+  "cloudManagementDisconnectMessage": "Are you sure you want to disconnect {provider}? Your local vaults will remain completely intact.",
+  "@cloudManagementDisconnectMessage": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudManagementDisconnect": "Disconnect",
+  "cloudManagementNothingToSync": "No vaults currently open to synchronize.",
+  "cloudManagementNoneChecked": "No vaults were checked for sync. Check at least one vault below.",
+  "cloudManagementSynced": "Successfully synchronized {count, plural, =1{1 vault} other{{count} vaults}}.",
+  "@cloudManagementSynced": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cloudManagementSyncedWithErrors": "Sync completed: {succeeded} succeeded, {failed} encountered errors.",
+  "@cloudManagementSyncedWithErrors": {
+    "placeholders": {
+      "succeeded": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      }
+    }
+  },
+  "cloudManagementSyncError": "Sync failed: {error}",
+  "@cloudManagementSyncError": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "cloudManagementTitle": "{provider} Sync",
+  "@cloudManagementTitle": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudManagementBrowse": "Browse Cloud Vaults",
+  "cloudManagementConnected": "Connected",
+  "cloudManagementFolder": "Folder: {folder}",
+  "@cloudManagementFolder": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudManagementPerVaultTitle": "Per-Vault Synchronization",
+  "cloudManagementPerVaultMessage": "Select the vaults you want to synchronize with your {provider} account. Unchecked vaults will never be uploaded.",
+  "@cloudManagementPerVaultMessage": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudManagementEmptyTitle": "No vaults are currently open.",
+  "cloudManagementEmptyMessage": "Open or import a vault in KeyNest to configure its cloud synchronization.",
+  "cloudManagementSyncing": "Syncing...",
+  "cloudManagementSyncSelected": "Sync Selected Vaults",
+  "cloudManagementSyncedAt": "Synced {date}",
+  "@cloudManagementSyncedAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudManagementSyncedStatus": "Synced",
+  "cloudManagementConflict": "Conflict",
+  "cloudManagementSyncFailed": "Sync failed",
+  "cloudManagementConfigured": "Configured to sync",
+  "cloudManagementSyncDisabled": "Sync disabled",
+  "cloudManagementCloudVault": "Cloud Vault",
+  "cloudManagementSyncNow": "Sync this vault now",
+  "cloudManagementSynchronized": "Synchronized.",
+  "cloudConnectFieldsMissing": "Please fill in all server and login fields.",
+  "cloudConnectFailed": "Connection failed: {error}",
+  "@cloudConnectFailed": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "cloudConnectNotConfigured": "Cloud connection is not configured correctly. Please contact the app administrator.",
+  "cloudConnectDropboxOpened": "Dropbox opened in your browser. Log in and tap \"Allow\". Dropbox will display an authorization code on the screen.",
+  "cloudConnectDropboxLaunchFailed": "Failed to launch Dropbox authorization browser: {error}",
+  "@cloudConnectDropboxLaunchFailed": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "cloudConnectDropboxCancelled": "Dropbox authorization was cancelled: {error}",
+  "@cloudConnectDropboxCancelled": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudConnectSuccess": "Connected to {provider} successfully!",
+  "@cloudConnectSuccess": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudConnectDropboxFailed": "Dropbox authorization failed: {error}",
+  "@cloudConnectDropboxFailed": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "cloudConnectDropboxCodeExpired": "Authorization code expired or invalid. Please click \"Connect with Dropbox\" to get a fresh code.",
+  "cloudConnectDropboxTokenMissing": "Please enter your Dropbox Access Token.",
+  "cloudConnectDropboxTokenFailed": "Dropbox authentication failed: {error}",
+  "@cloudConnectDropboxTokenFailed": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "cloudConnectGoogleCancelled": "Google Sign-In was cancelled.",
+  "cloudConnectGoogleError10": "Google Cloud configuration error (Developer Error 10). The Android package name ({packageName}) and SHA-1 signing fingerprint must be added to your Google Cloud Console OAuth client.",
+  "@cloudConnectGoogleError10": {
+    "placeholders": {
+      "packageName": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudConnectGoogleError12500": "Google Sign-In error (12500). Please check that the OAuth consent screen is configured and test users are added in Google Cloud Console.",
+  "cloudConnectGoogleDisconnected": "Google Drive account disconnected successfully. Local vaults are preserved.",
+  "cloudConnectDropboxDisconnected": "Dropbox account disconnected successfully.",
+  "cloudConnectDisconnectFailed": "Failed to disconnect {provider}: {error}",
+  "@cloudConnectDisconnectFailed": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      },
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "cloudConnectTitle": "Connect {provider}",
+  "@cloudConnectTitle": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudConnectWebDavSubtitle": "Synchronize your vault with Nextcloud, ownCloud, or custom WebDAV",
+  "cloudConnectDropboxSubtitle": "Synchronize your password vault with your Dropbox account",
+  "cloudConnectGoogleSubtitle": "Store and sync password databases directly in Google Drive",
+  "cloudConnectOtherSubtitle": "Setup cloud synchronization for {provider}",
+  "@cloudConnectOtherSubtitle": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudConnectWebDavUrl": "Server WebDAV URL",
+  "cloudConnectWebDavUser": "Username / Email",
+  "cloudConnectWebDavPassword": "Password / App Password",
+  "cloudConnectShowPassword": "Show password",
+  "cloudConnectHidePassword": "Hide password",
+  "cloudConnectWebDavButton": "Connect & Verify WebDAV",
+  "cloudConnectDropboxModeBrowser": "OAuth 2.0 (Browser)",
+  "cloudConnectDropboxModeToken": "Access Token",
+  "cloudConnectDropboxInfoTitle": "OAuth 2.0 PKCE Authorization",
+  "cloudConnectDropboxInfoMessage": "Connect your Dropbox account securely to sync your encrypted KDBX vaults. KeyNest opens Dropbox in your browser where you sign in and grant access.",
+  "cloudConnectDropboxButton": "Connect with Dropbox",
+  "cloudConnectDropboxStepsTitle": "Dropbox Opened in Browser",
+  "cloudConnectDropboxSteps": "1. In your browser, log in and tap \"Allow\".\n2. Dropbox will display an authorization code on the screen.\n3. Copy the code and paste it below to complete connection:",
+  "cloudConnectDropboxCode": "Dropbox Authorization Code",
+  "cloudConnectDropboxCodeHint": "Paste authorization code from Dropbox...",
+  "cloudConnectPaste": "Paste from clipboard",
+  "cloudConnectReopenBrowser": "Reopen Browser",
+  "cloudConnectStartOver": "Cancel / Start Over",
+  "cloudConnectComplete": "Complete Connection",
+  "cloudConnectDropboxTokenInfo": "Generate an access token in your Dropbox Developer Console (App Console -> Permissions -> Generate Token).",
+  "cloudConnectDropboxToken": "Dropbox Access Token",
+  "cloudConnectShowToken": "Show token",
+  "cloudConnectHideToken": "Hide token",
+  "cloudConnectDropboxConsole": "Open Dropbox App Console",
+  "cloudConnectDropboxTokenButton": "Connect with Access Token",
+  "cloudConnectGoogleInfoTitle": "Google Drive Synchronization",
+  "cloudConnectGoogleInfoMessage": "Connect your Google Drive account to securely store and synchronize your encrypted password vaults across devices. Tapping connect will open Google's official sign-in screen to grant access.",
+  "cloudConnectConnectedTo": "Connected to {provider}",
+  "@cloudConnectConnectedTo": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudConnectStorageLocation": "Storage Location: {folder} in {provider}",
+  "@cloudConnectStorageLocation": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      },
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudConnectReady": "Ready to synchronize vaults",
+  "cloudConnectDisconnect": "Disconnect",
+  "cloudConnectManagementTitle": "Vault Management",
+  "cloudConnectManageSync": "Manage Vault Synchronization",
+  "cloudConnectManageSyncSubtitle": "Choose which vaults sync and run manual sync",
+  "cloudConnectBrowse": "Browse & Import Cloud Vaults",
+  "cloudConnectBrowseSubtitle": "View and import KDBX files stored in your cloud",
+  "vaultSyncUpToDate": "Up to date: {vaults}",
+  "@vaultSyncUpToDate": {
+    "placeholders": {
+      "vaults": {
+        "type": "String"
+      }
+    }
+  },
+  "vaultSyncFailed": "Not synchronized: {vaults}",
+  "@vaultSyncFailed": {
+    "placeholders": {
+      "vaults": {
+        "type": "String"
+      }
+    }
+  },
+  "selectFileIntro": "Open a KeePass (.kdbx) vault or create a new one.",
+  "selectFileOnComputer": "On this computer",
+  "selectFileOnDevice": "On this device",
+  "selectFileOpenComputerSubtitle": "A .kdbx file on this computer",
+  "selectFileOpenDeviceSubtitle": "A .kdbx file from phone storage or documents",
+  "selectFileCreateComputerSubtitle": "A new encrypted database on your computer",
+  "selectFileCreateDeviceSubtitle": "A new encrypted database on your device",
+  "selectFileCloudStorage": "Cloud storage",
+  "selectFileRecentVaults": "Recent vaults",
+  "selectFileVaultOptions": "Vault options",
+  "selectFileFileType": "KeePass Databases (*.kdbx)",
+  "selectFileUnnamedFile": "database",
+  "selectFileEmptyTitle": "Empty File",
+  "selectFileEmptyMessage": "The selected file \"{fileName}\" is empty (0 bytes). Please select a valid KeePass (.kdbx) file.",
+  "@selectFileEmptyMessage": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
+  "selectFileIncompleteTitle": "Incomplete / Corrupted File",
+  "selectFileIncompleteMessage": "The selected file \"{fileName}\" contains placeholder data from an incomplete file creation or save. Please select a valid .kdbx file or create a new database.",
+  "@selectFileIncompleteMessage": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
+  "selectFileInvalidTitle": "Invalid KeePass File",
+  "selectFileInvalidMessage": "The file \"{fileName}\" does not have a valid KeePass header structure. Please verify this is a genuine .kdbx database file.",
+  "@selectFileInvalidMessage": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
+  "selectFilePickerErrorTitle": "Error Opening File",
+  "selectFilePickerErrorMessage": "Could not access the selected file: {error}",
+  "@selectFilePickerErrorMessage": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "credentialsKeyFileDamaged": "Key file \"{fileName}\" is damaged or invalid. Please locate and select the correct file.",
+  "@credentialsKeyFileDamaged": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
+  "credentialsKeyFileConfigured": "Vault is configured with key file \"{fileName}\". Please locate and select it.",
+  "@credentialsKeyFileConfigured": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
+  "credentialsKeyFileRequired": "This vault is protected with key file \"{fileName}\". Please locate and select the key file to unlock.",
+  "@credentialsKeyFileRequired": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
+  "credentialsInvalidKeyFileTitle": "Invalid Key File",
+  "credentialsDeselectKeyFile": "Deselect key file",
+  "credentialsInvalidPassword": "Invalid master password or missing key file. If this vault requires a key file, please select it below.",
+  "credentialsDecryptionFailed": "Decryption failed. The master password or key file is incorrect.",
+  "credentialsAlreadyOpenTitle": "Vault Already Open",
+  "credentialsAlreadyOpenMessage": "The database \"{vault}\" is already open in KeyNest.",
+  "@credentialsAlreadyOpenMessage": {
+    "placeholders": {
+      "vault": {
+        "type": "String"
+      }
+    }
+  },
+  "manageFileUpgradeConfirm": "Upgrading to KDBX 4 (Argon2) is irreversible and older KDBX 3 clients will not be able to open this database. Continue?",
+  "createFilePasswordFirst": "Please enter a master password first before choosing file location.",
+  "createFileConfirmFirst": "Please confirm your master password so both fields match.",
+  "createFileConfirmPassword": "Confirm Master Password",
+  "createFileConfirmPasswordMissing": "Please confirm your master password.",
+  "createFilePasswordMismatch": "Passwords do not match.",
+  "createFileLocationTitle": "Where to save it",
+  "createFileThisComputer": "This computer",
+  "createFilePhoneFolder": "Phone folder",
+  "createFileSelectedPath": "Selected: {path}",
+  "@createFileSelectedPath": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "createFileComputerSubtitle": "Documents, Desktop or any folder you choose",
+  "createFilePhoneSubtitle": "Phone storage, Documents or SD card",
+  "createFilePathLabel": "Folder Path or File Name",
+  "createFilePathHint": "Enter folder path...",
+  "createFileBrowsePicker": "Browse with System File Picker",
+  "createFileDocuments": "Documents",
+  "createFilePhoneStorage": "Phone Storage",
+  "createFileBrowseFilesystem": "Browse Filesystem",
+  "createFileAppStorage": "App storage",
+  "createFileAppStorageSubtitle": "Kept inside KeyNest, hidden from file managers",
+  "createFileCloudStorage": "Cloud storage",
+  "createFileCloudTarget": "Target: {destination}",
+  "@createFileCloudTarget": {
+    "placeholders": {
+      "destination": {
+        "type": "String"
+      }
+    }
+  },
+  "createFileCloudSubtitle": "Dropbox, Google Drive, Nextcloud or WebDAV",
+  "createFileConnectProvider": "{provider} (Connect)",
+  "@createFileConnectProvider": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "createFilePathMissing": "Please select or enter a valid file path.",
+  "createFileCloudTargetMissing": "Please select a cloud storage destination.",
+  "lockedScreenUnlockFailed": "That did not unlock KeyNest. Try again, or enter your master password.",
+  "lockedScreenBiometricFailed": "Biometric authentication was cancelled or failed.",
+  "lockedScreenTitle": "KeyNest is locked",
+  "lockedScreenMessage": "Unlock to see your passwords and items.",
+  "lockedScreenUnlockBiometrics": "Unlock with Biometrics",
+  "lockedScreenEnterPassword": "Enter Master Password",
+  "lockedScreenOpenOther": "Open a different vault",
+  "cloudStorageBrowseFolders": "Browse Folders",
+  "cloudStorageSearchFiles": "Search Files",
+  "cloudStorageLoadFailed": "Could not load files from {provider}. Check your connection and try again.\n\n{error}",
+  "@cloudStorageLoadFailed": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      },
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "preferencesSecurityHeader": "Security",
+  "preferencesChangeMasterPasswordSubtitle": "Update master password for open vaults",
+  "preferencesLockAllSubtitle": "Instantly lock and secure all open vaults",
+  "preferencesClearQuickUnlockConfirm": "Are you sure you want to clear Quick Unlock credentials and close all open vaults?",
+  "preferencesAllowScreenshotsSubtitle": "Disabled by default for security",
+  "preferencesVaultStorageHeader": "Vault & Storage",
+  "preferencesManageVaultsTitle": "Manage Vaults & Folders",
+  "preferencesManageVaultsSubtitle": "{count, plural, =1{1 active vault} other{{count} active vaults}} • Organize hierarchy",
+  "@preferencesManageVaultsSubtitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "preferencesVaultMergeHeader": "Vault Merge",
+  "preferencesMergeVaultsSubtitle": "Combine entries and folder hierarchies from multiple open vaults",
+  "preferencesCloudHeader": "Your Own Cloud",
+  "preferencesGoogleDriveSubtitle": "Sync vault databases seamlessly with Google Drive",
+  "preferencesDropboxSubtitle": "Connect and synchronize with your Dropbox account",
+  "preferencesWebDavSubtitle": "Connect Nextcloud, ownCloud, or custom WebDAV server",
+  "preferencesSyncOpenVaultsTitle": "Sync Open Vaults Now",
+  "preferencesSyncOpenVaultsBusy": "Synchronizing open vaults with storage, please wait…",
+  "preferencesSyncOpenVaultsSubtitle": "Force sync remote cloud storage with local cache",
+  "preferencesAutoLockHeader": "Security & Auto-Lock",
+  "preferencesAutoLockTitle": "Auto-Lock Vault",
+  "preferencesAutoLockTimeout": "Timeout: {duration}",
+  "@preferencesAutoLockTimeout": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "preferencesClipboardClearTitle": "Clipboard Auto-Clear",
+  "preferencesClipboardClearAfter": "Clear copied secrets after: {duration}",
+  "@preferencesClipboardClearAfter": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "preferencesDataHeader": "Data",
+  "preferencesImportExportSubtitle": "Export KDBX, CSV, JSON • Import Bitwarden, LastPass, CSV",
+  "preferencesVaultHealthTitle": "Vault Health Overview",
+  "preferencesVaultHealthSubtitle": "Check weak passwords, duplicates, 2FA, and card expiry",
+  "preferencesDuplicatesTitle": "Find & Clean Duplicates",
+  "preferencesDuplicatesSubtitle": "Scan for matching logins, websites, and usernames",
+  "preferencesCategoriesTitle": "Manage Categories",
+  "preferencesCategoriesSubtitle": "Custom labels, colors, and organization",
+  "preferencesRecentlyDeletedTitle": "Recently Deleted",
+  "preferencesRecentlyDeletedSubtitle": "Recycle bin • Restore or purge items",
+  "preferencesToolsHeader": "Tools",
+  "preferencesGeneratePasswordSubtitle": "Generate strong passwords and passphrases",
+  "preferencesAppearanceHeader": "Appearance",
+  "preferencesWebsiteIconsTitle": "Fetch website icons",
+  "preferencesWebsiteIconsSubtitle": "When enabled, requests website icons from external services (Google, DuckDuckGo) using domain names in the {fieldName} field.",
+  "@preferencesWebsiteIconsSubtitle": {
+    "placeholders": {
+      "fieldName": {
+        "type": "String"
+      }
+    }
+  },
+  "preferencesAboutTitle": "KeyNest Password Manager",
+  "preferencesAboutSubtitle": "Help, About, and Contact",
+  "preferencesAutoLockImmediate": "Immediate on background",
+  "preferencesNever": "Never",
+  "preferencesNeverNotRecommended": "Never (Not Recommended)",
+  "preferencesMinutes": "{count, plural, =1{1 minute} other{{count} minutes}}",
+  "@preferencesMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "preferencesMinutesRecommended": "{count, plural, =1{1 minute (Recommended)} other{{count} minutes (Recommended)}}",
+  "@preferencesMinutesRecommended": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "preferencesSeconds": "{count, plural, =1{1 second} other{{count} seconds}}",
+  "@preferencesSeconds": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "preferencesSecondsRecommended": "{count, plural, =1{1 second (Recommended)} other{{count} seconds (Recommended)}}",
+  "@preferencesSecondsRecommended": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "preferencesAutoLockMessage": "Lock database when KeyNest is sent to background.",
+  "preferencesClipboardClearMessage": "Automatically wipe sensitive credentials from the clipboard after copying.",
+  "preferencesCloudConnected": "Connected",
+  "preferencesCloudConnectedSubtitle": "Connected and ready to sync",
+  "preferencesCloudConfigure": "Configure {provider}",
+  "@preferencesCloudConfigure": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "preferencesCloudDisconnect": "Disconnect {provider}",
+  "@preferencesCloudDisconnect": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "preferencesCloudDisconnectConfirm": "Are you sure you want to disconnect {provider}? Your local vault files will not be deleted.",
+  "@preferencesCloudDisconnectConfirm": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "preferencesCloudDisconnected": "Disconnected from {provider}. Your local vault was not deleted.",
+  "@preferencesCloudDisconnected": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "preferencesCloudConnectSuccess": "Connected to {provider} successfully!",
+  "@preferencesCloudConnectSuccess": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "preferencesCloudConnect": "Connect",
+  "preferencesCloudSyncTitle": "Sync Vault with {provider}",
+  "@preferencesCloudSyncTitle": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "preferencesCloudRestoreTitle": "Restore from {provider} Backup",
+  "@preferencesCloudRestoreTitle": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "preferencesCloudBackupsTitle": "{provider} Backups (Last 5)",
+  "@preferencesCloudBackupsTitle": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "preferencesCloudNoOpenVaults": "Please unlock or open your vault first before synchronizing with {provider}.",
+  "@preferencesCloudNoOpenVaults": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "preferencesCloudSyncing": "Synchronizing with {provider}...",
+  "@preferencesCloudSyncing": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "preferencesCloudNoBackups": "No local backups have been created yet. Backups are created automatically before every {provider} sync (keeping the last 5).",
+  "@preferencesCloudNoBackups": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "preferencesNoBackupsTitle": "No Backups Available",
+  "preferencesCloudSyncHint": "Tap to synchronize open vault now",
+  "preferencesCloudSyncNow": "Sync Now",
+  "preferencesCloudRestoreSubtitle": "View and restore from the last 5 automatic pre-sync backups",
+  "preferencesNoOpenVaultsTitle": "No Open Vaults",
+  "preferencesSyncCompleted": "Sync completed.",
+  "preferencesSyncFailed": "Sync failed.",
+  "preferencesSyncError": "Sync error: {error}",
+  "@preferencesSyncError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "preferencesSyncFailedError": "Sync failed: {error}",
+  "@preferencesSyncFailedError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "preferencesBackupsMessage": "A snapshot is saved automatically before each sync.",
+  "preferencesBackupVaultNotOpen": "Open its vault to restore it",
+  "preferencesRestoreBackupTitle": "Restore Backup",
+  "preferencesRestoreBackupConfirm": "Everything in \"{vault}\" will be replaced with the contents of {backup}. The current state is kept as a new backup.",
+  "@preferencesRestoreBackupConfirm": {
+    "placeholders": {
+      "vault": {
+        "type": "String"
+      },
+      "backup": {
+        "type": "String"
+      }
+    }
+  },
+  "preferencesRestoreBackupSuccess": "\"{vault}\" was restored from the backup",
+  "@preferencesRestoreBackupSuccess": {
+    "placeholders": {
+      "vault": {
+        "type": "String"
+      }
+    }
+  },
+  "preferencesRestoreBackupNotPossible": "Nothing was changed. {reason}",
+  "@preferencesRestoreBackupNotPossible": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "preferencesRestoreBackupError": "Nothing was changed. The backup could not be restored: {error}",
+  "@preferencesRestoreBackupError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "preferencesNoOpenVaultsToSync": "There are no vaults currently unlocked or open to synchronize. Please open or unlock your database first, then use this option to sync.",
+  "preferencesSyncVaultMerged": "{vault}: Merged updates from storage",
+  "@preferencesSyncVaultMerged": {
+    "placeholders": {
+      "vault": {
+        "type": "String"
+      }
+    }
+  },
+  "preferencesSyncVaultUpToDate": "{vault}: Up to date",
+  "@preferencesSyncVaultUpToDate": {
+    "placeholders": {
+      "vault": {
+        "type": "String"
+      }
+    }
+  },
+  "preferencesSyncVaultError": "{vault}: Error ({error})",
+  "@preferencesSyncVaultError": {
+    "placeholders": {
+      "vault": {
+        "type": "String"
+      },
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "preferencesSyncAllSuccess": "All open vaults ({count}) synchronized successfully!\n{details}",
+  "@preferencesSyncAllSuccess": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "details": {
+        "type": "String"
+      }
+    }
+  },
+  "preferencesSyncIssues": "Sync completed with issues:\n{details}",
+  "@preferencesSyncIssues": {
+    "placeholders": {
+      "details": {
+        "type": "String"
+      }
+    }
+  },
+  "preferencesClearQuickUnlockConfirmTitle": "Clear Biometric Storage?",
+  "preferencesClearQuickUnlockLocksVaults": "All vaults are locked, and you will need the master password to open them again.",
+  "aboutBrowserError": "Could not open browser. Link copied: {url}",
+  "@aboutBrowserError": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutTitle": "About KeyNest",
+  "aboutRefreshTooltip": "Refresh Repository Info",
+  "aboutRateLimitTitle": "GitHub API Rate Limit",
+  "aboutRateLimitMessage": "Showing cached repository details. Rate limit resets shortly.",
+  "aboutOfflineTitle": "Offline / Cached View",
+  "aboutFooter": "KeyNest • Secure KeePass Password Manager\nZero-Knowledge Architecture",
+  "aboutDescription": "Free, open-source, cross-platform password manager built on the KeePass KDBX format.",
+  "aboutProjectHeader": "Project Information",
+  "aboutRepositoryTitle": "GitHub Repository",
+  "aboutUserGuideTitle": "User Guide & Documentation",
+  "aboutUserGuideSubtitle": "Read the official handbook",
+  "aboutIssuesTitle": "Issue Tracker",
+  "aboutIssuesSubtitle": "Report bugs and feature requests",
+  "aboutContributingTitle": "Contribution Guidelines",
+  "aboutContributingSubtitle": "Learn how to contribute to KeyNest",
+  "aboutReleaseHeader": "Latest Release",
+  "aboutReleaseNoDescription": "The release notes on GitHub describe what changed.",
+  "aboutReleaseNotes": "Release Notes",
+  "aboutReleaseApk": "APK Asset",
+  "aboutLicensesHeader": "Open-Source Licenses",
+  "aboutProjectLicenseTitle": "Project License",
+  "aboutPrivacyTitle": "Privacy Policy",
+  "aboutPrivacySubtitle": "What KeyNest stores and what leaves your device",
+  "aboutDependencyLicensesTitle": "Third-Party Dependency Licenses",
+  "aboutDependencyLicensesSubtitle": "View bundled open-source package licenses",
+  "aboutSupportHeader": "Help & Contact",
+  "aboutEmailSupportTitle": "Email KeyNest Support",
+  "aboutSendLogsTitle": "Send Diagnostic Logs",
+  "aboutSendLogsSubtitle": "Safely prepare and share diagnostic info",
+  "aboutLoading": "Loading KeyNest project data from GitHub...",
+  "appBarMenuThemeSelection": "Theme Selection",
+  "appBarMenuLightTheme": "Light Theme",
+  "appBarMenuDarkTheme": "Dark Theme",
+  "appBarMenuSendLogs": "Send Logs",
+  "importExportTitle": "Import & Export",
+  "appBarMenuVaultHealth": "Vault Health",
+  "appBarMenuFindDuplicates": "Find Duplicates",
+  "appBarMenuSyncOpenVaults": "Sync Open Vaults",
+  "appBarMenuSendLogsSubtitle": "Share diagnostic logs",
+  "importExportNoVaultForImport": "Please unlock or open a vault before importing.",
+  "importExportVaultUnavailable": "The selected vault is no longer available.",
+  "importExportTrashSelected": "Cannot import into Trash. Please select an active folder.",
+  "importExportNoVaultForExport": "No active vault open to export.",
+  "importExportExportingKdbx": "Encrypting and exporting KDBX vault...",
+  "importExportKdbxExported": "Encrypted KDBX backup exported successfully ({count, plural, =1{1 item} other{{count} items}})!",
+  "@importExportKdbxExported": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importExportExportFailed": "Export failed",
+  "importExportExportingCsv": "Exporting passwords to CSV...",
+  "importExportCsvExported": "Exported {count, plural, =1{1 credential} other{{count} credentials}} to CSV.",
+  "@importExportCsvExported": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importExportExportingJson": "Exporting passwords to JSON...",
+  "importExportJsonExported": "Exported {count, plural, =1{1 credential} other{{count} credentials}} to JSON.",
+  "@importExportJsonExported": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importExportFileTypeKdbx": "KeePass Database",
+  "importExportCredentialsTitle": "Enter Credentials for {fileName}",
+  "@importExportCredentialsTitle": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
+  "importExportImportingKdbx": "Decrypting and importing KDBX...",
+  "importExportKdbxImported": "Successfully merged {count, plural, =1{1 entry} other{{count} entries}} from KDBX!",
+  "@importExportKdbxImported": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importExportImportFailed": "Import failed",
+  "importExportImportError": "Import error: {error}",
+  "@importExportImportError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "importExportFileTypeCsv": "CSV or Text File",
+  "importExportReadingCsv": "Reading CSV file...",
+  "importExportCsvEmpty": "CSV file is empty or does not have headers.",
+  "importExportCsvImported": "Imported {count, plural, =1{1 credential} other{{count} credentials}} successfully!",
+  "@importExportCsvImported": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importExportJsonDocument": "JSON Document",
+  "importExportImportingJson": "Importing credentials from JSON...",
+  "importExportJsonImported": "Imported {count, plural, =1{1 credential} other{{count} credentials}} from JSON!",
+  "@importExportJsonImported": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importExportCredentialsMessage": "Enter master password and/or select key file:",
+  "importExportNoKeyFile": "No Key File Selected",
+  "importExportKeyFileSelected": "Key File Selected",
+  "importExportRemoveKeyFile": "Remove key file",
+  "importExportInvalidKeyFile": "Invalid Key File",
+  "importExportFileTypeKeyFiles": "Key Files (*.key, *.keyx, *.xml)",
+  "importExportBrowse": "Browse",
+  "importExportUnlockAndMerge": "Unlock & Merge",
+  "importExportExportKdbxTitle": "Export KeePass (.kdbx)",
+  "importExportBadgeEncrypted": "ENCRYPTED",
+  "importExportExportKdbxSubtitle": "A KDBX 4.0 copy protected by a master password. The safe choice for backups.",
+  "importExportExportKdbx": "Export KDBX",
+  "importExportExportCsvTitle": "Export CSV Spreadsheet",
+  "importExportBadgeUnencrypted": "UNENCRYPTED",
+  "importExportExportCsvSubtitle": "Titles, logins, passwords, URLs and TOTP secrets as plain text.",
+  "importExportExportCsv": "Export CSV",
+  "importExportExportJsonTitle": "Export JSON Document",
+  "importExportExportJsonSubtitle": "All entry fields and custom attributes as plain text.",
+  "importExportExportJson": "Export JSON",
+  "importExportImportKdbxTitle": "KeePass Database (.kdbx)",
+  "importExportImportKdbxSubtitle": "Merge entries from another KeePass 3.x / 4.x vault into your current database.",
+  "importExportSelectKdbx": "Select .kdbx",
+  "importExportImportCsvTitle": "CSV Spreadsheet (.csv)",
+  "importExportBadgeUnified": "UNIFIED IMPORT",
+  "importExportImportCsvSubtitle": "Import credentials from Bitwarden, LastPass, or any CSV with Quick Import or Custom Field Mapping.",
+  "importExportImportCsv": "Import CSV",
+  "importExportImportJsonSubtitle": "Import credentials from KeyNest or Bitwarden JSON export files.",
+  "importExportImportJson": "Import JSON",
+  "importExportProcessing": "Processing...",
+  "csvImportVaultUnavailable": "Selected vault is no longer available.",
+  "csvImportFailed": "Import failed.",
+  "importExportRootFolder": "Root",
+  "csvImportTitle": "Import CSV Spreadsheet",
+  "csvImportFileSummary": "{fileName} • {count, plural, =1{1 entry} other{{count} entries}}",
+  "@csvImportFileSummary": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "csvImportImporting": "Importing and encrypting entries...",
+  "csvImportDestination": "Destination Vault",
+  "csvImportChangeDestination": "Change",
+  "csvImportModeQuick": "Quick Import",
+  "csvImportModeCustom": "Custom Mapping",
+  "csvImportModeQuickHint": "Quick Import automatically detects headers from Bitwarden, LastPass, KeePass, and generic CSV tables.",
+  "csvImportSwitchToCustom": "Switch to Custom Mapping to choose the columns yourself.",
+  "csvImportDetectedColumns": "Detected columns ({count})",
+  "@csvImportDetectedColumns": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "csvImportCustomize": "Customize column assignments →",
+  "csvImportModeCustomHint": "Manually map each column to any KeyNest field or create a custom field. Your manual selections override original column names.",
+  "csvImportColumnAssignments": "Column assignments ({count})",
+  "@csvImportColumnAssignments": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "csvImportColumnNumber": "Col {number}",
+  "@csvImportColumnNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "csvImportSample": "Sample: \"{value}\"",
+  "@csvImportSample": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "csvImportMapTo": "Map to:",
+  "csvImportCustomFieldName": "Custom Field Name",
+  "csvImportMapToCustom": "Custom Field (User Defined)",
+  "csvImportMapToSkip": "Skip (Do not import)",
+  "csvImportDuplicatesHeader": "Duplicates",
+  "csvImportDuplicatesSkip": "Skip duplicate entries (Recommended)",
+  "csvImportDuplicatesUpdate": "Update existing entries with new values",
+  "csvImportDuplicatesKeepBoth": "Keep both (Create duplicate records)",
+  "csvImportPreviewHeader": "Record preview",
+  "csvImportHideSecrets": "Hide Secrets",
+  "csvImportRevealSecrets": "Reveal Secrets",
+  "csvImportHide": "Hide",
+  "csvImportReveal": "Reveal",
+  "csvImportValidCount": "{count, plural, =1{1 Valid Record} other{{count} Valid Records}} (Sample)",
+  "@csvImportValidCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "csvImportIssueCount": "{count, plural, =1{1 Issue Found} other{{count} Issues Found}}",
+  "@csvImportIssueCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "csvImportNoRecords": "No records found in CSV file.",
+  "csvImportRowNumber": "Row #{number}",
+  "@csvImportRowNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "csvImportRowValid": "Valid",
+  "csvImportRowInvalid": "Invalid",
+  "csvImportEmptyValue": "(empty)",
+  "csvImportMappingErrorTitle": "Mapping Conflict / Incomplete Mapping",
+  "csvImportButtonBusy": "Importing...",
+  "csvImportButton": "Import {count, plural, =1{1 Entry} other{{count} Entries}}",
+  "@csvImportButton": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mergeVaultsTitle": "Merge KDBX Vaults",
+  "mergeVaultsMerging": "Merging vaults...",
+  "mergeVaultsMergingDetails": "Preserving folders, attachments, and entry fields",
+  "mergeVaultsDestinationHeader": "Merge into",
+  "mergeVaultsDestinationHint": "The vault that will receive all merged folders and entries.",
+  "mergeVaultsSourcesHeader": "Merge from",
+  "mergeVaultsSourcesHint": "Select the vaults whose folders and items will be merged into destination.",
+  "mergeVaultsStrategyHeader": "When an entry exists in both",
+  "mergeVaultsStrategyHint": "How to handle entries with identical titles, credentials, or folders.",
+  "mergeVaultsPreservationHeader": "Source vaults",
+  "mergeVaultsPreservationHint": "Source vaults are never modified or deleted.",
+  "mergeVaultsStart": "Start Vault Merge",
+  "mergeVaultsInsufficientTitle": "Open a second vault first",
+  "mergeVaultsOneOpen": "Merging needs two open vaults. You have one open.",
+  "mergeVaultsNoneOpen": "Merging needs two open vaults. You have none open.",
+  "mergeVaultsOpenManager": "Open Vault Manager",
+  "mergeVaultsOverview": "Copies folders, entries, attachments and protected fields from one or more vaults into another. The source vaults are not changed.",
+  "mergeVaultsVaultSize": "{entryCount, plural, =1{1 item} other{{entryCount} items}} • {folderCount, plural, =1{1 folder} other{{folderCount} folders}}",
+  "@mergeVaultsVaultSize": {
+    "placeholders": {
+      "entryCount": {
+        "type": "int"
+      },
+      "folderCount": {
+        "type": "int"
+      }
+    }
+  },
+  "mergeVaultsSelectedCount": "{selectedCount} of {count} selected",
+  "@mergeVaultsSelectedCount": {
+    "placeholders": {
+      "selectedCount": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mergeVaultsStrategySmartTitle": "Smart Merge (Recommended)",
+  "mergeVaultsStrategySmartSubtitle": "Skips exact duplicates. For modified entries, keeps newer revision and archives older to history.",
+  "mergeVaultsStrategyKeepTitle": "Keep Everything (Duplicate-Safe)",
+  "mergeVaultsStrategyKeepSubtitle": "Never overwrites. Conflicting entries are cloned with \"(Merged)\" suffix so all versions exist.",
+  "mergeVaultsStrategySkipTitle": "Skip Conflicting Entries",
+  "mergeVaultsStrategySkipSubtitle": "Only imports entries that do not already exist in destination vault.",
+  "mergeVaultsPreservedTitle": "Source vaults preserved intact",
+  "mergeVaultsPreservedSubtitle": "Source KDBX files on disk remain completely unmodified.",
+  "mergeVaultsCloseSourcesTitle": "Close source vaults after merge",
+  "mergeVaultsCloseSourcesSubtitle": "Removes source vaults from the active session after merging into target.",
+  "mergeVaultsNoDestination": "None",
+  "mergeVaultsSummaryTitle": "Merge Preview Summary",
+  "mergeVaultsSummaryDestination": "Destination:",
+  "mergeVaultsSummarySources": "Source Vaults ({count}):",
+  "@mergeVaultsSummarySources": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mergeVaultsNoSources": "None selected",
+  "mergeVaultsSummaryItems": "Total Items to Merge:",
+  "mergeVaultsSummaryItemCount": "{itemCount, plural, =1{1 item} other{{itemCount} items}} across {vaultCount, plural, =1{1 vault} other{{vaultCount} vaults}}",
+  "@mergeVaultsSummaryItemCount": {
+    "placeholders": {
+      "itemCount": {
+        "type": "int"
+      },
+      "vaultCount": {
+        "type": "int"
+      }
+    }
+  },
+  "mergeVaultsConfirmTitle": "Confirm Vault Merge",
+  "mergeVaultsConfirmMessage": "Merge {count, plural, =1{1 vault} other{{count} vaults}} into \"{vault}\"?\n\nAll folder hierarchies and entries will be safely combined according to the selected strategy.",
+  "@mergeVaultsConfirmMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "vault": {
+        "type": "String"
+      }
+    }
+  },
+  "mergeVaultsConfirm": "Merge Now",
+  "mergeVaultsSuccessTitle": "Merge Successful",
+  "mergeVaultsSuccessMessage": "Successfully merged into \"{vault}\":",
+  "@mergeVaultsSuccessMessage": {
+    "placeholders": {
+      "vault": {
+        "type": "String"
+      }
+    }
+  },
+  "mergeVaultsStatAdded": "New Entries Added",
+  "mergeVaultsStatUpdated": "Existing Entries Updated",
+  "mergeVaultsStatDuplicates": "Duplicates Handled / Skipped",
+  "mergeVaultsStatFolders": "Folders Created",
+  "mergeVaultsFailedTitle": "Merge Failed",
+  "mergeVaultsFailedMessage": "An error occurred during merge.",
+  "destinationPickerTitle": "Select Save Destination",
+  "destinationPickerFolderName": "Folder Name",
+  "destinationPickerNewFolder": "New Folder",
+  "destinationPickerSubtitle": "Choose the destination vault and folder",
+  "destinationPickerConfirm": "Confirm Destination",
+  "destinationPickerRootFolder": "Root Folder",
+  "destinationPickerSavedIn": "Saved in",
+  "destinationPickerChange": "Change",
+  "exportOptionsVaultEmpty": "Vault has no eligible entries to export.",
+  "exportOptionsNoFolder": "Please select a folder to export.",
+  "exportOptionsFolderEmpty": "Selected folder has no eligible entries to export.",
+  "exportOptionsNoEntries": "Please select at least one entry to export.",
+  "exportOptionsNoCredentials": "Please set a master password or configure a key file for the exported KDBX vault.",
+  "exportOptionsPasswordMismatch": "Export master password and confirmation do not match.",
+  "exportOptionsPasswordMissing": "Please enter the master password for \"{vault}\" to authorize unencrypted export.",
+  "@exportOptionsPasswordMissing": {
+    "placeholders": {
+      "vault": {
+        "type": "String"
+      }
+    }
+  },
+  "exportOptionsPasswordIncorrect": "Incorrect master password for \"{vault}\".",
+  "@exportOptionsPasswordIncorrect": {
+    "placeholders": {
+      "vault": {
+        "type": "String"
+      }
+    }
+  },
+  "exportOptionsSubtitle": "Configure scope, items, and export security",
+  "exportOptionsAllOpenVaults": "All Open Vaults ({count, plural, =1{1 vault} other{{count} vaults}})",
+  "@exportOptionsAllOpenVaults": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exportOptionsAllOpenVaultsSelected": "All Open Vaults ({count, plural, =1{1 vault} other{{count} vaults}} • {selectedCount} selected)",
+  "@exportOptionsAllOpenVaultsSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "selectedCount": {
+        "type": "int"
+      }
+    }
+  },
+  "exportOptionsVaultSelected": "{vault} ({count} selected)",
+  "@exportOptionsVaultSelected": {
+    "placeholders": {
+      "vault": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exportOptionsScopeHeader": "What to export",
+  "exportOptionsScopeAllVaults": "All Vaults",
+  "exportOptionsScopeEntireVault": "Entire Vault",
+  "exportOptionsItemCount": "{count, plural, =1{1 item} other{{count} items}}",
+  "@exportOptionsItemCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exportOptionsScopeFolderSubtitle": "Folder & subfolders",
+  "exportOptionsScopeSelected": "Selected",
+  "exportOptionsChosenCount": "{count} chosen",
+  "@exportOptionsChosenCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exportOptionsFolderItemCount": "{folder} ({count, plural, =1{1 item} other{{count} items}})",
+  "@exportOptionsFolderItemCount": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exportOptionsEntriesHeader": "Entries",
+  "exportOptionsSearchHint": "Search entries...",
+  "exportOptionsNoResults": "No entries found",
+  "exportOptionsUntitled": "Untitled",
+  "exportOptionsUnencryptedTitle": "This file will not be encrypted",
+  "exportOptionsUnencryptedCsv": "CSV files are completely unencrypted. All usernames, passwords, and 2FA secrets will be stored in plain text readable by any application.",
+  "exportOptionsUnencryptedJson": "JSON exports are stored as unencrypted plain text. Keep this file strictly in secure offline storage.",
+  "exportOptionsConfirmHeader": "Confirm your master password",
+  "exportOptionsConfirmLabel": "Master password of \"{vault}\"",
+  "@exportOptionsConfirmLabel": {
+    "placeholders": {
+      "vault": {
+        "type": "String"
+      }
+    }
+  },
+  "exportOptionsNewPasswordHeader": "Password for the exported file",
+  "exportOptionsNewPasswordHint": "Create a new master password to encrypt the exported KDBX database. Never reuse credentials blindly.",
+  "exportOptionsNewPasswordLabel": "New Master Password for Export",
+  "exportOptionsConfirmPasswordLabel": "Confirm Export Master Password",
+  "exportOptionsShowPassword": "Show password",
+  "exportOptionsHidePassword": "Hide password",
+  "onboardingFactOffline": "100% Offline & Private",
+  "onboardingFactStandard": "Open KDBX 4.0 Standard",
+  "onboardingWelcome": "Welcome to KeyNest",
+  "onboardingIntro": "A local-first password manager for KeePass vaults. Your data stays in a file you control.",
+  "onboardingSetupHeader": "Set up your vault",
+  "onboardingCreateVault": "Create New Vault",
+  "onboardingCreateSubtitleComputer": "A new encrypted database on this computer",
+  "onboardingCreateSubtitleDevice": "A new encrypted database on this device",
+  "onboardingOpenVault": "Open Existing Vault",
+  "onboardingOpenVaultSubtitle": "A .kdbx file from this device or cloud storage",
+  "onboardingCompatibility": "Works with KeePass, KeePassXC and other KDBX 4.0 apps.",
+  "supportBrowserError": "Could not open the browser.",
+  "supportContactTitle": "Contact Support",
+  "supportContactMessage": "No default email application was detected. You can reach out directly at:",
+  "supportCopyEmailTooltip": "Copy Email",
+  "supportEmailCopied": "Support email copied to clipboard.",
+  "supportCopyAddress": "Copy Address",
+  "supportLogsEmailPrompt": "Attached are the sanitized diagnostic logs.\nPlease describe the issue or behavior you observed below:",
+  "supportLogsEmailOpened": "Email composer opened with diagnostic logs attached.",
+  "supportLogsTitle": "Diagnostic Logs Prepared",
+  "supportLogsMessage": "Diagnostic logs have been sanitized (all secrets and passwords redacted). You can copy the logs or email them to support:",
+  "supportLogsSavedFile": "Saved file: {fileName}",
+  "@supportLogsSavedFile": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
+  "supportLogsPreviewTruncated": "[...truncated in preview...]",
+  "supportCopyLogs": "Copy Logs",
+  "supportLogsCopied": "Sanitized diagnostic logs copied to clipboard.",
+  "supportSendEmail": "Send via Email",
+  "supportEmailClientError": "Could not open email client. Logs copied to clipboard.",
+  "manageCategoriesTitle": "Manage Categories",
+  "manageCategoriesCreated": "Category \"{name}\" created.",
+  "@manageCategoriesCreated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "manageCategoriesUpdated": "Category \"{name}\" updated.",
+  "@manageCategoriesUpdated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "manageCategoriesDeleteTitle": "Delete \"{name}\"?",
+  "@manageCategoriesDeleteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "manageCategoriesDeleteWithItems": "This category currently contains {count, plural, =1{1 item} other{{count} items}}.\n\nItems will be automatically reassigned to \"{targetCategory}\" so no credentials are lost.",
+  "@manageCategoriesDeleteWithItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "targetCategory": {
+        "type": "String"
+      }
+    }
+  },
+  "manageCategoriesDeleteEmpty": "Are you sure you want to delete this custom category?",
+  "manageCategoriesMoveAndDelete": "Move & Delete",
+  "manageCategoriesDeletedAndMoved": "Category \"{name}\" deleted. {count, plural, =1{1 item} other{{count} items}} moved to {targetCategory}.",
+  "@manageCategoriesDeletedAndMoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      },
+      "targetCategory": {
+        "type": "String"
+      }
+    }
+  },
+  "manageCategoriesDeleted": "Category \"{name}\" deleted.",
+  "@manageCategoriesDeleted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "manageCategoriesNoVaultTitle": "No vault open",
+  "manageCategoriesNoVaultMessage": "Open or unlock a vault to manage its categories.",
+  "manageCategoriesSortByName": "Sort by Name",
+  "manageCategoriesSortByItemCount": "Sort by Item Count",
+  "manageCategoriesNewCategory": "New Category",
+  "manageCategoriesSearchHint": "Search categories...",
+  "manageCategoriesFilterAll": "All",
+  "manageCategoriesFilterCustom": "Custom",
+  "manageCategoriesFilterDefault": "Default",
+  "manageCategoriesFilterWithItems": "With Items",
+  "manageCategoriesSummary": "{categoryCount} categories, {customCount} custom, {itemCount} items",
+  "@manageCategoriesSummary": {
+    "placeholders": {
+      "categoryCount": {
+        "type": "int"
+      },
+      "customCount": {
+        "type": "int"
+      },
+      "itemCount": {
+        "type": "int"
+      }
+    }
+  },
+  "manageCategoriesNoMatch": "No categories matching \"{query}\"",
+  "@manageCategoriesNoMatch": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "manageCategoriesNoneInFilter": "No categories in this filter",
+  "manageCategoriesItemCount": "{count, plural, =1{1 item} other{{count} items}}",
+  "@manageCategoriesItemCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "manageCategoriesItemCountCustom": "{count, plural, =1{1 item, custom} other{{count} items, custom}}",
+  "@manageCategoriesItemCountCustom": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "manageCategoriesEditCategory": "Edit Category",
+  "manageCategoriesDeleteCategory": "Delete Category",
+  "categoryDetailMovedItem": "Moved item to \"{category}\".",
+  "@categoryDetailMovedItem": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "categoryDetailAddItem": "Add Item",
+  "categoryDetailCredentialCount": "{count, plural, =1{1 credential assigned} other{{count} credentials assigned}}",
+  "@categoryDetailCredentialCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "categoryDetailEmptyTitle": "No items in this category",
+  "categoryDetailEmptyMessage": "Add items to \"{category}\" to organize your vault.",
+  "@categoryDetailEmptyMessage": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "categoryDetailAddFirstItem": "Add First Item",
+  "categoryDetailUntitled": "Untitled",
+  "categoryDetailOpenDetails": "Open Details",
+  "categoryDetailMoveToCategory": "Move to Category",
+  "categoryDetailRemoveFromCategory": "Remove from Category",
+  "recentlyDeletedTitle": "Recently Deleted",
+  "recentlyDeletedEmptyTrashTitle": "Empty Trash?",
+  "recentlyDeletedEmptyTrashBody": "Permanently delete {count, plural, =1{1 item} other{all {count} items}}? This action cannot be undone.",
+  "@recentlyDeletedEmptyTrashBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recentlyDeletedEmptyTrashAction": "Empty Trash",
+  "recentlyDeletedTrashEmptied": "Trash emptied permanently.",
+  "recentlyDeletedEmptyButton": "Empty",
+  "recentlyDeletedPlaceholderTitle": "Trash is Empty",
+  "recentlyDeletedPlaceholderMessage": "Deleted items stay here until you remove them for good.",
+  "recentlyDeletedRestored": "Restored credential!",
+  "recentlyDeletedDeleteTitle": "Delete Permanently?",
+  "recentlyDeletedDeleteBody": "Permanently delete \"{title}\"? This cannot be undone.",
+  "@recentlyDeletedDeleteBody": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "recentlyDeletedItemDeleted": "Item permanently deleted.",
+  "archivedTitle": "Archived",
+  "archivedEmptyTitle": "No Archived Items",
+  "archivedEmptyMessage": "Archive items you no longer use to keep your vault tidy.",
+  "archivedUnarchived": "Unarchived credential!",
+  "archivedUnarchiveAction": "Unarchive",
+  "receiveItemTitle": "Receive Item",
+  "receiveItemDescription": "Scan a QR code from another KeyNest device or paste a shared credential payload.",
+  "receiveItemPasteLabel": "Or Paste Share Code",
+  "receiveItemImportButton": "Import Code",
+  "receiveItemErrorEmpty": "Please scan a QR code or paste a share code first.",
+  "receiveItemErrorNoVault": "No unlocked vault is open. Please unlock a vault first.",
+  "receiveItemErrorInvalidOtp": "Invalid or unsupported otpauth:// URI (only time-based TOTP is supported).",
+  "receiveItemErrorMalformedLink": "Malformed keynest://share link.",
+  "receiveItemErrorNoData": "keynest://share link does not contain any credential data.",
+  "receiveItemErrorUnrecognized": "Unrecognized share payload. Supported formats: keynest://share/..., otpauth://totp/..., or JSON.",
+  "receiveItemErrorCredentialImport": "Failed to import shared credential.",
+  "receiveItemErrorImport": "Failed to import shared item: {error}",
+  "@receiveItemErrorImport": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "receiveItemImported2fa": "Imported 2FA item \"{title}\".",
+  "@receiveItemImported2fa": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "receiveItemImported": "Shared credential imported.",
+  "homeTabSecrets": "Secrets",
+  "homeTabRecords": "Records",
+  "homeTabCards": "Cards",
+  "homeTabNotes": "Notes",
+  "homeTab2fa": "2FA",
+  "homeAddItem": "Add item",
+  "homeSwitchVault": "Switch vault",
+  "homeManageVaults": "Manage Vaults",
+  "homeLockVault": "Lock Vault",
+  "mainAllVaults": "All vaults",
+  "mainSearchVaultHint": "Search {vault}",
+  "@mainSearchVaultHint": {
+    "placeholders": {
+      "vault": {
+        "type": "String"
+      }
+    }
+  },
+  "mainSearchAllVaultsHint": "Search All vaults",
+  "mainForward": "Forward",
+  "mainNewItem": "New Item",
+  "mainNewItemShortcut": "New Item (Ctrl+N)",
+  "mainNewItemButton": "New item",
+  "mainMoreActions": "More actions",
+  "mainFilterByCategory": "Filter by category",
+  "mainShowAllItems": "Show all items",
+  "mainShowFavoritesOnly": "Show favorites only",
+  "mainClearFilter": "Clear filter",
+  "mainSortEntriesBy": "Sort entries by",
+  "mainEmptyAddRecord": "Add Record",
+  "mainEmptyAddCard": "Add Card",
+  "mainEmptyAddNote": "Add Note",
+  "mainEmptyAdd2fa": "Add 2FA Code",
+  "mainEmptySelectRecord": "Select a record from the list to view or edit details",
+  "mainEmptySelectCard": "Select a card from the list to view or edit details",
+  "mainEmptySelectNote": "Select a note from the list to view or edit details",
+  "mainEmptySelect2fa": "Select a 2FA account from the list to view or edit details",
+  "mainEmptySelectItem": "Select an item from the list to view or edit details",
+  "mainClearSearch": "Clear search",
+  "navRailTooltipSecrets": "Secrets / Passwords (Ctrl+1)",
+  "navRailTooltipRecords": "Personal Records & IDs (Ctrl+2)",
+  "navRailTooltipCards": "Payment Cards (Ctrl+3)",
+  "navRailTooltipNotes": "Encrypted Notes (Ctrl+4)",
+  "navRailTooltip2fa": "Authenticator Codes (Ctrl+5)",
+  "navRailFolders": "Folders",
+  "navRailVaults": "Vaults",
+  "navRailLock": "Lock",
+  "topChipsSortNameAscending": "Sort: A-Z",
+  "topChipsSortNameDescending": "Sort: Z-A",
+  "topChipsSortModified": "Sort: Modified",
+  "topChipsSortCreated": "Sort: Created",
+  "topChipsSelectVault": "Select Vault",
+  "topChipsSelectVaultSubtitle": "Switch active database or view all",
+  "topChipsAllVaultItems": "All Vault Items",
+  "topChipsAllVaultItemsSubtitle": "Displays items from all opened vaults ({count})",
+  "@topChipsAllVaultItemsSubtitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "topChipsVaultItemCount": "{count, plural, =1{1 item} other{{count} items}}",
+  "@topChipsVaultItemCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "topChipsSortTitle": "Sort Vault Items",
+  "topChipsSortByTitleAscending": "Title (A → Z)",
+  "topChipsSortByTitleAscendingSubtitle": "Alphabetical order",
+  "topChipsSortByTitleDescending": "Title (Z → A)",
+  "topChipsSortByTitleDescendingSubtitle": "Reverse alphabetical order",
+  "topChipsSortByDateModified": "Date Modified",
+  "topChipsSortByDateModifiedSubtitle": "Recently updated items first",
+  "topChipsSortByDateCreated": "Date Created",
+  "topChipsSortByDateCreatedSubtitle": "Newest items first",
+  "topChipsFavorites": "Favorites",
+  "topChipsClearCategory": "Clear category",
+  "headerFoldersAndGroups": "Folders & Groups",
+  "searchBarHint": "Search vault...",
+  "searchBarSortItems": "Sort items",
+  "searchBarListView": "List view",
+  "searchBarGridView": "Grid view",
+  "categoryPickerFilterTitle": "Filter by Category",
+  "categoryPickerChooseTitle": "Choose a Category",
+  "categoryPickerAll": "All",
+  "categoryEditorNewTitle": "New Custom Category",
+  "categoryEditorName": "Category Name",
+  "categoryEditorEditing": "Editing Category",
+  "categoryEditorPreview": "Live Preview",
+  "categoryEditorBuiltInHelp": "Built-in categories keep their name",
+  "categoryEditorNameHint": "e.g., Gaming, Crypto, Taxes",
+  "categoryEditorColor": "Category Color",
+  "categoryEditorIcon": "Category Icon",
+  "categoryEditorNameMissing": "Enter a name",
+  "categoryEditorNameTaken": "This category already exists",
+  "categoryEditorSaveChanges": "Save Changes",
+  "categoryEditorCreate": "Create Category",
+  "duplicateWarningUntitled": "Untitled Item",
+  "duplicateWarningTitle": "Potential Duplicate",
+  "duplicateWarningSubtitle": "An entry with matching details already exists",
+  "duplicateWarningUsername": "Username: {username}",
+  "@duplicateWarningUsername": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "duplicateWarningOpenExisting": "Open Existing Entry",
+  "duplicateWarningSaveAnyway": "Save as New Item Anyway",
+  "duplicateWarningKeepEditing": "Keep Editing",
+  "emptyStateAddPassword": "Add Password",
+  "emptyStateAddRecord": "Add record",
+  "emptyStateAddCard": "Add card",
+  "emptyStateAddNote": "Add note",
+  "emptyStateAdd2fa": "Add 2FA account",
+  "emptyStateDesktopSubtitle": "Items will appear here once added",
+  "emptyStateNoItems": "No items",
+  "emptyStateItemsTitle": "Your vault is empty",
+  "emptyStateItemsSubtitle": "Save a password and it will show up here.",
+  "emptyStateNoRecords": "No records",
+  "emptyStateRecordsTitle": "No records yet",
+  "emptyStateRecordsSubtitle": "Passports, licences, bank accounts and memberships.",
+  "emptyStateNoCards": "No cards",
+  "emptyStateCardsTitle": "Your wallet, secured",
+  "emptyStateCardsSubtitle": "Save a credit or debit card to use at checkout.",
+  "emptyStateNoNotes": "No notes",
+  "emptyStateNotesTitle": "A safe place for your notes",
+  "emptyStateNotesSubtitle": "Recovery codes, door codes, anything private.",
+  "emptyStateNo2fa": "No 2FA accounts",
+  "emptyState2faTitle": "No 2FA accounts yet",
+  "emptyState2faSubtitle": "Scan a QR code or enter a key to get sign-in codes here.",
+  "popupMenuDismiss": "Dismiss",
+  "totpTileLabel": "One-time password",
+  "totpTileReveal": "Reveal TOTP",
+  "totpTileHide": "Hide TOTP",
+  "totpTileDeleteField": "Delete field",
+  "duplicatesScanFailed": "Scan failed: {error}",
+  "@duplicatesScanFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "duplicatesDeleteTitle": "Delete Duplicate?",
+  "duplicatesDeleteBody": "Move \"{title}\" to the Recycle Bin?",
+  "@duplicatesDeleteBody": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "duplicatesItemFallback": "Item",
+  "duplicatesMoveToTrash": "Move to Trash",
+  "duplicatesMovedToTrash": "Moved duplicate to Trash",
+  "duplicatesDeleteFailed": "Failed to delete duplicate: {error}",
+  "@duplicatesDeleteFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "duplicatesBatchTitle": "{count, plural, =1{Delete 1 Duplicate?} other{Delete {count} Duplicates?}}",
+  "@duplicatesBatchTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "duplicatesBatchBody": "{count, plural, =1{Move 1 selected duplicate item to the Recycle Bin?} other{Move {count} selected duplicate items to the Recycle Bin?}}\n\nPrimary credentials will remain completely safe and untouched.",
+  "@duplicatesBatchBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "duplicatesBatchAction": "Delete Duplicates",
+  "duplicatesBatchMoved": "{count, plural, =1{Moved 1 duplicate to Trash} other{Moved {count} duplicates to Trash}}",
+  "@duplicatesBatchMoved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "duplicatesBatchFailed": "Failed to delete duplicates: {error}",
+  "@duplicatesBatchFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "duplicatesMergeTitle": "Merge Items?",
+  "duplicatesMergeBody": "Merge \"{duplicate}\" into \"{primary}\". Unique notes and custom fields will be copied to the primary item, and the duplicate will be moved to Trash.",
+  "@duplicatesMergeBody": {
+    "placeholders": {
+      "duplicate": {
+        "type": "String"
+      },
+      "primary": {
+        "type": "String"
+      }
+    }
+  },
+  "duplicatesDuplicateFallback": "Duplicate",
+  "duplicatesPrimaryFallback": "Primary",
+  "duplicatesMergeAction": "Merge Items",
+  "duplicatesMerged": "Merged successfully!",
+  "duplicatesMergeFailed": "Failed to merge: {error}",
+  "@duplicatesMergeFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "duplicatesTitle": "Find Duplicates",
+  "duplicatesNoVault": "No active vault open.",
+  "duplicatesVaultFallback": "Vault {number}",
+  "@duplicatesVaultFallback": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "duplicatesDeleteAll": "Delete All Duplicates",
+  "duplicatesDeleteAllTitle": "{count, plural, =1{Delete 1 Duplicate?} other{Delete All {count} Duplicates?}}",
+  "@duplicatesDeleteAllTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "duplicatesSelectedCount": "{count} selected",
+  "@duplicatesSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "duplicatesDeleteSelected": "Delete Selected ({count})",
+  "@duplicatesDeleteSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "duplicatesDeleteSelectedTitle": "{count, plural, =1{Delete 1 Selected Duplicate?} other{Delete {count} Selected Duplicates?}}",
+  "@duplicatesDeleteSelectedTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "duplicatesScanningProgress": "Scanning vault for duplicates ({percent}%)...",
+  "@duplicatesScanningProgress": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "duplicatesScanning": "Scanning vault for duplicates...",
+  "duplicatesSummary": "{groupCount, plural, =1{1 Duplicate Group ({duplicateCount} Total Duplicates)} other{{groupCount} Duplicate Groups ({duplicateCount} Total Duplicates)}}",
+  "@duplicatesSummary": {
+    "placeholders": {
+      "groupCount": {
+        "type": "int"
+      },
+      "duplicateCount": {
+        "type": "int"
+      }
+    }
+  },
+  "duplicatesExplanation": "Select duplicates to remove them in batch or delete all duplicates at once while preserving primary entries.",
+  "duplicatesDeleteAllCount": "Delete All Duplicates ({count})",
+  "@duplicatesDeleteAllCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "duplicatesEmptyTitle": "No Duplicates Found",
+  "duplicatesEmptyMessage": "Every entry in this vault has its own login and website.",
+  "duplicatesGroupItemCount": "{count, plural, =1{1 item} other{{count} items}}",
+  "@duplicatesGroupItemCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "duplicatesDeleteGroup": "Delete Group",
+  "duplicatesDeleteGroupTitle": "Delete {count, plural, =1{1 Duplicate} other{{count} Duplicates}} in Group?",
+  "@duplicatesDeleteGroupTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "duplicatesPrimaryKept": "Primary (Kept)",
+  "duplicatesViewPrimary": "View Primary Item",
+  "duplicatesMergeIntoPrimary": "Merge into Primary",
+  "duplicatesDeleteTooltip": "Delete Duplicate",
+  "vaultHealthNoPassword": "No Password",
+  "vaultHealthVeryWeak": "Very Weak",
+  "vaultHealthWeak": "Weak",
+  "vaultHealthFair": "Fair",
+  "vaultHealthRatingStrong": "Strong Health",
+  "vaultHealthRatingModerate": "Moderate Health",
+  "vaultHealthRatingAttention": "Needs Attention",
+  "vaultHealthRatingAction": "Action Recommended",
+  "vaultHealthTitle": "Vault Health Overview",
+  "vaultHealthRescan": "Rescan Vault",
+  "vaultHealthNoVaultTitle": "No vault open.",
+  "vaultHealthNoVaultMessage": "Open a vault to check its passwords, codes and cards.",
+  "vaultHealthAnalyzing": "Analyzing vault security ({percent}%)...",
+  "@vaultHealthAnalyzing": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultHealthNoDataTitle": "No data available",
+  "vaultHealthNoDataMessage": "Use the button at the top to check the vault again.",
+  "vaultHealthWeakTitle": "Weak Passwords",
+  "vaultHealthWeakNone": "All passwords meet strength criteria",
+  "vaultHealthWeakCount": "{count, plural, =1{1 password is easy to guess} other{{count} passwords are easy to guess}}",
+  "@vaultHealthWeakCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultHealthNoUsername": "No username",
+  "vaultHealthReusedTitle": "Reused Passwords",
+  "vaultHealthReusedNone": "No shared passwords detected",
+  "vaultHealthReusedCount": "{count, plural, =1{1 password set} other{{count} password sets}} shared across multiple accounts",
+  "@vaultHealthReusedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultHealthOpenDuplicateCleaner": "Open Duplicate Cleaner",
+  "vaultHealthReusedBadge": "Reused ({count})",
+  "@vaultHealthReusedBadge": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultHealthMissing2faTitle": "Missing Two-Factor (2FA)",
+  "vaultHealthMissing2faNone": "All logins have active TOTP / 2FA protection",
+  "vaultHealthMissing2faCount": "{count, plural, =1{1 account} other{{count} accounts}} without one-time codes",
+  "@vaultHealthMissing2faCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultHealthNo2faBadge": "No 2FA",
+  "vaultHealthExpiredTitle": "Expired Payment Cards",
+  "vaultHealthExpiredNone": "No expired credit or debit cards",
+  "vaultHealthExpiredCount": "{count, plural, =1{1 card passed its expiration date} other{{count} cards passed their expiration date}}",
+  "@vaultHealthExpiredCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultHealthPaymentCardFallback": "Payment Card",
+  "vaultHealthCardHolderAndExpiry": "{holder} • Exp: {expiry}",
+  "@vaultHealthCardHolderAndExpiry": {
+    "placeholders": {
+      "holder": {
+        "type": "String"
+      },
+      "expiry": {
+        "type": "String"
+      }
+    }
+  },
+  "vaultHealthCardExpiry": "Exp: {expiry}",
+  "@vaultHealthCardExpiry": {
+    "placeholders": {
+      "expiry": {
+        "type": "String"
+      }
+    }
+  },
+  "vaultHealthExpiredBadge": "Expired",
+  "vaultHealthNoIssues": "No security issues found across {total} items.",
+  "@vaultHealthNoIssues": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultHealthNeedAttention": "{count, plural, =1{1 of {total} items needs attention.} other{{count} of {total} items need attention.}}",
+  "@vaultHealthNeedAttention": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultHealthCollapse": "Collapse",
+  "vaultHealthExpand": "Expand",
+  "entryCountEntries": "{count, plural, =1{1 entry} other{{count} entries}}",
+  "@entryCountEntries": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cardsTabSearchHint": "Search cards...",
+  "cardsTabCredit": "Credit",
+  "cardsTabDebit": "Debit",
+  "cardsTabNoMatch": "No cards found matching \"{query}\"",
+  "@cardsTabNoMatch": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "cardsTabNoFavorites": "No favorite cards found",
+  "cardsTabNoCards": "No cards found",
+  "cardsTabCount": "{count, plural, =1{1 card} other{{count} cards}}",
+  "@cardsTabCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notesTabSearchHint": "Search notes...",
+  "notesTabNoMatch": "No notes found matching \"{query}\"",
+  "@notesTabNoMatch": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "notesTabNoFavorites": "No favorite notes found",
+  "notesTabNoNotes": "No notes found",
+  "notesTabCount": "{count, plural, =1{1 note} other{{count} notes}}",
+  "@notesTabCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notesTabUntitled": "Untitled Note",
+  "notesTabNoContent": "No content",
+  "recordsTabSearchHint": "Search records...",
+  "recordsTabNoMatch": "No records found for \"{query}\"",
+  "@recordsTabNoMatch": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "recordsTabNoFavorites": "No favorite records found",
+  "recordsTabNoRecords": "No records found",
+  "recordsTabCount": "{count, plural, =1{1 record} other{{count} records}}",
+  "@recordsTabCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "authenticatorAddTitle": "Add Two-Factor Account",
+  "authenticatorScanSubtitle": "Scan standard TOTP QR code",
+  "authenticatorEnterManually": "Enter Key Manually",
+  "authenticatorEnterManuallySubtitle": "Input secret key and account details",
+  "authenticatorScanTitle": "Scan TOTP QR Code",
+  "authenticatorInvalidQrCode": "Not a valid TOTP QR code. Align a TOTP QR code within the frame.",
+  "authenticatorScanNotParsed": "Scanned code could not be fully parsed. You can edit the fields manually.",
+  "authenticatorSearchHint": "Search 2FA accounts...",
+  "authenticatorAddAccount": "Add Account",
+  "authenticatorNoMatch": "No 2FA accounts found for \"{query}\"",
+  "@authenticatorNoMatch": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "authenticatorNoFavorites": "No favorite 2FA accounts found",
+  "authenticatorNoAccounts": "No 2FA accounts found",
+  "authenticatorCount": "{count, plural, =1{1 account} other{{count} accounts}}",
+  "@authenticatorCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "authenticatorAccountFallback": "2FA Account",
+  "authenticatorOtpCodeLabel": "OTP code",
+  "authenticatorViewDetails": "View details",
+  "authenticatorEditEntry": "Edit entry",
+  "groupListNewGroup": "New group",
+  "groupListMoreOptions": "More options",
+  "groupEditFolderIcon": "Folder Glyph / Icon",
+  "groupEditNameRequired": "Folder name is required",
+  "passwordListCopyTo": "Copy to",
+  "passwordListMoveTo": "Move to",
+  "passwordListFolderFallback": "folder",
+  "passwordListItemsCopied": "{count, plural, =1{1 item copied to \"{folder}\" in {vault}.} other{{count} items copied to \"{folder}\" in {vault}.}}",
+  "@passwordListItemsCopied": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "folder": {
+        "type": "String"
+      },
+      "vault": {
+        "type": "String"
+      }
+    }
+  },
+  "passwordListCopyFailed": "Failed to copy items: {error}",
+  "@passwordListCopyFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "passwordListItemsMoved": "{count, plural, =1{1 item moved to \"{folder}\" in {vault}.} other{{count} items moved to \"{folder}\" in {vault}.}}",
+  "@passwordListItemsMoved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "folder": {
+        "type": "String"
+      },
+      "vault": {
+        "type": "String"
+      }
+    }
+  },
+  "passwordListMoveFailed": "Failed to move items: {error}",
+  "@passwordListMoveFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "passwordListBulkDeletePermanentlyTitle": "{count, plural, =1{Permanently Delete 1 Entry?} other{Permanently Delete {count} Entries?}}",
+  "@passwordListBulkDeletePermanentlyTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "passwordListBulkDeleteTitle": "{count, plural, =1{Delete 1 Entry?} other{Delete {count} Entries?}}",
+  "@passwordListBulkDeleteTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "passwordListBulkDeletePermanentlyBody": "{count, plural, =1{Are you sure you want to permanently delete 1 selected item? This action cannot be undone.} other{Are you sure you want to permanently delete {count} selected items? This action cannot be undone.}}",
+  "@passwordListBulkDeletePermanentlyBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "passwordListBulkDeleteBody": "{count, plural, =1{Are you sure you want to delete 1 selected item? They will be moved to the Recycle Bin (or permanently deleted if recycle bin is disabled).} other{Are you sure you want to delete {count} selected items? They will be moved to the Recycle Bin (or permanently deleted if recycle bin is disabled).}}",
+  "@passwordListBulkDeleteBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "passwordListItemsDeletedPermanently": "{count, plural, =1{1 item permanently deleted.} other{{count} items permanently deleted.}}",
+  "@passwordListItemsDeletedPermanently": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "passwordListItemsDeleted": "{count, plural, =1{1 item deleted.} other{{count} items deleted.}}",
+  "@passwordListItemsDeleted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "passwordListDeleteFailed": "Failed to delete items: {error}",
+  "@passwordListDeleteFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "passwordListSelectedCount": "{count} Selected",
+  "@passwordListSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "passwordListUpOneFolder": "Up one folder",
+  "passwordListFolderOptions": "Folder options",
+  "passwordListRenameFolder": "Rename Folder",
+  "passwordListAddSubfolder": "Add Subfolder",
+  "passwordListDeleteFolder": "Delete Folder",
+  "passwordListFolderName": "Folder Name",
+  "passwordListFolderRenamed": "Renamed folder to \"{name}\".",
+  "@passwordListFolderRenamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "passwordListErrorTitle": "Error",
+  "passwordListRenameFolderFailed": "Failed to rename folder: {error}",
+  "@passwordListRenameFolderFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "passwordListNewSubfolder": "New Subfolder",
+  "passwordListFolderNameHint": "e.g. Work, Banking, Social",
+  "passwordListSubfolderCreated": "Created subfolder \"{name}\".",
+  "@passwordListSubfolderCreated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "passwordListCreateSubfolderFailed": "Failed to create subfolder: {error}",
+  "@passwordListCreateSubfolderFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "passwordListDeleteFolderPermanentlyTitle": "Permanently Delete Folder?",
+  "passwordListDeleteFolderPermanentlyBody": "Permanently delete folder \"{folder}\" and all its items?\n\nThis action cannot be undone.",
+  "@passwordListDeleteFolderPermanentlyBody": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "passwordListFolderDeletedPermanently": "Permanently deleted folder \"{folder}\".",
+  "@passwordListFolderDeletedPermanently": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "passwordListDeleteFolderFailed": "Failed to delete folder: {error}",
+  "@passwordListDeleteFolderFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "passwordListDeleteFolderTitle": "Delete Folder?",
+  "passwordListDeleteFolderBody": "Delete folder \"{folder}\" and move its contents to Trash?",
+  "@passwordListDeleteFolderBody": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "passwordListFolderMovedToTrash": "Moved folder \"{folder}\" to Trash.",
+  "@passwordListFolderMovedToTrash": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "passwordListEmptyTrashBody": "Are you sure you want to permanently delete all items in the Trash ({entryCount, plural, =1{1 entry} other{{entryCount} entries}}, {subfolderCount, plural, =1{1 subfolder} other{{subfolderCount} subfolders}})?\n\nThis action cannot be undone.",
+  "@passwordListEmptyTrashBody": {
+    "placeholders": {
+      "entryCount": {
+        "type": "int"
+      },
+      "subfolderCount": {
+        "type": "int"
+      }
+    }
+  },
+  "passwordListTrashEmptied": "Trash emptied successfully.",
+  "passwordListEmptyTrashFailed": "Failed to empty trash: {error}",
+  "@passwordListEmptyTrashFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "passwordListFolderEmpty": "Empty",
+  "passwordListFolderItemsAndSubfolders": "{itemCount, plural, =1{1 item} other{{itemCount} items}} · {subfolderCount, plural, =1{1 subfolder} other{{subfolderCount} subfolders}}",
+  "@passwordListFolderItemsAndSubfolders": {
+    "placeholders": {
+      "itemCount": {
+        "type": "int"
+      },
+      "subfolderCount": {
+        "type": "int"
+      }
+    }
+  },
+  "passwordListTrashIsEmpty": "Trash is empty.",
+  "passwordListNoMatch": "No matching secrets found",
+  "passwordListFolderIsEmpty": "This folder is empty",
+  "passwordListAddEntry": "Add Entry",
+  "passwordListSecureNote": "Secure Note",
+  "passwordListAuthenticator": "2FA Authenticator",
+  "passwordListAuthenticatorCode": "Authenticator Code",
+  "passwordListRemoveFromFavorites": "Remove from favorites",
+  "passwordListAddToFavorites": "Add to favorites",
+  "passwordListCopyPassword": "Copy password",
+  "passwordListFavoriteFailed": "Failed to save favorite: {error}",
+  "@passwordListFavoriteFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "itemDetailMoveToFolder": "Move to Folder",
+  "itemDetailDuplicate": "Duplicate",
+  "itemDetailHistory": "History",
+  "itemDetailHistoryCount": "History ({count})",
+  "@itemDetailHistoryCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "itemDetailPlacedIn": "Placed in \"{folder}\"",
+  "@itemDetailPlacedIn": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "itemDetailDuplicatedInto": "Duplicated \"{title}\" into {vault} » {folder}",
+  "@itemDetailDuplicatedInto": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "vault": {
+        "type": "String"
+      },
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "itemDetailDiscardTitle": "Discard Changes?",
+  "itemDetailDiscardAction": "Discard",
+  "itemDetailKeepEditing": "Keep Editing",
+  "itemDetailAttachments": "Attachments",
+  "itemDetailMoreDetails": "More details",
+  "itemDetailScanTotpTitle": "Scan TOTP QR Code",
+  "itemDetailTotpSecretMissing": "Please enter a secret key",
+  "itemDetailTotpDigits": "Digits",
+  "itemDetailTotpAlgorithm": "Algorithm",
+  "itemDetailTotpAlgorithmDefault": "{algorithm} (Default)",
+  "@itemDetailTotpAlgorithmDefault": {
+    "placeholders": {
+      "algorithm": {
+        "type": "String"
+      }
+    }
+  },
+  "itemDetailMoveToAnotherFolder": "Move to another folder",
+  "itemDetailRemoveFavorite": "Remove from Favorites",
+  "itemDetailAddFavorite": "Add to Favorites",
+  "itemDetailShowValue": "Show value",
+  "itemDetailHideValue": "Hide value",
+  "itemDetailYes": "Yes",
+  "itemDetailNo": "No",
+  "itemDetailTags": "Tags",
+  "itemDetailLastModified": "Last modified {date}",
+  "@itemDetailLastModified": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "itemDetailCreated": "Created {date}",
+  "@itemDetailCreated": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "itemDetailViewHistory": "View history ({count})",
+  "@itemDetailViewHistory": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "entryDetailsChangesSaved": "Changes saved",
+  "entryDetailsFallbackName": "Entry",
+  "entryDetailsDeleteTitle": "Delete Entry",
+  "entryDetailsDeleteConfirm": "Are you sure you want to delete this entry?",
+  "entryDetailsDeletePermanentlyConfirm": "Are you sure you want to permanently delete this entry? This action cannot be undone.",
+  "entryDetailsDeletedPermanently": "Entry permanently deleted.",
+  "entryDetailsTitleRequiredMessage": "Title is required.",
+  "entryDetailsTitleRequired": "Title is required",
+  "entryDetailsUsernameOrEmailRequired": "At least one of Username or Email is required.",
+  "entryDetailsSelection": "Selection",
+  "entryDetailsFieldExists": "Field \"{fieldName}\" already exists.",
+  "@entryDetailsFieldExists": {
+    "placeholders": {
+      "fieldName": {
+        "type": "String"
+      }
+    }
+  },
+  "entryDetailsProtected": "Protected",
+  "entryDetailsDeleteFieldTitle": "Delete Field",
+  "entryDetailsDeleteFieldConfirm": "Are you sure you want to delete \"{fieldName}\"?",
+  "@entryDetailsDeleteFieldConfirm": {
+    "placeholders": {
+      "fieldName": {
+        "type": "String"
+      }
+    }
+  },
+  "entryDetailsPasswordHistory": "Password History",
+  "entryDetailsPickDate": "Tap to pick date (YYYY-MM-DD)",
+  "entryDetailsSwitchEnabled": "Enabled",
+  "entryDetailsSwitchDisabled": "Disabled",
+  "entryDetailsSwitchOn": "ON",
+  "entryDetailsSwitchOff": "OFF",
+  "entryDetailsOtpNoData": "OTP Field contains no data.",
+  "entryDetailsOtpUnknownFormat": "Unknown format for OTP",
+  "entryDetailsOtpCode": "OTP code",
+  "entryDetailsRawOtpSecret": "Raw OTP Secret",
+  "entryDetailsEditTotp": "Edit TOTP Settings",
+  "entryDetailsTotpSecretLabel": "Secret Key or otpauth:// URI",
+  "entryDetailsTotpInvalidUri": "Invalid otpauth:// URI",
+  "entryDetailsTotpNotTimeBased": "Only time-based TOTP URIs (otpauth://totp/...) are supported",
+  "entryDetailsTotpMissingSecret": "Missing secret parameter in otpauth:// URI",
+  "entryDetailsTotpPeriodSeconds": "Period (s)",
+  "entryDetailsTotpInvalidNumber": "Invalid",
+  "entryDetailsTotpProtectHint": "Keep TOTP masked with dots in view mode until revealed",
+  "entryDetailsFieldHint": "Add {fieldName}",
+  "@entryDetailsFieldHint": {
+    "placeholders": {
+      "fieldName": {
+        "type": "String"
+      }
+    }
+  },
+  "entryDetailsHideField": "Hide field",
+  "entryDetailsGeneratePasswordTooltip": "Generate Password ({shortcut})",
+  "entryDetailsOpenUrlTooltip": "Open URL ({shortcut})",
+  "entryDetailsUntitled": "Untitled Item",
+  "entryDetailsEmail": "Email",
+  "entryDetailsOpenWebsite": "Open website",
+  "entryDetailsCopyPassword": "Copy password",
+  "entryDetailsCopyUsername": "Copy username",
+  "entryDetailsKindLogin": "Login",
+  "entryDetailsKindLoginCategory": "Login · {category}",
+  "@entryDetailsKindLoginCategory": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "passwordHistoryTitle": "{type, select, note{Note History} card{Card Number History} other{Password History}}",
+  "@passwordHistoryTitle": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "passwordHistoryEmptyTitle": "{type, select, note{No Previous Notes} card{No Previous Card Numbers} other{No Previous Passwords}}",
+  "@passwordHistoryEmptyTitle": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "passwordHistoryEmptyBody": "Previous versions are kept whenever this item is changed.",
+  "passwordHistoryUnknownDate": "Unknown date",
+  "passwordHistoryRevision": "v{number}",
+  "@passwordHistoryRevision": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "passwordHistoryEmptyValue": "(empty)",
+  "passwordHistoryHide": "Hide",
+  "passwordHistoryReveal": "Reveal",
+  "passwordHistoryCopiedLabel": "{type, select, note{Historical Note} card{Historical Card Number} other{Historical Password}}",
+  "@passwordHistoryCopiedLabel": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "passwordHistoryRestoreAction": "{type, select, note{Restore This Note} card{Restore This Card Number} other{Restore This Password}}",
+  "@passwordHistoryRestoreAction": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "passwordHistoryRestoreTitle": "{type, select, note{Restore Note?} card{Restore Card Number?} other{Restore Password?}}",
+  "@passwordHistoryRestoreTitle": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "passwordHistoryRestoreConfirm": "{type, select, note{Your current note will be archived to history, and this version will be restored in its place.} card{Your current card number will be archived to history, and this version will be restored in its place.} other{Your current password will be archived to history, and this version will be restored in its place.}}",
+  "@passwordHistoryRestoreConfirm": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "passwordHistoryRestored": "{type, select, note{Note restored successfully!} card{Card Number restored successfully!} other{Password restored successfully!}}",
+  "@passwordHistoryRestored": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "passwordHistoryRestoreFailed": "{type, select, note{Failed to restore note: {error}} card{Failed to restore card number: {error}} other{Failed to restore password: {error}}}",
+  "@passwordHistoryRestoreFailed": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      },
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "noteDetailsNote": "Note",
+  "noteDetailsDiscardConfirm": "You have unsaved changes that will be lost. Discard them?",
+  "noteDetailsTitleRequired": "Note title is required.",
+  "noteDetailsContentRequired": "Note content is required.",
+  "noteDetailsSaved": "Note saved to encrypted vault",
+  "noteDetailsSaveFailed": "Error saving note: {error}",
+  "@noteDetailsSaveFailed": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "noteDetailsSaveBeforeAttaching": "Please save the note before adding attachments.",
+  "noteDetailsAttached": "Attached \"{fileName}\"",
+  "@noteDetailsAttached": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
+  "noteDetailsNewTitle": "New Note",
+  "noteDetailsEditTitle": "Edit Note",
+  "noteDetailsDeleteTitle": "Delete Note",
+  "noteDetailsDeleteConfirm": "Are you sure you want to delete this note?",
+  "noteDetailsDeletePermanentlyConfirm": "Are you sure you want to permanently delete this note? This action cannot be undone.",
+  "noteDetailsDeletedPermanently": "Note permanently deleted",
+  "noteDetailsDeleted": "Note deleted successfully",
+  "noteDetailsUntitled": "Untitled Note",
+  "noteDetailsKind": "Secure note",
+  "noteDetailsContentLabel": "Note content",
+  "noteDetailsReveal": "Reveal note",
+  "noteDetailsHide": "Hide note",
+  "noteDetailsEmpty": "This note is empty.",
+  "noteDetailsAttachFile": "Attach file",
+  "noteDetailsTitleHint": "Recovery codes, door code",
+  "noteDetailsBodyHint": "Write your note",
+  "noteDetailsRemoveAttachmentTooltip": "Remove attachment",
+  "noteDetailsRemoveAttachmentTitle": "Remove Attachment",
+  "noteDetailsRemoveAttachmentConfirm": "Remove \"{fileName}\" from note?",
+  "@noteDetailsRemoveAttachmentConfirm": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
+  "noteDetailsAddFile": "Add File",
+  "noteDetailsSaveFirstToAttach": "Save the note first to attach files.",
+  "cardDetailsFallbackName": "Card",
+  "cardDetailsUntitled": "Card Details",
+  "cardDetailsDeleteTitle": "Delete Card",
+  "cardDetailsDeleteConfirm": "Are you sure you want to delete this payment card?",
+  "cardDetailsDeletePermanentlyConfirm": "Are you sure you want to permanently delete this card? This action cannot be undone.",
+  "cardDetailsDeletedPermanently": "Card permanently deleted",
+  "cardDetailsDeleted": "Card deleted successfully",
+  "cardDetailsKind": "Payment card",
+  "cardDetailsCardholder": "Cardholder",
+  "cardDetailsNotSpecified": "Not specified",
+  "cardDetailsNumber": "Card number",
+  "cardDetailsExpires": "Expires",
+  "cardDetailsSecurityCode": "Security code",
+  "cardDetailsCvv": "CVV",
+  "cardDetailsPin": "PIN",
+  "paymentCardNumber": "Card Number",
+  "paymentCardType": "Card type",
+  "paymentCardNetwork": "Network",
+  "paymentCardExpiryPlaceholder": "MM/YY",
+  "paymentCardHolderPlaceholder": "CARDHOLDER NAME",
+  "addPaymentCardDiscardConfirm": "You have unsaved card changes that will be lost. Discard them?",
+  "addPaymentCardNoVault": "No vault selected to save card.",
+  "addPaymentCardHolderRequired": "Cardholder name is required.",
+  "addPaymentCardNumberRequired": "Card number is required.",
+  "addPaymentCardNumberInvalid": "Card number must be 13 to 19 digits.",
+  "addPaymentCardExpiryRequired": "Expiration date is required.",
+  "addPaymentCardExpiryInvalid": "Invalid expiration date format (MM/YY expected).",
+  "addPaymentCardExpired": "Card has expired.",
+  "addPaymentCardCvcRequired": "CVC is required.",
+  "addPaymentCardCvcInvalid": "CVC must be a valid 3 or 4-digit code.",
+  "addPaymentCardSaved": "Card saved securely to vault",
+  "addPaymentCardSaveFailed": "Failed to save card: {error}",
+  "@addPaymentCardSaveFailed": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "addPaymentCardExpiry": "Expiry Date",
+  "addPaymentCardPreviousYear": "Previous year",
+  "addPaymentCardNextYear": "Next year",
+  "addPaymentCardTitle": "Add Card",
+  "addPaymentCardEditTitle": "Edit Card",
+  "addPaymentCardSelectExpiry": "Select Expiry Date",
+  "addPaymentCardCvc": "CVV / CVC",
+  "addPaymentCardCvcHint": "3-4 digits",
+  "addPaymentCardTitleLabel": "Card Title (Optional)",
+  "addPaymentCardTitleHint": "e.g. Personal Amex, Travel Visa",
+  "addPaymentCardHolder": "Cardholder Name",
+  "addPaymentCardHolderHint": "Name on card",
+  "addPaymentCardNumberHint": "13 to 19 digits",
+  "addPaymentCardPin": "Card PIN (optional)",
+  "addPaymentCardGeneratePin": "Generate Random PIN",
+  "addPaymentCardPinHint": "4 to 6 digits",
+  "addPaymentCardNotes": "Notes (Optional)",
+  "addPaymentCardNotesHint": "Billing address, customer support number, etc.",
+  "addPaymentCardAppearance": "Appearance",
+  "addPaymentCardColor": "Card colour",
+  "addPaymentCardSecondaryColor": "Secondary colour",
+  "addPaymentCardGradient": "Gradient",
+  "addPaymentCardGradientDiagonal": "Diagonal",
+  "addPaymentCardGradientHorizontal": "Horizontal",
+  "addPaymentCardGradientVertical": "Vertical",
+  "addPaymentCardFinish": "Finish",
+  "addPaymentCardFinishMatte": "Matte",
+  "addPaymentCardFinishMetal": "Metal",
+  "addPaymentCardFinishPlastic": "Plastic",
+  "addPaymentCardOrientation": "Orientation",
+  "addPaymentCardLandscape": "Landscape",
+  "addPaymentCardPortrait": "Portrait",
+  "addPaymentCardNamePosition": "Name position",
+  "addPaymentCardNameLeft": "Left",
+  "addPaymentCardNameCenter": "Center",
+  "addPaymentCardNameRight": "Right",
+  "addPaymentCardSave": "Save Card",
+  "addPaymentCardMonthJan": "Jan",
+  "addPaymentCardMonthFeb": "Feb",
+  "addPaymentCardMonthMar": "Mar",
+  "addPaymentCardMonthApr": "Apr",
+  "addPaymentCardMonthMay": "May",
+  "addPaymentCardMonthJun": "Jun",
+  "addPaymentCardMonthJul": "Jul",
+  "addPaymentCardMonthAug": "Aug",
+  "addPaymentCardMonthSep": "Sep",
+  "addPaymentCardMonthOct": "Oct",
+  "addPaymentCardMonthNov": "Nov",
+  "addPaymentCardMonthDec": "Dec",
+  "addTwoFactorTitle": "Add 2FA Account",
+  "addTwoFactorPaste": "Paste Key / URI",
+  "addTwoFactorScanInvalid": "Not a valid TOTP QR code. Align a TOTP QR code within the frame.",
+  "addTwoFactorScanned": "QR Code scanned and populated successfully",
+  "addTwoFactorScanUnsupported": "Scanned code is not a supported TOTP format",
+  "addTwoFactorClipboardEmpty": "Clipboard is empty",
+  "addTwoFactorPasted": "Pasted TOTP data successfully",
+  "addTwoFactorClipboardInvalid": "Clipboard does not contain valid TOTP data",
+  "addTwoFactorNoVault": "Please select a valid open destination vault",
+  "addTwoFactorSecretNotBase32": "Secret key must be a valid Base32 string (A-Z, 2-7)",
+  "addTwoFactorTitleLabel": "Entry Title *",
+  "addTwoFactorTitleHint": "e.g. GitHub (work), Google, Slack",
+  "addTwoFactorTitleMissing": "Please enter a title",
+  "addTwoFactorSecretLabel": "Secret Key (Base32) *",
+  "addTwoFactorSecretHint": "e.g. JBSWY3DPEHPK3PXP",
+  "addTwoFactorSecretInvalid": "Invalid Base32 secret key",
+  "addTwoFactorAccountLabel": "Account / Username (Optional)",
+  "addTwoFactorAccountHint": "e.g. alice@example.com or user123",
+  "addTwoFactorIssuerLabel": "Issuer / Service (Optional)",
+  "addTwoFactorIssuerHint": "e.g. GitHub, Google, Microsoft",
+  "addTwoFactorAdvanced": "Advanced TOTP Settings",
+  "addTwoFactorPeriod": "Period",
+  "addTwoFactorCreated": "2FA Account \"{title}\" created",
+  "@addTwoFactorCreated": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "addTwoFactorSaveFailed": "Failed to save 2FA entry: {error}",
+  "@addTwoFactorSaveFailed": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "addTwoFactorDigitCount": "{count, plural, =1{1 Digit} other{{count} Digits}}",
+  "@addTwoFactorDigitCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addTwoFactorSecondCount": "{count, plural, =1{1 Second} other{{count} Seconds}}",
+  "@addTwoFactorSecondCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addRecordTitle": "Add Record",
+  "addRecordSearchHint": "Search record types...",
+  "addRecordNothingFound": "No record types found",
+  "addRecordCategorySecurity": "Security",
+  "addRecordCategoryPersonal": "Personal",
+  "addRecordCategoryTechnology": "Technology",
+  "addRecordCategoryMemberships": "Memberships and services",
+  "addRecordCategoryAssets": "Assets",
+  "barcodeScanTitle": "Scan Barcode",
+  "barcodeScanOpenSettingsFailed": "Could not open settings automatically. Please enable camera permission in device Settings.",
+  "barcodeScanOpenSettings": "Open Settings",
+  "barcodeScanPermissionTitle": "Camera Permission Required",
+  "barcodeScanUnavailableTitle": "Camera Unavailable",
+  "barcodeScanUnknownError": "Error",
+  "barcodeScanPermissionBody": "KeyNest needs camera access to scan QR codes. Please allow camera permissions in your device settings, or tap \"Try Again\".",
+  "barcodeScanUnavailableBody": "Could not access device camera. You can enter the secret key or paste the QR code URI manually.",
+  "barcodeScanEnterManually": "Enter Manually",
+  "barcodeScanToggleFlashlight": "Toggle Flashlight",
+  "barcodeScanSwitchCamera": "Switch Camera",
+  "barcodeScanAlign": "Align QR code within the frame",
+  "@entryDetailsGeneratePasswordTooltip": {
+    "placeholders": {
+      "shortcut": {
+        "type": "String"
+      }
+    }
+  },
+  "@entryDetailsOpenUrlTooltip": {
+    "placeholders": {
+      "shortcut": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentCardShowNumber": "Show card number",
+  "paymentCardHideNumber": "Hide card number",
+  "addFieldSwitchLabelPrompt": "Switch Field Label",
+  "addFieldDateLabelPrompt": "Date Field Label",
+  "addFieldNamePrompt": "Field Name",
+  "addFieldAuthenticatorTitle": "Authenticator (2FA / TOTP)",
+  "addFieldAuthenticatorSubtitle": "Live 6-digit verification code token",
+  "addFieldSecretTitle": "Secret / Hidden Field",
+  "addFieldSecretSubtitle": "Masked value for API keys, recovery phrases",
+  "addFieldSecretLabelPrompt": "Field Label (e.g. API Secret, Security Key)",
+  "addFieldPinTitle": "PIN Code",
+  "addFieldPinSubtitle": "Numeric security PIN or pass-code",
+  "addFieldTextTitle": "Text Field",
+  "addFieldTextSubtitle": "Custom single-line text (e.g. Account Number)",
+  "addFieldTextLabelPrompt": "Field Label (e.g. Account No, Member ID)",
+  "addFieldNotesSubtitle": "Additional notes or remarks",
+  "addFieldUrlTitle": "Secondary URL / Website",
+  "addFieldUrlSubtitle": "Alternative login or portal address",
+  "addFieldDateTitle": "Date / Expiration",
+  "addFieldDateSubtitle": "Renewal date or milestone calendar timestamp",
+  "addFieldDateExampleLabelPrompt": "Date Field Label (e.g. Expires, Renew Date)",
+  "addFieldSwitchTitle": "Switch / Boolean",
+  "addFieldSwitchSubtitle": "On / off toggle switch for boolean settings",
+  "addFieldSwitchExampleLabelPrompt": "Field Label (e.g. 2FA Enabled, Auto-Pay)",
+  "addFieldTagsTitle": "Tags / Labels",
+  "addFieldTagsSubtitle": "Semicolon-separated tags (e.g. Personal; Finance)",
+  "addFieldSheetTitle": "Add Custom Field",
+  "addFieldSheetSubtitle": "Choose a specialized field type or custom attribute",
+  "addFieldNameHint": "Enter name",
+  "addFieldSwitchDialogTitle": "Add Switch Field",
+  "addFieldSwitchHint": "e.g. 2FA Enabled, Auto-Pay",
+  "addFieldDateDialogTitle": "Add Date / Expiration",
+  "addFieldDateHint": "e.g. Expires, Renew Date",
+  "addFieldDateValueLabel": "Select Date",
+  "addFieldDateValueHint": "Tap to select date",
+  "customFieldSwitchStateOn": "State: On",
+  "customFieldSwitchStateOff": "State: Off",
+  "customFieldSwitchEnabled": "Enabled",
+  "customFieldSwitchDisabled": "Disabled",
+  "customFieldPinTitle": "PIN",
+  "customFieldTextTitle": "Text",
+  "customFieldTextSubtitle": "e.g. account number, IFSC, notes",
+  "customFieldHiddenTitle": "Hidden",
+  "customFieldHiddenSubtitle": "masked like a password",
+  "customFieldPinSubtitle": "digits only, masked",
+  "customFieldDateTitle": "Date",
+  "customFieldDateSubtitle": "pick a calendar date",
+  "customFieldSwitchSubtitle": "an on-off switch",
+  "customFieldAuthenticatorTitle": "Authenticator (2FA)",
+  "customFieldAuthenticatorSubtitle": "TOTP secret key or token",
+  "customFieldNameEmpty": "Field name cannot be empty",
+  "customFieldNameReserved": "\"{name}\" is used by the item itself. Choose another name.",
+  "@customFieldNameReserved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "customFieldNameTaken": "Field \"{name}\" already exists",
+  "@customFieldNameTaken": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "customFieldTextNameHint": "e.g. Account Number, Billing Cycle, IBAN",
+  "customFieldHiddenNameHint": "e.g. Security Answer, Client Secret",
+  "customFieldPinNameHint": "e.g. ATM PIN, Door Code",
+  "customFieldDateNameHint": "e.g. Issue Date, Renewal Date",
+  "customFieldSwitchNameHint": "e.g. Contactless Enabled, Auto Pay",
+  "customFieldDateValueLabel": "Date Value",
+  "customFieldDateValueHint": "Tap to pick date (YYYY-MM-DD)",
+  "customFieldTotpValueLabel": "Secret Key (TOTP)",
+  "customFieldValueLabel": "Field Value",
+  "customFieldPinValueHint": "Digits only",
+  "customFieldTotpValueHint": "Base32 secret (e.g. JBSWY3DPEHPK3PXP)",
+  "customFieldValueHint": "Value",
+  "customFieldShowValue": "Show value",
+  "customFieldHideValue": "Hide value",
+  "customFieldScanTotpTitle": "Scan TOTP QR Code",
+  "customFieldScanTotpInvalid": "Not a valid TOTP QR code. Align a TOTP QR code within the frame.",
+  "customFieldTypeSheetTitle": "Select Field Type",
+  "customFieldAddTitle": "{kind, select, authenticator{Add Authenticator (2FA)} hidden{Add Hidden Field} pin{Add PIN Field} day{Add Date Field} yesNo{Add Switch / Boolean Field} other{Add Text Field}}",
+  "@customFieldAddTitle": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "customFieldEditTitle": "{kind, select, authenticator{Edit Authenticator (2FA)} hidden{Edit Hidden Field} pin{Edit PIN Field} day{Edit Date Field} yesNo{Edit Switch / Boolean Field} other{Edit Text Field}}",
+  "@customFieldEditTitle": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "customFieldUpdate": "Update",
+  "customFieldsDeleteTitle": "Delete Field",
+  "customFieldsDeleteMessage": "Are you sure you want to delete \"{name}\"?",
+  "@customFieldsDeleteMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "customFieldsValueYes": "Yes",
+  "customFieldsValueNo": "No",
+  "customFieldsRemoveTooltip": "Remove field",
+  "customFieldsTitle": "Custom fields",
+  "keyFileTypeGroup": "Key Files (*.key, *.keyx, *.xml)",
+  "keyFileReadFailed": "Failed to read key file: {error}",
+  "@keyFileReadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "keyFileRemoveTooltip": "Remove key file",
+  "keyFileAttached": "Key File Attached",
+  "keyFileDialogChange": "Change Key File...",
+  "keyFileDialogBrowse": "Browse Key File...",
+  "keyFileDialogApply": "Apply",
+  "keyFileSaveAndGenerate": "Save & Generate Key File (*.keyx)",
+  "keyFileDialogBrowseExisting": "Browse Existing Key File...",
+  "keyFileDialogTitle": "Vault Key File",
+  "keyFileDialogSubtitle": "Select the key file required to decrypt this vault.",
+  "keyFileDialogNoneSelected": "No key file selected",
+  "keyFileDialogProtectionTitle": "Key File Protection",
+  "keyFileDialogProtectionSubtitle": "Protect your new vault with an encrypted key file in addition to your master password.",
+  "keyFileDialogGenerateNew": "Generate New (*.keyx)",
+  "keyFileDialogUseExisting": "Use Existing Key File",
+  "keyFileDialogXmlFormat": "XML v2.0 Key File",
+  "keyFileDialogRegenerate": "Regenerate",
+  "keyFileDialogWarningTitle": "Important Security Requirement",
+  "keyFileDialogWarningMessage": "Both your master password and this key file are required to unlock your vault. If lost, your vault cannot be recovered.",
+  "keyFileKeePassTypeGroup": "KeePass Key File (*.keyx)",
+  "keyFileErrorTitle": "Key File Error",
+  "keyFileGenerateFailed": "Failed to generate or save key file: {error}",
+  "@keyFileGenerateFailed": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "keyFileInvalidTitle": "Invalid Key File",
+  "keyFileSaveFirst": "Please save your generated key file to create the protected vault.",
+  "keyFileSelectFirst": "Please select an existing key file or switch to generate a new key file.",
+  "keyFileUnnamed": "keyfile",
+  "keyFileChange": "Change",
+  "keyFileConfigure": "Configure...",
+  "keyFileSaveAgain": "Re-save",
+  "keyFileSelectExisting": "Select Existing Key File",
+  "keyFileUse": "Use key file",
+  "keyFileUseSubtitle": "Protect this vault with a key file in addition to the master password.",
+  "keyFileNoticeTitle": "Important Security Notice",
+  "keyFileNoticeMessage": "Both your master password and this key file are required to unlock your vault. Keep the key file separate from your vault. If you lose this key file, your vault cannot be recovered.",
+  "keyFileNotConfiguredTitle": "Key file not yet configured",
+  "keyFileNotConfiguredMessage": "Generate a new .keyx file or select an existing one.",
+  "keyFileGenerateNew": "Generate new key file",
+  "keyFileUseExisting": "Use existing key file",
+  "iconSelectorChangeIcon": "Change icon",
+  "saveFileMoreOptions": "More options",
+  "countdownSecondsLeft": "{count, plural, =1{1 second left} other{{count} seconds left}}",
+  "@countdownSecondsLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "textFieldShowPassword": "Show password",
+  "textFieldHidePassword": "Hide password",
+  "textFieldClear": "Clear text",
+  "textFieldSearchHint": "Search...",
+  "moveOrCopyTitle": "Move or Copy to Vault?",
+  "moveOrCopyMessage": "The selected folder is in \"{vaultName}\".\n\nWould you like to move or copy this item to the other vault?",
+  "@moveOrCopyMessage": {
+    "placeholders": {
+      "vaultName": {
+        "type": "String"
+      }
+    }
+  },
+  "moveOrCopyCopyItem": "Copy Item",
+  "moveOrCopyMoveItem": "Move Item",
+  "moveOrCopyCopied": "Item copied to \"{vaultName}\" folder \"{folderName}\".",
+  "@moveOrCopyCopied": {
+    "placeholders": {
+      "vaultName": {
+        "type": "String"
+      },
+      "folderName": {
+        "type": "String"
+      }
+    }
+  },
+  "masterPasswordChangeFailedTitle": "Password Change Failed",
+  "masterPasswordChangeFailedMessage": "Could not update master password. The vault remains unchanged with your existing credentials.\n\nError: {error}",
+  "@masterPasswordChangeFailedMessage": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "masterPasswordChangeVaultGroup": "Target vault",
+  "masterPasswordChangeCurrentGroup": "Current password",
+  "masterPasswordChangeNewGroup": "New password",
+  "masterPasswordChangeConfirmGroup": "Confirm new password",
+  "masterPasswordChangeKeyFileGroup": "Key file",
+  "masterPasswordChangeSubmit": "Update Master Password",
+  "masterPasswordChangeKeyFileNew": "New Key File: {name}",
+  "@masterPasswordChangeKeyFileNew": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "masterPasswordChangeKeyFileNewUnnamed": "New Key File: selected",
+  "masterPasswordChangeKeyFileAdd": "Add Key File",
+  "masterPasswordChangeVaultActive": "Active",
+  "masterPasswordChangeOpenVault": "Open Vault",
+  "masterPasswordChangeCurrentMissing": "Please enter your current master password",
+  "masterPasswordChangeNewMissing": "Please enter a new master password",
+  "masterPasswordChangeNewTooShort": "Password must be at least 8 characters",
+  "masterPasswordChangeConfirmMissing": "Please confirm the new master password",
+  "masterPasswordChangeMismatch": "New passwords do not match",
+  "masterPasswordChangeUnchanged": "New password must be different from current password",
+  "masterPasswordChangeCurrentWrong": "Current master password is incorrect",
+  "masterPasswordChangeSuccess": "Master password changed successfully",
+  "masterPasswordChangeSuccessKeyFileForgotten": "Master password changed. Select the key file again the next time you unlock.",
+  "masterPasswordChangeHeadline": "Update Vault Master Password",
+  "masterPasswordChangeSubtitle": "Confirm your current password, then choose a new one.",
+  "masterPasswordChangeCurrentHint": "Enter current master password",
+  "masterPasswordChangeNewHint": "Enter new master password",
+  "masterPasswordChangeConfirmHint": "Confirm new master password",
+  "masterPasswordChangeWarning": "Make sure to write down or memorize your new password. If you lose your master password, your vault cannot be recovered.",
+  "masterPasswordChangeKeyFileKept": "Current Key File Preserved",
+  "masterPasswordChangeKeyFileRemoved": "Key file will be removed (vault becomes password-only).",
+  "masterPasswordChangeKeyFileNone": "No key file (password only)",
+  "masterPasswordChangeNoVaultsTitle": "No Open Vaults",
+  "masterPasswordChangeNoVaultsMessage": "Please open or unlock a vault first to change its master password.",
+  "passwordInputHidePassword": "Hide password",
+  "iconSelectorAddImage": "Use your own image"
 }

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:keynest/ui/design_system/design_tokens.dart';
 import 'package:keynest/ui/design_system/motion.dart';
+import 'package:keynest/utils/loc.dart';
 
 /// Corner treatment of a row within a segmented group.
 enum KeyNestSegment {
@@ -461,7 +462,7 @@ class _KeyNestLoaderState extends State<KeyNestLoader>
 
   @override
   Widget build(BuildContext context) => Semantics(
-    label: 'Loading',
+    label: context.loc.loading,
     child: RepaintBoundary(
       child: CustomPaint(
         size: Size.square(widget.size),
@@ -524,7 +525,7 @@ class KeyNestCountdown extends StatelessWidget {
         ? KeyNestTokens.errorColorFor(isDark)
         : KeyNestTokens.primaryColorFor(isDark);
     return Semantics(
-      label: '$remaining seconds left',
+      label: context.loc.countdownSecondsLeft(remaining),
       excludeSemantics: true,
       child: KeyNestWavyRing(
         value: period <= 0 ? 0 : remaining / period,

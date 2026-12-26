@@ -13,6 +13,7 @@ import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/ui/screens/keynest_cloud_vault_browser_screen.dart';
 import 'package:keynest/ui/widgets/keynest_notice.dart';
 import 'package:keynest/ui/widgets/keynest_settings_tile.dart';
+import 'package:keynest/utils/loc.dart';
 import 'package:keynest/utils/platform.dart';
 import 'package:provider/provider.dart';
 
@@ -49,6 +50,7 @@ class _KeyNestCloudManagementScreenState
   final KeyNestCloudSyncManager _syncManager = KeyNestCloudSyncManager.instance;
   bool _isSyncing = false;
   String? _syncSummaryMessage;
+  KeyNestSemanticTone _syncSummaryTone = KeyNestSemanticTone.neutral;
 
   @override
   void initState() {
@@ -86,23 +88,23 @@ class _KeyNestCloudManagementScreenState
   }
 
   Future<void> _disconnect() async {
+    final loc = context.loc;
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Disconnect Account?'),
+        title: Text(loc.cloudManagementDisconnectTitle),
         content: Text(
-          'Are you sure you want to disconnect ${widget.provider.displayName}? '
-          'Your local vaults will remain completely intact.',
+          loc.cloudManagementDisconnectMessage(widget.provider.displayName),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancel'),
+            child: Text(loc.cancel),
           ),
           FilledButton(
             style: keyNestDangerButton,
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Disconnect'),
+            child: Text(loc.cloudManagementDisconnect),
           ),
         ],
       ),
@@ -117,13 +119,14 @@ class _KeyNestCloudManagementScreenState
   }
 
   Future<void> _handleSyncSelected() async {
+    final loc = context.loc;
     final kdbxBloc = context.read<KdbxBloc>();
     final openedFiles = kdbxBloc.openedFiles.entries.toList();
 
     if (openedFiles.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('No vaults currently open to synchronize.'),
+        SnackBar(
+          content: Text(loc.cloudManagementNothingToSync),
         ),
       );
       return;
@@ -148,14 +151,17 @@ class _KeyNestCloudManagementScreenState
         setState(() {
           _isSyncing = false;
           if (results.isEmpty) {
-            _syncSummaryMessage =
-                'No vaults were checked for sync. Check at least one vault below.';
+            _syncSummaryTone = KeyNestSemanticTone.neutral;
+            _syncSummaryMessage = loc.cloudManagementNoneChecked;
           } else if (failCount == 0) {
-            _syncSummaryMessage =
-                'Successfully synchronized $successCount vault${successCount > 1 ? 's' : ''}.';
+            _syncSummaryTone = KeyNestSemanticTone.success;
+            _syncSummaryMessage = loc.cloudManagementSynced(successCount);
           } else {
-            _syncSummaryMessage =
-                'Sync completed: $successCount succeeded, $failCount encountered errors.';
+            _syncSummaryTone = KeyNestSemanticTone.error;
+            _syncSummaryMessage = loc.cloudManagementSyncedWithErrors(
+              successCount,
+              failCount,
+            );
           }
         });
       }
@@ -163,7 +169,8 @@ class _KeyNestCloudManagementScreenState
       if (mounted) {
         setState(() {
           _isSyncing = false;
-          _syncSummaryMessage = 'Sync failed: $e';
+          _syncSummaryTone = KeyNestSemanticTone.error;
+          _syncSummaryMessage = loc.cloudManagementSyncError(e);
         });
       }
     }
@@ -171,6 +178,7 @@ class _KeyNestCloudManagementScreenState
 
   @override
   Widget build(BuildContext context) {
+    final loc = context.loc;
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final kdbxBloc = context.watch<KdbxBloc>();
@@ -190,10 +198,10 @@ class _KeyNestCloudManagementScreenState
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('${widget.provider.displayName} Sync'),
+        title: Text(loc.cloudManagementTitle(widget.provider.displayName)),
         actions: [
           IconButton(
-            tooltip: 'Browse Cloud Vaults',
+            tooltip: loc.cloudManagementBrowse,
             icon: const Icon(KeyNestSymbols.cloudDownload),
             onPressed: () {
               Navigator.of(context).push(
@@ -204,7 +212,7 @@ class _KeyNestCloudManagementScreenState
           if (KeyNestPlatform.isDesktopOrWeb)
             IconButton(
               icon: const Icon(KeyNestSymbols.close),
-              tooltip: 'Close',
+              tooltip: loc.close,
               onPressed: () => Navigator.of(context).pop(),
             ),
         ],
@@ -241,8 +249,8 @@ class _KeyNestCloudManagementScreenState
                             widget.provider.displayName,
                             style: theme.textTheme.titleMedium,
                           ),
-                          const KeyNestStatusLine(
-                            'Connected',
+                          KeyNestStatusLine(
+                            loc.cloudManagementConnected,
                             icon: KeyNestSymbols.checkCircleFilled,
                             tone: KeyNestSemanticTone.success,
                           ),
@@ -253,12 +261,12 @@ class _KeyNestCloudManagementScreenState
                           displayName != null && displayName.isNotEmpty
                               ? '$displayName ($email)'
                               : email,
-                        'Folder: KeyNest',
+                        loc.cloudManagementFolder('KeyNest'),
                       ].join('\n'),
                     ),
                     KeyNestSettingsTile(
                       icon: KeyNestSymbols.cloudDownload,
-                      title: 'Browse Cloud Vaults',
+                      title: loc.cloudManagementBrowse,
                       onTap: () {
                         Navigator.of(context).push(
                           KeyNestCloudVaultBrowserScreen.route(
@@ -269,7 +277,7 @@ class _KeyNestCloudManagementScreenState
                     ),
                     KeyNestSettingsTile(
                       icon: KeyNestSymbols.linkOff,
-                      title: 'Disconnect',
+                      title: loc.cloudManagementDisconnect,
                       isDestructive: true,
                       trailing: const SizedBox.shrink(),
                       onTap: _disconnect,
@@ -277,27 +285,28 @@ class _KeyNestCloudManagementScreenState
                   ],
                 ),
                 const SizedBox(height: 24),
-                const KeyNestGroupTitle('Per-Vault Synchronization'),
+                KeyNestGroupTitle(loc.cloudManagementPerVaultTitle),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
                   child: Text(
-                    'Select the vaults you want to synchronize with your ${widget.provider.displayName} account. Unchecked vaults will never be uploaded.',
+                    loc.cloudManagementPerVaultMessage(
+                      widget.provider.displayName,
+                    ),
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: KeyNestTokens.textSecondaryFor(isDark),
                     ),
                   ),
                 ),
                 if (openedFiles.isEmpty)
-                  const KeyNestFieldGroup(
+                  KeyNestFieldGroup(
                     margin: EdgeInsets.zero,
                     children: [
                       Padding(
-                        padding: EdgeInsets.symmetric(vertical: 8),
+                        padding: const EdgeInsets.symmetric(vertical: 8),
                         child: KeyNestPlaceholder(
                           icon: KeyNestSymbols.lockClock,
-                          title: 'No vaults are currently open.',
-                          message:
-                              'Open or import a vault in KeyNest to configure its cloud synchronization.',
+                          title: loc.cloudManagementEmptyTitle,
+                          message: loc.cloudManagementEmptyMessage,
                         ),
                       ),
                     ],
@@ -318,20 +327,13 @@ class _KeyNestCloudManagementScreenState
                   ),
                 if (_syncSummaryMessage case final message?) ...[
                   const SizedBox(height: 12),
-                  if (message.contains('fail') || message.contains('error'))
-                    KeyNestNotice(
-                      message: message,
-                      icon: KeyNestSymbols.error,
-                      tone: KeyNestSemanticTone.error,
-                    )
-                  else if (message.startsWith('No vaults'))
-                    KeyNestNotice(message: message)
-                  else
-                    KeyNestNotice(
-                      message: message,
-                      icon: KeyNestSymbols.checkCircleFilled,
-                      tone: KeyNestSemanticTone.success,
-                    ),
+                  KeyNestNotice(
+                    message: message,
+                    icon: _syncSummaryTone == KeyNestSemanticTone.success
+                        ? KeyNestSymbols.checkCircleFilled
+                        : null,
+                    tone: _syncSummaryTone,
+                  ),
                 ],
                 const SizedBox(height: 16),
                 FilledButton.icon(
@@ -339,7 +341,9 @@ class _KeyNestCloudManagementScreenState
                       ? const KeyNestLoader(size: 22)
                       : const Icon(KeyNestSymbols.sync, size: 18),
                   label: Text(
-                    _isSyncing ? 'Syncing...' : 'Sync Selected Vaults',
+                    _isSyncing
+                        ? loc.cloudManagementSyncing
+                        : loc.cloudManagementSyncSelected,
                   ),
                   onPressed: _isSyncing ? null : _handleSyncSelected,
                 ),
@@ -357,6 +361,7 @@ class _KeyNestCloudManagementScreenState
     required KdbxOpenedFile openedFile,
     required bool isDark,
   }) {
+    final loc = context.loc;
     final theme = Theme.of(context);
     final isNativeCloud =
         source is FileSourceCloudStorage &&
@@ -373,26 +378,32 @@ class _KeyNestCloudManagementScreenState
     final isSyncing = syncInfo.status == KeyNestSyncStatus.syncing;
 
     final status = switch (syncInfo.status) {
-      KeyNestSyncStatus.syncing => const KeyNestStatusLine('Syncing...'),
+      KeyNestSyncStatus.syncing => KeyNestStatusLine(
+        loc.cloudManagementSyncing,
+      ),
       KeyNestSyncStatus.success => KeyNestStatusLine(
         syncInfo.lastSyncTime != null
-            ? 'Synced ${DateFormat('MMM d, h:mm a').format(syncInfo.lastSyncTime!)}'
-            : 'Synced',
+            ? loc.cloudManagementSyncedAt(
+                DateFormat('MMM d, h:mm a').format(syncInfo.lastSyncTime!),
+              )
+            : loc.cloudManagementSyncedStatus,
         icon: KeyNestSymbols.checkCircleFilled,
         tone: KeyNestSemanticTone.success,
       ),
-      KeyNestSyncStatus.conflict => const KeyNestStatusLine(
-        'Conflict',
+      KeyNestSyncStatus.conflict => KeyNestStatusLine(
+        loc.cloudManagementConflict,
         icon: KeyNestSymbols.warning,
         tone: KeyNestSemanticTone.warning,
       ),
-      KeyNestSyncStatus.error => const KeyNestStatusLine(
-        'Sync failed',
+      KeyNestSyncStatus.error => KeyNestStatusLine(
+        loc.cloudManagementSyncFailed,
         icon: KeyNestSymbols.error,
         tone: KeyNestSemanticTone.error,
       ),
       _ => KeyNestStatusLine(
-        isSelected ? 'Configured to sync' : 'Sync disabled',
+        isSelected
+            ? loc.cloudManagementConfigured
+            : loc.cloudManagementSyncDisabled,
       ),
     };
 
@@ -428,7 +439,7 @@ class _KeyNestCloudManagementScreenState
                     if (isNativeCloud) ...[
                       const SizedBox(width: 8),
                       Text(
-                        'Cloud Vault',
+                        loc.cloudManagementCloudVault,
                         style: theme.textTheme.labelSmall?.copyWith(
                           color: KeyNestTokens.textSecondaryFor(isDark),
                         ),
@@ -448,7 +459,7 @@ class _KeyNestCloudManagementScreenState
             )
           else
             IconButton(
-              tooltip: 'Sync this vault now',
+              tooltip: loc.cloudManagementSyncNow,
               icon: const Icon(KeyNestSymbols.sync, size: 20),
               onPressed: isSelected && !_isSyncing
                   ? () async {
@@ -462,7 +473,9 @@ class _KeyNestCloudManagementScreenState
                       if (mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
-                            content: Text(res.message ?? 'Synchronized.'),
+                            content: Text(
+                              res.message ?? loc.cloudManagementSynchronized,
+                            ),
                             duration: const Duration(seconds: 2),
                           ),
                         );

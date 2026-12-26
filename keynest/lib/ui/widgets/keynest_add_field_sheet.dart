@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:kdbx/kdbx.dart';
+import 'package:keynest/l10n-generated/app_localizations.dart';
 import 'package:keynest/ui/design_system/design_system.dart';
 import 'package:keynest/ui/widgets/keynest_custom_field_sheet.dart';
 import 'package:keynest/ui/widgets/keynest_dispose_scope.dart';
 import 'package:keynest/ui/widgets/keynest_sheet_frame.dart';
 import 'package:keynest/utils/dialog_utils.dart';
+import 'package:keynest/utils/loc.dart';
 import 'package:keynest/utils/platform.dart';
 
 class KeyNestAddFieldResult {
@@ -48,9 +50,12 @@ class KeyNestAddFieldSheet extends StatelessWidget {
 
   final bool isDialog;
 
-  static List<KeyNestFieldOption> get fieldOptions => _options;
+  /// The options with their English texts.
+  static List<KeyNestFieldOption> get fieldOptions =>
+      _optionsFor(lookupAppLocalizations(const Locale('en')));
 
   static Future<KeyNestAddFieldResult?> show(BuildContext context) async {
+    final loc = context.loc;
     final KeyNestFieldOption? option;
     if (KeyNestPlatform.isDesktopOrWeb) {
       option = await showDialog<KeyNestFieldOption>(
@@ -92,7 +97,7 @@ class KeyNestAddFieldSheet extends StatelessWidget {
     if (option.customKind == CustomFieldKind.yesNo) {
       final res = await _promptSwitchField(
         context,
-        label: option.promptLabel ?? 'Switch Field Label',
+        label: option.promptLabel ?? loc.addFieldSwitchLabelPrompt,
         initial: option.defaultName ?? '',
       );
       if (res == null || res.$1.trim().isEmpty) {
@@ -108,7 +113,7 @@ class KeyNestAddFieldSheet extends StatelessWidget {
     if (option.customKind == CustomFieldKind.date) {
       final res = await _promptDateField(
         context,
-        label: option.promptLabel ?? 'Date Field Label',
+        label: option.promptLabel ?? loc.addFieldDateLabelPrompt,
         initial: option.defaultName ?? 'Expires',
       );
       if (res == null || res.$1.trim().isEmpty) {
@@ -123,7 +128,7 @@ class KeyNestAddFieldSheet extends StatelessWidget {
     }
     final name = await _promptFieldName(
       context,
-      label: option.promptLabel ?? 'Field Name',
+      label: option.promptLabel ?? loc.addFieldNamePrompt,
       initial: option.defaultName ?? '',
     );
     if (name == null || name.trim().isEmpty) {
@@ -136,76 +141,76 @@ class KeyNestAddFieldSheet extends StatelessWidget {
     );
   }
 
-  static final List<KeyNestFieldOption> _options = [
-    const KeyNestFieldOption(
-      title: 'Authenticator (2FA / TOTP)',
-      subtitle: 'Live 6-digit verification code token',
+  static List<KeyNestFieldOption> _optionsFor(AppLocalizations loc) => [
+    KeyNestFieldOption(
+      title: loc.addFieldAuthenticatorTitle,
+      subtitle: loc.addFieldAuthenticatorSubtitle,
       icon: KeyNestSymbols.timer,
       fixedKey: KdbxKeyCommon.OTP,
       isProtected: true,
       customKind: CustomFieldKind.authenticator,
     ),
-    const KeyNestFieldOption(
-      title: 'Secret / Hidden Field',
-      subtitle: 'Masked value for API keys, recovery phrases',
+    KeyNestFieldOption(
+      title: loc.addFieldSecretTitle,
+      subtitle: loc.addFieldSecretSubtitle,
       icon: KeyNestSymbols.lock,
-      promptLabel: 'Field Label (e.g. API Secret, Security Key)',
+      promptLabel: loc.addFieldSecretLabelPrompt,
       defaultName: 'Secret',
       isProtected: true,
       customKind: CustomFieldKind.hidden,
     ),
     KeyNestFieldOption(
-      title: 'PIN Code',
-      subtitle: 'Numeric security PIN or pass-code',
+      title: loc.addFieldPinTitle,
+      subtitle: loc.addFieldPinSubtitle,
       icon: KeyNestSymbols.pin,
       fixedKey: KdbxKey('PIN'),
       isProtected: true,
       customKind: CustomFieldKind.pin,
     ),
-    const KeyNestFieldOption(
-      title: 'Text Field',
-      subtitle: 'Custom single-line text (e.g. Account Number)',
+    KeyNestFieldOption(
+      title: loc.addFieldTextTitle,
+      subtitle: loc.addFieldTextSubtitle,
       icon: KeyNestSymbols.textFields,
-      promptLabel: 'Field Label (e.g. Account No, Member ID)',
+      promptLabel: loc.addFieldTextLabelPrompt,
       defaultName: 'Custom Field',
       isProtected: false,
       customKind: CustomFieldKind.text,
     ),
     KeyNestFieldOption(
-      title: 'Notes',
-      subtitle: 'Additional notes or remarks',
+      title: loc.commonNotes,
+      subtitle: loc.addFieldNotesSubtitle,
       icon: KeyNestSymbols.notes,
       fixedKey: KdbxKey('Notes'),
       isProtected: false,
     ),
     KeyNestFieldOption(
-      title: 'Secondary URL / Website',
-      subtitle: 'Alternative login or portal address',
+      title: loc.addFieldUrlTitle,
+      subtitle: loc.addFieldUrlSubtitle,
       icon: KeyNestSymbols.link,
       fixedKey: KdbxKey('URL 2'),
       isProtected: false,
     ),
-    const KeyNestFieldOption(
-      title: 'Date / Expiration',
-      subtitle: 'Renewal date or milestone calendar timestamp',
+    KeyNestFieldOption(
+      title: loc.addFieldDateTitle,
+      subtitle: loc.addFieldDateSubtitle,
       icon: KeyNestSymbols.calendarToday,
-      promptLabel: 'Date Field Label (e.g. Expires, Renew Date)',
+      promptLabel: loc.addFieldDateExampleLabelPrompt,
       defaultName: 'Expires',
       isProtected: false,
       customKind: CustomFieldKind.date,
     ),
-    const KeyNestFieldOption(
-      title: 'Switch / Boolean',
-      subtitle: 'On / off toggle switch for boolean settings',
+    KeyNestFieldOption(
+      title: loc.addFieldSwitchTitle,
+      subtitle: loc.addFieldSwitchSubtitle,
       icon: KeyNestSymbols.toggleOn,
-      promptLabel: 'Field Label (e.g. 2FA Enabled, Auto-Pay)',
+      promptLabel: loc.addFieldSwitchExampleLabelPrompt,
       defaultName: '',
       isProtected: false,
       customKind: CustomFieldKind.yesNo,
     ),
     KeyNestFieldOption(
-      title: 'Tags / Labels',
-      subtitle: 'Semicolon-separated tags (e.g. Personal; Finance)',
+      title: loc.addFieldTagsTitle,
+      subtitle: loc.addFieldTagsSubtitle,
       icon: KeyNestSymbols.tag,
       fixedKey: KdbxKey('Tags'),
       isProtected: false,
@@ -214,11 +219,11 @@ class KeyNestAddFieldSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => KeyNestSheetFrame(
-    title: 'Add Custom Field',
-    subtitle: 'Choose a specialized field type or custom attribute',
+    title: context.loc.addFieldSheetTitle,
+    subtitle: context.loc.addFieldSheetSubtitle,
     isDialog: isDialog,
     children: [
-      for (final option in _options)
+      for (final option in _optionsFor(context.loc))
         KeyNestChoiceRow(
           leading: KeyNestItemAvatar(size: 40, icon: option.icon),
           title: option.title,
@@ -248,6 +253,7 @@ class KeyNestAddFieldSheet extends StatelessWidget {
           disposables: [controller],
           child: StatefulBuilder(
             builder: (context, setDialogState) {
+              final loc = context.loc;
               final isValid = controller.text.trim().isNotEmpty;
               return AlertDialog(
                 insetPadding: KeyNestDialogDefaults.insetPadding,
@@ -261,7 +267,7 @@ class KeyNestAddFieldSheet extends StatelessWidget {
                     autofocus: true,
                     textCapitalization: TextCapitalization.words,
                     decoration: InputDecoration(
-                      hintText: 'Enter name',
+                      hintText: loc.addFieldNameHint,
                     ),
                     onChanged: (_) => setDialogState(() {}),
                     onSubmitted: (val) {
@@ -275,7 +281,7 @@ class KeyNestAddFieldSheet extends StatelessWidget {
                 actions: [
                   TextButton(
                     onPressed: () => Navigator.of(dialogCtx).pop(null),
-                    child: const Text('Cancel'),
+                    child: Text(loc.cancel),
                   ),
                   ElevatedButton(
                     onPressed: isValid
@@ -283,7 +289,7 @@ class KeyNestAddFieldSheet extends StatelessWidget {
                             dialogCtx,
                           ).pop(controller.text.trim())
                         : null,
-                    child: const Text('Add Field'),
+                    child: Text(loc.entryAddField),
                   ),
                 ],
               );
@@ -309,12 +315,13 @@ class KeyNestAddFieldSheet extends StatelessWidget {
           disposables: [controller],
           child: StatefulBuilder(
             builder: (context, setDialogState) {
+              final loc = context.loc;
               final isValid = controller.text.trim().isNotEmpty;
               return AlertDialog(
                 insetPadding: KeyNestDialogDefaults.insetPadding,
                 actionsOverflowDirection: VerticalDirection.down,
                 title: KeyNestDialogTitle(
-                  title: 'Add Switch Field',
+                  title: loc.addFieldSwitchDialogTitle,
                   icon: KeyNestSymbols.toggleOn,
                 ),
                 content: SingleChildScrollView(
@@ -328,15 +335,23 @@ class KeyNestAddFieldSheet extends StatelessWidget {
                         textCapitalization: TextCapitalization.words,
                         decoration: InputDecoration(
                           labelText: label,
-                          hintText: 'e.g. 2FA Enabled, Auto-Pay',
+                          hintText: loc.addFieldSwitchHint,
                         ),
                         onChanged: (_) => setDialogState(() {}),
                       ),
                       const SizedBox(height: 16),
                       SwitchListTile(
                         contentPadding: EdgeInsets.zero,
-                        title: Text(isTrue ? 'State: On' : 'State: Off'),
-                        subtitle: Text(isTrue ? 'Enabled' : 'Disabled'),
+                        title: Text(
+                          isTrue
+                              ? loc.customFieldSwitchStateOn
+                              : loc.customFieldSwitchStateOff,
+                        ),
+                        subtitle: Text(
+                          isTrue
+                              ? loc.customFieldSwitchEnabled
+                              : loc.customFieldSwitchDisabled,
+                        ),
                         value: isTrue,
                         onChanged: (val) => setDialogState(() => isTrue = val),
                       ),
@@ -346,7 +361,7 @@ class KeyNestAddFieldSheet extends StatelessWidget {
                 actions: [
                   TextButton(
                     onPressed: () => Navigator.of(dialogCtx).pop(null),
-                    child: const Text('Cancel'),
+                    child: Text(loc.cancel),
                   ),
                   ElevatedButton(
                     onPressed: isValid
@@ -354,7 +369,7 @@ class KeyNestAddFieldSheet extends StatelessWidget {
                             (controller.text.trim(), isTrue),
                           )
                         : null,
-                    child: const Text('Add Field'),
+                    child: Text(loc.entryAddField),
                   ),
                 ],
               );
@@ -383,12 +398,13 @@ class KeyNestAddFieldSheet extends StatelessWidget {
           disposables: [controller, dateController],
           child: StatefulBuilder(
             builder: (context, setDialogState) {
+              final loc = context.loc;
               final isValid = controller.text.trim().isNotEmpty;
               return AlertDialog(
                 insetPadding: KeyNestDialogDefaults.insetPadding,
                 actionsOverflowDirection: VerticalDirection.down,
                 title: KeyNestDialogTitle(
-                  title: 'Add Date / Expiration',
+                  title: loc.addFieldDateDialogTitle,
                   icon: KeyNestSymbols.calendarToday,
                 ),
                 content: SingleChildScrollView(
@@ -402,7 +418,7 @@ class KeyNestAddFieldSheet extends StatelessWidget {
                         textCapitalization: TextCapitalization.words,
                         decoration: InputDecoration(
                           labelText: label,
-                          hintText: 'e.g. Expires, Renew Date',
+                          hintText: loc.addFieldDateHint,
                         ),
                         onChanged: (_) => setDialogState(() {}),
                       ),
@@ -429,7 +445,7 @@ class KeyNestAddFieldSheet extends StatelessWidget {
                         ),
                         child: InputDecorator(
                           decoration: InputDecoration(
-                            labelText: 'Select Date',
+                            labelText: loc.addFieldDateValueLabel,
                             suffixIcon: const Icon(
                               KeyNestSymbols.calendarToday,
                               size: 20,
@@ -438,7 +454,7 @@ class KeyNestAddFieldSheet extends StatelessWidget {
                           child: Text(
                             dateController.text.isNotEmpty
                                 ? dateController.text
-                                : 'Tap to select date',
+                                : loc.addFieldDateValueHint,
                             style: Theme.of(context).textTheme.bodyLarge,
                           ),
                         ),
@@ -449,7 +465,7 @@ class KeyNestAddFieldSheet extends StatelessWidget {
                 actions: [
                   TextButton(
                     onPressed: () => Navigator.of(dialogCtx).pop(null),
-                    child: const Text('Cancel'),
+                    child: Text(loc.cancel),
                   ),
                   ElevatedButton(
                     onPressed: isValid
@@ -460,7 +476,7 @@ class KeyNestAddFieldSheet extends StatelessWidget {
                             ),
                           )
                         : null,
-                    child: const Text('Add Field'),
+                    child: Text(loc.entryAddField),
                   ),
                 ],
               );
