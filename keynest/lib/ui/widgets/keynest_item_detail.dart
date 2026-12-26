@@ -47,11 +47,39 @@ AppBar keyNestDetailAppBar({
             ),
     ),
     actions: [
-      // Larger text would push the buttons out of a narrow toolbar.
-      for (final action in actions)
-        MediaQuery.withClampedTextScaling(maxScaleFactor: 1.25, child: action),
-      const SizedBox(width: 8),
+      KeyNestToolbarActions(
+        maxWidthFactor: 0.8,
+        children: [...actions, const SizedBox(width: 8)],
+      ),
     ],
+  );
+}
+
+/// Buttons at the end of a toolbar. They get smaller where long words or large
+/// text would push them out of it.
+class KeyNestToolbarActions extends StatelessWidget {
+  const KeyNestToolbarActions({
+    super.key,
+    this.maxWidthFactor = 0.5,
+    required this.children,
+  });
+
+  /// Largest part of the window width the buttons may take.
+  final double maxWidthFactor;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: BoxConstraints(
+      maxWidth: MediaQuery.sizeOf(context).width * maxWidthFactor,
+    ),
+    child: MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 1.6,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Row(mainAxisSize: MainAxisSize.min, children: children),
+      ),
+    ),
   );
 }
 

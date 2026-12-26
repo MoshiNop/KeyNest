@@ -865,41 +865,45 @@ class _KeyNestCsvImportScreenState extends State<KeyNestCsvImportScreen> {
     final loc = context.loc;
     final theme = Theme.of(context);
     final secondary = KeyNestTokens.textSecondaryFor(isDark);
+    final rowNumber = Text(
+      loc.csvImportRowNumber(preview.rowIndex),
+      style: theme.textTheme.labelSmall?.copyWith(color: secondary),
+    );
+    final title = Text(
+      preview.title,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: theme.textTheme.titleSmall,
+    );
+    final status = Text(
+      preview.isValid ? loc.csvImportRowValid : loc.csvImportRowInvalid,
+      style: theme.textTheme.labelSmall?.copyWith(
+        color: preview.isValid
+            ? KeyNestTokens.successColorFor(isDark)
+            : theme.colorScheme.error,
+      ),
+    );
     return Padding(
       padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Text(
-                loc.csvImportRowNumber(preview.rowIndex),
-                style: theme.textTheme.labelSmall?.copyWith(color: secondary),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  preview.title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.titleSmall,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Text(
-                preview.isValid
-                    ? loc.csvImportRowValid
-                    : loc.csvImportRowInvalid,
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: preview.isValid
-                      ? KeyNestTokens.successColorFor(isDark)
-                      : theme.colorScheme.error,
-                ),
-              ),
-            ],
-          ),
+          // Large text needs the whole line for the title.
+          if (MediaQuery.textScalerOf(context).scale(10) > 14) ...[
+            Wrap(spacing: 12, children: [rowNumber, status]),
+            title,
+          ] else
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                rowNumber,
+                const SizedBox(width: 10),
+                Expanded(child: title),
+                const SizedBox(width: 12),
+                status,
+              ],
+            ),
           if (preview.issueReason != null) ...[
             const SizedBox(height: 4),
             Text(

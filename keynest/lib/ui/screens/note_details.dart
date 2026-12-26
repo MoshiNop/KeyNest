@@ -617,16 +617,16 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen>
           onPressed: _handleBack,
         ),
         actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 12),
-            child: Center(
-              child: KeyNestActionPillButton(
+          KeyNestToolbarActions(
+            children: [
+              KeyNestActionPillButton(
                 tone: KeyNestActionPillTone.primary,
                 icon: const Icon(KeyNestSymbols.check, size: 16),
                 label: loc.saveButtonLabel,
                 onClick: _saveNote,
               ),
-            ),
+              const SizedBox(width: 12),
+            ],
           ),
         ],
       );

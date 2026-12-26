@@ -297,7 +297,16 @@ class _GeneratePasswordState extends State<GeneratePassword> {
                       padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
                       child: Row(
                         children: <Widget>[
-                          Text(loc.length, style: theme.textTheme.titleSmall),
+                          ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 130),
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                loc.length,
+                                style: theme.textTheme.titleSmall,
+                              ),
+                            ),
+                          ),
                           Expanded(
                             child: SliderTheme(
                               data: SliderTheme.of(context).copyWith(

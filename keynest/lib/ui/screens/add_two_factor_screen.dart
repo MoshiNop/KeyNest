@@ -351,21 +351,22 @@ class _AddTwoFactorScreenState extends State<AddTwoFactorScreen> {
               )
             : null,
         actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 12),
-            child: Center(
-              child: _isSaving
-                  ? const Padding(
-                      padding: EdgeInsets.all(12),
-                      child: KeyNestLoader(size: 20),
-                    )
-                  : KeyNestActionPillButton(
-                      tone: KeyNestActionPillTone.primary,
-                      icon: const Icon(KeyNestSymbols.check),
-                      label: loc.saveButtonLabel,
-                      onClick: _onSave,
-                    ),
-            ),
+          KeyNestToolbarActions(
+            children: [
+              if (_isSaving)
+                const Padding(
+                  padding: EdgeInsets.all(12),
+                  child: KeyNestLoader(size: 20),
+                )
+              else
+                KeyNestActionPillButton(
+                  tone: KeyNestActionPillTone.primary,
+                  icon: const Icon(KeyNestSymbols.check),
+                  label: loc.saveButtonLabel,
+                  onClick: _onSave,
+                ),
+              const SizedBox(width: 12),
+            ],
           ),
         ],
       ),
