@@ -2522,6 +2522,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Scan QR Code.'**
   String get scanQrCodeTitle;
+
+  /// Title of a dialog shown after locking a vault whose file could not be written.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes not written yet'**
+  String get unsavedChangesKeptTitle;
+
+  /// No description provided for @unsavedChangesKeptMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'KeyNest could not write your latest changes to {fileName}. They are kept encrypted on this device and will be added the next time you open it.'**
+  String unsavedChangesKeptMessage(String fileName);
+
+  /// No description provided for @unsavedChangesRecovered.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes that could not be saved earlier were added to {fileName}.'**
+  String unsavedChangesRecovered(String fileName);
 }
 
 class _AppLocalizationsDelegate

@@ -1396,4 +1396,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get scanQrCodeTitle => 'Scan QR Code.';
+
+  @override
+  String get unsavedChangesKeptTitle => 'Changes not written yet';
+
+  @override
+  String unsavedChangesKeptMessage(String fileName) {
+    return 'KeyNest could not write your latest changes to $fileName. They are kept encrypted on this device and will be added the next time you open it.';
+  }
+
+  @override
+  String unsavedChangesRecovered(String fileName) {
+    return 'Changes that could not be saved earlier were added to $fileName.';
+  }
 }
