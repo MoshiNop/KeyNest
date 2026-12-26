@@ -33,6 +33,7 @@ import 'package:keynest/ui/widgets/password_input_field.dart';
 import 'package:keynest/utils/constants.dart';
 import 'package:keynest/utils/dialog_utils.dart';
 import 'package:keynest/utils/item_type_helper.dart';
+import 'package:keynest/utils/kdbx_snapshot.dart';
 import 'package:keynest/utils/platform.dart';
 import 'package:logging/logging.dart';
 import 'package:macos_secure_bookmarks/macos_secure_bookmarks.dart';
@@ -756,7 +757,7 @@ class _KeyNestVaultManagerScreenState extends State<KeyNestVaultManagerScreen> {
       return last;
     }
     final stored = (await fileSource.content().last).content;
-    return stored.isNotEmpty ? stored : await kdbxFile.save();
+    return stored.isNotEmpty ? stored : await takeKdbxSnapshot(kdbxFile);
   }
 
   Future<bool> _confirmMove(

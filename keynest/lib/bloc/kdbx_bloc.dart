@@ -45,6 +45,7 @@ import 'package:keynest/utils/base32utils.dart';
 import 'package:keynest/utils/biometric_lifecycle_tracker.dart';
 import 'package:keynest/utils/constants.dart';
 import 'package:keynest/utils/entry_totp_helper.dart';
+import 'package:keynest/utils/kdbx_snapshot.dart';
 import 'package:keynest/utils/key_file_handler.dart';
 import 'package:keynest/utils/otpauth.dart';
 import 'package:keynest/utils/path_utils.dart';
@@ -2291,7 +2292,7 @@ class KdbxBloc {
 
         // Run merge on an isolated working copy first so [file] is not left
         // half-mutated if contentWrite fails again.
-        final snapshotBytes = initialAttemptBytes ?? await file.save();
+        final snapshotBytes = initialAttemptBytes ?? await takeKdbxSnapshot(file);
         final workingLocal = await kdbxFormat.read(
           snapshotBytes,
           file.credentials,

@@ -6,6 +6,7 @@ import 'package:kdbx/kdbx.dart';
 import 'package:keynest/cloud_storage/dropbox/dropbox_merge_engine.dart';
 import 'package:keynest/cloud_storage/google_drive/sync/gdrive_client.dart';
 import 'package:keynest/cloud_storage/google_drive/sync/gdrive_sync_state.dart';
+import 'package:keynest/utils/kdbx_snapshot.dart';
 import 'package:logging/logging.dart';
 import 'package:synchronized/synchronized.dart';
 
@@ -704,7 +705,7 @@ class GoogleDriveSyncEngine {
           effectiveCreds,
         );
       } catch (_) {
-        final fallbackBytes = await unlockedLocalFile.save();
+        final fallbackBytes = await takeKdbxSnapshot(unlockedLocalFile);
         workingLocalFile = await kdbxFormat.read(fallbackBytes, effectiveCreds);
       }
 

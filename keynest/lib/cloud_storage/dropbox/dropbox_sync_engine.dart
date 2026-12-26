@@ -6,6 +6,7 @@ import 'package:kdbx/kdbx.dart';
 import 'package:keynest/cloud_storage/dropbox/dropbox_client.dart';
 import 'package:keynest/cloud_storage/dropbox/dropbox_merge_engine.dart';
 import 'package:keynest/cloud_storage/dropbox/dropbox_sync_state.dart';
+import 'package:keynest/utils/kdbx_snapshot.dart';
 import 'package:logging/logging.dart';
 import 'package:path/path.dart' as p;
 import 'package:synchronized/synchronized.dart';
@@ -542,7 +543,7 @@ class DropboxSyncEngine {
       try {
         workingLocalFile = await kdbxFormat.read(localBytes, effectiveCreds);
       } catch (_) {
-        final fallbackBytes = await unlockedLocalFile.save();
+        final fallbackBytes = await takeKdbxSnapshot(unlockedLocalFile);
         workingLocalFile = await kdbxFormat.read(fallbackBytes, effectiveCreds);
       }
 
