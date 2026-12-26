@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="docs/assets/banner.png" alt="KeyNest - Your keys. Your privacy. Your control." width="100%" />
+<img src="docs/assets/logo/keynest-logo.svg" alt="KeyNest app icon" width="128" height="128" />
 
-<br/>
+<h1>KeyNest</h1>
 
 **An open-source password manager built on the KeePass (KDBX) format.**
 

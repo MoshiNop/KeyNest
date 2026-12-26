@@ -4,7 +4,7 @@
 | :--- | :--- |
 | [`logo/keynest-logo.svg`](logo/keynest-logo.svg) | Logo, vector |
 | [`logo/keynest-logo.png`](logo/keynest-logo.png) | Logo, 1024 × 1024 px |
-| [`banner.png`](banner.png) | Header of the README |
+| [`banner.png`](banner.png) | Wide cover with name and slogan |
 | [`social-preview.png`](social-preview.png) | Preview when the repository is shared |
 | `screenshots/` | Pictures of the app, with a made-up vault |
 | `readme/` | Icons, buttons and overview in the README |
