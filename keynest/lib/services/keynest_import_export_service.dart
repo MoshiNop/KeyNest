@@ -15,6 +15,7 @@ import 'package:keynest/services/keynest_preferences_service.dart';
 import 'package:keynest/utils/duplicate_detector.dart';
 import 'package:keynest/utils/file_export_helper.dart';
 import 'package:keynest/utils/item_type_helper.dart';
+import 'package:keynest/utils/kdbx_history.dart';
 import 'package:keynest/utils/key_file_handler.dart';
 import 'package:logging/logging.dart';
 
@@ -826,7 +827,7 @@ class KeyNestImportExportService {
 
         if (srcModTime.isAfter(existingModTime)) {
           // Source is newer: archive existing into history, then update
-          _archiveBeforeChange(existing);
+          keepCurrentRevision(existing);
           for (final s in src.stringEntries) {
             existing.setString(s.key, s.value);
           }
@@ -935,23 +936,6 @@ class KeyNestImportExportService {
       count: addedCount + updatedCount,
       message:
           'Successfully merged KDBX: $addedCount new entries added, $updatedCount entries updated.',
-    );
-  }
-
-  /// Keeps the current state of [entry] in its history before it is changed.
-  ///
-  /// The kdbx package does that itself for the first change after a save.
-  /// Adding another copy then would store the same revision twice and push
-  /// older ones out of the limited history.
-  static void _archiveBeforeChange(KdbxEntry entry) {
-    if (!entry.isDirty) {
-      return;
-    }
-    entry.history.add(
-      entry.cloneInto(
-        entry.parent ?? entry.file.body.rootGroup,
-        toHistoryEntry: true,
-      ),
     );
   }
 
@@ -1547,7 +1531,7 @@ class KeyNestImportExportService {
               } else {
                 updatedSnapshots.add(_EntrySnapshot(existing));
                 touchedEntries.add(existing);
-                _archiveBeforeChange(existing);
+                keepCurrentRevision(existing);
                 if (folderPathRaw.isNotEmpty &&
                     existing.parent != resolvedFolder) {
                   targetFile.move(existing, resolvedFolder);
@@ -1938,7 +1922,7 @@ class KeyNestImportExportService {
                 KeyNestImportDuplicateStrategy.update) {
               final existing = matches.first.existingEntry;
               updatedSnapshots.add(_EntrySnapshot(existing));
-              _archiveBeforeChange(existing);
+              keepCurrentRevision(existing);
               applyJsonFieldsToEntry(existing);
               existing.times.lastModificationTime.set(DateTime.now().toUtc());
               credentialIndex.add(existing);

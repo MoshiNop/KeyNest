@@ -7,6 +7,7 @@ import 'package:kdbx/src/kdbx_object.dart';
 import 'package:keynest/bloc/kdbx_bloc.dart';
 import 'package:keynest/utils/duplicate_detector.dart';
 import 'package:keynest/utils/item_type_helper.dart';
+import 'package:keynest/utils/kdbx_history.dart';
 import 'package:logging/logging.dart';
 
 final _logger = Logger('keynest_vault_merge_engine');
@@ -233,7 +234,7 @@ class KeyNestVaultMergeEngine {
 
                   if (srcModTime.isAfter(existingModTime)) {
                     // Source is newer: archive existing into history, then update
-                    _archiveToHistory(existingEntry);
+                    keepCurrentRevision(existingEntry);
                     _copyEntryFields(
                       source: srcEntry,
                       destination: existingEntry,
@@ -289,7 +290,7 @@ class KeyNestVaultMergeEngine {
                 break;
 
               case VaultMergeDuplicateStrategy.overwriteTarget:
-                _archiveToHistory(existingEntry);
+                keepCurrentRevision(existingEntry);
                 _copyEntryFields(source: srcEntry, destination: existingEntry);
                 final srcModTime = srcEntry.times.lastModificationTime.get();
                 if (srcModTime != null) {
@@ -895,18 +896,6 @@ class KeyNestVaultMergeEngine {
     KeyNestItemTypeHelper.upgradeEntrySensitiveFields(destination);
   }
 
-  /// Archives [entry] into its own history list.
-  static void _archiveToHistory(KdbxEntry entry) {
-    try {
-      final historyClone = entry.cloneInto(
-        entry.parent ?? entry.file.body.rootGroup,
-        toHistoryEntry: true,
-      );
-      entry.history.add(historyClone);
-    } catch (e) {
-      _logger.warning('Failed to archive entry to history: $e');
-    }
-  }
 
   static bool _isDescendantOf(KdbxEntry entry, KdbxGroup ancestor) {
     KdbxGroup? current = entry.parent;

@@ -8,6 +8,7 @@ import 'package:kdbx/src/kdbx_entry.dart';
 import 'package:kdbx/src/kdbx_group.dart';
 import 'package:kdbx/src/kdbx_object.dart';
 import 'package:keynest/utils/item_type_helper.dart';
+import 'package:keynest/utils/kdbx_history.dart';
 
 /// Thrown when databases cannot be decrypted with current credentials (master password changed on another device).
 class DropboxMergeCredentialMismatchException implements Exception {
@@ -498,8 +499,9 @@ class DropboxVaultMergeEngine {
       void recordConflict({required bool remoteWins}) {
         if (recordedConflictHistory || localEntry.parent == null) return;
         if (remoteWins) {
-          if (preMergeLocalSnapshot != null) {
-            localEntry.history.add(preMergeLocalSnapshot);
+          // Otherwise the change that follows records the revision itself.
+          if (preMergeLocalSnapshot != null && localEntry.isDirty) {
+            addRevision(localEntry, preMergeLocalSnapshot);
           }
         } else {
           localEntry.history.add(
@@ -692,9 +694,7 @@ class DropboxVaultMergeEngine {
     if (remoteModTime.isAfter(localModTime)) {
       // REMOTE is newer: add LOCAL into History, replace LOCAL state with REMOTE
       if (localEntry.parent != null) {
-        localEntry.history.add(
-          localEntry.cloneInto(localEntry.parent!, toHistoryEntry: true),
-        );
+        keepCurrentRevision(localEntry);
       }
       final remoteStringKeys =
           remoteEntry.stringEntries.map((e) => e.key).toSet();
