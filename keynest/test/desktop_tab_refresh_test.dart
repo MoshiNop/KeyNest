@@ -17,6 +17,7 @@ import 'package:keynest/ui/common_fields.dart';
 import 'package:keynest/ui/screens/keynest_home_shell.dart';
 import 'package:keynest/ui/screens/main_app_scaffold.dart';
 import 'package:keynest/ui/screens/password_list.dart';
+import 'package:keynest/ui/widgets/keynest_desktop_nav_rail.dart';
 import 'package:keynest/utils/platform.dart';
 import 'package:mockito/mockito.dart';
 import 'package:provider/provider.dart';
@@ -82,6 +83,19 @@ void main() {
     KeyNestPlatform.debugOverrideIsIOS = null;
     scope.setActiveTab(0);
   });
+
+  /// Selects the vault, as folders are only listed for a selected one, and
+  /// returns the name of its Trash.
+  String trashOfSelectedVault() {
+    scope.setSelectedVaultPathForTesting(
+      KeyNestTab.secrets,
+      bloc.fileForKdbxFile(file).fileSource.displayPath,
+    );
+    addTearDown(
+      () => scope.setSelectedVaultPathForTesting(KeyNestTab.secrets, null),
+    );
+    return file.getRecycleBinOrCreate().name.get()!;
+  }
 
   Future<void> pumpApp(
     WidgetTester tester, {
@@ -152,6 +166,54 @@ void main() {
     await openTab(tester, 0);
     expect(find.text('Mail'), findsOneWidget);
     expect(find.text('Bank'), findsOneWidget);
+  });
+
+  testWidgets('an empty vault lists Trash in the sidebar only', (tester) async {
+    final trash = trashOfSelectedVault();
+    await pumpApp(tester);
+    expect(find.text(trash), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(KeyNestDesktopNavRail),
+        matching: find.text(trash),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('folders of a vault without items stay listed, Trash does not', (
+    tester,
+  ) async {
+    final trash = trashOfSelectedVault();
+    file.createGroup(parent: file.body.rootGroup, name: 'Work');
+    await pumpApp(tester);
+    final list = find.byType(PasswordList);
+    expect(
+      find.descendant(of: list, matching: find.text('Work')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: list, matching: find.text(trash)),
+      findsNothing,
+    );
+  });
+
+  testWidgets('Trash is in the list when the sidebar has no folders', (
+    tester,
+  ) async {
+    final trash = trashOfSelectedVault();
+    // Compact sidebar, then no sidebar.
+    for (final width in [900.0, 600.0]) {
+      await pumpApp(tester, size: Size(width, 800));
+      expect(
+        find.descendant(
+          of: find.byType(PasswordList),
+          matching: find.text(trash),
+        ),
+        findsOneWidget,
+        reason: 'width $width',
+      );
+    }
   });
 
   testWidgets('resizing the window keeps the panes without rebuilding them', (

@@ -2515,9 +2515,15 @@ class _PasswordListContentState extends State<PasswordListContent>
 
     final entries = _displayEntries;
     if ((KeyNestShellScope.maybeOf(context)?.sidebarShowsFolders ?? false) &&
-        currentFolder == selectedVault?.body.rootGroup &&
-        (entries?.isNotEmpty ?? false)) {
-      subfolders = [];
+        currentFolder == selectedVault?.body.rootGroup) {
+      // The sidebar has Trash and the folders. Without items, the folders are
+      // still listed here, so that the vault does not look empty.
+      subfolders = (entries?.isNotEmpty ?? false)
+          ? []
+          : [
+              for (final g in subfolders)
+                if (!KeyNestItemTypeHelper.isTrashOrRecycleBin(g)) g,
+            ];
     }
     // Trash is not one of the user's folders: it goes below everything else.
     // Folders inside of Trash are listed as usual.
