@@ -40,7 +40,7 @@ msix_config:
   architecture: x64
   capabilities: 'internetClient'
   store: true
-  languages: 'en-us,de,fr,he,id,it,pt-BR,sk,es,zh-CN,zh-TW'
+  languages: 'en-us, bn-bd, de-de, es-es, fr-fr, hi-in, pt-br'
   file_extension: '.kdbx'
 ```
 
@@ -48,10 +48,27 @@ msix_config:
 
 ## 3. Localization Configuration (`l10n.yaml`)
 
-Localization is generated from ARB files in `keynest/lib/l10n/`. Only English
-(`app_en.arb`) ships today, and a large part of the newer screens still uses
-hardcoded English text, so adding a locale currently translates the app only
-partially:
+Localization is generated from ARB files in `keynest/lib/l10n/`. The app ships
+in English, Bengali, German, Spanish, French, Hindi and Brazilian Portuguese. It
+follows the language of the system unless another one is chosen under
+**Settings → Appearance → Language**.
+
+English on purpose, in every language:
+
+- product names, file formats and technical terms (KDBX, TOTP, PIN, URL, ...)
+- names stored in the vault: categories, record types and template field names.
+  Built-in categories and record types are only displayed translated
+  (`lib/utils/stored_names.dart`), so vaults stay the same in all languages and
+  apps
+- log messages and technical error details
+- the autofill screens, for now
+
+To add a language, translate `app_en.arb` completely into `app_XX.arb`, run
+`flutter gen-l10n`, and add the language to `lib/utils/app_languages.dart`,
+`android/app/src/main/res/xml/locales_config.xml`, `CFBundleLocalizations` in
+the iOS and macOS `Info.plist`, and the msix `languages` in `pubspec.yaml`.
+`test/translations_test.dart` checks all of this, and `test/large_text_test.dart`
+checks that the texts fit.
 
 ```yaml
 arb-dir: lib/l10n

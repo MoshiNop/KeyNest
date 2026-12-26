@@ -295,7 +295,7 @@ for WebDAV and OneDrive it always reports that none were found.
 
 ## Third pass (2026-12-26, branch `production-hardening-3`)
 
-Verification: `flutter analyze` clean; `flutter test` 670 passed;
+Verification: `flutter analyze` clean; `flutter test` 850 passed;
 `autofill_shared` 64 and `autofill_module` 6 passed. Release builds for Windows
 and Android (arm64) succeed. The Windows app was started, and it kept running
 after the messages Windows sends for a locked session and for sleep. Nothing
@@ -325,7 +325,10 @@ was run on a phone, on macOS or Linux, or against a real cloud account.
   unexpected error is shown at most once a minute.
 - **Settings** for locking and the clipboard are written atomically.
 - **Localization:** all interface texts outside autofill come from
-  `lib/l10n/app_en.arb` (`context.loc`). English is still the only language.
+  `lib/l10n/app_en.arb` (`context.loc`, or `appLoc` in code without a context),
+  with translations into Bengali, German, Spanish, French, Hindi and Brazilian
+  Portuguese and a language setting. The translations have not been reviewed by
+  native speakers.
 - **Text size:** `test/large_text_test.dart` opens 27 screens and sheets on a
   small phone at twice the text size; none overflows.
 - **Dependencies:** `oauth2`, `otpauth_migration` and `window_manager` come from
@@ -345,10 +348,10 @@ was run on a phone, on macOS or Linux, or against a real cloud account.
 ### Still open
 - **Autofill** (left by request): web domain verification, and the texts of the
   autofill screens and settings.
-- **Owner:** the Apple team id and the Google client ids in the iOS and macOS
-  projects look like those of another project.
-- **Translations:** which languages to offer. Messages written by services
-  without a `BuildContext` (import, sync, key files) are still English in code.
+- **Owner:** the Apple team id (`YOURTEAMID`) and the Google client ids
+  (`000000000000-placeholder`) in the iOS and macOS projects are placeholders.
+  iOS and macOS builds cannot be signed for release, and Google sign-in does not
+  work there, until they are replaced.
 - **Not tested:** phone, macOS, Linux and real cloud accounts.
 
 ## State after the first pass
