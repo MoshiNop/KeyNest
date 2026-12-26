@@ -2,6 +2,7 @@
 
 #include <flutter/method_channel.h>
 #include <flutter/standard_method_codec.h>
+#include <wtsapi32.h>
 
 #include <optional>
 #include <string>
@@ -135,12 +136,25 @@ bool FlutterWindow::OnCreate() {
         }
       });
 
+  system_channel_ =
+      std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
+          flutter_controller_->engine()->messenger(), "app.keynest/system",
+          &flutter::StandardMethodCodec::GetInstance());
+  session_notifications_ =
+      ::WTSRegisterSessionNotification(GetHandle(), NOTIFY_FOR_THIS_SESSION) !=
+      FALSE;
+
   SetChildContent(flutter_controller_->view()->GetNativeWindow());
   return true;
 }
 
 void FlutterWindow::OnDestroy() {
+  if (session_notifications_) {
+    ::WTSUnRegisterSessionNotification(GetHandle());
+    session_notifications_ = false;
+  }
   misc_channel_ = nullptr;
+  system_channel_ = nullptr;
   if (flutter_controller_) {
     flutter_controller_ = nullptr;
   }
@@ -152,6 +166,18 @@ LRESULT
 FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
                               WPARAM const wparam,
                               LPARAM const lparam) noexcept {
+  // Before Flutter and the plugins see the message, so none of them can
+  // swallow it. A person who locks the computer expects the vault locked too.
+  const bool session_left =
+      message == WM_WTSSESSION_CHANGE &&
+      (wparam == WTS_SESSION_LOCK || wparam == WTS_CONSOLE_DISCONNECT ||
+       wparam == WTS_REMOTE_DISCONNECT);
+  const bool suspending =
+      message == WM_POWERBROADCAST && wparam == PBT_APMSUSPEND;
+  if (system_channel_ && (session_left || suspending)) {
+    system_channel_->InvokeMethod("systemLocked", nullptr);
+  }
+
   // Give Flutter, including plugins, an opportunity to handle window messages.
   if (flutter_controller_) {
     std::optional<LRESULT> result =

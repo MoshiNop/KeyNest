@@ -32,6 +32,10 @@ class FlutterWindow : public Win32Window {
   std::unique_ptr<flutter::FlutterViewController> flutter_controller_;
   std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>>
       misc_channel_;
+  // Tells the app when the Windows session is locked or suspended.
+  std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>>
+      system_channel_;
+  bool session_notifications_ = false;
 };
 
 #endif  // RUNNER_FLUTTER_WINDOW_H_
