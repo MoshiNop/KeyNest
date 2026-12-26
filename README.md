@@ -22,53 +22,13 @@ KeyNest is a modern, zero-knowledge credential manager built with Flutter. It pu
 
 ## Screenshots
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/desktop-dark.png" />
-  <img src="docs/assets/screenshots/desktop.png" alt="KeyNest on a desktop: the list of items with an open login next to it" width="100%" />
-</picture>
+<img src="docs/assets/screenshots/showcase-light.png" alt="KeyNest on Windows and Android in the light theme: the list of items, an open login with its one-time password, and the vault on a phone" width="100%" />
 
-<br/>
+<br/><br/>
 
-<table>
-  <tr>
-    <td align="center" width="25%">
-      <img src="docs/assets/screenshots/vault.png" alt="List of all items in the vault" width="100%" />
-      <br/><sub><b>Your vault</b></sub>
-    </td>
-    <td align="center" width="25%">
-      <img src="docs/assets/screenshots/login.png" alt="A login with username, password, one-time password and website" width="100%" />
-      <br/><sub><b>Logins</b></sub>
-    </td>
-    <td align="center" width="25%">
-      <img src="docs/assets/screenshots/two-factor.png" alt="List of accounts with their one-time passwords" width="100%" />
-      <br/><sub><b>2FA codes</b></sub>
-    </td>
-    <td align="center" width="25%">
-      <img src="docs/assets/screenshots/cards.png" alt="Payment cards" width="100%" />
-      <br/><sub><b>Payment cards</b></sub>
-    </td>
-  </tr>
-  <tr>
-    <td align="center" width="25%">
-      <img src="docs/assets/screenshots/vault-dark.png" alt="List of all items in the dark theme" width="100%" />
-      <br/><sub><b>Dark theme</b></sub>
-    </td>
-    <td align="center" width="25%">
-      <img src="docs/assets/screenshots/generator-dark.png" alt="Password generator with length and character sets" width="100%" />
-      <br/><sub><b>Password generator</b></sub>
-    </td>
-    <td align="center" width="25%">
-      <img src="docs/assets/screenshots/health-dark.png" alt="Vault health with a score and the items that need attention" width="100%" />
-      <br/><sub><b>Vault health</b></sub>
-    </td>
-    <td align="center" width="25%">
-      <img src="docs/assets/screenshots/import-dark.png" alt="Import and export of vaults" width="100%" />
-      <br/><sub><b>Import and export</b></sub>
-    </td>
-  </tr>
-</table>
+<img src="docs/assets/screenshots/showcase-dark.png" alt="KeyNest on Windows and Android in the dark theme: the list of items, an open login, and the one-time passwords on a phone" width="100%" />
 
-<sub>All names, accounts and codes in the pictures are made up.</sub>
+<sub>The vault in the pictures is made up. Names and logos of other services belong to their owners.</sub>
 
 ---
 

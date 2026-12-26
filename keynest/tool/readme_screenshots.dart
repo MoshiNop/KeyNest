@@ -1,9 +1,9 @@
-/// Draws the pictures of the app for the README, with a made-up vault.
+/// Takes the pictures of the app for the README, with a made-up vault. After it,
+/// generate_readme_showcase.py puts them together.
 ///
 /// Run from the `keynest` folder:  flutter test tool/readme_screenshots.dart
 library;
 
-import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
@@ -22,15 +22,12 @@ import 'package:keynest/bloc/kdbx_bloc.dart';
 import 'package:keynest/env/_base.dart';
 import 'package:keynest/l10n-generated/app_localizations.dart';
 import 'package:keynest/l10n-generated/app_localizations_en.dart';
+import 'package:keynest/services/keynest_dynamic_icon_service.dart';
 import 'package:keynest/services/keynest_preferences_service.dart';
 import 'package:keynest/theme.dart';
 import 'package:keynest/ui/common_fields.dart';
-import 'package:keynest/ui/screens/entry_details.dart';
 import 'package:keynest/ui/screens/keynest_home_shell.dart';
-import 'package:keynest/ui/screens/keynest_import_export.dart';
-import 'package:keynest/ui/screens/keynest_vault_health_screen.dart';
 import 'package:keynest/ui/screens/main_app_scaffold.dart';
-import 'package:keynest/ui/screens/password_generator.dart';
 import 'package:keynest/ui/widgets/keyboard_handler.dart';
 import 'package:keynest/utils/platform.dart';
 import 'package:mockito/mockito.dart';
@@ -39,10 +36,10 @@ import 'package:provider/provider.dart';
 import '../test/util/test_util.dart';
 import '../test/util/test_util.mocks.dart';
 
-const _out = '../docs/assets/screenshots';
+const _out = 'build/readme_screenshots';
 const _phone = Size(412, 892);
-const _desktop = Size(1280, 800);
-const _scale = 1.5;
+const _desktop = Size(1180, 740);
+const _scale = 2.0;
 
 class _FakeAnalyticsEvents extends Mock implements AnalyticsEvents {}
 
@@ -63,117 +60,10 @@ Future<void> _loadFonts() async {
   }
 }
 
-/// Rounds the corners, and puts phone screens into a plain phone with the bars
-/// of the system, which are not part of the app.
-Future<ui.Image> _frame(
-  ui.Image screen,
-  Brightness brightness, {
-  required bool isPhone,
-}) {
-  final recorder = ui.PictureRecorder();
-  final canvas = Canvas(recorder)..scale(_scale);
-  final edge = isPhone ? 10.0 : 1.0;
-  final width = screen.width / _scale;
-  final height = screen.height / _scale;
-  final outer = Offset.zero & Size(width + 2 * edge, height + 2 * edge);
-  final radius = isPhone ? 54.0 : 14.0;
-  canvas
-    ..drawRRect(
-      RRect.fromRectAndRadius(outer, Radius.circular(radius)),
-      Paint()
-        ..color = isPhone
-            ? const Color(0xFF2B2B35)
-            : const Color(0xFF8E8E99).withValues(alpha: .5),
-    )
-    ..save()
-    ..translate(edge, edge)
-    ..clipRRect(
-      RRect.fromRectAndRadius(
-        Offset.zero & Size(width, height),
-        Radius.circular(radius - edge),
-      ),
-    )
-    ..save()
-    ..scale(1 / _scale)
-    ..drawImage(screen, Offset.zero, Paint())
-    ..restore();
-  if (isPhone) {
-    final ink = brightness == Brightness.dark
-        ? const Color(0xFFECECF1)
-        : const Color(0xFF1D1D23);
-    final fill = Paint()..color = ink;
-    TextPainter(
-        text: TextSpan(
-          text: '9:41',
-          style: TextStyle(
-            fontFamily: 'GoogleSansFlex',
-            fontSize: 15,
-            fontWeight: FontWeight.w600,
-            color: ink,
-          ),
-        ),
-        textDirection: TextDirection.ltr,
-      )
-      ..layout()
-      ..paint(canvas, const Offset(32, 15));
-    // Camera, signal, battery, and the bar for gestures.
-    canvas.drawCircle(
-      Offset(width / 2, 24),
-      9,
-      Paint()..color = const Color(0xFF101014),
-    );
-    for (var i = 0; i < 4; i++) {
-      final bar = 4.0 + 2.6 * i;
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromLTWH(width - 81 + 4.6 * i, 30 - bar, 3.2, bar),
-          const Radius.circular(1),
-        ),
-        fill,
-      );
-    }
-    canvas
-      ..drawRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromLTWH(width - 56, 18.5, 22, 11),
-          const Radius.circular(3.5),
-        ),
-        Paint()
-          ..color = ink
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.2,
-      )
-      ..drawRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromLTWH(width - 54, 20.5, 15, 7),
-          const Radius.circular(1.8),
-        ),
-        fill,
-      )
-      ..drawRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromCenter(
-            center: Offset(width / 2, height - 11),
-            width: 120,
-            height: 4,
-          ),
-          const Radius.circular(2),
-        ),
-        fill,
-      );
-  }
-  canvas.restore();
-  return recorder.endRecording().toImage(
-    (outer.width * _scale).round(),
-    (outer.height * _scale).round(),
-  );
-}
-
 void main() {
   final scope = KeyNestVaultScope.instance;
   final frame = GlobalKey();
   late KdbxFile vault;
-  late KdbxEntry shown;
   late MockKdbxBloc bloc;
 
   setUpAll(() async {
@@ -188,23 +78,20 @@ void main() {
     root.addEntry(entry);
     entry.setString(KdbxKeyCommon.TITLE, PlainValue(title));
     fields.forEach((k, v) => entry.setString(KdbxKey(k), PlainValue(v)));
-    if (title == 'Harbor Airlines') {
-      shown = entry;
-    }
   }
 
   void login(
     String title,
-    String site, {
-    String category = '',
+    String site,
+    String category, {
     String password = 'Quiet-Maple7-Lantern-Orbit',
     String? secret,
     bool favorite = false,
   }) => add(title, {
     'UserName': 'maya@example.com',
     'Password': '$password${title.length}${title[0]}',
-    'URL': 'https://$site.example',
-    if (category.isNotEmpty) 'ItemCategory': category,
+    'URL': 'https://$site',
+    'ItemCategory': category,
     if (secret != null)
       'OTPAuth':
           'otpauth://totp/$title:maya@example.com'
@@ -230,49 +117,30 @@ void main() {
       Credentials(ProtectedValue.fromString('pass')),
       'Personal',
     );
+    login('Airbnb', 'airbnb.com', 'Travel');
+    login('Discord', 'discord.com', 'Social', secret: 'JBSWY3DPEHPK3PXP');
+    login('Dropbox', 'dropbox.com', 'Work', secret: 'KRSXG5CTMVRXEZLU');
+    login('Figma', 'figma.com', 'Work');
     login(
-      'Acorn Bank',
-      'acornbank',
-      category: 'Finance',
-      secret: 'JBSWY3DPEHPK3PXP',
-      favorite: true,
-    );
-    login(
-      'Bluebird Mail',
-      'bluebirdmail',
-      category: 'Email',
-      secret: 'KRSXG5CTMVRXEZLU',
-    );
-    login('City Library', 'citylibrary', category: 'Education');
-    login('Fern & Fig Market', 'fernandfig', category: 'Shopping');
-    login(
-      'Harbor Airlines',
-      'harbor',
-      category: 'Travel',
+      'GitHub',
+      'github.com',
+      'Work',
       secret: 'NB2W45DFOIZA2YTB',
       favorite: true,
     );
-    login('Lumen Energy', 'lumenenergy', category: 'Utilities');
-    login('Night Owl Music', 'nightowlmusic', category: 'Entertainment');
     login(
-      'Paperplane Cloud',
-      'paperplane',
-      category: 'Work',
+      'Google',
+      'google.com',
+      'Email',
       secret: 'MFRGGZDFMZTWQ2LK',
+      favorite: true,
     );
-    login(
-      'Pixel & Grain',
-      'pixelandgrain',
-      category: 'Social',
-      secret: 'ONSWG4TFOQYTEMZU',
-    );
-    login('Trailhead Sports', 'trailhead', category: 'Shopping');
-    login(
-      'Willow Health',
-      'willowhealth',
-      category: 'Health',
-      secret: 'GEZDGNBVGY3TQOJQ',
-    );
+    login('LinkedIn', 'linkedin.com', 'Work');
+    login('Netflix', 'netflix.com', 'Entertainment');
+    login('Notion', 'notion.so', 'Work');
+    login('PayPal', 'paypal.com', 'Finance', secret: 'ONSWG4TFOQYTEMZU');
+    login('Reddit', 'reddit.com', 'Social', secret: 'GEZDGNBVGY3TQOJQ');
+    login('Spotify', 'spotify.com', 'Entertainment');
     card('Everyday card', '4111111111111111', 'Visa', '#6E56CF', '#1E293B');
     card('Travel card', '5555555555554444', 'Mastercard', '#10B981', '#0F172A');
     card('Savings card', '4012888888881881', 'Visa', '#1E293B', '#0F172A');
@@ -286,6 +154,16 @@ void main() {
       'RecordType': 'Passport',
       'ItemCategory': 'Record',
     });
+    // The app loads the logos of the sites itself. Tests have no network unless
+    // it is asked for.
+    HttpOverrides.global = null;
+    final icons = KeyNestDynamicIconService.instance
+      ..networkFetchEnabled = true;
+    await Future.wait([
+      for (final entry in vault.body.rootGroup.entries)
+        icons.getIcon(entry.getString(KdbxKeyCommon.URL)?.getText()),
+    ]);
+    icons.networkFetchEnabled = false;
     // Otherwise the list warns about changes that are not saved.
     await vault.save();
 
@@ -312,7 +190,6 @@ void main() {
     required Brightness brightness,
     int tab = 0,
     bool desktop = false,
-    Future<void> Function(BuildContext context)? open,
     Future<void> Function(WidgetTester tester)? then,
   }) {
     testWidgets(name, (tester) async {
@@ -383,10 +260,6 @@ void main() {
       }
 
       await settle();
-      if (open != null) {
-        unawaited(open(tester.element(find.byType(Scaffold).first)));
-        await settle();
-      }
       if (then != null) {
         await then(tester);
         await settle();
@@ -395,8 +268,7 @@ void main() {
         final boundary =
             frame.currentContext!.findRenderObject()! as RenderRepaintBoundary;
         final image = await boundary.toImage(pixelRatio: _scale);
-        final framed = await _frame(image, brightness, isPhone: !desktop);
-        final png = await framed.toByteData(format: ui.ImageByteFormat.png);
+        final png = await image.toByteData(format: ui.ImageByteFormat.png);
         File('$_out/$name.png').writeAsBytesSync(png!.buffer.asUint8List());
       });
       await tester.pumpWidget(const SizedBox());
@@ -408,44 +280,15 @@ void main() {
     });
   }
 
-  const light = Brightness.light;
-  const dark = Brightness.dark;
-  shot('vault', brightness: light);
-  shot(
-    'login',
-    brightness: light,
-    open: (c) => Navigator.push(c, EntryDetailsScreen.route(entry: shown)),
-  );
-  shot('two-factor', brightness: light, tab: 4);
-  shot('cards', brightness: light, tab: 2);
-  shot('vault-dark', brightness: dark);
-  shot(
-    'generator-dark',
-    brightness: dark,
-    open: (c) => Navigator.push(
-      c,
-      PasswordGeneratorScreen.route(finishButton: FinishButtonStyle.done),
-    ),
-  );
-  shot(
-    'health-dark',
-    brightness: dark,
-    open: (c) => Navigator.push(c, KeyNestVaultHealthScreen.route()),
-  );
-  shot(
-    'import-dark',
-    brightness: dark,
-    open: (c) => Navigator.push(c, KeyNestImportExportScreen.route()),
-  );
-  for (final (name, brightness) in [
-    ('desktop', light),
-    ('desktop-dark', dark),
-  ]) {
+  for (final brightness in Brightness.values) {
+    final theme = brightness.name;
     shot(
-      name,
+      'windows-$theme',
       brightness: brightness,
       desktop: true,
-      then: (tester) => tester.tap(find.text('Harbor Airlines').first),
+      then: (tester) => tester.tap(find.text('GitHub').first),
     );
+    shot('android-vault-$theme', brightness: brightness);
+    shot('android-2fa-$theme', brightness: brightness, tab: 4);
   }
 }

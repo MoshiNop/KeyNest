@@ -1,0 +1,88 @@
+<!doctype html>
+<!--
+  The collage of the README: the Windows and the Android app next to each other.
+  tool/generate_readme_showcase.py fills in the theme and takes the pictures.
+-->
+<html lang="en" class="light">
+<meta charset="utf-8" />
+<title>KeyNest showcase</title>
+<style>
+  @font-face { font-family: Flex; font-weight: 500; src: url(../assets/fonts/google_sans_flex/GoogleSansFlex-Medium.ttf); }
+  @font-face { font-family: Round; font-weight: 700; src: url(../assets/fonts/google_sans_flex/GoogleSansFlexRounded-Bold.ttf); }
+  .light {
+    --back: radial-gradient(1100px 900px at 96% 104%, #ffd3bb 0, #ffd3bb00 100%),
+            radial-gradient(1300px 900px at 0 0, #f6f5ff 0, #f6f5ff00 100%), #dcd9fa;
+    --strand: #cbc7f4; --strand2: #ffbf97; --ink: #34336a; --soft: #5b5a92;
+    --bar: #f3f3f7; --bartext: #2a2a33; --edge: #ffffffb0; --phone: #23222f; --rim: #4c4b5e;
+    --chip: #ffffff; --shadow: 52, 51, 106; --deep: .30;
+  }
+  .dark {
+    --back: radial-gradient(1100px 900px at 96% 104%, #6b4650 0, #6b465000 100%),
+            radial-gradient(1300px 900px at 0 0, #34336a 0, #34336a00 100%), #1b1a35;
+    --strand: #2f2e60; --strand2: #f3a78f; --ink: #f3f2ff; --soft: #b9b6e6;
+    --bar: #1c1c22; --bartext: #e6e6ee; --edge: #ffffff24; --phone: #0c0c11; --rim: #55546a;
+    --chip: #2c2b52; --shadow: 0, 0, 0; --deep: .55;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { position: relative; width: 2400px; height: 1500px; overflow: hidden; background: var(--back); font: 500 40px Flex; color: var(--ink); }
+  .strands { position: absolute; inset: 0; }
+  header { position: absolute; left: 100px; top: 126px; display: flex; align-items: center; gap: 40px; }
+  header img { width: 148px; height: 148px; border-radius: 37px; box-shadow: 0 18px 40px rgba(var(--shadow), .22); }
+  h1 { font: 700 92px/1 Round; letter-spacing: -2px; }
+  header p { margin-top: 20px; font-size: 42px; color: var(--soft); }
+  .window { position: absolute; left: 100px; top: 366px; width: 1558px; border-radius: 20px; overflow: hidden;
+    box-shadow: 0 0 0 1.5px var(--edge), 0 60px 120px rgba(var(--shadow), var(--deep)), 0 14px 34px rgba(var(--shadow), .18); }
+  .window img { display: block; width: 100%; }
+  .bar { height: 50px; display: flex; align-items: center; background: var(--bar); color: var(--bartext); font-size: 21px; padding-left: 18px; gap: 13px; }
+  .bar img { width: 26px; height: 26px; border-radius: 7px; }
+  .bar svg { height: 50px; width: 204px; margin-left: auto; }
+  .phone { position: absolute; left: 1716px; top: 171px; width: 580px; padding: 14px; border-radius: 84px; background: var(--phone);
+    box-shadow: inset 0 0 0 3px var(--rim), 0 70px 130px rgba(var(--shadow), calc(var(--deep) + .12)), 0 18px 40px rgba(var(--shadow), .25); }
+  .phone > div { position: relative; border-radius: 70px; overflow: hidden; }
+  .phone img { display: block; width: 100%; }
+  .status { position: absolute; left: 0; top: 0; width: 100%; }
+  .chip { position: absolute; top: 1382px; transform: translateX(-50%); display: flex; align-items: center; gap: 16px; height: 84px; padding: 0 34px 0 28px; border-radius: 42px;
+    background: var(--chip); font: 700 34px Round; box-shadow: 0 20px 44px rgba(var(--shadow), calc(var(--deep) + .02)); }
+  .chip svg { width: 38px; height: 38px; }
+</style>
+<body>
+  <svg class="strands" viewBox="0 0 2400 1500" fill="none" stroke-linecap="round">
+    <g stroke="var(--strand)">
+      <path stroke-width="76" d="M-120 1040C420 1560 1500 1640 2520 760" />
+      <path stroke-width="40" opacity=".65" d="M-120 900C520 1460 1500 1500 2520 560" />
+      <path stroke-width="40" opacity=".65" d="M1480 -80C1560 260 2060 420 2520 260" />
+    </g>
+    <path stroke="var(--strand2)" stroke-width="34" d="M-120 1190C520 1640 1640 1700 2520 990" />
+  </svg>
+  <header>
+    <img src="../assets/images/app_icon_full_bleed.png" alt="" />
+    <div><h1>{{title}}</h1><p>{{line}}</p></div>
+  </header>
+  <div class="window">
+    <div class="bar">
+      <img src="../assets/images/app_icon_full_bleed.png" alt="" />KeyNest
+      <svg viewBox="0 0 204 50" fill="none" stroke="var(--bartext)" stroke-width="1.6">
+        <path d="M27 25h14M163 18l14 14M177 18l-14 14" /><rect x="95" y="18" width="14" height="14" rx="2" />
+      </svg>
+    </div>
+    <img src="../build/readme_screenshots/windows-{{theme}}.png" alt="" />
+  </div>
+  <div class="phone"><div>
+    <img src="../build/readme_screenshots/{{phone}}-{{theme}}.png" alt="" />
+    <!-- The bars of the system are not part of the app. -->
+    <svg class="status" viewBox="0 0 412 892" fill="var(--bartext)">
+      <text x="32" y="30" font-family="Flex" font-size="15">9:41</text>
+      <circle cx="206" cy="24" r="9" fill="#101014" />
+      <path d="M331 26h3v4h-3zM335.6 23.4h3V30h-3zM340.2 20.8h3V30h-3zM344.8 18.2h3V30h-3z" />
+      <rect x="356" y="18.5" width="22" height="11" rx="3.5" fill="none" stroke="var(--bartext)" stroke-width="1.2" />
+      <rect x="358" y="20.5" width="15" height="7" rx="1.8" /><rect x="146" y="879" width="120" height="4" rx="2" />
+    </svg>
+  </div></div>
+  <div class="chip" style="left: 879px">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 2h9.4v9.4H2zM12.6 2H22v9.4h-9.4zM2 12.6h9.4V22H2zM12.6 12.6H22V22h-9.4z" /></svg>Windows
+  </div>
+  <div class="chip" style="left: 2006px">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M6.2 4.1 8 7.2A11 11 0 0 0 1 17h22A11 11 0 0 0 16 7.2l1.8-3.1a.7.7 0 0 0-1.2-.7l-1.9 3.3a11.6 11.6 0 0 0-5.4 0L7.4 3.4a.7.7 0 0 0-1.2.7zM7 12.2a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2zm10 0a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2z" transform="translate(0 1.6)" /></svg>Android
+  </div>
+</body>
+</html>

@@ -16,10 +16,11 @@ docs/assets/
 
 ## Screenshots
 
-The pictures in `screenshots/` show the real screens with a made-up vault. After a change to the design, draw them again from the `keynest` folder:
+The pictures in `screenshots/` show the real screens with a made-up vault. The layout around them is in `keynest/tool/readme_showcase.html`. After a change to the design, draw them again from the `keynest` folder (needs Python with Pillow, and Edge or Chrome):
 
 ```bash
 flutter test tool/readme_screenshots.dart
+python tool/generate_readme_showcase.py
 ```
 
 ## Guidelines
