@@ -11,7 +11,7 @@
 	<string>app-store-connect</string>
 
 	<key>teamID</key>
-	<string>64ZPC769JY</string>
+	<string>YOURTEAMID</string>
 
 	<key>signingStyle</key>
 	<string>manual</string>

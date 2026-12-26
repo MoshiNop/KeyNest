@@ -38,8 +38,8 @@
             <string>Editor</string>
             <key>CFBundleURLSchemes</key>
             <array>
-                <!-- Copied from GoogleService-Info.plist key REVERSED_CLIENT_ID -->
-                <string>com.googleusercontent.apps.1078031902260-rneivb666d05qffv5u3el1ap7laquh1k</string>
+                <!-- Placeholder: replace with the reversed Google client id -->
+                <string>com.googleusercontent.apps.000000000000-placeholder</string>
             </array>
         </dict>
         <!-- End of the Google Sign-in Section -->
@@ -57,7 +57,7 @@
 	<key>NSMainNibFile</key>
 	<string>MainMenu</string>
 	<key>GIDClientID</key>
-	<string>1078031902260-rneivb666d05qffv5u3el1ap7laquh1k.apps.googleusercontent.com</string>
+	<string>000000000000-placeholder.apps.googleusercontent.com</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
 </dict>

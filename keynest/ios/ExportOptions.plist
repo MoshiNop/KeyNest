@@ -16,7 +16,7 @@
 	<string>app-store-connect</string>
 
 	<key>teamID</key>
-	<string>64ZPC769JY</string>
+	<string>YOURTEAMID</string>
 
 	<!--
 	  Manual, and deliberately so. Automatic signing works and is less to

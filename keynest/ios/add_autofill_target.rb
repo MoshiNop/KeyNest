@@ -204,7 +204,7 @@ target.build_configurations.each do |config|
   settings['CODE_SIGN_ENTITLEMENTS'] = "#{SOURCE_DIR}/#{TARGET_NAME}.entitlements"
   settings['IPHONEOS_DEPLOYMENT_TARGET'] = DEPLOYMENT_TARGET
   settings['SWIFT_VERSION'] = '5.0'
-  settings['DEVELOPMENT_TEAM'] = '64ZPC769JY'
+  settings['DEVELOPMENT_TEAM'] = 'YOURTEAMID'
   settings['TARGETED_DEVICE_FAMILY'] = '1,2'
   settings['SKIP_INSTALL'] = 'YES'
   settings['FRAMEWORK_SEARCH_PATHS'] = ['$(inherited)', "$(PROJECT_DIR)/#{MODULE_FRAMEWORKS}"]

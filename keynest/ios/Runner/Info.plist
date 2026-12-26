@@ -57,17 +57,8 @@
             <string>Editor</string>
             <key>CFBundleURLSchemes</key>
             <array>
-                <!-- Copied from GoogleService-Info.plist key REVERSED_CLIENT_ID -->
-                <string>com.googleusercontent.apps.1078031902260-cvfomc83ig03h710rbr31rklfmacjqlc</string>
-            </array>
-        </dict>
-        <dict>
-            <key>CFBundleTypeRole</key>
-            <string>Editor</string>
-            <key>CFBundleURLSchemes</key>
-            <array>
-                <!-- Copied from GoogleService-Info.plist key REVERSED_CLIENT_ID -->
-                <string>com.googleusercontent.apps.1078031902260-121tgpesbjg9vg47atfaesqbves7vqsg</string>
+                <!-- Placeholder: replace with the reversed Google client id -->
+                <string>com.googleusercontent.apps.000000000000-placeholder</string>
             </array>
         </dict>
     </array>
